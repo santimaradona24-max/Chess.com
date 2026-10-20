@@ -1,7 +1,7 @@
 # Informe de auditoría — Chess Vision Native Lab
 
-**Versión revisada:** `0.2.0-dev`  
-**Fecha:** 19 de octubre de 2026  
+**Versión revisada:** `0.3.0-dev`  
+**Fecha:** 20 de octubre de 2026  
 **Alcance:** revisión estática de arquitectura, dependencias, flujo de captura, sincronización de posiciones y preparación de CI. No equivale a una compilación de Android ni a una prueba física.
 
 ## 1. Decisiones comparadas
@@ -41,18 +41,28 @@ La suite Node cubre posición inicial, una jugada legal, recuperación tras dos 
 - Empaquetar el modelo ONNX y el runtime WASM local.
 - Compilar `assembleDebug` y publicar `app-debug.apk` como artefacto.
 
-## 4. Validaciones ejecutadas en este entorno
+## 4. Hallazgos de la auditoría funcional y correcciones
 
-- **Auditoría estática:** 57 comprobaciones superadas.
-- **Sintaxis JavaScript (`node --check`):** superada en los cuatro archivos revisados.
-- **Manifiesto Android XML:** parseado correctamente.
-- **Suite `npm test`:** no ejecutable aquí porque faltan las dependencias y la descarga npm no está disponible en este entorno.
-- **Compilación Android:** no ejecutada; el entorno no tiene Android SDK ni una distribución de Gradle instalada y no puede descargarlas.
-- **Prueba física:** pendiente en Redmi 14C / HyperOS. Debe comprobar orientación, ventana flotante, consentimiento de captura, latencia, memoria/temperatura y recuperación tras suspender la aplicación.
+1. **Flujo de inicio único:** la pantalla de inicio usa un solo botón para iniciar/detener la sesión. Si falta el permiso de superposición, el intento queda pendiente y se reanuda al volver de los ajustes.
+2. **Entrega de control a Chess.com:** el usuario puede elegir Chess.com en el selector de captura de Android. En Android 14 y posteriores, la captura de una sola app puede traer la app elegida al frente en vez de volver visualmente a la app que abrió el selector. Ese cambio de app, por sí solo, no confirma un cierre inesperado; una caída real aún requiere evidencia del dispositivo. Documentación oficial: https://android-developers.googleblog.com/2024/03/enhanced-screen-sharing-capabilities-in-android-14.html
+3. **Burbuja/panel:** se quitó el texto de tutorial; el panel se redujo para mostrar estado y análisis. La X contrae el panel sin finalizar captura, mientras que **Detener sesión** detiene ambos servicios.
+4. **Errores de captura:** el arranque rechaza una `VirtualDisplay` nula; los fallos de reajuste liberan recursos y detienen el servicio, en vez de dejar una sesión aparentemente activa y atascada.
+5. **Integridad de la posición:** se añadieron pruebas para observaciones idénticas, resincronización con turno manual y colocaciones sin reyes. La lógica mantiene la regla de no inventar movimientos legales ni derechos de enroque que no pueden extraerse de una captura aislada.
 
-Por ello no se declara la app compilada, probada en dispositivo ni lista para producción todavía. La primera compilación verificable está preparada para GitHub Actions.
+## 5. Validaciones ejecutadas en GitHub Actions
 
-## 5. Limitaciones técnicas que siguen abiertas
+Ejecución verificable: https://github.com/santimaradona24-max/Chess.com/actions/runs/39362776755
+
+- **Auditoría estática:** 67 comprobaciones superadas.
+- **Sintaxis JavaScript:** superada en los cuatro módulos comprobados.
+- **Suite `npm test`:** 10 pruebas aprobadas, 0 fallidas.
+- **Recursos del reconocedor:** bundle JavaScript, modelo ONNX y ambos archivos WASM presentes y verificados.
+- **Compilación Android:** `assembleDebug` completó con éxito.
+- **Artefactos:** GitHub Actions subió el APK de depuración y el paquete de recursos del reconocedor.
+
+**Límite de esta verificación:** esto comprueba el código, las pruebas automatizadas y la compilación en CI, no que la captura funcione sin fallos en el teléfono físico. No se ejecutó una sesión real en el Redmi 14C / HyperOS de la persona usuaria.
+
+## 6. Limitaciones técnicas que siguen abiertas
 
 - El muestreo objetivo ronda 2,2 fotogramas por segundo antes de la limitación por carga; la latencia de extremo a extremo debe medirse en el teléfono. Al ocultarse la app compartida en Android 14+, la sesión invalida el análisis actual y espera su reaparición.
 - Un tablero aislado no revela el historial de enroque, captura al paso, repetición o contador de medios movimientos. Al empezar a mitad de partida se usan derechos conservadores y puede requerirse resincronización; un PGN/historial completo sería la fuente correcta si se necesita recuperar esa información.
@@ -60,6 +70,6 @@ Por ello no se declara la app compilada, probada en dispositivo ni lista para pr
 - Los anuncios del sistema, ventanas protegidas, aplicaciones que excluyen contenido de captura y las políticas del fabricante pueden ocultar la superposición o limitar el contenido capturado.
 - Las dependencias principales no son reemplazables sin trabajo: Stockfish es GPL-3.0 y exige conservar los avisos y cumplir las obligaciones de código fuente al distribuir el binario.
 
-## 6. Publicación en GitHub
+## 7. Publicación en GitHub
 
 El conector de GitHub utilizado durante esta sesión permite leer y escribir contenido en repositorios existentes, pero no expone una operación para crear un repositorio nuevo. Para no mezclar este proyecto con `Feliz-cumplea-os-`, no se publicó allí. Se incluye `tools/publish_to_github.sh` como alternativa de un solo comando desde un equipo con Git, GitHub CLI (`gh`) autenticada y Node/Android disponibles solo si se desea compilar localmente; al subir el repositorio nuevo, GitHub Actions genera el APK automáticamente.
