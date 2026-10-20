@@ -108,6 +108,27 @@ require("fr.axl-lvy:stockfish-multiplatform-lite:0.1.0" in app_gradle,
         "Pinned Stockfish dependency missing")
 require("@scoriiu/fenshot" in read("web-recognizer/package.json"), "Fenshot dependency missing")
 
+# The launcher should start the complete session in one action and resume after
+# granting overlay permission; old tutorial copy is a regression for the mobile UI.
+require('"INICIAR PARA JUGAR"' in activity, "Main launcher must expose the one-button play/start action")
+require("pending_start_after_overlay_permission" in activity and "onResume()" in activity,
+        "Start action must resume automatically after the overlay permission settings")
+require("createScreenCaptureIntent()" in activity and "EXTRA_RESULT_DATA" in activity,
+        "Start flow must request system capture consent and pass its result to the capture service")
+require("Elegí Chess.com" in activity, "Launcher must explain the Android app-sharing handoff to Chess.com")
+require("Primera prueba superada" not in overlay and "NATIVE OVERLAY LAB" not in overlay,
+        "Overlay must not retain prototype/tutorial copy")
+require('setOnClickListener { showBubble() }' in overlay,
+        "Closing the expanded panel must collapse it without stopping capture")
+require('panelButton("Detener sesión"' in overlay,
+        "Overlay must have an explicit stop-session action")
+require("requireNotNull(\n            screenProjection.createVirtualDisplay" in capture,
+        "Capture startup must reject a null VirtualDisplay instead of claiming capture is active")
+require(capture.find("startForeground(") < capture.find("getMediaProjection"),
+        "MediaProjection foreground service must be promoted before getMediaProjection")
+require('stopForegroundCompat()\n            stopSelf()' in capture[capture.find("private fun resizeCapture"):capture.find("private fun onImageAvailable")],
+        "Resize failure must stop and clean the capture service rather than leave a blocked session")
+
 if errors:
     print(f"STATIC AUDIT FAILED — {len(errors)} issue(s), {checks} checks executed")
     for item in errors:

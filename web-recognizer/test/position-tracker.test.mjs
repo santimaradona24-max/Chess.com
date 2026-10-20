@@ -101,3 +101,41 @@ test("recognizes promotion without guessing the promoted piece", () => {
   assert.equal(result.kind, "move");
   assert.match(result.move, /a8=Q/);
 });
+
+
+test("repeated identical board observations do not fabricate another move", () => {
+  const source = new Chess();
+  const tracker = makeTracker("w");
+  const first = tracker.observe(placement(source));
+  const second = tracker.observe(placement(source));
+  const third = tracker.observe(placement(source));
+  assert.equal(first.kind, "baseline");
+  assert.equal(second.kind, "same");
+  assert.equal(third.kind, "same");
+  assert.equal(second.fen, first.fen);
+  assert.equal(third.turn, "w");
+});
+
+test("manual side-to-move confirmation rebases the observed board and keeps tracking legal moves", () => {
+  const source = new Chess();
+  const tracker = makeTracker("w");
+  tracker.observe(placement(source));
+  const rebased = tracker.setTurn("b");
+  assert.equal(rebased.kind, "rebased");
+  assert.equal(rebased.turn, "b");
+
+  const blackToMove = new Chess(rebased.fen);
+  blackToMove.move("e5");
+  const result = tracker.observe(placement(blackToMove));
+  assert.equal(result.kind, "move");
+  assert.equal(result.move, "e5");
+  assert.equal(result.turn, "w");
+});
+
+test("a placement missing kings is rejected and never exposes a trusted FEN", () => {
+  const tracker = makeTracker("w");
+  const result = tracker.observe("8/8/8/8/8/8/8/8");
+  assert.equal(result.kind, "invalid-position");
+  assert.equal(tracker.snapshot().fen, null);
+  assert.equal(tracker.observe("8/8/8/8/8/8/8/8").kind, "resync-required");
+});
