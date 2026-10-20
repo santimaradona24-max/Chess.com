@@ -18,7 +18,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.IBinder
-import android.os.ServiceInfo
+import android.content.pm.ServiceInfo
 import android.provider.Settings
 import android.view.Gravity
 import android.view.MotionEvent
@@ -292,7 +292,7 @@ class FloatingOverlayService : Service() {
             overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
         }
         val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        scroll.addView(body, ScrollView.LayoutParams(-1, -2))
+        scroll.addView(body, FrameLayout.LayoutParams(-1, -2))
 
         val status = text("●  VENTANA FLOTANTE ACTIVA", 10f, "#8CE6C4", true).apply {
             letterSpacing = 0.03f

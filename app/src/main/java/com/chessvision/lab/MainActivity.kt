@@ -15,6 +15,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.Gravity
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -56,8 +57,7 @@ class MainActivity : Activity() {
                 captureValue.setTextColor(if (state in setOf("capture-active", "recognizer-ready", "position", "analysis-ready")) color("#8CE6C4") else if (state.contains("error") || state in setOf("uncertain", "resync-required")) color("#FFD28A") else color("#F1F6F7"))
                 captureDetail.text = details.ifBlank { "Los fotogramas se procesan en memoria y no se guardan en disco." }
                 if (data.has("bestMove")) {
-                    captureDetail.text = "Mejor jugada: ${data.optString("bestMove")} · ${data.optString("evaluation")}
-${data.optString("pv")}"
+                    captureDetail.text = "Mejor jugada: ${data.optString("bestMove")} · ${data.optString("evaluation")}\n${data.optString("pv")}"
                 }
             }
         }
@@ -99,7 +99,7 @@ ${data.optString("pv")}"
 
     private fun buildScreen(): View {
         val scroll = ScrollView(this).apply {
-            fillViewport = true
+            isFillViewport = true
             setBackgroundColor(color("#0B1218"))
             isVerticalScrollBarEnabled = false
         }
@@ -107,7 +107,7 @@ ${data.optString("pv")}"
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(22), dp(22), dp(34))
         }
-        scroll.addView(content, ScrollView.LayoutParams(-1, -2))
+        scroll.addView(content, FrameLayout.LayoutParams(-1, -2))
 
         val eyebrow = label("CHESS VISION  /  NATIVE LAB", 11f, color("#8CE6C4"), true).apply {
             letterSpacing = 0.13f

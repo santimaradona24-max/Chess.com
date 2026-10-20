@@ -388,7 +388,9 @@ class ScreenCaptureService : Service() {
         check(Settings.canDrawOverlays(this)) { "Se requiere permiso para la ventana flotante." }
         check(webViewAttached) { "No se pudo crear la superficie local del reconocedor." }
         val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-        val screenProjection = manager.getMediaProjection(resultCode, data)
+        val screenProjection = requireNotNull(manager.getMediaProjection(resultCode, data)) {
+            "Android no devolvió la sesión de captura."
+        }
         projection = screenProjection
         screenProjection.registerCallback(projectionCallback, mainHandler)
         projectionCallbackRegistered = true
