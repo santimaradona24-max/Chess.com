@@ -28,6 +28,7 @@ jobs:
             cat bootstrap/source-*.b64 > /tmp/chess-vision-source.tar.xz.b64
             test "$(wc -c < /tmp/chess-vision-source.tar.xz.b64)" -eq 61692
             base64 --decode /tmp/chess-vision-source.tar.xz.b64 > /tmp/chess-vision-source.tar.xz
+            echo "89a6b34ab6aabe1249aaa54c6d3cd26d03039d3571da4addc79fe9f7fc57c2ea  /tmp/chess-vision-source.tar.xz" | sha256sum --check -
             xz --test /tmp/chess-vision-source.tar.xz
             tar -xJf /tmp/chess-vision-source.tar.xz --strip-components=1
             rm -rf bootstrap .github/workflows/bootstrap.yml
