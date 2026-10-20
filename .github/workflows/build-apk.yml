@@ -1,0 +1,105 @@
+name: Build Chess Vision Lab APK
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Static architecture audit
+        run: python3 tools/audit_project.py
+
+      - name: JavaScript syntax check
+        run: |
+          node --check web-recognizer/src/bridge.js
+          node --check web-recognizer/position-tracker.mjs
+          node --check web-recognizer/build.mjs
+          node --check web-recognizer/test/position-tracker.test.mjs
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web-recognizer/package-lock.json
+
+      - name: Install recognizer dependencies
+        working-directory: web-recognizer
+        run: npm ci --no-audit --no-fund
+
+      - name: Test move-state reconciliation
+        working-directory: web-recognizer
+        run: npm test
+
+      - name: Bundle recognizer and local model/WASM assets
+        working-directory: web-recognizer
+        run: npm run build
+
+      - name: Verify packaged recognizer assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s app/src/main/assets/chess-recognizer.js
+          test -s app/src/main/assets/models/chess-tiles-v2.onnx
+          test -s app/src/main/assets/ort/ort-wasm-simd-threaded.mjs
+          test -s app/src/main/assets/ort/ort-wasm-simd-threaded.wasm
+          echo "Recognizer bundle, model, and WASM files are present."
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          # The legacy SDK package "tools" was removed from Google's repositories.
+          packages: 'platform-tools'
+
+      - name: Install Android SDK components
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Build debug APK
+        run: gradle --no-daemon clean assembleDebug --stacktrace
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-vision-lab-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload recognizer assets for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-vision-recognizer-assets
+          path: |
+            app/src/main/assets/chess-recognizer.js
+            app/src/main/assets/models/chess-tiles-v2.onnx
+            app/src/main/assets/ort/ort-wasm-simd-threaded.mjs
+            app/src/main/assets/ort/ort-wasm-simd-threaded.wasm
+          if-no-files-found: error
+          retention-days: 7
