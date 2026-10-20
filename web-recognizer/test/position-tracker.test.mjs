@@ -1,0 +1,103 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { Chess } from "chess.js";
+import { PositionTracker, placementOf } from "../position-tracker.mjs";
+
+const buildFen = (placement, turn) => `${placement} ${turn} KQkq - 0 1`;
+const placement = (game) => placementOf(game.fen());
+const makeTracker = (turn = "w") => new PositionTracker({ ChessClass: Chess, buildFen, sideToMove: turn });
+
+test("establishes a baseline without inventing a move", () => {
+  const game = new Chess();
+  const tracker = makeTracker("w");
+  const result = tracker.observe(placement(game));
+  assert.equal(result.kind, "baseline");
+  assert.equal(result.turn, "w");
+  assert.equal(result.plies, 0);
+});
+
+test("reconciles one legal move and updates side to move", () => {
+  const source = new Chess();
+  const tracker = makeTracker("w");
+  tracker.observe(placement(source));
+  source.move("e4");
+  const result = tracker.observe(placement(source));
+  assert.equal(result.kind, "move");
+  assert.equal(result.move, "e4");
+  assert.equal(result.turn, "b");
+});
+
+test("recovers a missed two-ply frame without losing turn state", () => {
+  const source = new Chess();
+  const tracker = makeTracker("w");
+  tracker.observe(placement(source));
+  source.move("e4");
+  source.move("e5");
+  const result = tracker.observe(placement(source));
+  assert.equal(result.kind, "move");
+  assert.equal(result.plies, 2);
+  assert.equal(result.move, "e4 e5");
+  assert.equal(result.turn, "w");
+});
+
+test("requires explicit side confirmation after an unreconciled position", () => {
+  const tracker = makeTracker("w");
+  const source = new Chess();
+  tracker.observe(placement(source));
+  source.move("e4");
+  source.move("e5");
+  source.move("Nf3");
+  source.move("Nc6");
+  source.move("Bb5");
+  const result = tracker.observe(placement(source));
+  // The observed position is too many plies away to be silently trusted.
+  assert.equal(result.kind, "resync-required");
+  assert.equal(tracker.snapshot().fen, null);
+  const rebased = tracker.setTurn("b");
+  assert.equal(rebased.kind, "rebased");
+  assert.equal(rebased.turn, "b");
+  assert.equal(placementOf(rebased.fen), placement(source));
+});
+
+test("reconciles castling as a single legal transition", () => {
+  const source = new Chess();
+  const tracker = makeTracker("w");
+  tracker.observe(placement(source));
+  for (const san of ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6"]) {
+    source.move(san);
+    assert.equal(tracker.observe(placement(source)).kind, "move", `failed to track ${san}`);
+  }
+  source.move("O-O");
+  const result = tracker.observe(placement(source));
+  assert.equal(result.kind, "move");
+  assert.equal(result.move, "O-O");
+});
+
+test("preserves en-passant state when all intervening moves are observed", () => {
+  const source = new Chess();
+  const tracker = makeTracker("w");
+  tracker.observe(placement(source));
+  for (const san of ["e4", "a6", "e5", "d5"]) {
+    source.move(san);
+    assert.equal(tracker.observe(placement(source)).kind, "move", `failed to track ${san}`);
+  }
+  source.move("exd6");
+  const result = tracker.observe(placement(source));
+  assert.equal(result.kind, "move");
+  assert.equal(result.move, "exd6");
+});
+
+test("recognizes promotion without guessing the promoted piece", () => {
+  const buildFenWithoutCastling = (position, turn) => `${position} ${turn} - - 0 1`;
+  const tracker = new PositionTracker({
+    ChessClass: Chess,
+    buildFen: buildFenWithoutCastling,
+    sideToMove: "w",
+  });
+  const source = new Chess("7k/P7/8/8/8/8/8/7K w - - 0 1");
+  tracker.observe(placement(source));
+  source.move({ from: "a7", to: "a8", promotion: "q" });
+  const result = tracker.observe(placement(source));
+  assert.equal(result.kind, "move");
+  assert.match(result.move, /a8=Q/);
+});

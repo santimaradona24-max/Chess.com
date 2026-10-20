@@ -1,0 +1,11 @@
+.gradle/
+.idea/
+local.properties
+build/
+app/build/
+app/src/main/assets/chess-recognizer.js
+app/src/main/assets/models/
+app/src/main/assets/ort/
+web-recognizer/node_modules/
+*.iml
+.DS_Store

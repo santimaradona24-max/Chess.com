@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Offline static acceptance checks for Chess Vision Native Lab.
+
+This does not replace Gradle compilation or physical-device validation. It catches
+important architecture regressions without requiring Android SDK or npm downloads.
+"""
+from pathlib import Path
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
+errors: list[str] = []
+checks = 0
+
+
+def require(condition: bool, message: str) -> None:
+    global checks
+    checks += 1
+    if not condition:
+        errors.append(message)
+
+
+def read(relative: str) -> str:
+    p = ROOT / relative
+    require(p.is_file(), f"Missing required file: {relative}")
+    return p.read_text(encoding="utf-8") if p.is_file() else ""
+
+
+manifest_text = read("app/src/main/AndroidManifest.xml")
+try:
+    manifest = ET.fromstring(manifest_text)
+except ET.ParseError as exc:
+    errors.append(f"Manifest XML does not parse: {exc}")
+    manifest = ET.Element("manifest")
+checks += 1
+permissions = {n.get(ANDROID_NS + "name") for n in manifest.findall("uses-permission")}
+for perm in (
+    "android.permission.SYSTEM_ALERT_WINDOW",
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION",
+    "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+):
+    require(perm in permissions, f"Required Android permission missing: {perm}")
+services = {n.get(ANDROID_NS + "name"): n for n in manifest.findall("./application/service")}
+require(services.get(".ScreenCaptureService") is not None, "ScreenCaptureService not declared")
+require(services.get(".FloatingOverlayService") is not None, "FloatingOverlayService not declared")
+if services.get(".ScreenCaptureService") is not None:
+    require(services[".ScreenCaptureService"].get(ANDROID_NS + "foregroundServiceType") == "mediaProjection",
+            "ScreenCaptureService must declare foregroundServiceType=mediaProjection")
+if services.get(".FloatingOverlayService") is not None:
+    require(services[".FloatingOverlayService"].get(ANDROID_NS + "foregroundServiceType") == "specialUse",
+            "FloatingOverlayService must declare foregroundServiceType=specialUse")
+
+capture = read("app/src/main/java/com/chessvision/lab/ScreenCaptureService.kt")
+overlay = read("app/src/main/java/com/chessvision/lab/FloatingOverlayService.kt")
+activity = read("app/src/main/java/com/chessvision/lab/MainActivity.kt")
+bridge = read("web-recognizer/src/bridge.js")
+tracker = read("web-recognizer/position-tracker.mjs")
+tests = read("web-recognizer/test/position-tracker.test.mjs")
+build_script = read("web-recognizer/build.mjs")
+workflow = read(".github/workflows/build-apk.yml")
+app_gradle = read("app/build.gradle.kts")
+
+for needle, label in (
+    ("MediaProjectionManager", "explicit MediaProjection consent flow"),
+    ("createVirtualDisplay", "VirtualDisplay capture"),
+    ("acquireLatestImage", "latest-only frame acquisition"),
+    ("onCapturedContentVisibilityChanged", "single-app capture visibility transitions"),
+    ("!serviceAlive || !webViewReady || !capturedContentVisible", "capture frame draining before recognition readiness"),
+    ("onRenderProcessGone", "WebView renderer termination recovery"),
+    ("recognizer-fatal-error", "fatal recognizer circuit breaker"),
+    ("finally", "resource-safe cleanup paths"),
+    ("image?.close()", "Image closed after processing"),
+    ("RECOGNIZER_FRAME_TIMEOUT_MS", "recognizer timeout/watchdog"),
+    ("analysisIds.get()", "stale engine-result rejection"),
+    ("analysisRequests = Channel<AnalysisRequest>(Channel.CONFLATED)", "bounded conflated analysis queue"),
+    ("stockfishEngine?.close()", "native engine cleanup"),
+    ("window.ChessVision.scan", "continuous frame-to-recognizer bridge"),
+):
+    require(needle in capture, f"Capture service missing {label}")
+require("FileOutputStream" not in capture and "openFileOutput" not in capture,
+        "Capture service must not write raw frames to persistent storage")
+require("FLAG_NOT_TOUCHABLE" in capture, "Invisible recognizer WebView must not intercept touch")
+require("Settings.canDrawOverlays" in overlay, "Overlay permission must be checked before displaying windows")
+require("TYPE_APPLICATION_OVERLAY" in overlay, "Native overlay window type missing")
+require("ACTION_SET_TURN" in overlay, "Overlay must expose explicit turn resynchronization")
+require("createScreenCaptureIntent" in activity, "Activity must request MediaProjection consent")
+require("onScanFinished(Number(nativeFrameId) || -1)" in bridge,
+        "JS completion callback must retain frame identity")
+require("result.minConfidence < CONFIDENCE_MIN" in bridge,
+        "Uncertain visual positions must be rejected")
+require("consecutiveRecognizerErrors >= 3" in bridge and "recognizerCircuitOpen" in bridge,
+        "Recognizer failures must use a bounded circuit breaker")
+require("setPosition(fen = request.fen)" in capture and "engine.search(moveTime = SEARCH_TIME_MS)" in capture,
+        "Stockfish must run on the validated, current position")
+require("#findOnePly" in tracker and "#findTwoPly" in tracker,
+        "Position tracker must validate legal transitions rather than count piece changes")
+require("resync-required" in tracker, "Position tracker must expose resynchronization state")
+for special_case in ("castling", "en-passant", "promotion", "two-ply", "side confirmation"):
+    require(special_case in tests, f"Regression tests must cover {special_case}")
+for asset in ("chess-tiles-v2.onnx", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"):
+    require(asset in build_script and asset in workflow, f"Local recognizer build must package {asset}")
+require("actions/upload-artifact@v4" in workflow and "app-debug.apk" in workflow,
+        "CI must upload the generated debug APK")
+require("fr.axl-lvy:stockfish-multiplatform-lite:0.1.0" in app_gradle,
+        "Pinned Stockfish dependency missing")
+require("@scoriiu/fenshot" in read("web-recognizer/package.json"), "Fenshot dependency missing")
+
+if errors:
+    print(f"STATIC AUDIT FAILED — {len(errors)} issue(s), {checks} checks executed")
+    for item in errors:
+        print(f" - {item}")
+    sys.exit(1)
+print(f"STATIC AUDIT PASSED — {checks} checks executed")
+print("Note: this is a static architecture audit, not an Android build or device smoke test.")
