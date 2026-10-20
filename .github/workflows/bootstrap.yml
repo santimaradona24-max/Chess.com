@@ -3,6 +3,8 @@ name: Bootstrap Chess Vision source and build APK
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'bootstrap/**'
   workflow_dispatch:
 
 permissions:
@@ -31,14 +33,49 @@ jobs:
             echo "89a6b34ab6aabe1249aaa54c6d3cd26d03039d3571da4addc79fe9f7fc57c2ea  /tmp/chess-vision-source.tar.xz" | sha256sum --check -
             xz --test /tmp/chess-vision-source.tar.xz
             tar -xJf /tmp/chess-vision-source.tar.xz --strip-components=1
-            rm -rf bootstrap .github/workflows/bootstrap.yml
-            test -s .github/workflows/build-apk.yml
+            rm -rf bootstrap
+            # Keep the already-installed workflow file; the runner token cannot create new workflows.
+            rm -f .github/workflows/build-apk.yml
+            test -s .github/workflows/bootstrap.yml
             test -s app/src/main/java/com/chessvision/lab/MainActivity.kt
             echo "BOOTSTRAP_EXPANDED=true" >> "$GITHUB_ENV"
           else
             echo "No source archive found; building the already expanded repository."
             echo "BOOTSTRAP_EXPANDED=false" >> "$GITHUB_ENV"
           fi
+
+      - name: Migrate Kotlin compiler target to compilerOptions DSL
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("app/build.gradle.kts")
+          source = path.read_text()
+          legacy = '''    kotlinOptions {
+                  jvmTarget = "17"
+              }
+          '''
+          if legacy in source:
+              source = source.replace(legacy, "", 1)
+              anchor = '}\n\ndependencies {'
+              replacement = '''}
+
+          kotlin {
+              compilerOptions {
+                  jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+              }
+          }
+
+          dependencies {'''
+              if anchor not in source:
+                  raise SystemExit("Could not find app Gradle dependencies insertion point")
+              source = source.replace(anchor, replacement, 1)
+              path.write_text(source)
+          elif "compilerOptions" not in source:
+              raise SystemExit("Could not find legacy or compilerOptions Kotlin target config")
+          PY
 
       - name: Static architecture audit
         run: python3 tools/audit_project.py
