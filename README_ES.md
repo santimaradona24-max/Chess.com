@@ -43,12 +43,13 @@ El paso `npm run build` genera archivos ignorados por Git dentro de `app/src/mai
 
 ## Primera ejecución en Android
 
-1. Instalá `app-debug.apk` y abrí **Chess Vision Lab**.
-2. Concedé el permiso para mostrar sobre otras aplicaciones.
-3. Tocá **Iniciar lectura de pantalla** y aprobá el diálogo de Android. En Android 14 o posterior, si aparece la opción, elegí compartir **una sola app y seleccioná Chess.com**: así el flujo recibe el tablero de esa app en vez de la interfaz completa. Si el selector de app no funciona bien en tu fabricante, probá compartir la pantalla completa y mantené la burbuja fuera del tablero.
-4. Chess Vision toma muestras de pantalla de forma continua. No hay que sacar, seleccionar ni subir capturas manuales. En Android 14+, si la app elegida deja de estar visible, la lectura se pausa y se reanuda cuando vuelve a mostrarse.
-5. Elegí el turno inicial correcto cuando comiences desde una posición ya empezada. Si una lectura es ambigua o se perdió el estado, el sistema lo indica y solicita resincronización.
-6. Detené la sesión desde Chess Vision o desde la notificación persistente.
+1. Instalá `app-debug.apk` y abrí **Chess Vision**.
+2. Tocá **Iniciar para jugar**. Si Android abre los ajustes para permitir la superposición, concedé ese permiso y volvé a la app; el flujo continuará automáticamente.
+3. Aceptá la solicitud del sistema para compartir pantalla. Cuando Android ofrezca seleccionar una aplicación, elegí **Chess.com**. Android puede traer Chess.com al frente automáticamente en lugar de volver a mostrar la pantalla de Chess Vision; eso, por sí solo, no significa que el proceso haya fallado. Si tu versión solo permite compartir toda la pantalla, aceptá y después cambiá a Chess.com sin detener la sesión.
+4. La burbuja queda sobre el juego. Tocarla abre un panel compacto con el estado del tablero y el análisis local. La `×` contrae el panel; **Detener sesión** es la acción que termina la captura.
+5. Antes de empezar una partida ya iniciada, elegí quién mueve. Si se pierde la sincronización, el panel vuelve a mostrar los controles de turno. El historial de enroque no se puede deducir de una sola imagen, por lo que ciertas posiciones de mitad de partida pueden requerir resincronización.
+
+Android exige autorización para cada nueva sesión de captura. La app no puede conceder ni saltarse ese diálogo por su cuenta.
 
 ## Límites conocidos que no se deben ocultar
 

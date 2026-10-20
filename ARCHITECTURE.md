@@ -47,6 +47,13 @@ The repositories were compared for their role in the architecture; this project 
 - The engine result has a monotonically increasing request ID. Older analysis results cannot overwrite a newer state. Requests are conflated so slow analysis cannot form an unbounded queue.
 - Starting from a mid-game screenshot loses information that is not encoded in the pieces: castling rights, en-passant target, halfmove clock, repetitions, and the previous move history. We deliberately do not invent those facts. PGN/move-list parsing is a future module if complete history is needed.
 
+## Mobile start/stop UX
+
+- The launcher has one **Start to play** action. If overlay permission is missing, the app opens Android settings and resumes the same action after the user returns.
+- After explicit MediaProjection consent, Android 14+ may bring the selected target application (Chess.com) to the foreground instead of returning to Chess Vision. Treat this foreground handoff as expected platform behavior, not proof of a crash.
+- The floating bubble is a utility control, not a tutorial. Tapping the panel's `×` collapses it to the bubble without stopping capture; **Detener sesión** stops capture and removes the overlay.
+- The current-session panel exposes side-to-move controls only when the board tracker loses synchronization. A target-app capture does not include other apps' overlay pixels in its app-only frame; full-display capture can include overlays, so keep the bubble away from the board if using that mode.
+
 ## MediaProjection / service lifecycle invariants
 
 - Capture begins only after a user-started MediaProjection consent flow and foreground-service promotion.
@@ -65,7 +72,7 @@ The repositories were compared for their role in the architecture; this project 
 - Android's system may present app-only vs full-screen capture. The intended path is to select Chess.com alone so overlay UI is not part of the captured image; full-display capture is a fallback. The handoff, visibility callbacks, and selection flow must be verified on the target device and Android version.
 - COOP/COEP + threaded WASM must be smoke-tested in the device's installed WebView. If the runtime cannot initialize `SharedArrayBuffer`, fail visibly rather than keep reporting recognizer-ready.
 - OEM battery management may stop foreground services after long periods. Xiaomi/MIUI/HyperOS must be tested in real use.
-- The overlay may be hidden by secure windows, OS dialogs, keyboards, or app/system policies.
+- The overlay may be hidden by secure windows, OS dialogs, keyboards, or app/system policies. The apparent app switch after selecting Chess.com in Android's app-sharing picker is expected; actual process crashes still need device logcat evidence.
 - GPL-3.0 dependency means distribute this project with compatible source/notice obligations; do not silently repackage a proprietary APK.
 
 ## CI acceptance gates
