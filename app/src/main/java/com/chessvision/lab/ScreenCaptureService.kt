@@ -216,6 +216,7 @@ class ScreenCaptureService : Service() {
             if (webView == null) createRecognizerWebView()
             beginProjection(resultCode, resultData)
         } catch (error: Exception) {
+            android.util.Log.e(TAG, "No se pudo iniciar la proyección de pantalla.", error)
             broadcastUpdate(
                 JSONObject().put("state", "capture-error")
                     .put("details", "No se pudo iniciar la captura: ${error.message ?: error.javaClass.simpleName}")
@@ -398,16 +399,18 @@ class ScreenCaptureService : Service() {
         val reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
         imageReader = reader
         reader.setOnImageAvailableListener({ source -> onImageAvailable(source) }, captureHandler)
-        virtualDisplay = screenProjection.createVirtualDisplay(
-            "ChessVisionLiveCapture",
-            width,
-            height,
-            density,
-            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
-            reader.surface,
-            null,
-            captureHandler
-        )
+        virtualDisplay = requireNotNull(
+            screenProjection.createVirtualDisplay(
+                "ChessVisionLiveCapture",
+                width,
+                height,
+                density,
+                DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+                reader.surface,
+                null,
+                captureHandler
+            )
+        ) { "Android no pudo crear la superficie de captura." }
         broadcastUpdate(
             JSONObject().put("state", "capture-active")
                 .put("details", "Captura activa. Se toma una muestra continua de pantalla y se descartan fotogramas antiguos.")
@@ -438,11 +441,14 @@ class ScreenCaptureService : Service() {
             try { oldReader.close() } catch (_: Exception) { }
         } catch (_: Exception) {
             try { replacement?.close() } catch (_: Exception) { }
+            android.util.Log.e(TAG, "Falló el reajuste de la superficie de captura.")
             broadcastUpdate(
                 JSONObject().put("state", "capture-resize-error")
-                    .put("details", "Cambió el tamaño del contenido y no se pudo reajustar la captura; detén y vuelve a iniciar la sesión.")
+                    .put("details", "Android cambió el tamaño del contenido y no se pudo reajustar la captura. La sesión se detuvo para evitar dejar un servicio bloqueado.")
             )
             stopCaptureResources()
+            stopForegroundCompat()
+            stopSelf()
         }
     }
 
