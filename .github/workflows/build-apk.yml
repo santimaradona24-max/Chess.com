@@ -32,12 +32,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: web-recognizer/package-lock.json
 
       - name: Install recognizer dependencies
         working-directory: web-recognizer
-        run: npm ci --no-audit --no-fund
+        run: npm install --no-audit --no-fund
 
       - name: Test move-state reconciliation
         working-directory: web-recognizer
