@@ -966,6 +966,9 @@ class ScreenCaptureService : Service() {
         analysisIds.incrementAndGet()
         lastRequestedFen = null
         lastWaitingFen = null
+        // Automatic color inference depends on board orientation. Clear it before
+        // the next scan so the prior side cannot keep driving user-specific analysis.
+        detectedPlayerColor = if (playerColorSelection == "auto") null else playerColorSelection
         if (searchInProgress.get()) {
             try { stockfishEngine?.stop() } catch (_: Exception) { }
         }
@@ -982,6 +985,8 @@ class ScreenCaptureService : Service() {
                     else -> "Orientación automática activada. Se resincronizará la posición antes de continuar."
                 })
                 .put("boardOrientationSelection", boardOrientationSelection)
+                .put("playerColorSelection", playerColorSelection)
+                .put("playerColor", detectedPlayerColor ?: "")
         )
     }
 
