@@ -72,7 +72,7 @@ class ScreenCaptureService : Service() {
     private var turnReceiverRegistered = false
     private var lastCaptureAt = 0L
     private var currentTurn = "w"
-    private var detectedPlayerColor: String? = null
+    @Volatile private var detectedPlayerColor: String? = null
     private var lastWaitingFen: String? = null
 
     private var projection: MediaProjection? = null
@@ -702,6 +702,7 @@ class ScreenCaptureService : Service() {
                                 .put("evaluation", scoreText)
                                 .put("pv", pv)
                                 .put("depth", bestInfo?.depth ?: 0)
+                                .put("playerColor", detectedPlayerColor ?: "")
                         )
                     }
                 } catch (error: Exception) {
