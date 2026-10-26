@@ -529,6 +529,7 @@ class FloatingOverlayService : Service() {
             "position" -> "POSICIÓN SINCRONIZADA"
             "turn-updated", "turn-confirmation" -> "TURNO CONFIRMADO"
             "analysis-ready" -> "STOCKFISH · ANÁLISIS LISTO"
+            "waiting-player-turn" -> "ESPERANDO TU TURNO"
             "uncertain" -> "LECTURA INCIERTA"
             "no-board" -> "BUSCANDO TABLERO"
             "resync-required" -> "HACE FALTA SINCRONIZAR"
@@ -544,15 +545,15 @@ class FloatingOverlayService : Service() {
         liveStateView?.setTextColor(if (state in setOf("analysis-ready", "position", "turn-updated", "capture-active", "recognizer-ready")) color("#8CE6C4") else if (state.contains("error") || state in setOf("uncertain", "resync-required", "invalid-position")) color("#FFD28A") else color("#F1F6F7"))
         if (details.isNotBlank()) liveDetailView?.text = details
 
-        if (state in setOf("stabilizing", "uncertain", "no-board", "resync-required", "invalid-position", "recognizer-error", "recognizer-fatal-error", "capture-error", "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden")) {
+        if (state in setOf("stabilizing", "uncertain", "no-board", "resync-required", "invalid-position", "waiting-player-turn", "recognizer-error", "recognizer-fatal-error", "capture-error", "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden")) {
             liveMoveView?.text = "Mejor jugada: —"
             liveEvaluationView?.text = "Evaluación: —"
             livePvView?.text = "Variante: —"
         }
         if (data.has("bestMove")) {
-            liveMoveView?.text = "Mejor jugada: ${data.optString("bestMove", "—")}"
+            liveMoveView?.text = "Mejor jugada: ${formatUciMove(data.optString("bestMove", "—"))}"
             liveEvaluationView?.text = "Evaluación: ${data.optString("evaluation", "—")}"
-            livePvView?.text = "Variante: ${data.optString("pv", "—")} · profundidad ${data.optInt("depth", 0)}"
+            livePvView?.text = "Variante: ${formatVariation(data.optString("pv", "—"))} · profundidad ${data.optInt("depth", 0)}"
         }
         if (data.has("meanConfidence")) {
             val confidence = (data.optDouble("meanConfidence", 0.0) * 100.0).coerceIn(0.0, 100.0)
@@ -562,7 +563,13 @@ class FloatingOverlayService : Service() {
         val fen = data.optString("fen", "")
         if (fen.isNotBlank()) {
             val placement = fen.substringBefore(' ')
-            liveFenView?.text = "Turno: ${if (data.optString("turn") == "b") "negras" else "blancas"} · piezas: ${placement.count { it.isLetter() }}"
+            val movingSide = if (data.optString("turn") == "b") "negras" else "blancas"
+            val playerSide = when (data.optString("playerColor")) {
+                "w" -> "blancas"
+                "b" -> "negras"
+                else -> "detectando"
+            }
+            liveFenView?.text = "Turno: $movingSide · vos: $playerSide · piezas: ${placement.count { it.isLetter() }}"
         } else if (state == "resync-required") {
             liveFenView?.text = "Posición no confiable: confirma el turno para resincronizar."
             liveMoveView?.text = "Mejor jugada: esperando resincronización"
@@ -575,6 +582,16 @@ class FloatingOverlayService : Service() {
             livePvView?.text = "Variante: —"
         }
     }
+
+    private fun formatUciMove(raw: String): String {
+        val move = raw.trim()
+        val match = Regex("^([a-h][1-8])([a-h][1-8])([qrbnQRBN]?)$").matchEntire(move) ?: return move
+        val promotion = match.groupValues[3].let { if (it.isEmpty()) "" else "=${it.uppercase()}" }
+        return "${match.groupValues[1]} → ${match.groupValues[2]}$promotion"
+    }
+
+    private fun formatVariation(raw: String): String =
+        raw.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.take(8).joinToString(" · ") { formatUciMove(it) }
 
     private fun closeOverlayViews() {
         removePanelOnly()
