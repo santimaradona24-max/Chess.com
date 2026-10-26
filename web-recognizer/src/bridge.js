@@ -189,25 +189,6 @@ async function scan(dataUrl, nativeFrameId) {
       return;
     }
 
-    // Chess.com normally flips the board so the logged-in player is at the bottom.
-    // Infer color only from a structurally plausible scan that meets the confidence
-    // policy or will be confirmed by the temporal consensus below.
-    if (placement === START_PLACEMENT) {
-      if (!initialPositionHandled) {
-        const inferredAtNewGame = inferPlayerColor(result.placement, orientationResult.orientation);
-        if (inferredAtNewGame !== null) playerColor = inferredAtNewGame;
-        currentTurn = resolveInitialTurn(placement, currentTurn);
-        tracker = createTracker(currentTurn);
-        lastStablePlacement = null;
-        initialPositionHandled = true;
-      }
-    } else {
-      initialPositionHandled = false;
-    }
-    if (playerColor === null) {
-      playerColor = inferPlayerColor(result.placement, orientationResult.orientation);
-    }
-
     if (placement === candidatePlacement) candidateCount += 1;
     else {
       candidatePlacement = placement;
@@ -227,6 +208,24 @@ async function scan(dataUrl, nativeFrameId) {
         playerColor: playerColor || "",
       });
       return;
+    }
+
+    // Apply game-start and player-color decisions only after the same placement
+    // has passed the required consecutive-read threshold.
+    if (placement === START_PLACEMENT) {
+      if (!initialPositionHandled) {
+        const inferredAtNewGame = inferPlayerColor(result.placement, orientationResult.orientation);
+        if (inferredAtNewGame !== null) playerColor = inferredAtNewGame;
+        currentTurn = resolveInitialTurn(placement, currentTurn);
+        tracker = createTracker(currentTurn);
+        lastStablePlacement = null;
+        initialPositionHandled = true;
+      }
+    } else {
+      initialPositionHandled = false;
+    }
+    if (playerColor === null) {
+      playerColor = inferPlayerColor(result.placement, orientationResult.orientation);
     }
 
     lastStablePlacement = placement;
