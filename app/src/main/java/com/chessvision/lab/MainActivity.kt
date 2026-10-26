@@ -52,6 +52,14 @@ class MainActivity : Activity() {
             val data = try { JSONObject(raw) } catch (_: Exception) { return }
             val state = data.optString("state", "unknown")
             val details = data.optString("details", "")
+            val reportedColorSelection = data.optString("playerColorSelection")
+            if (reportedColorSelection in setOf("auto", "w", "b")) {
+                selectedPlayerColor = reportedColorSelection
+                prefs.edit().putString(KEY_PLAYER_COLOR, selectedPlayerColor).apply()
+                if (::playerColorButton.isInitialized) {
+                    playerColorButton.text = playerColorDescription()
+                }
+            }
             prefs.edit()
                 .putString(KEY_LAST_STATE, state)
                 .putString(KEY_LAST_DETAILS, details)
