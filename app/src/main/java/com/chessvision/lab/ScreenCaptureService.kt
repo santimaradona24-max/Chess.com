@@ -649,13 +649,18 @@ class ScreenCaptureService : Service() {
         require(pixelStride == 4 && rowStride >= image.width * pixelStride) { "Formato de píxeles inesperado" }
         val paddedWidth = rowStride / pixelStride
         val full = Bitmap.createBitmap(paddedWidth, image.height, Bitmap.Config.ARGB_8888)
-        buffer.rewind()
-        full.copyPixelsFromBuffer(buffer)
-        // Bitmap.createBitmap may return the source bitmap unchanged when there is no row padding.
-        // Never recycle that object through the temporary `full` reference.
-        val cropped = if (paddedWidth == image.width) full else Bitmap.createBitmap(full, 0, 0, image.width, image.height)
-        if (cropped !== full) full.recycle()
-        return cropped
+        try {
+            buffer.rewind()
+            full.copyPixelsFromBuffer(buffer)
+            // Bitmap.createBitmap may return the source bitmap unchanged when there is no row padding.
+            // Never recycle that object through the temporary `full` reference.
+            val cropped = if (paddedWidth == image.width) full else Bitmap.createBitmap(full, 0, 0, image.width, image.height)
+            if (cropped !== full) full.recycle()
+            return cropped
+        } catch (error: Throwable) {
+            if (!full.isRecycled) full.recycle()
+            throw error
+        }
     }
 
     private fun downscale(source: Bitmap, maxDimension: Int): Bitmap {
