@@ -124,6 +124,9 @@ function setBoardOrientation(selection) {
   lastStablePlacement = null;
   resetStability();
   initialPositionHandled = false;
+  // A changed orientation invalidates an automatically inferred player side too.
+  // Keep an explicitly selected player color, but never reuse a stale automatic guess.
+  if (playerColorOverride === null) playerColor = null;
   forceResyncOnNextStableRead = true;
   emit({
     state: "orientation-updated",
