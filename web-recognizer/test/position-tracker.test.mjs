@@ -18,6 +18,22 @@ test("establishes a baseline without inventing a move", () => {
   assert.equal(result.plies, 0);
 });
 
+test("manual orientation changes invalidate the old history until the side to move is confirmed", () => {
+  const source = new Chess();
+  const tracker = makeTracker("w");
+  tracker.observe(placement(source));
+  source.move("e4");
+  const orientedPlacement = placement(source);
+  const pending = tracker.requireTurnConfirmation(orientedPlacement);
+  assert.equal(pending.kind, "resync-required");
+  assert.equal(tracker.snapshot().fen, null);
+  assert.equal(tracker.observe(orientedPlacement).kind, "resync-required");
+  const rebased = tracker.setTurn("b");
+  assert.equal(rebased.kind, "rebased");
+  assert.equal(rebased.turn, "b");
+  assert.equal(placementOf(rebased.fen), orientedPlacement);
+});
+
 test("reconciles one legal move and updates side to move", () => {
   const source = new Chess();
   const tracker = makeTracker("w");
