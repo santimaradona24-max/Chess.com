@@ -964,7 +964,8 @@ class ScreenCaptureService : Service() {
         private val ANALYZABLE_STATES = setOf("position", "turn-updated")
         private val UNTRUSTED_STATES = setOf(
             "stabilizing", "uncertain", "no-board", "resync-required", "invalid-position",
-            "recognizer-error", "recognizer-recovering", "recognizer-fatal-error", "capture-error", "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden"
+            "waiting-player-color", "recognizer-error", "recognizer-recovering", "recognizer-fatal-error",
+            "capture-error", "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden"
         )
     }
 
