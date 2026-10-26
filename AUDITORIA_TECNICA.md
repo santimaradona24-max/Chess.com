@@ -58,7 +58,7 @@ Revisión estática de los módulos Kotlin/Android, el puente de reconocimiento 
 
 - La posición se valida estructuralmente y se pasa por `chess.js`; la transición se acepta solo si concuerda con una o dos jugadas legales desde la posición anterior.
 - Las lecturas de confianza media requieren consenso temporal; las lecturas muy bajas o con reyes mal contados se rechazan.
-- Se descartan resultados del motor que ya quedaron obsoletos mediante IDs de búsqueda.
+- Se descartan resultados del motor que ya quedaron obsoletos mediante IDs de búsqueda y se vuelve a comprobar el ID dentro del callback principal justo antes de publicar la recomendación. Si una búsqueda vigente falla, la FEN se libera para que el siguiente fotograma estable vuelva a intentarla.
 
 ## Qué demuestran y qué no demuestran las pruebas
 
