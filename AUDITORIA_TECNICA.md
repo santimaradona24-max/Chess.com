@@ -14,14 +14,16 @@ Revisión estática de los módulos Kotlin/Android, el puente de reconocimiento 
 - `app/src/main/java/com/chessvision/lab/ScreenCaptureService.kt`: el estado fatal llevaba a `stopCaptureResources()`, `stopForegroundCompat()` y `stopSelf()`. Una excepción de carga ONNX, WASM o inferencia podía terminar la sesión completa.
 - Separación correcta de estados: `uncertain` por confianza baja o por una distribución de piezas dudosa no llama por sí mismo a `stopSelf()`. Sin Logcat no se puede asegurar que ese estado sea la causa directa del cierre observado; el cierre posterior sí es compatible con la ruta fatal y con el tiempo de espera de fotograma que también detiene el servicio.
 
-**Corrección implementada en la rama de auditoría:** tras tres excepciones consecutivas, el puente descarta el runtime fallido y programa un reinicio con espera exponencial limitada. El servicio Android conserva MediaProjection y el usuario dispone de una acción manual para reintentar. La lectura incierta sigue siendo un estado de observación, no una orden de terminar la sesión.
+**Corrección implementada en la rama de auditoría:** tras tres excepciones consecutivas, el puente descarta el runtime fallido y programa un reinicio con espera exponencial limitada. El servicio Android conserva MediaProjection y el usuario dispone de una acción manual para reintentar. Se agregaron identificadores de generación por WebView para ignorar callbacks tardíos de un reconocedor destruido; el contador de reintentos solo se restablece tras completar una lectura real. La lectura incierta sigue siendo un estado de observación, no una orden de terminar la sesión.
+
+**Detalle de integración importante:** Fenshot 0.1.5 declara `warmUp(): void` y traga fallos del precargado. Por eso `await warmUp()` no certifica que el modelo esté listo. La app ahora informa “reconocimiento en carga” hasta que la inferencia devuelva un estado de lectura y deja que la promesa real de `recognize()` active la ruta de recuperación cuando hay un error.
 
 ### Alto — el primer fotograma podía terminar toda la sesión
 
 - El tiempo de espera de reconocimiento era de 8 segundos. Si el WebView/ONNX quedaba lento en frío o no invocaba el callback final, se detenía el servicio, sin reiniciar el runtime.
 - El código del callback `onPageFinished` también detenía el servicio inmediatamente si `window.ChessVision.scan` no estaba visible en una comprobación inicial. No había recuperación de carga del bundle.
 
-**Corrección implementada en la rama de auditoría:** el servicio reconstruye el WebView después de fallos de inicialización, cierre del renderer o timeout de fotograma, y el tiempo de espera se elevó de 8 a 20 segundos para tolerar cargas iniciales pesadas. Se limita el reintento automático a tres reinicios y se muestra una opción manual; los errores de lectura no deben revocar el permiso ni cerrar toda la captura.
+**Corrección implementada en la rama de auditoría:** el servicio conserva la sesión MediaProjection si falla el arranque del WebView y reconstruye el WebView después de fallos de inicialización, cierre del renderer o timeout de fotograma. El tiempo de espera se elevó de 8 a 20 segundos para tolerar cargas iniciales pesadas. Se limita el reintento automático a tres reinicios consecutivos sin una lectura exitosa y se muestra una opción manual; los callbacks de generaciones antiguas son descartados. Los errores de lectura no deben revocar el permiso ni cerrar toda la captura.
 
 ### Alto — FEN exacto no siempre recuperable solo desde una captura
 
@@ -40,10 +42,10 @@ Revisión estática de los módulos Kotlin/Android, el puente de reconocimiento 
 
 ### Medio — detección de pantalla y gestión de recursos
 
-- La captura utiliza `ImageReader`, convierte cada fotograma a `Bitmap`, reduce tamaño y lo envía como JPEG/base64 al WebView. Hay limpieza de imágenes y descarte de fotogramas antiguos, lo cual es positivo; todavía hay que medir memoria, latencia y pérdidas de fotogramas en el dispositivo objetivo.
+- La captura utiliza `ImageReader`, convierte cada fotograma a `Bitmap`, reduce tamaño y lo envía como JPEG/base64 al WebView. Se añadieron rutas de liberación ante fallos en copia de píxeles y reducción de tamaño; sigue pendiente medir memoria, latencia y pérdida de fotogramas en el dispositivo objetivo.
 - Los errores de reajuste de la superficie de captura detienen el servicio. Un cambio de orientación/tamaño real puede requerir una ruta de recuperación similar, no solo un error final.
 - El overlay se detiene si Android revoca el permiso o falla la creación/actualización de su ventana. Es razonable para problemas de permiso reales, pero no debe confundirse con una lectura incierta.
-- El motor se configura con 1 hilo, hash de 32 MB y 1,5 s por búsqueda. Es una configuración razonable para latencia, no una garantía de Elo; la fuerza real depende de la compilación de Stockfish, el dispositivo, el tiempo disponible, la posición FEN y la lectura exacta.
+- El motor usa `fr.axl-lvy:stockfish-multiplatform-lite:0.1.0`, que el proyecto de esa librería describe como Stockfish 18 con la red NNUE pequeña, y se configura con 1 hilo, hash de 32 MB y 1,5 s por búsqueda. Es una configuración orientada a tamaño/latencia, no la máxima calidad disponible: el proyecto de Stockfish ya publicó Stockfish 19, y la librería completa utiliza redes grandes y pequeñas. No cambié el motor en esta fase para no mezclar una migración de motor con la corrección de estabilidad; queda como mejora medible y separada.
 
 ### Positivo — validación y seguimiento de posiciones
 
