@@ -55,6 +55,7 @@ class FloatingOverlayService : Service() {
     private var turnButtonsContainer: LinearLayout? = null
     private var resyncHintView: TextView? = null
     private var liveReceiverRegistered = false
+    private var lastAnalyzedFen: String? = null
 
     private val liveUpdateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -520,6 +521,17 @@ class FloatingOverlayService : Service() {
     private fun renderLiveUpdate(data: JSONObject) {
         val state = data.optString("state", "unknown")
         val details = data.optString("details", "")
+        val incomingFen = data.optString("fen", "")
+        val isNewUnanalyzedPosition =
+            state == "position" && incomingFen.isNotBlank() && incomingFen != lastAnalyzedFen
+        if (state == "analysis-ready" && incomingFen.isNotBlank()) {
+            lastAnalyzedFen = incomingFen
+        }
+        if (state in setOf("stabilizing", "uncertain", "no-board", "resync-required", "invalid-position",
+                "waiting-player-turn", "recognizer-error", "recognizer-fatal-error", "capture-error",
+                "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden")) {
+            lastAnalyzedFen = null
+        }
         val stateLabel = when (state) {
             "capture-active" -> "CAPTURA ACTIVA"
             "capture-content-hidden" -> "APP CAPTURADA OCULTA"
@@ -545,7 +557,7 @@ class FloatingOverlayService : Service() {
         liveStateView?.setTextColor(if (state in setOf("analysis-ready", "position", "turn-updated", "capture-active", "recognizer-ready")) color("#8CE6C4") else if (state.contains("error") || state in setOf("uncertain", "resync-required", "invalid-position")) color("#FFD28A") else color("#F1F6F7"))
         if (details.isNotBlank()) liveDetailView?.text = details
 
-        if (state in setOf("stabilizing", "uncertain", "no-board", "resync-required", "invalid-position", "waiting-player-turn", "recognizer-error", "recognizer-fatal-error", "capture-error", "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden")) {
+        if (isNewUnanalyzedPosition || state in setOf("stabilizing", "uncertain", "no-board", "resync-required", "invalid-position", "waiting-player-turn", "recognizer-error", "recognizer-fatal-error", "capture-error", "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden")) {
             liveMoveView?.text = "Mejor jugada: —"
             liveEvaluationView?.text = "Evaluación: —"
             livePvView?.text = "Variante: —"
