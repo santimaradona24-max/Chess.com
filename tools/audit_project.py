@@ -57,6 +57,7 @@ capture = read("app/src/main/java/com/chessvision/lab/ScreenCaptureService.kt")
 overlay = read("app/src/main/java/com/chessvision/lab/FloatingOverlayService.kt")
 activity = read("app/src/main/java/com/chessvision/lab/MainActivity.kt")
 bridge = read("web-recognizer/src/bridge.js")
+player_context = read("web-recognizer/player-context.mjs")
 tracker = read("web-recognizer/position-tracker.mjs")
 tests = read("web-recognizer/test/position-tracker.test.mjs")
 build_script = read("web-recognizer/build.mjs")
@@ -98,7 +99,21 @@ require("setPosition(fen = request.fen)" in capture and "engine.search(moveTime 
 require("#findOnePly" in tracker and "#findTwoPly" in tracker,
         "Position tracker must validate legal transitions rather than count piece changes")
 require("resync-required" in tracker, "Position tracker must expose resynchronization state")
-for special_case in ("castling", "en-passant", "promotion", "two-ply", "side confirmation"):
+require("inferPlayerColor" in bridge and "resolveInitialTurn" in bridge,
+        "Bridge must separate player color from side to move")
+require("inferredAtNewGame" in bridge and "playerColor = inferredAtNewGame" in bridge,
+        "Player color must be re-detected when a new game starts")
+require("inferPlayerColor" in player_context and "resolveInitialTurn" in player_context,
+        "Player-context inference and initial-turn correction are required")
+require("detectedPlayerColor" in capture and "waiting-player-turn" in capture,
+        "Stockfish recommendations must be limited to the detected player's turn")
+require("Re-emit the waiting" in capture,
+        "Waiting-for-player-turn must remain visible over repeated stable scans")
+require("lastAnalyzedFen" in overlay and "isNewUnanalyzedPosition" in overlay,
+        "The floating overlay must clear stale advice when the board position changes")
+require('.put("playerColor", detectedPlayerColor ?: "")' in capture,
+        "Analysis-ready events must preserve the detected player color in the overlay")
+for special_case in ("castling", "en-passant", "promotion", "two-ply", "side confirmation", "Black-at-bottom", "White to move"):
     require(special_case in tests, f"Regression tests must cover {special_case}")
 for asset in ("chess-tiles-v2.onnx", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"):
     require(asset in build_script and asset in workflow, f"Local recognizer build must package {asset}")

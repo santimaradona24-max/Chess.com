@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Chess } from "chess.js";
 import { PositionTracker, placementOf } from "../position-tracker.mjs";
+import { inferPlayerColor, resolveInitialTurn } from "../player-context.mjs";
 
 const buildFen = (placement, turn) => `${placement} ${turn} KQkq - 0 1`;
 const placement = (game) => placementOf(game.fen());
@@ -138,4 +139,28 @@ test("a placement missing kings is rejected and never exposes a trusted FEN", ()
   assert.equal(result.kind, "invalid-position");
   assert.equal(tracker.snapshot().fen, null);
   assert.equal(tracker.observe("8/8/8/8/8/8/8/8").kind, "resync-required");
+});
+
+
+test("infers White when the board is oriented White-at-bottom", () => {
+  const start = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
+  assert.equal(inferPlayerColor(start, "white"), "w");
+});
+
+test("infers Black from a 180-degree Black-at-bottom board", () => {
+  const start = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
+  const blackView = start.split("/").reverse().map((rank) => rank.split("").reverse().join("")).join("/");
+  assert.equal(inferPlayerColor(blackView, "black"), "b");
+});
+
+test("does not guess player color when the pawn-orientation signal is weak", () => {
+  assert.equal(inferPlayerColor("8/8/8/8/8/8/4P3/4K2k", "white"), null);
+  assert.equal(inferPlayerColor("not-a-placement", "black"), null);
+});
+
+test("a new game always starts with White to move, even for a Black player", () => {
+  const start = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
+  assert.equal(resolveInitialTurn(start, "b"), "w");
+  assert.equal(resolveInitialTurn(start, "w"), "w");
+  assert.equal(resolveInitialTurn("8/8/8/8/8/8/4P3/4K2k", "b"), "b");
 });

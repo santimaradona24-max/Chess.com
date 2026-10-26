@@ -2,6 +2,7 @@ import * as ort from "onnxruntime-web";
 import { Chess } from "chess.js";
 import { createRecognizer, resolveOrientation } from "@scoriiu/fenshot";
 import { PositionTracker } from "../position-tracker.mjs";
+import { inferPlayerColor, resolveInitialTurn } from "../player-context.mjs";
 
 const ASSET_BASE = "https://appassets.androidplatform.net/assets/";
 const CONFIDENCE_MIN = 0.70;
@@ -12,6 +13,8 @@ let candidatePlacement = null;
 let candidateCount = 0;
 let lastStablePlacement = null;
 let currentTurn = "w";
+let playerColor = null;
+let initialPositionHandled = false;
 const START_PLACEMENT = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
 function buildConservativeFen(placement, turn) {
   // A screenshot cannot reveal castling history or the en-passant target.
@@ -20,11 +23,12 @@ function buildConservativeFen(placement, turn) {
   const castling = placement === START_PLACEMENT ? "KQkq" : "-";
   return `${placement} ${turn === "b" ? "b" : "w"} ${castling} - 0 1`;
 }
-let tracker = new PositionTracker({
+const createTracker = (sideToMove) => new PositionTracker({
   ChessClass: Chess,
   buildFen: buildConservativeFen,
-  sideToMove: currentTurn,
+  sideToMove,
 });
+let tracker = createTracker(currentTurn);
 let lastStatus = "initializing";
 let consecutiveRecognizerErrors = 0;
 let recognizerCircuitOpen = false;
@@ -74,7 +78,7 @@ function resetStability() {
 }
 
 function setTurn(side) {
-  currentTurn = side === "b" ? "b" : "w";
+  currentTurn = resolveInitialTurn(tracker.latestPlacement || "", side);
   const result = tracker.setTurn(currentTurn);
   resetStability();
   lastStablePlacement = tracker.latestPlacement;
@@ -85,6 +89,7 @@ function setTurn(side) {
       : `Turno seleccionado: ${currentTurn === "w" ? "blancas" : "negras"}.`,
     fen: result.fen || null,
     turn: currentTurn,
+    playerColor: playerColor || "",
   });
 }
 
@@ -138,6 +143,31 @@ async function scan(dataUrl, nativeFrameId) {
 
     const orientationResult = resolveOrientation(result.placement);
     const placement = orientationResult.placement;
+
+    // Chess.com normally flips the board so the logged-in player is at the bottom.
+    // Infer that color from pawn direction, but keep the result unknown if the signal
+    // is weak (few pawns, equal ranks, or an unusual endgame).
+    if (playerColor === null) {
+      playerColor = inferPlayerColor(result.placement, orientationResult.orientation);
+    }
+
+    // The actual first move is always White's. Do not confuse the player's color
+    // with the side to move: a Black player still watches White move first.
+    if (placement === START_PLACEMENT) {
+      if (!initialPositionHandled) {
+        // A new game may put the same account on the opposite side; do not
+        // carry the last game's color into the next board orientation.
+        const inferredAtNewGame = inferPlayerColor(result.placement, orientationResult.orientation);
+        if (inferredAtNewGame !== null) playerColor = inferredAtNewGame;
+        currentTurn = resolveInitialTurn(placement, currentTurn);
+        tracker = createTracker(currentTurn);
+        lastStablePlacement = null;
+        initialPositionHandled = true;
+      }
+    } else {
+      initialPositionHandled = false;
+    }
+
     if (placement === candidatePlacement) candidateCount += 1;
     else {
       candidatePlacement = placement;
@@ -152,6 +182,7 @@ async function scan(dataUrl, nativeFrameId) {
         meanConfidence: result.meanConfidence,
         minConfidence: result.minConfidence,
         orientation: orientationResult.orientation,
+        playerColor: playerColor || "",
       });
       return;
     }
@@ -169,6 +200,7 @@ async function scan(dataUrl, nativeFrameId) {
         meanConfidence: result.meanConfidence,
         minConfidence: result.minConfidence,
         orientation: orientationResult.orientation,
+        playerColor: playerColor || "",
         corners: result.corners,
       });
       return;
@@ -196,6 +228,7 @@ async function scan(dataUrl, nativeFrameId) {
       meanConfidence: result.meanConfidence,
       minConfidence: result.minConfidence,
       orientation: orientationResult.orientation,
+        playerColor: playerColor || "",
       corners: result.corners,
     });
   } catch (error) {
@@ -238,6 +271,7 @@ window.ChessVision = Object.freeze({
     candidatePlacement,
     lastStablePlacement,
     sideToMove: currentTurn,
+    playerColor,
     consecutiveRecognizerErrors,
     recognizerCircuitOpen,
   }),

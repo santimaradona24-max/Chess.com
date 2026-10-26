@@ -140,7 +140,7 @@ class MainActivity : Activity() {
         content.addView(statusCard, marginParams(-1, -2, 0, 0, 0, 16))
 
         val turnCard = card()
-        turnCard.addView(label("TURNO INICIAL", 10f, color("#91A4AD"), true),
+        turnCard.addView(label("TURNO ACTUAL (si entrás a mitad de partida)", 10f, color("#91A4AD"), true),
             marginParams(-1, -2, 0, 0, 0, 7))
         sideButton = actionButton(turnDescription(), primary = false) {
             selectedTurn = if (selectedTurn == "w") "b" else "w"
@@ -148,7 +148,11 @@ class MainActivity : Activity() {
             sideButton.text = turnDescription()
             if (isCaptureServiceRunning()) requestTurn(selectedTurn)
         }
-        turnCard.addView(sideButton, marginParams(-1, dp(44), 0, 0, 0, 0))
+        turnCard.addView(sideButton, marginParams(-1, dp(44), 0, 0, 0, 7))
+        turnCard.addView(label(
+            "Este selector no indica tu color. En la posición inicial empiezan blancas automáticamente; el color que jugás se infiere por la orientación del tablero.",
+            11f, color("#91A4AD"), false
+        ), marginParams(-1, -2, 0, 0, 0, 0))
         content.addView(turnCard, marginParams(-1, -2, 0, 0, 0, 18))
 
         primaryButton = actionButton("INICIAR PARA JUGAR", primary = true) {
@@ -297,6 +301,7 @@ class MainActivity : Activity() {
             "stabilizing" -> "Leyendo el tablero"
             "position" -> "Tablero sincronizado"
             "analysis-ready" -> "Análisis listo"
+            "waiting-player-turn" -> "Esperando tu turno"
             "uncertain", "no-board" -> "Buscando un tablero claro"
             "resync-required", "turn-confirmation" -> "Hace falta sincronizar"
             "invalid-position" -> "Posición no válida"

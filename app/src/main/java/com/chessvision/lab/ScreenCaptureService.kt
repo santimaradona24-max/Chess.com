@@ -72,6 +72,8 @@ class ScreenCaptureService : Service() {
     private var turnReceiverRegistered = false
     private var lastCaptureAt = 0L
     private var currentTurn = "w"
+    @Volatile private var detectedPlayerColor: String? = null
+    private var lastWaitingFen: String? = null
 
     private var projection: MediaProjection? = null
     private var virtualDisplay: VirtualDisplay? = null
@@ -568,9 +570,15 @@ class ScreenCaptureService : Service() {
         fun onScan(json: String) {
             mainHandler.post {
                 val payload = try { JSONObject(json) } catch (_: Exception) { JSONObject() }
-                broadcastUpdate(payload)
                 val state = payload.optString("state")
                 val fen = payload.optString("fen")
+                val reportedColor = payload.optString("playerColor")
+                if (reportedColor == "w" || reportedColor == "b") {
+                    detectedPlayerColor = reportedColor
+                }
+                val reportedTurn = payload.optString("turn")
+                if (reportedTurn == "w" || reportedTurn == "b") currentTurn = reportedTurn
+                broadcastUpdate(payload)
                 if (state == "recognizer-fatal-error") {
                     analysisIds.incrementAndGet()
                     lastRequestedFen = null
@@ -591,13 +599,47 @@ class ScreenCaptureService : Service() {
                         try { stockfishEngine?.stop() } catch (_: Exception) { }
                     }
                 }
-                if (fen.isNotBlank() && state in ANALYZABLE_STATES && fen != lastRequestedFen) {
-                    lastRequestedFen = fen
-                    val requestId = analysisIds.incrementAndGet()
-                    if (searchInProgress.get()) {
-                        try { stockfishEngine?.stop() } catch (_: Exception) { }
+                if (fen.isNotBlank() && state in ANALYZABLE_STATES) {
+                    val turn = payload.optString("turn", currentTurn)
+                    val ownColor = detectedPlayerColor
+
+                    // Only recommend a move for the detected player's turn. The side to move
+                    // is tracked independently from the color the player is using.
+                    if (ownColor != null && turn != ownColor) {
+                        val invalidatingCurrentWork = lastRequestedFen != null || searchInProgress.get()
+                        if (invalidatingCurrentWork) {
+                            analysisIds.incrementAndGet()
+                            lastRequestedFen = null
+                            if (searchInProgress.get()) {
+                                try { stockfishEngine?.stop() } catch (_: Exception) { }
+                            }
+                        }
+                        val movingSide = if (turn == "w") "blancas" else "negras"
+                        val playerSide = if (ownColor == "w") "blancas" else "negras"
+                        // Position updates arrive on every stable scan. Re-emit the waiting
+                        // state last so the overlay does not immediately overwrite it with
+                        // a generic "position synced" message while the opponent is to move.
+                        broadcastUpdate(
+                            JSONObject()
+                                .put("state", "waiting-player-turn")
+                                .put("details", "Mueven $movingSide; la app espera tu turno con $playerSide.")
+                                .put("fen", fen)
+                                .put("turn", turn)
+                                .put("playerColor", ownColor)
+                        )
+                        lastWaitingFen = fen
+                        return@post
                     }
-                    analysisRequests.trySend(AnalysisRequest(requestId, fen, payload.optString("turn", currentTurn)))
+
+                    lastWaitingFen = null
+                    if (fen != lastRequestedFen) {
+                        lastRequestedFen = fen
+                        val requestId = analysisIds.incrementAndGet()
+                        if (searchInProgress.get()) {
+                            try { stockfishEngine?.stop() } catch (_: Exception) { }
+                        }
+                        analysisRequests.trySend(AnalysisRequest(requestId, fen, turn))
+                    }
                 }
             }
         }
@@ -661,6 +703,7 @@ class ScreenCaptureService : Service() {
                                 .put("evaluation", scoreText)
                                 .put("pv", pv)
                                 .put("depth", bestInfo?.depth ?: 0)
+                                .put("playerColor", detectedPlayerColor ?: "")
                         )
                     }
                 } catch (error: Exception) {
@@ -776,7 +819,7 @@ class ScreenCaptureService : Service() {
         private const val CAPTURE_INTERVAL_MS = 450L
         private const val MAX_FRAME_DIMENSION = 1_600
         private const val JPEG_QUALITY = 55
-        private const val SEARCH_TIME_MS = 520L
+        private const val SEARCH_TIME_MS = 1_500L
         private const val RECOGNIZER_FRAME_TIMEOUT_MS = 8_000L
         private val ANALYZABLE_STATES = setOf("position", "turn-updated")
         private val UNTRUSTED_STATES = setOf(
