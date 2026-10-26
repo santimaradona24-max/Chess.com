@@ -54,6 +54,7 @@ class FloatingOverlayService : Service() {
     private var liveConfidenceView: TextView? = null
     private var turnButtonsContainer: LinearLayout? = null
     private var resyncHintView: TextView? = null
+    private var recognizerRetryButton: TextView? = null
     private var liveReceiverRegistered = false
     private var lastAnalyzedFen: String? = null
 
@@ -342,6 +343,11 @@ class FloatingOverlayService : Service() {
         resyncHintView?.visibility = View.GONE
         body.addView(resyncHintView, linearParams(-1, -2, bottom = dp(8)))
 
+        recognizerRetryButton = panelButton("Reintentar reconocimiento", primary = true) {
+            requestRecognizerRetry()
+        }.apply { visibility = View.GONE }
+        body.addView(recognizerRetryButton, linearParams(-1, dp(40), bottom = dp(8)))
+
         body.addView(panelButton("Detener sesión", primary = false) { stopOverlay() },
             linearParams(-1, dp(40), bottom = dp(2)))
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -518,6 +524,13 @@ class FloatingOverlayService : Service() {
         sendBroadcast(intent)
     }
 
+    private fun requestRecognizerRetry() {
+        sendBroadcast(
+            Intent(ScreenCaptureService.ACTION_RETRY_RECOGNIZER)
+                .setPackage(packageName)
+        )
+    }
+
     private fun renderLiveUpdate(data: JSONObject) {
         val state = data.optString("state", "unknown")
         val details = data.optString("details", "")
@@ -528,7 +541,7 @@ class FloatingOverlayService : Service() {
             lastAnalyzedFen = incomingFen
         }
         if (state in setOf("stabilizing", "uncertain", "no-board", "resync-required", "invalid-position",
-                "waiting-player-turn", "recognizer-error", "recognizer-fatal-error", "capture-error",
+                "waiting-player-turn", "recognizer-error", "recognizer-recovering", "recognizer-fatal-error", "capture-error",
                 "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden")) {
             lastAnalyzedFen = null
         }
@@ -537,6 +550,7 @@ class FloatingOverlayService : Service() {
             "capture-content-hidden" -> "APP CAPTURADA OCULTA"
             "recognizer-loaded", "recognizer-loading" -> "CARGANDO RECONOCIMIENTO"
             "recognizer-ready" -> "RECONOCEDOR LISTO"
+            "recognizer-recovering" -> "RECUPERANDO RECONOCIMIENTO"
             "stabilizing" -> "CONFIRMANDO TABLERO"
             "position" -> "POSICIÓN SINCRONIZADA"
             "turn-updated", "turn-confirmation" -> "TURNO CONFIRMADO"
@@ -554,7 +568,8 @@ class FloatingOverlayService : Service() {
         val needsResync = state == "resync-required" || state == "invalid-position"
         turnButtonsContainer?.visibility = if (needsResync) View.VISIBLE else View.GONE
         resyncHintView?.visibility = if (needsResync) View.VISIBLE else View.GONE
-        liveStateView?.setTextColor(if (state in setOf("analysis-ready", "position", "turn-updated", "capture-active", "recognizer-ready")) color("#8CE6C4") else if (state.contains("error") || state in setOf("uncertain", "resync-required", "invalid-position")) color("#FFD28A") else color("#F1F6F7"))
+        liveStateView?.setTextColor(if (state in setOf("analysis-ready", "position", "turn-updated", "capture-active", "recognizer-ready")) color("#8CE6C4") else if (state.contains("error") || state == "recognizer-recovering" || state in setOf("uncertain", "resync-required", "invalid-position")) color("#FFD28A") else color("#F1F6F7"))
+        recognizerRetryButton?.visibility = if (state in setOf("recognizer-error", "recognizer-recovering", "recognizer-fatal-error", "frame-error")) View.VISIBLE else View.GONE
         if (details.isNotBlank()) liveDetailView?.text = details
 
         if (isNewUnanalyzedPosition || state in setOf("stabilizing", "uncertain", "no-board", "resync-required", "invalid-position", "waiting-player-turn", "recognizer-error", "recognizer-fatal-error", "capture-error", "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden")) {
