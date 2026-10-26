@@ -144,6 +144,9 @@ require("actions/upload-artifact@v4" in workflow and "app-debug.apk" in workflow
 require("fr.axl-lvy:stockfish-multiplatform-lite:0.1.0" in app_gradle,
         "Pinned Stockfish dependency missing")
 require("@scoriiu/fenshot" in read("web-recognizer/package.json"), "Fenshot dependency missing")
+require('import * as ort from "onnxruntime-web/wasm"' in bridge and
+        "ort.env.wasm.numThreads = 1" in bridge,
+        "ONNX thread limits must target the same WASM module entry Fenshot uses")
 
 # The launcher should start the complete session in one action and resume after
 # granting overlay permission; old tutorial copy is a regression for the mobile UI.
