@@ -101,6 +101,8 @@ require("#findOnePly" in tracker and "#findTwoPly" in tracker,
 require("resync-required" in tracker, "Position tracker must expose resynchronization state")
 require("inferPlayerColor" in bridge and "resolveInitialTurn" in bridge,
         "Bridge must separate player color from side to move")
+require("inferredAtNewGame" in bridge and "playerColor = inferredAtNewGame" in bridge,
+        "Player color must be re-detected when a new game starts")
 require("inferPlayerColor" in player_context and "resolveInitialTurn" in player_context,
         "Player-context inference and initial-turn correction are required")
 require("detectedPlayerColor" in capture and "waiting-player-turn" in capture,
