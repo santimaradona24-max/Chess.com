@@ -571,14 +571,20 @@ class ScreenCaptureService : Service() {
             if (now - lastCaptureAt < CAPTURE_INTERVAL_MS || !captureBusy.compareAndSet(false, true)) return
             lastCaptureAt = now
             val bitmap = imageToBitmap(acquired)
-            val scaled = downscale(bitmap, MAX_FRAME_DIMENSION)
+            val scaled = try {
+                downscale(bitmap, MAX_FRAME_DIMENSION)
+            } catch (error: Throwable) {
+                // A failed resize must not strand the full-resolution frame in memory.
+                if (!bitmap.isRecycled) bitmap.recycle()
+                throw error
+            }
             if (scaled !== bitmap) bitmap.recycle()
             val out = ByteArrayOutputStream()
             val jpegBytes = try {
                 check(scaled.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)) { "JPEG encoding failed" }
                 out.toByteArray()
             } finally {
-                scaled.recycle()
+                if (!scaled.isRecycled) scaled.recycle()
                 out.close()
             }
             val base64 = Base64.encodeToString(jpegBytes, Base64.NO_WRAP)
@@ -830,7 +836,11 @@ class ScreenCaptureService : Service() {
                     }
                 } catch (error: Exception) {
                     if (!serviceAlive) break
+                    // Stopping a superseded search can raise an engine exception. Do not
+                    // present a cancellation as a real engine failure for a newer position.
+                    if (request.id != analysisIds.get()) continue
                     mainHandler.post {
+                        if (!serviceAlive || request.id != analysisIds.get()) return@post
                         broadcastUpdate(
                             JSONObject().put("state", "engine-error")
                                 .put("details", "Motor de ajedrez: ${error.message ?: error.javaClass.simpleName}")
