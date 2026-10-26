@@ -1,0 +1,62 @@
+# Auditoría técnica de Chess Vision Native Lab
+
+Fecha de auditoría: 2026-10-25
+
+## Alcance
+
+Revisión estática de los módulos Kotlin/Android, el puente de reconocimiento JavaScript/WebView, la validación de posiciones, el seguimiento de jugadas, el motor Stockfish y el empaquetado del modelo ONNX. La revisión remota del código no sustituye una prueba de extremo a extremo en un Redmi 14C; no se dispone de Logcat ni de una sesión real del dispositivo desde este entorno.
+
+## Hallazgos y severidad
+
+### Crítico — la sesión se detenía por fallos transitorios del reconocedor
+
+- `web-recognizer/src/bridge.js`: al acumular tres excepciones consecutivas, se emitía `recognizer-fatal-error` y se abría un circuito que no volvía a intentar reconocer.
+- `app/src/main/java/com/chessvision/lab/ScreenCaptureService.kt`: el estado fatal llevaba a `stopCaptureResources()`, `stopForegroundCompat()` y `stopSelf()`. Una excepción de carga ONNX, WASM o inferencia podía terminar la sesión completa.
+- Separación correcta de estados: `uncertain` por confianza baja o por una distribución de piezas dudosa no llama por sí mismo a `stopSelf()`. Sin Logcat no se puede asegurar que ese estado sea la causa directa del cierre observado; el cierre posterior sí es compatible con la ruta fatal y con el tiempo de espera de fotograma que también detiene el servicio.
+
+**Corrección iniciada:** política de reintento con reinicio del reconocedor y espera exponencial; la lectura incierta se mantiene como un estado de observación, no como orden de terminar la sesión.
+
+### Alto — el primer fotograma podía terminar toda la sesión
+
+- El tiempo de espera de reconocimiento era de 8 segundos. Si el WebView/ONNX quedaba lento en frío o no invocaba el callback final, se detenía el servicio, sin reiniciar el runtime.
+- El código del callback `onPageFinished` también detenía el servicio inmediatamente si `window.ChessVision.scan` no estaba visible en una comprobación inicial. No había recuperación de carga del bundle.
+
+**Corrección iniciada:** reinicio recuperable del runtime en caso de timeout o fallo de inicialización, con estado y diagnóstico visible; los errores de escaneo no deben borrar el permiso ni cerrar la sesión automáticamente.
+
+### Alto — FEN exacto no siempre recuperable solo desde una captura
+
+- `buildConservativeFen` conserva derechos de enroque completos únicamente en la posición inicial y usa `-` para capturas que empiezan a mitad de partida; también escribe el campo de captura al paso como `-` y reinicia contadores.
+- Eso evita inventar historia, pero si la aplicación se inicia a mitad de partida puede excluir un enroque legal o una captura al paso que dependan de movimientos previos. Ningún clasificador de imagen puede inferir esos datos históricos de una captura aislada.
+- Si la sesión ve la posición inicial y luego sigue los movimientos legales, `PositionTracker` conserva mejor el estado histórico; si pierde más de dos plies, pide resincronización en lugar de inventar una jugada.
+
+**Pendiente para precisión máxima:** añadir una vía explícita de corrección/sincronización del estado histórico cuando se entra a mitad de partida y distinguir en la interfaz “posición visual reconocida” de “historial legal completo”.
+
+### Alto — color del jugador no garantizado cuando la inferencia es débil
+
+- `inferPlayerColor` se basa en orientación y distribución de peones; devuelve `null` si la señal es insuficiente.
+- En el puente nativo, el filtro de “solo mi turno” se aplicaba únicamente cuando el color ya era conocido. Si era `null`, podía analizar posiciones de ambos bandos en lugar de pedir confirmación.
+
+**Pendiente para precisión máxima:** introducir selección manual del color del jugador y no presentar una jugada como “tu jugada” si el color no está confirmado.
+
+### Medio — detección de pantalla y gestión de recursos
+
+- La captura utiliza `ImageReader`, convierte cada fotograma a `Bitmap`, reduce tamaño y lo envía como JPEG/base64 al WebView. Hay limpieza de imágenes y descarte de fotogramas antiguos, lo cual es positivo; todavía hay que medir memoria, latencia y pérdidas de fotogramas en el dispositivo objetivo.
+- Los errores de reajuste de la superficie de captura detienen el servicio. Un cambio de orientación/tamaño real puede requerir una ruta de recuperación similar, no solo un error final.
+- El overlay se detiene si Android revoca el permiso o falla la creación/actualización de su ventana. Es razonable para problemas de permiso reales, pero no debe confundirse con una lectura incierta.
+- El motor se configura con 1 hilo, hash de 32 MB y 1,5 s por búsqueda. Es una configuración razonable para latencia, no una garantía de Elo; la fuerza real depende de la compilación de Stockfish, el dispositivo, el tiempo disponible, la posición FEN y la lectura exacta.
+
+### Positivo — validación y seguimiento de posiciones
+
+- La posición se valida estructuralmente y se pasa por `chess.js`; la transición se acepta solo si concuerda con una o dos jugadas legales desde la posición anterior.
+- Las lecturas de confianza media requieren consenso temporal; las lecturas muy bajas o con reyes mal contados se rechazan.
+- Se descartan resultados del motor que ya quedaron obsoletos mediante IDs de búsqueda.
+
+## Qué demuestran y qué no demuestran las pruebas
+
+Las pruebas unitarias del seguimiento de posiciones pueden demostrar comportamiento de transición para sus casos cubiertos; no prueban que WebView, MediaProjection, la app Chess.com de Play Store y Stockfish funcionen de extremo a extremo en el teléfono. La compilación de CI tampoco prueba la exactitud visual real.
+
+Para una medida estadística defendible se necesita un corpus de capturas de Chess.com móvil con FEN de referencia, temas de tablero variados, partidas de ambos colores y estados de animación. Se deben medir: FEN exacto de 64 casillas, tasa de falsas aceptaciones, orientación, sincronización de turno, latencia p50/p95, consumo de memoria y cierres inesperados. Como referencia estadística, 0 fallos en N pruebas independientes solo permite una cota aproximada del 95% de (3/N); por ejemplo, hacen falta alrededor de 300 casos sin fallo para situar esa cota cerca del 1%. Eso no garantiza que casos no representados en el conjunto funcionen igual.
+
+## Límite de fuerza ajedrecística
+
+No hay una fórmula que convierta “1,5 segundos de Stockfish” en Elo garantizado. El motor puede producir análisis muy fuertes; la aplicación solo recomendará una buena jugada si la posición, el turno, los derechos legales y la salida del motor son correctos. No se debe prometer Elo superior a gran maestro sin una evaluación empírica definida, y ningún resultado de prueba puede garantizar una puntuación futura en todas las partidas.
