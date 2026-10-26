@@ -154,6 +154,12 @@ require("createScreenCaptureIntent()" in activity and "EXTRA_RESULT_DATA" in act
         "Start flow must request system capture consent and pass its result to the capture service")
 require("recognizerStartupFailure" in capture and "beginProjection(resultCode, resultData)" in capture,
         "Initial recognizer startup failure must not consume consent by terminating screen capture")
+require("recognizerGeneration" in capture and "generation != recognizerGeneration" in capture and
+        "loadedView !== webView" in capture,
+        "Late scan/page callbacks from a destroyed recognizer must be ignored")
+require("if (!full.isRecycled) full.recycle()" in capture and
+        "if (!bitmap.isRecycled) bitmap.recycle()" in capture,
+        "Bitmap memory must be released when pixel copy or downscaling fails")
 require("ACTION_SET_PLAYER_COLOR" in capture and "setPlayerColor" in bridge and
         "waiting-player-color" in capture and "playerColorButton" in activity and "livePlayerColorButton" in overlay,
         "Player color must be explicit when visual inference is ambiguous")
