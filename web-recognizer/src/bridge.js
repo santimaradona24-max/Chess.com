@@ -2,7 +2,7 @@
 // (JSEP/WebGPU) entry would not set the thread limit for the WASM inference session.
 import * as ort from "onnxruntime-web/wasm";
 import { Chess } from "chess.js";
-import { createRecognizer, resolveOrientation } from "@scoriiu/fenshot";
+import { createRecognizer, resolveOrientation, flipPlacement } from "@scoriiu/fenshot";
 import { PositionTracker } from "../position-tracker.mjs";
 import { inferPlayerColor, resolveInitialTurn } from "../player-context.mjs";
 import { assessBoardScan, hasExactlyOneKingEach } from "../scan-quality.mjs";
@@ -20,6 +20,8 @@ let lastStablePlacement = null;
 let currentTurn = "w";
 let playerColor = null;
 let playerColorOverride = null;
+let boardOrientationOverride = "auto";
+let forceResyncOnNextStableRead = false;
 let initialPositionHandled = false;
 const START_PLACEMENT = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
 function buildConservativeFen(placement, turn) {
@@ -115,6 +117,34 @@ function setPlayerColor(side) {
   });
 }
 
+function setBoardOrientation(selection) {
+  const normalized = selection === "white" || selection === "black" ? selection : "auto";
+  if (normalized === boardOrientationOverride) return;
+  boardOrientationOverride = normalized;
+  lastStablePlacement = null;
+  resetStability();
+  initialPositionHandled = false;
+  forceResyncOnNextStableRead = true;
+  emit({
+    state: "orientation-updated",
+    details: normalized === "auto"
+      ? "Orientación automática activada. Se volverá a detectar y confirmar la posición."
+      : `Orientación fijada manualmente: ${normalized === "white" ? "blancas abajo" : "negras abajo"}. Confirmá quién mueve para resincronizar una partida en curso.`,
+    boardOrientationSelection: boardOrientationOverride,
+    playerColor: effectivePlayerColor() || "",
+  });
+}
+
+function resolveBoardOrientation(rawPlacement) {
+  if (boardOrientationOverride === "white") {
+    return { placement: rawPlacement, orientation: "white" };
+  }
+  if (boardOrientationOverride === "black") {
+    return { placement: flipPlacement(rawPlacement), orientation: "black" };
+  }
+  return resolveOrientation(rawPlacement);
+}
+
 function setTurn(side) {
   currentTurn = resolveInitialTurn(tracker.latestPlacement || "", side);
   const result = tracker.setTurn(currentTurn);
@@ -195,7 +225,7 @@ async function scan(dataUrl, nativeFrameId) {
       return;
     }
 
-    const orientationResult = resolveOrientation(result.placement);
+    const orientationResult = resolveBoardOrientation(result.placement);
     const placement = orientationResult.placement;
 
     // Preserve an already validated position when a single frame is less clear.
@@ -257,6 +287,29 @@ async function scan(dataUrl, nativeFrameId) {
       });
       return;
     }
+
+    // Changing orientation changes the square-to-piece mapping. For a midgame
+    // position, discard the old legal history and require a side-to-move confirmation;
+    // never blend placements from two coordinate orientations into one history.
+    if (forceResyncOnNextStableRead && placement !== START_PLACEMENT) {
+      forceResyncOnNextStableRead = false;
+      tracker = createTracker(currentTurn);
+      const pending = tracker.requireTurnConfirmation(placement);
+      lastStablePlacement = placement;
+      resetStability();
+      lastStatus = pending.kind === "resync-required" ? "resync-required" : "invalid-position";
+      emit({
+        state: lastStatus,
+        details: "Orientación aplicada. La posición quedó separada del historial anterior; seleccioná quién mueve para reconstruir una FEN coherente.",
+        fen: null,
+        turn: currentTurn,
+        playerColor: effectivePlayerColor() || "",
+        orientation: orientationResult.orientation,
+        boardOrientationSelection: boardOrientationOverride,
+      });
+      return;
+    }
+    forceResyncOnNextStableRead = false;
 
     // Apply game-start and player-color decisions only after the same placement
     // has passed the required consecutive-read threshold.
@@ -362,6 +415,7 @@ window.ChessVision = Object.freeze({
   scan,
   setTurn,
   setPlayerColor,
+  setBoardOrientation,
   diagnostics: () => ({
     scanRunning,
     lastStatus,
@@ -371,6 +425,8 @@ window.ChessVision = Object.freeze({
     sideToMove: currentTurn,
     playerColor: effectivePlayerColor(),
     playerColorOverride,
+    boardOrientationOverride,
+    forceResyncOnNextStableRead,
     consecutiveRecognizerErrors,
     retryNotBefore,
     recognizerCircuitOpen: Date.now() < retryNotBefore,
