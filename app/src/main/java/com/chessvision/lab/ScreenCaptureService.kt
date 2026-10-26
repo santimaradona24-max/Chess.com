@@ -233,9 +233,26 @@ class ScreenCaptureService : Service() {
         }
 
         try {
-            if (webView == null) createRecognizerWebView()
+            var recognizerStartupFailure: String? = null
+            if (webView == null) {
+                try {
+                    createRecognizerWebView()
+                } catch (error: Exception) {
+                    // A WebView/Chromium startup failure must not discard the user's
+                    // one-time MediaProjection consent. Start capture and recover recognition
+                    // independently so the foreground session can remain alive.
+                    android.util.Log.e(TAG, "No se pudo crear inicialmente el WebView del reconocedor.", error)
+                    recognizerStartupFailure = error.message ?: error.javaClass.simpleName
+                }
+            }
             beginProjection(resultCode, resultData)
+            if (recognizerStartupFailure != null || webView == null || !webViewAttached) {
+                restartRecognizer(
+                    "No se pudo preparar la superficie de reconocimiento${recognizerStartupFailure?.let { ": $it" } ?: ""}. Se mantiene la captura y se reintentará el módulo."
+                )
+            }
         } catch (error: Exception) {
+            // Permission/token/VirtualDisplay failures are capture failures, not OCR failures.
             android.util.Log.e(TAG, "No se pudo iniciar la proyección de pantalla.", error)
             broadcastUpdate(
                 JSONObject().put("state", "capture-error")
@@ -468,7 +485,6 @@ class ScreenCaptureService : Service() {
         if (projection != null) return
         capturedContentVisible = true
         check(Settings.canDrawOverlays(this)) { "Se requiere permiso para la ventana flotante." }
-        check(webViewAttached) { "No se pudo crear la superficie local del reconocedor." }
         val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         val screenProjection = requireNotNull(manager.getMediaProjection(resultCode, data)) {
             "Android no devolvió la sesión de captura."
