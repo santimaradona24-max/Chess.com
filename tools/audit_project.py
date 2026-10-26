@@ -104,8 +104,18 @@ require('typeof result.plausible === "boolean"' in bridge and
         "Bridge must honor Fenshot plausibility when available and fall back to structural validation")
 require("placement === lastStablePlacement && tracker.snapshot().fen" in bridge,
         "A previously validated unchanged board must survive a temporary confidence dip")
-require("consecutiveRecognizerErrors >= 3" in bridge and "recognizerCircuitOpen" in bridge,
-        "Recognizer failures must use a bounded circuit breaker")
+recovery_policy = read("web-recognizer/recognizer-recovery.mjs")
+recovery_tests = read("web-recognizer/test/recognizer-recovery.test.mjs")
+require("planRecognizerRecovery" in bridge and "retryNotBefore" in bridge and
+        "recognizer-recovering" in bridge and "resetRecognizer" in recovery_policy,
+        "Recognizer failures must use bounded, recoverable backoff instead of a permanent circuit")
+require("restartRecognizer(" in capture and "MAX_AUTOMATIC_RECOGNIZER_RESTARTS" in capture and
+        "ACTION_RETRY_RECOGNIZER" in capture and "recognizer-recovering" in overlay,
+        "Native capture must preserve the session while restarting a failed recognizer")
+require("uses exponential backoff" in recovery_tests and
+        "first two transient errors" in recovery_tests and
+        "third consecutive error" in recovery_tests,
+        "Recognizer recovery policy must have regression tests")
 require("setPosition(fen = request.fen)" in capture and "engine.search(moveTime = SEARCH_TIME_MS)" in capture,
         "Stockfish must run on the validated, current position")
 require("#findOnePly" in tracker and "#findTwoPly" in tracker,
