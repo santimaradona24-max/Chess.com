@@ -349,7 +349,10 @@ window.ChessVision = Object.freeze({
   warmUp: async () => {
     try {
       await ensureRecognizer();
-      emit({ state: "recognizer-loaded", details: "Puente y clasificador inicializados; el runtime y el modelo se terminan de preparar antes de la primera lectura válida." });
+      // Fenshot 0.1.5 warmUp() is void and swallows preload failures, so this
+      // confirms only that the JS bridge instantiated the recognizer. A real
+      // scan result is required before declaring inference healthy.
+      emit({ state: "recognizer-loading", details: "Puente listo; la disponibilidad del modelo se confirmará al completar una lectura real." });
     } catch (error) {
       emit({ state: "recognizer-error", details: String(error?.message || error).slice(0, 220) });
     }
@@ -372,4 +375,4 @@ window.ChessVision = Object.freeze({
   }),
 });
 
-emit({ state: "recognizer-loaded", details: "Puente local de reconocimiento cargado." });
+emit({ state: "recognizer-loading", details: "Puente local cargado; esperando confirmar la primera inferencia." });
