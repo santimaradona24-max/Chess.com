@@ -170,6 +170,9 @@ require("setBoardOrientation" in bridge and "boardOrientationOverride" in bridge
         "requireTurnConfirmation" in tracker and "ACTION_SET_BOARD_ORIENTATION" in capture and
         "boardOrientationButton" in activity and "liveBoardOrientationButton" in overlay,
         "Manual board orientation must be wired end-to-end and invalidate the previous legal history")
+require("flipPlacement" in bridge and "flipPlacement(start)" in tests and
+        "manual orientation changes invalidate the old history" in tests,
+        "Manual board orientation must have regression coverage for mapping and safe re-synchronization")
 require("@Volatile private var lastRequestedFen: String? = null" in capture and
         "Validate again at publication time" in capture and
         "retry this exact FEN after a" in capture,
