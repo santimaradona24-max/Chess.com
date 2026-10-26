@@ -816,9 +816,9 @@ class ScreenCaptureService : Service() {
         private const val ASSET_HOST = "appassets.androidplatform.net"
         private const val CHANNEL_ID = "chess_vision_capture"
         private const val NOTIFICATION_ID = 4108
-        private const val CAPTURE_INTERVAL_MS = 450L
+        private const val CAPTURE_INTERVAL_MS = 700L
         private const val MAX_FRAME_DIMENSION = 1_600
-        private const val JPEG_QUALITY = 55
+        private const val JPEG_QUALITY = 65
         private const val SEARCH_TIME_MS = 1_500L
         private const val RECOGNIZER_FRAME_TIMEOUT_MS = 8_000L
         private val ANALYZABLE_STATES = setOf("position", "turn-updated")
