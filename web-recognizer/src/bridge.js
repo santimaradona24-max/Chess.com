@@ -254,7 +254,9 @@ async function scan(dataUrl, nativeFrameId) {
     if (placement === START_PLACEMENT) {
       if (!initialPositionHandled) {
         const inferredAtNewGame = inferPlayerColor(result.placement, orientationResult.orientation);
-        if (inferredAtNewGame !== null) playerColor = inferredAtNewGame;
+        // In automatic mode, do not carry the previous game's color into a new game
+        // when the new orientation signal is ambiguous.
+        if (playerColorOverride === null) playerColor = inferredAtNewGame;
         currentTurn = resolveInitialTurn(placement, currentTurn);
         tracker = createTracker(currentTurn);
         lastStablePlacement = null;
