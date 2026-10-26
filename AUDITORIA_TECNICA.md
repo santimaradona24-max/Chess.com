@@ -37,7 +37,8 @@ Revisión estática de los módulos Kotlin/Android, el puente de reconocimiento 
 
 - Fenshot infiere si el tablero está girado usando la dirección media de avance de los peones. Su documentación indica que, si falta uno de los colores de peones o la señal empata, conserva la lectura con blancas abajo y deja la corrección al usuario.
 - El prototipo actual no tiene un selector independiente para fijar orientación del tablero (blancas abajo/negras abajo). El selector de color del jugador no corrige necesariamente la orientación física si el usuario giró el tablero manualmente.
-- **Pendiente:** incorporar una corrección manual de orientación separada del color del jugador y exigir resincronización al cambiarla durante una partida. No afirmo precisión total hasta cubrir este caso con pruebas.
+- **Implementado en la rama de auditoría:** la pantalla principal y el panel flotante ofrecen orientación automática/blancas abajo/negras abajo. Un cambio de orientación invalida el análisis viejo, descarta el historial de coordenadas anterior y solicita confirmar quién mueve antes de volver a analizar la posición. Hay una prueba unitaria del tracker para impedir que se reutilice la historia previa.
+- **Pendiente de validación real:** probar los tres modos sobre capturas guardadas de Chess.com, incluidos finales con pocos o ningún peón, antes de afirmar una tasa de acierto.
 
 ### Alto — color del jugador no garantizado cuando la inferencia es débil
 
