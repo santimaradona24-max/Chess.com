@@ -36,9 +36,11 @@ class MainActivity : Activity() {
     private lateinit var primaryButton: TextView
     private lateinit var sideButton: TextView
     private lateinit var playerColorButton: TextView
+    private lateinit var boardOrientationButton: TextView
 
     private var selectedTurn = "w"
     private var selectedPlayerColor = "auto"
+    private var selectedBoardOrientation = "auto"
     private var captureReceiverRegistered = false
     private var captureRequestInFlight = false
     private var startingCaptureFlow = false
@@ -60,6 +62,14 @@ class MainActivity : Activity() {
                     playerColorButton.text = playerColorDescription()
                 }
             }
+            val reportedOrientation = data.optString("boardOrientationSelection")
+            if (reportedOrientation in setOf("auto", "white", "black")) {
+                selectedBoardOrientation = reportedOrientation
+                prefs.edit().putString(KEY_BOARD_ORIENTATION, selectedBoardOrientation).apply()
+                if (::boardOrientationButton.isInitialized) {
+                    boardOrientationButton.text = boardOrientationDescription()
+                }
+            }
             prefs.edit()
                 .putString(KEY_LAST_STATE, state)
                 .putString(KEY_LAST_DETAILS, details)
@@ -76,6 +86,7 @@ class MainActivity : Activity() {
 
         selectedTurn = prefs.getString(KEY_SIDE_TO_MOVE, "w") ?: "w"
         selectedPlayerColor = prefs.getString(KEY_PLAYER_COLOR, "auto") ?: "auto"
+        selectedBoardOrientation = prefs.getString(KEY_BOARD_ORIENTATION, "auto") ?: "auto"
         setContentView(buildScreen())
         try {
             val filter = IntentFilter(ScreenCaptureService.ACTION_LIVE_UPDATE)
@@ -184,7 +195,27 @@ class MainActivity : Activity() {
             "Automático usa la orientación cuando hay señales suficientes. Si el color no puede inferirse, el análisis espera tu confirmación en vez de mostrar jugadas del rival.",
             11f, color("#91A4AD"), false
         ), marginParams(-1, -2, 0, 0, 0, 0))
-        content.addView(colorCard, marginParams(-1, -2, 0, 0, 0, 18))
+        content.addView(colorCard, marginParams(-1, -2, 0, 0, 0, 12))
+
+        val orientationCard = card()
+        orientationCard.addView(label("ORIENTACIÓN DEL TABLERO", 10f, color("#91A4AD"), true),
+            marginParams(-1, -2, 0, 0, 0, 7))
+        boardOrientationButton = actionButton(boardOrientationDescription(), primary = false) {
+            selectedBoardOrientation = when (selectedBoardOrientation) {
+                "auto" -> "white"
+                "white" -> "black"
+                else -> "auto"
+            }
+            prefs.edit().putString(KEY_BOARD_ORIENTATION, selectedBoardOrientation).apply()
+            boardOrientationButton.text = boardOrientationDescription()
+            if (isCaptureServiceRunning()) requestBoardOrientation(selectedBoardOrientation)
+        }
+        orientationCard.addView(boardOrientationButton, marginParams(-1, dp(44), 0, 0, 0, 7))
+        orientationCard.addView(label(
+            "Automático estima la orientación por los peones. Si jugás con el tablero girado o quedan pocos peones, fijá “blancas abajo” o “negras abajo”. Cambiarlo durante la partida obliga a resincronizar el turno.",
+            11f, color("#91A4AD"), false
+        ), marginParams(-1, -2, 0, 0, 0, 0))
+        content.addView(orientationCard, marginParams(-1, -2, 0, 0, 0, 18))
 
         primaryButton = actionButton("INICIAR PARA JUGAR", primary = true) {
             onPrimaryAction()
@@ -277,6 +308,7 @@ class MainActivity : Activity() {
                 .putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, data)
                 .putExtra(ScreenCaptureService.EXTRA_TURN, selectedTurn)
                 .putExtra(ScreenCaptureService.EXTRA_PLAYER_COLOR, selectedPlayerColor)
+                .putExtra(ScreenCaptureService.EXTRA_BOARD_ORIENTATION, selectedBoardOrientation)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(service)
             else startService(service)
 
@@ -323,6 +355,20 @@ class MainActivity : Activity() {
         else -> "Color propio: automático"
     }
 
+    private fun requestBoardOrientation(selection: String) {
+        sendBroadcast(
+            Intent(ScreenCaptureService.ACTION_SET_BOARD_ORIENTATION)
+                .setPackage(packageName)
+                .putExtra(ScreenCaptureService.EXTRA_BOARD_ORIENTATION, selection)
+        )
+    }
+
+    private fun boardOrientationDescription(): String = when (selectedBoardOrientation) {
+        "white" -> "Orientación: blancas abajo"
+        "black" -> "Orientación: negras abajo"
+        else -> "Orientación: automática"
+    }
+
     private fun refreshStatus() {
         if (!::statusValue.isInitialized) return
         if (isCaptureServiceRunning()) {
@@ -337,6 +383,7 @@ class MainActivity : Activity() {
         updatePrimaryButton()
         if (::sideButton.isInitialized) sideButton.text = turnDescription()
         if (::playerColorButton.isInitialized) playerColorButton.text = playerColorDescription()
+        if (::boardOrientationButton.isInitialized) boardOrientationButton.text = boardOrientationDescription()
     }
 
     private fun renderCaptureState(state: String, details: String, bestMove: String, evaluation: String) {
@@ -352,6 +399,7 @@ class MainActivity : Activity() {
             "waiting-player-turn" -> "Esperando tu turno"
             "waiting-player-color" -> "Esperando confirmación de tu color"
             "player-color-updated" -> "Color del jugador actualizado"
+            "orientation-updated" -> "Orientación cambiada; resincronizá turno"
             "uncertain", "no-board" -> "Buscando un tablero claro"
             "resync-required", "turn-confirmation" -> "Hace falta sincronizar"
             "invalid-position" -> "Posición no válida"
@@ -362,7 +410,7 @@ class MainActivity : Activity() {
         statusValue.text = title
         statusValue.setTextColor(
             if (state in setOf("capture-active", "recognizer-ready", "position", "analysis-ready")) color("#8CE6C4")
-            else if (state.contains("error") || state == "recognizer-recovering" || state in setOf("uncertain", "no-board", "resync-required", "invalid-position", "waiting-player-color")) color("#FFD28A")
+            else if (state.contains("error") || state == "recognizer-recovering" || state in setOf("uncertain", "no-board", "resync-required", "invalid-position", "waiting-player-color", "orientation-updated")) color("#FFD28A")
             else color("#F1F6F7")
         )
         val moveDetail = if (bestMove.isNotBlank()) "Mejor jugada: $bestMove" + if (evaluation.isNotBlank()) " · $evaluation" else "" else ""
@@ -445,6 +493,7 @@ class MainActivity : Activity() {
         private const val PREFS_NAME = "chess_vision"
         private const val KEY_SIDE_TO_MOVE = "side_to_move"
         private const val KEY_PLAYER_COLOR = "player_color_selection"
+        private const val KEY_BOARD_ORIENTATION = "board_orientation_selection"
         private const val KEY_PENDING_START = "pending_start_after_overlay_permission"
         private const val KEY_LAST_STATE = "last_capture_state"
         private const val KEY_LAST_DETAILS = "last_capture_details"
