@@ -1,9 +1,13 @@
-import * as ort from "onnxruntime-web";
+// Must be the same module entry Fenshot uses internally; configuring the default
+// (JSEP/WebGPU) entry would not set the thread limit for the WASM inference session.
+import * as ort from "onnxruntime-web/wasm";
 import { Chess } from "chess.js";
 import { createRecognizer, resolveOrientation } from "@scoriiu/fenshot";
+import { flipPlacement180 } from "../board-orientation.mjs";
 import { PositionTracker } from "../position-tracker.mjs";
 import { inferPlayerColor, resolveInitialTurn } from "../player-context.mjs";
 import { assessBoardScan, hasExactlyOneKingEach } from "../scan-quality.mjs";
+import { planRecognizerRecovery } from "../recognizer-recovery.mjs";
 
 const ASSET_BASE = "https://appassets.androidplatform.net/assets/";
 const CONFIDENCE_MIN = 0.70;
@@ -16,6 +20,9 @@ let candidateCount = 0;
 let lastStablePlacement = null;
 let currentTurn = "w";
 let playerColor = null;
+let playerColorOverride = null;
+let boardOrientationOverride = "auto";
+let forceResyncOnNextStableRead = false;
 let initialPositionHandled = false;
 const START_PLACEMENT = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
 function buildConservativeFen(placement, turn) {
@@ -33,11 +40,20 @@ const createTracker = (sideToMove) => new PositionTracker({
 let tracker = createTracker(currentTurn);
 let lastStatus = "initializing";
 let consecutiveRecognizerErrors = 0;
-let recognizerCircuitOpen = false;
+let retryNotBefore = 0;
+let lastRecoveryNoticeAt = 0;
+
+function effectivePlayerColor() {
+  return playerColorOverride || playerColor;
+}
 
 function emit(payload) {
   try {
-    const json = JSON.stringify({ timestamp: Date.now(), ...payload });
+    const json = JSON.stringify({
+      timestamp: Date.now(),
+      playerColorSelection: playerColorOverride || "auto",
+      ...payload,
+    });
     if (window.NativeBridge && typeof window.NativeBridge.onScan === "function") {
       window.NativeBridge.onScan(json);
     }
@@ -58,16 +74,22 @@ function ensureRecognizer() {
     wasm: `${ASSET_BASE}ort/ort-wasm-simd-threaded.wasm`,
   };
   recognizerPromise = Promise.resolve().then(() => {
-    recognizer = createRecognizer({
+    const candidate = createRecognizer({
       modelUrl: `${ASSET_BASE}models/chess-tiles-v2.onnx`,
       wasmPaths: {
         mjs: `${ASSET_BASE}ort/ort-wasm-simd-threaded.mjs`,
         wasm: `${ASSET_BASE}ort/ort-wasm-simd-threaded.wasm`,
       },
     });
-    try { recognizer.warmUp(); } catch (_) { /* first scan can still attempt loading */ }
-    return recognizer;
+    // Fenshot 0.1.5 defines warmUp(): void and deliberately swallows warm-up
+    // errors. It is a preloader, not an awaitable readiness signal; the first
+    // recognize() call is what exposes a model/WASM initialization failure to
+    // this recovery path. Keep those failures inside the bounded retry policy.
+    candidate.warmUp();
+    recognizer = candidate;
+    return candidate;
   }).catch((error) => {
+    recognizer = null;
     recognizerPromise = null;
     throw error;
   });
@@ -77,6 +99,54 @@ function ensureRecognizer() {
 function resetStability() {
   candidatePlacement = null;
   candidateCount = 0;
+}
+
+function setPlayerColor(side) {
+  playerColorOverride = side === "w" || side === "b" ? side : null;
+  if (playerColorOverride === null) {
+    // Returning to automatic mode invalidates any earlier/manual inference.
+    // Reusing it could silently analyze the opposite side after a color switch.
+    playerColor = null;
+  }
+  emit({
+    state: "player-color-updated",
+    details: playerColorOverride
+      ? `Color del jugador confirmado: ${playerColorOverride === "w" ? "blancas" : "negras"}.`
+      : `Color del jugador en automático${playerColor ? `: ${playerColor === "w" ? "blancas" : "negras"} inferidas` : "; esperando una señal fiable"}.`,
+    playerColor: effectivePlayerColor() || "",
+    playerColorSelection: playerColorOverride || "auto",
+  });
+}
+
+function setBoardOrientation(selection) {
+  const normalized = selection === "white" || selection === "black" ? selection : "auto";
+  if (normalized === boardOrientationOverride) return;
+  boardOrientationOverride = normalized;
+  lastStablePlacement = null;
+  resetStability();
+  initialPositionHandled = false;
+  // A changed orientation invalidates an automatically inferred player side too.
+  // Keep an explicitly selected player color, but never reuse a stale automatic guess.
+  if (playerColorOverride === null) playerColor = null;
+  forceResyncOnNextStableRead = true;
+  emit({
+    state: "orientation-updated",
+    details: normalized === "auto"
+      ? "Orientación automática activada. Se volverá a detectar y confirmar la posición."
+      : `Orientación fijada manualmente: ${normalized === "white" ? "blancas abajo" : "negras abajo"}. Confirmá quién mueve para resincronizar una partida en curso.`,
+    boardOrientationSelection: boardOrientationOverride,
+    playerColor: effectivePlayerColor() || "",
+  });
+}
+
+function resolveBoardOrientation(rawPlacement) {
+  if (boardOrientationOverride === "white") {
+    return { placement: rawPlacement, orientation: "white" };
+  }
+  if (boardOrientationOverride === "black") {
+    return { placement: flipPlacement180(rawPlacement), orientation: "black" };
+  }
+  return resolveOrientation(rawPlacement);
 }
 
 function setTurn(side) {
@@ -91,14 +161,25 @@ function setTurn(side) {
       : `Turno seleccionado: ${currentTurn === "w" ? "blancas" : "negras"}.`,
     fen: result.fen || null,
     turn: currentTurn,
-    playerColor: playerColor || "",
+    playerColor: effectivePlayerColor() || "",
   });
 }
 
 async function scan(dataUrl, nativeFrameId) {
-  // After repeated runtime/model failures, stop retrying every frame. Native code receives a
-  // fatal state and ends the session instead of burning CPU or leaving stale analysis visible.
-  if (recognizerCircuitOpen) {
+  // Back off after repeated runtime/model failures without terminating MediaProjection.
+  // A temporary OCR/ONNX failure must not close the whole session.
+  const now = Date.now();
+  if (now < retryNotBefore) {
+    if (lastStatus !== "recognizer-recovering" || now - lastRecoveryNoticeAt >= 3000) {
+      lastStatus = "recognizer-recovering";
+      lastRecoveryNoticeAt = now;
+      emit({
+        state: "recognizer-recovering",
+        details: `El reconocedor está recuperándose; se reintentará en ${Math.max(1, Math.ceil((retryNotBefore - now) / 1000))} s. La captura continúa activa.`,
+        consecutiveErrors: consecutiveRecognizerErrors,
+        retryDelayMs: retryNotBefore - now,
+      });
+    }
     try { window.NativeBridge?.onScanFinished?.(Number(nativeFrameId) || -1); } catch (_) {}
     return;
   }
@@ -118,6 +199,7 @@ async function scan(dataUrl, nativeFrameId) {
     try {
       result = await instance.recognize(bitmap);
       consecutiveRecognizerErrors = 0;
+      retryNotBefore = 0;
     } finally {
       bitmap.close?.();
     }
@@ -147,7 +229,7 @@ async function scan(dataUrl, nativeFrameId) {
       return;
     }
 
-    const orientationResult = resolveOrientation(result.placement);
+    const orientationResult = resolveBoardOrientation(result.placement);
     const placement = orientationResult.placement;
 
     // Preserve an already validated position when a single frame is less clear.
@@ -164,7 +246,7 @@ async function scan(dataUrl, nativeFrameId) {
         meanConfidence: result.meanConfidence,
         minConfidence: result.minConfidence,
         orientation: orientationResult.orientation,
-        playerColor: playerColor || "",
+        playerColor: effectivePlayerColor() || "",
         corners: result.corners,
       });
       return;
@@ -205,17 +287,42 @@ async function scan(dataUrl, nativeFrameId) {
         meanConfidence: result.meanConfidence,
         minConfidence: result.minConfidence,
         orientation: orientationResult.orientation,
-        playerColor: playerColor || "",
+        playerColor: effectivePlayerColor() || "",
       });
       return;
     }
+
+    // Changing orientation changes the square-to-piece mapping. For a midgame
+    // position, discard the old legal history and require a side-to-move confirmation;
+    // never blend placements from two coordinate orientations into one history.
+    if (forceResyncOnNextStableRead && placement !== START_PLACEMENT) {
+      forceResyncOnNextStableRead = false;
+      tracker = createTracker(currentTurn);
+      const pending = tracker.requireTurnConfirmation(placement);
+      lastStablePlacement = placement;
+      resetStability();
+      lastStatus = pending.kind === "resync-required" ? "resync-required" : "invalid-position";
+      emit({
+        state: lastStatus,
+        details: "Orientación aplicada. La posición quedó separada del historial anterior; seleccioná quién mueve para reconstruir una FEN coherente.",
+        fen: null,
+        turn: currentTurn,
+        playerColor: effectivePlayerColor() || "",
+        orientation: orientationResult.orientation,
+        boardOrientationSelection: boardOrientationOverride,
+      });
+      return;
+    }
+    forceResyncOnNextStableRead = false;
 
     // Apply game-start and player-color decisions only after the same placement
     // has passed the required consecutive-read threshold.
     if (placement === START_PLACEMENT) {
       if (!initialPositionHandled) {
         const inferredAtNewGame = inferPlayerColor(result.placement, orientationResult.orientation);
-        if (inferredAtNewGame !== null) playerColor = inferredAtNewGame;
+        // In automatic mode, do not carry the previous game's color into a new game
+        // when the new orientation signal is ambiguous.
+        if (playerColorOverride === null) playerColor = inferredAtNewGame;
         currentTurn = resolveInitialTurn(placement, currentTurn);
         tracker = createTracker(currentTurn);
         lastStablePlacement = null;
@@ -250,20 +357,42 @@ async function scan(dataUrl, nativeFrameId) {
       meanConfidence: result.meanConfidence,
       minConfidence: result.minConfidence,
       orientation: orientationResult.orientation,
-        playerColor: playerColor || "",
+        playerColor: effectivePlayerColor() || "",
       corners: result.corners,
     });
   } catch (error) {
     consecutiveRecognizerErrors += 1;
-    const fatal = consecutiveRecognizerErrors >= 3;
-    if (fatal) recognizerCircuitOpen = true;
-    lastStatus = fatal ? "recognizer-fatal-error" : "recognizer-error";
+    const recovery = planRecognizerRecovery({
+      consecutiveFailures: consecutiveRecognizerErrors,
+      now: Date.now(),
+      baseDelayMs: 750,
+      maxDelayMs: 12000,
+    });
+    if (recovery.resetRecognizer) {
+      // ONNX Runtime or its WebAssembly session may be left in a failed state.
+      // Drop the instance and retry after bounded exponential backoff.
+      recognizer = null;
+      recognizerPromise = null;
+      retryNotBefore = recovery.retryAt;
+      resetStability();
+      lastRecoveryNoticeAt = Date.now();
+    }
+    lastStatus = recovery.state;
+    const message = String(error?.message || error).slice(0, 220);
+    try {
+      window.NativeBridge?.onRecognizerLog?.(
+        `recognizer exception ${consecutiveRecognizerErrors}: ${String(error?.stack || error).slice(0, 1200)}`
+      );
+    } catch (_) {}
     emit({
-      state: lastStatus,
-      details: fatal
-        ? `El reconocedor falló ${consecutiveRecognizerErrors} veces seguidas; la sesión se detendrá para evitar resultados obsoletos: ${String(error?.message || error).slice(0, 180)}`
-        : `Falló el reconocimiento (${consecutiveRecognizerErrors}/3): ${String(error?.message || error).slice(0, 220)}`,
+      state: recovery.state,
+      details: recovery.resetRecognizer
+        ? `Falló el reconocedor ${consecutiveRecognizerErrors} veces seguidas (${message}). Se reinicia automáticamente en ${Math.ceil(recovery.delayMs / 1000)} s; la captura no se detiene.`
+        : `Falló el reconocimiento (${consecutiveRecognizerErrors}; ${message}). Se volverá a intentar.`,
       consecutiveErrors: consecutiveRecognizerErrors,
+      errorName: String(error?.name || "Error").slice(0, 80),
+      errorStack: String(error?.stack || "").slice(0, 1200),
+      retryDelayMs: recovery.delayMs,
     });
   } finally {
     scanRunning = false;
@@ -279,13 +408,18 @@ window.ChessVision = Object.freeze({
   warmUp: async () => {
     try {
       await ensureRecognizer();
-      emit({ state: "recognizer-loaded", details: "Puente y clasificador inicializados; el runtime y el modelo se terminan de preparar antes de la primera lectura válida." });
+      // Fenshot 0.1.5 warmUp() is void and swallows preload failures, so this
+      // confirms only that the JS bridge instantiated the recognizer. A real
+      // scan result is required before declaring inference healthy.
+      emit({ state: "recognizer-loading", details: "Puente listo; la disponibilidad del modelo se confirmará al completar una lectura real." });
     } catch (error) {
       emit({ state: "recognizer-error", details: String(error?.message || error).slice(0, 220) });
     }
   },
   scan,
   setTurn,
+  setPlayerColor,
+  setBoardOrientation,
   diagnostics: () => ({
     scanRunning,
     lastStatus,
@@ -293,10 +427,14 @@ window.ChessVision = Object.freeze({
     candidatePlacement,
     lastStablePlacement,
     sideToMove: currentTurn,
-    playerColor,
+    playerColor: effectivePlayerColor(),
+    playerColorOverride,
+    boardOrientationOverride,
+    forceResyncOnNextStableRead,
     consecutiveRecognizerErrors,
-    recognizerCircuitOpen,
+    retryNotBefore,
+    recognizerCircuitOpen: Date.now() < retryNotBefore,
   }),
 });
 
-emit({ state: "recognizer-loaded", details: "Puente local de reconocimiento cargado." });
+emit({ state: "recognizer-loading", details: "Puente local cargado; esperando confirmar la primera inferencia." });

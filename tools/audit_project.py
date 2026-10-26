@@ -104,8 +104,18 @@ require('typeof result.plausible === "boolean"' in bridge and
         "Bridge must honor Fenshot plausibility when available and fall back to structural validation")
 require("placement === lastStablePlacement && tracker.snapshot().fen" in bridge,
         "A previously validated unchanged board must survive a temporary confidence dip")
-require("consecutiveRecognizerErrors >= 3" in bridge and "recognizerCircuitOpen" in bridge,
-        "Recognizer failures must use a bounded circuit breaker")
+recovery_policy = read("web-recognizer/recognizer-recovery.mjs")
+recovery_tests = read("web-recognizer/test/recognizer-recovery.test.mjs")
+require("planRecognizerRecovery" in bridge and "retryNotBefore" in bridge and
+        "recognizer-recovering" in bridge and "resetRecognizer" in recovery_policy,
+        "Recognizer failures must use bounded, recoverable backoff instead of a permanent circuit")
+require("restartRecognizer(" in capture and "MAX_AUTOMATIC_RECOGNIZER_RESTARTS" in capture and
+        "ACTION_RETRY_RECOGNIZER" in capture and "recognizer-recovering" in overlay,
+        "Native capture must preserve the session while restarting a failed recognizer")
+require("uses exponential backoff" in recovery_tests and
+        "first two transient errors" in recovery_tests and
+        "third consecutive error" in recovery_tests,
+        "Recognizer recovery policy must have regression tests")
 require("setPosition(fen = request.fen)" in capture and "engine.search(moveTime = SEARCH_TIME_MS)" in capture,
         "Stockfish must run on the validated, current position")
 require("#findOnePly" in tracker and "#findTwoPly" in tracker,
@@ -134,6 +144,9 @@ require("actions/upload-artifact@v4" in workflow and "app-debug.apk" in workflow
 require("fr.axl-lvy:stockfish-multiplatform-lite:0.1.0" in app_gradle,
         "Pinned Stockfish dependency missing")
 require("@scoriiu/fenshot" in read("web-recognizer/package.json"), "Fenshot dependency missing")
+require('import * as ort from "onnxruntime-web/wasm"' in bridge and
+        "ort.env.wasm.numThreads = 1" in bridge,
+        "ONNX thread limits must target the same WASM module entry Fenshot uses")
 
 # The launcher should start the complete session in one action and resume after
 # granting overlay permission; old tutorial copy is a regression for the mobile UI.
@@ -142,6 +155,35 @@ require("pending_start_after_overlay_permission" in activity and "onResume()" in
         "Start action must resume automatically after the overlay permission settings")
 require("createScreenCaptureIntent()" in activity and "EXTRA_RESULT_DATA" in activity,
         "Start flow must request system capture consent and pass its result to the capture service")
+require("recognizerStartupFailure" in capture and "beginProjection(resultCode, resultData)" in capture,
+        "Initial recognizer startup failure must not consume consent by terminating screen capture")
+require("recognizerGeneration" in capture and "generation != recognizerGeneration" in capture and
+        "loadedView !== webView" in capture,
+        "Late scan/page callbacks from a destroyed recognizer must be ignored")
+require("if (!full.isRecycled) full.recycle()" in capture and
+        "if (!bitmap.isRecycled) bitmap.recycle()" in capture,
+        "Bitmap memory must be released when pixel copy or downscaling fails")
+require("ACTION_SET_PLAYER_COLOR" in capture and "setPlayerColor" in bridge and
+        "waiting-player-color" in capture and "playerColorButton" in activity and "livePlayerColorButton" in overlay,
+        "Player color must be explicit when visual inference is ambiguous")
+require("setBoardOrientation" in bridge and "boardOrientationOverride" in bridge and
+        "requireTurnConfirmation" in tracker and "ACTION_SET_BOARD_ORIENTATION" in capture and
+        "boardOrientationButton" in activity and "liveBoardOrientationButton" in overlay,
+        "Manual board orientation must be wired end-to-end and invalidate the previous legal history")
+require("flipPlacement180" in bridge and "flipPlacement180(start)" in tests and
+        "manual orientation changes invalidate the old history" in tests and
+        "export function flipPlacement180" in read("web-recognizer/board-orientation.mjs"),
+        "Manual board orientation must have regression coverage for mapping and safe re-synchronization")
+require("if (playerColorOverride === null) playerColor = null" in bridge and
+        'detectedPlayerColor = if (playerColorSelection == "auto") null else playerColorSelection' in capture,
+        "Changing orientation must invalidate stale automatic player-color inference")
+require("@Volatile private var lastRequestedFen: String? = null" in capture and
+        "Validate again at publication time" in capture and
+        "retry this exact FEN after a" in capture,
+        "Engine result publication must reject stale searches and transient failures must be retryable")
+require('"waiting-player-color"' in overlay and '"player-color-updated"' in overlay and
+        "liveEvaluationView?.text = \"Evaluación: —\"" in overlay,
+        "The overlay must clear stale engine advice when position trust or color changes")
 require("Elegí Chess.com" in activity, "Launcher must explain the Android app-sharing handoff to Chess.com")
 require("Primera prueba superada" not in overlay and "NATIVE OVERLAY LAB" not in overlay,
         "Overlay must not retain prototype/tutorial copy")
@@ -153,8 +195,11 @@ require("requireNotNull(\n            screenProjection.createVirtualDisplay" in 
         "Capture startup must reject a null VirtualDisplay instead of claiming capture is active")
 require(capture.find("startForeground(") < capture.find("getMediaProjection"),
         "MediaProjection foreground service must be promoted before getMediaProjection")
-require('stopForegroundCompat()\n            stopSelf()' in capture[capture.find("private fun resizeCapture"):capture.find("private fun onImageAvailable")],
-        "Resize failure must stop and clean the capture service rather than leave a blocked session")
+resize_block = capture[capture.find("private fun resizeCapture"):capture.find("private fun onImageAvailable")]
+require("display.resize(oldReader.width, oldReader.height, density)" in resize_block and
+        "display.setSurface(oldReader.surface)" in resize_block and
+        "stopForegroundCompat()" in resize_block and "stopSelf()" in resize_block,
+        "Resize handling must restore the prior surface when possible and stop only if restoration also fails")
 
 if errors:
     print(f"STATIC AUDIT FAILED — {len(errors)} issue(s), {checks} checks executed")

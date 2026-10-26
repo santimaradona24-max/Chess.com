@@ -54,6 +54,11 @@ class FloatingOverlayService : Service() {
     private var liveConfidenceView: TextView? = null
     private var turnButtonsContainer: LinearLayout? = null
     private var resyncHintView: TextView? = null
+    private var recognizerRetryButton: TextView? = null
+    private var livePlayerColorButton: TextView? = null
+    private var livePlayerColorSelection = "auto"
+    private var liveBoardOrientationButton: TextView? = null
+    private var liveBoardOrientationSelection = "auto"
     private var liveReceiverRegistered = false
     private var lastAnalyzedFen: String? = null
 
@@ -326,6 +331,16 @@ class FloatingOverlayService : Service() {
         readCard.addView(livePvView, linearParams(-1, -2, bottom = dp(4)))
         body.addView(readCard, linearParams(-1, -2, bottom = dp(10)))
 
+        livePlayerColorButton = panelButton(playerColorDescription(), primary = false) {
+            cyclePlayerColor()
+        }
+        body.addView(livePlayerColorButton, linearParams(-1, dp(40), bottom = dp(8)))
+
+        liveBoardOrientationButton = panelButton(boardOrientationDescription(), primary = false) {
+            cycleBoardOrientation()
+        }
+        body.addView(liveBoardOrientationButton, linearParams(-1, dp(40), bottom = dp(8)))
+
         val turnButtons = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -341,6 +356,11 @@ class FloatingOverlayService : Service() {
         resyncHintView = text("La lectura perdió sincronización. Elegí quién mueve para volver a validar la posición.", 10f, "#FFD28A", false)
         resyncHintView?.visibility = View.GONE
         body.addView(resyncHintView, linearParams(-1, -2, bottom = dp(8)))
+
+        recognizerRetryButton = panelButton("Reintentar reconocimiento", primary = true) {
+            requestRecognizerRetry()
+        }.apply { visibility = View.GONE }
+        body.addView(recognizerRetryButton, linearParams(-1, dp(40), bottom = dp(8)))
 
         body.addView(panelButton("Detener sesión", primary = false) { stopOverlay() },
             linearParams(-1, dp(40), bottom = dp(2)))
@@ -518,9 +538,70 @@ class FloatingOverlayService : Service() {
         sendBroadcast(intent)
     }
 
+    private fun requestRecognizerRetry() {
+        sendBroadcast(
+            Intent(ScreenCaptureService.ACTION_RETRY_RECOGNIZER)
+                .setPackage(packageName)
+        )
+    }
+
+    private fun cyclePlayerColor() {
+        livePlayerColorSelection = when (livePlayerColorSelection) {
+            "auto" -> "w"
+            "w" -> "b"
+            else -> "auto"
+        }
+        livePlayerColorButton?.text = playerColorDescription()
+        sendBroadcast(
+            Intent(ScreenCaptureService.ACTION_SET_PLAYER_COLOR)
+                .setPackage(packageName)
+                .putExtra(ScreenCaptureService.EXTRA_PLAYER_COLOR, livePlayerColorSelection)
+        )
+    }
+
+    private fun playerColorDescription(): String = when (livePlayerColorSelection) {
+        "w" -> "Tu color: blancas ♙ · tocar para cambiar"
+        "b" -> "Tu color: negras ♟ · tocar para cambiar"
+        else -> "Tu color: automático · tocar para cambiar"
+    }
+
+    private fun cycleBoardOrientation() {
+        liveBoardOrientationSelection = when (liveBoardOrientationSelection) {
+            "auto" -> "white"
+            "white" -> "black"
+            else -> "auto"
+        }
+        liveBoardOrientationButton?.text = boardOrientationDescription()
+        sendBroadcast(
+            Intent(ScreenCaptureService.ACTION_SET_BOARD_ORIENTATION)
+                .setPackage(packageName)
+                .putExtra(ScreenCaptureService.EXTRA_BOARD_ORIENTATION, liveBoardOrientationSelection)
+        )
+    }
+
+    private fun boardOrientationDescription(): String = when (liveBoardOrientationSelection) {
+        "white" -> "Tablero: blancas abajo · tocar para cambiar"
+        "black" -> "Tablero: negras abajo · tocar para cambiar"
+        else -> "Tablero: orientación automática · tocar para cambiar"
+    }
+
     private fun renderLiveUpdate(data: JSONObject) {
         val state = data.optString("state", "unknown")
         val details = data.optString("details", "")
+        val selection = data.optString("playerColorSelection", livePlayerColorSelection)
+        livePlayerColorSelection = when (selection) {
+            "w" -> "w"
+            "b" -> "b"
+            else -> "auto"
+        }
+        livePlayerColorButton?.text = playerColorDescription()
+        val reportedOrientation = data.optString("boardOrientationSelection", liveBoardOrientationSelection)
+        liveBoardOrientationSelection = when (reportedOrientation) {
+            "white" -> "white"
+            "black" -> "black"
+            else -> "auto"
+        }
+        liveBoardOrientationButton?.text = boardOrientationDescription()
         val incomingFen = data.optString("fen", "")
         val isNewUnanalyzedPosition =
             state == "position" && incomingFen.isNotBlank() && incomingFen != lastAnalyzedFen
@@ -528,7 +609,7 @@ class FloatingOverlayService : Service() {
             lastAnalyzedFen = incomingFen
         }
         if (state in setOf("stabilizing", "uncertain", "no-board", "resync-required", "invalid-position",
-                "waiting-player-turn", "recognizer-error", "recognizer-fatal-error", "capture-error",
+                "waiting-player-turn", "waiting-player-color", "player-color-updated", "orientation-updated", "recognizer-error", "recognizer-recovering", "recognizer-fatal-error", "capture-error",
                 "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden")) {
             lastAnalyzedFen = null
         }
@@ -537,11 +618,15 @@ class FloatingOverlayService : Service() {
             "capture-content-hidden" -> "APP CAPTURADA OCULTA"
             "recognizer-loaded", "recognizer-loading" -> "CARGANDO RECONOCIMIENTO"
             "recognizer-ready" -> "RECONOCEDOR LISTO"
+            "recognizer-recovering" -> "RECUPERANDO RECONOCIMIENTO"
             "stabilizing" -> "CONFIRMANDO TABLERO"
             "position" -> "POSICIÓN SINCRONIZADA"
             "turn-updated", "turn-confirmation" -> "TURNO CONFIRMADO"
             "analysis-ready" -> "STOCKFISH · ANÁLISIS LISTO"
             "waiting-player-turn" -> "ESPERANDO TU TURNO"
+            "waiting-player-color" -> "CONFIRMÁ TU COLOR"
+            "player-color-updated" -> "COLOR DEL JUGADOR ACTUALIZADO"
+            "orientation-updated" -> "ORIENTACIÓN CAMBIADA · RESINCRONIZÁ"
             "uncertain" -> "LECTURA INCIERTA"
             "no-board" -> "BUSCANDO TABLERO"
             "resync-required" -> "HACE FALTA SINCRONIZAR"
@@ -554,10 +639,11 @@ class FloatingOverlayService : Service() {
         val needsResync = state == "resync-required" || state == "invalid-position"
         turnButtonsContainer?.visibility = if (needsResync) View.VISIBLE else View.GONE
         resyncHintView?.visibility = if (needsResync) View.VISIBLE else View.GONE
-        liveStateView?.setTextColor(if (state in setOf("analysis-ready", "position", "turn-updated", "capture-active", "recognizer-ready")) color("#8CE6C4") else if (state.contains("error") || state in setOf("uncertain", "resync-required", "invalid-position")) color("#FFD28A") else color("#F1F6F7"))
+        liveStateView?.setTextColor(if (state in setOf("analysis-ready", "position", "turn-updated", "player-color-updated", "capture-active", "recognizer-ready")) color("#8CE6C4") else if (state.contains("error") || state == "recognizer-recovering" || state in setOf("uncertain", "resync-required", "invalid-position", "waiting-player-color", "orientation-updated")) color("#FFD28A") else color("#F1F6F7"))
+        recognizerRetryButton?.visibility = if (state in setOf("recognizer-error", "recognizer-recovering", "recognizer-fatal-error", "frame-error")) View.VISIBLE else View.GONE
         if (details.isNotBlank()) liveDetailView?.text = details
 
-        if (isNewUnanalyzedPosition || state in setOf("stabilizing", "uncertain", "no-board", "resync-required", "invalid-position", "waiting-player-turn", "recognizer-error", "recognizer-fatal-error", "capture-error", "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden")) {
+        if (isNewUnanalyzedPosition || state in setOf("stabilizing", "uncertain", "no-board", "resync-required", "invalid-position", "waiting-player-turn", "waiting-player-color", "player-color-updated", "orientation-updated", "recognizer-error", "recognizer-recovering", "recognizer-fatal-error", "capture-error", "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden")) {
             liveMoveView?.text = "Mejor jugada: —"
             liveEvaluationView?.text = "Evaluación: —"
             livePvView?.text = "Variante: —"

@@ -40,6 +40,21 @@ export class PositionTracker {
     }
   }
 
+  requireTurnConfirmation(placement) {
+    const nextPlacement = String(placement || "").trim();
+    if (!nextPlacement) return { kind: "invalid-observation", fen: null };
+    this.latestPlacement = nextPlacement;
+    this.game = null;
+    this.awaitingTurnConfirmation = true;
+    return {
+      kind: "resync-required",
+      fen: null,
+      placement: nextPlacement,
+      turn: this.defaultTurn,
+      reason: "The board orientation changed; side-to-move confirmation is required.",
+    };
+  }
+
   snapshot() {
     if (!this.game) return { kind: this.awaitingTurnConfirmation ? "resync-required" : "empty", fen: null };
     return { kind: "same", fen: this.game.fen(), turn: this.game.turn() };

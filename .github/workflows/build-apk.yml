@@ -24,6 +24,8 @@ jobs:
       - name: JavaScript syntax check
         run: |
           node --check web-recognizer/src/bridge.js
+          node --check web-recognizer/recognizer-recovery.mjs
+          node --check web-recognizer/test/recognizer-recovery.test.mjs
           node --check web-recognizer/position-tracker.mjs
           node --check web-recognizer/player-context.mjs
           node --check web-recognizer/scan-quality.mjs

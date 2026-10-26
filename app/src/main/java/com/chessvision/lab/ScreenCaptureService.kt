@@ -63,7 +63,7 @@ class ScreenCaptureService : Service() {
     private val analysisScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val analysisRequests = Channel<AnalysisRequest>(Channel.CONFLATED)
     private var analysisStarted = false
-    private var lastRequestedFen: String? = null
+    @Volatile private var lastRequestedFen: String? = null
     @Volatile private var webViewReady = false
     @Volatile private var capturedContentVisible = true
     @Volatile private var serviceAlive = true
@@ -72,6 +72,8 @@ class ScreenCaptureService : Service() {
     private var turnReceiverRegistered = false
     private var lastCaptureAt = 0L
     private var currentTurn = "w"
+    private var playerColorSelection = "auto"
+    private var boardOrientationSelection = "auto"
     @Volatile private var detectedPlayerColor: String? = null
     private var lastWaitingFen: String? = null
 
@@ -83,13 +85,23 @@ class ScreenCaptureService : Service() {
     private var webView: WebView? = null
     private var webViewAttached = false
     private var projectionCallbackRegistered = false
+    private var recognizerRestartAttempts = 0
+    private var recognizerRestartScheduled = false
+    @Volatile private var recognizerGeneration = 0L
     private lateinit var windowManager: WindowManager
     private lateinit var assetLoader: WebViewAssetLoader
 
     private val turnReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action != ACTION_SET_TURN) return
-            handleTurnChange(intent.getStringExtra(EXTRA_TURN) ?: "w")
+            when (intent?.action) {
+                ACTION_SET_TURN -> handleTurnChange(intent.getStringExtra(EXTRA_TURN) ?: "w")
+                ACTION_SET_PLAYER_COLOR -> handlePlayerColorChange(intent.getStringExtra(EXTRA_PLAYER_COLOR) ?: "auto")
+                ACTION_SET_BOARD_ORIENTATION -> handleBoardOrientationChange(intent.getStringExtra(EXTRA_BOARD_ORIENTATION) ?: "auto")
+                ACTION_RETRY_RECOGNIZER -> restartRecognizer(
+                    "Se solicitó reintentar el reconocedor desde el panel.",
+                    userInitiated = true
+                )
+            }
         }
     }
 
@@ -152,7 +164,11 @@ class ScreenCaptureService : Service() {
         // WebView creation is deferred until after startForeground() in onStartCommand.
         // Some OEM builds are strict about the foreground-service startup deadline.
         try {
-            val filter = android.content.IntentFilter(ACTION_SET_TURN)
+            val filter = android.content.IntentFilter(ACTION_SET_TURN).apply {
+                addAction(ACTION_SET_PLAYER_COLOR)
+                addAction(ACTION_SET_BOARD_ORIENTATION)
+                addAction(ACTION_RETRY_RECOGNIZER)
+            }
             if (Build.VERSION.SDK_INT >= 33) {
                 registerReceiver(turnReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
             } else {
@@ -200,6 +216,17 @@ class ScreenCaptureService : Service() {
         }
 
         currentTurn = if (intent?.getStringExtra(EXTRA_TURN) == "b") "b" else "w"
+        playerColorSelection = when (intent?.getStringExtra(EXTRA_PLAYER_COLOR)) {
+            "w" -> "w"
+            "b" -> "b"
+            else -> "auto"
+        }
+        boardOrientationSelection = when (intent?.getStringExtra(EXTRA_BOARD_ORIENTATION)) {
+            "white" -> "white"
+            "black" -> "black"
+            else -> "auto"
+        }
+        detectedPlayerColor = if (playerColorSelection == "auto") null else playerColorSelection
         val resultCode = intent?.getIntExtra(EXTRA_RESULT_CODE, 0) ?: 0
         val resultData = if (Build.VERSION.SDK_INT >= 33) {
             intent?.getParcelableExtra(EXTRA_RESULT_DATA, Intent::class.java)
@@ -215,9 +242,26 @@ class ScreenCaptureService : Service() {
         }
 
         try {
-            if (webView == null) createRecognizerWebView()
+            var recognizerStartupFailure: String? = null
+            if (webView == null) {
+                try {
+                    createRecognizerWebView()
+                } catch (error: Exception) {
+                    // A WebView/Chromium startup failure must not discard the user's
+                    // one-time MediaProjection consent. Start capture and recover recognition
+                    // independently so the foreground session can remain alive.
+                    android.util.Log.e(TAG, "No se pudo crear inicialmente el WebView del reconocedor.", error)
+                    recognizerStartupFailure = error.message ?: error.javaClass.simpleName
+                }
+            }
             beginProjection(resultCode, resultData)
+            if (recognizerStartupFailure != null || webView == null || !webViewAttached) {
+                restartRecognizer(
+                    "No se pudo preparar la superficie de reconocimiento${recognizerStartupFailure?.let { ": $it" } ?: ""}. Se mantiene la captura y se reintentará el módulo."
+                )
+            }
         } catch (error: Exception) {
+            // Permission/token/VirtualDisplay failures are capture failures, not OCR failures.
             android.util.Log.e(TAG, "No se pudo iniciar la proyección de pantalla.", error)
             broadcastUpdate(
                 JSONObject().put("state", "capture-error")
@@ -277,7 +321,7 @@ class ScreenCaptureService : Service() {
             settings.javaScriptCanOpenWindowsAutomatically = false
             setBackgroundColor(android.graphics.Color.TRANSPARENT)
             alpha = 0f
-            addJavascriptInterface(NativeBridge(), "NativeBridge")
+            addJavascriptInterface(NativeBridge(recognizerGeneration), "NativeBridge")
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest): WebResourceResponse? {
                     val uri = request.url
@@ -301,15 +345,17 @@ class ScreenCaptureService : Service() {
                 }
 
                 override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean {
+                    if (view == null || view !== webView) return true
                     webViewReady = false
-                    broadcastUpdate(
-                        JSONObject().put("state", "recognizer-fatal-error")
-                            .put("details", "Android cerró el proceso de WebView; se detiene la sesión para evitar análisis obsoletos.")
-                    )
+                    val crashed = detail?.didCrash() == true
+                    android.util.Log.e(TAG, "WebView renderer exited; didCrash=$crashed")
                     mainHandler.post {
-                        stopCaptureResources()
-                        stopForegroundCompat()
-                        stopSelf()
+                        restartRecognizer(
+                            if (crashed)
+                                "Android cerró inesperadamente el proceso de reconocimiento. Se intentará reconstruirlo sin terminar la captura."
+                            else
+                                "Android descartó el proceso de reconocimiento. Se intentará reconstruirlo sin terminar la captura."
+                        )
                     }
                     return true
                 }
@@ -317,6 +363,7 @@ class ScreenCaptureService : Service() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
                     val loadedView = view ?: return
+                    if (loadedView !== webView) return
                     // HTML loading alone does not prove the bundled JS/model bridge loaded.
                     // A missing bundle otherwise leaves captureBusy locked forever on the first frame.
                     loadedView.evaluateJavascript(
@@ -324,17 +371,18 @@ class ScreenCaptureService : Service() {
                     ) { result ->
                         if (result != "true") {
                             webViewReady = false
-                            broadcastUpdate(
-                                JSONObject().put("state", "recognizer-error")
-                                    .put("details", "La página local abrió, pero el módulo de reconocimiento no se inicializó. Revisa el paquete del modelo y WASM; la captura se detendrá para no dejar un servicio inútil.")
+                            restartRecognizer(
+                                "La página local abrió, pero el módulo de reconocimiento no se inicializó. Se reintentará cargar el paquete local de modelo/WASM."
                             )
-                            stopCaptureResources()
-                            stopForegroundCompat()
-                            stopSelf()
                             return@evaluateJavascript
                         }
                         webViewReady = true
+                        // The HTML/bridge can load while ONNX inference still fails.
+                        // Keep the restart budget until a real scan state arrives.
+                        recognizerRestartScheduled = false
                         loadedView.evaluateJavascript("window.ChessVision.setTurn(${JSONObject.quote(currentTurn)})", null)
+                        loadedView.evaluateJavascript("window.ChessVision.setPlayerColor(${JSONObject.quote(playerColorSelection)})", null)
+                        loadedView.evaluateJavascript("window.ChessVision.setBoardOrientation(${JSONObject.quote(boardOrientationSelection)})", null)
                         loadedView.evaluateJavascript("window.ChessVision.warmUp()", null)
                         broadcastUpdate(
                             JSONObject().put("state", "recognizer-loading")
@@ -372,6 +420,68 @@ class ScreenCaptureService : Service() {
         view.loadUrl("https://$ASSET_HOST/assets/recognizer.html")
     }
 
+    /**
+     * Rebuild only the local recognition WebView after renderer/model timeouts.
+     * The Android screen-capture permission and VirtualDisplay remain active.
+     */
+    private fun restartRecognizer(reason: String, userInitiated: Boolean = false) {
+        if (!serviceAlive) return
+        if (userInitiated) recognizerRestartAttempts = 0
+        if (recognizerRestartScheduled) return
+        if (!userInitiated && recognizerRestartAttempts >= MAX_AUTOMATIC_RECOGNIZER_RESTARTS) {
+            broadcastUpdate(
+                JSONObject().put("state", "recognizer-error")
+                    .put("details", "$reason Se agotaron los reintentos automáticos; la captura sigue activa. Abrí el panel y tocá “Reintentar reconocimiento”.")
+            )
+            return
+        }
+
+        recognizerRestartAttempts += 1
+        recognizerGeneration += 1L
+        recognizerRestartScheduled = true
+        webViewReady = false
+        captureBusy.set(false)
+        frameSequence.incrementAndGet()
+        analysisIds.incrementAndGet()
+        lastRequestedFen = null
+        if (searchInProgress.get()) {
+            try { stockfishEngine?.stop() } catch (_: Exception) { }
+        }
+
+        val oldView = webView
+        val wasAttached = webViewAttached
+        webView = null
+        webViewAttached = false
+        if (oldView != null) {
+            try { oldView.removeJavascriptInterface("NativeBridge") } catch (_: Exception) { }
+            try { oldView.stopLoading() } catch (_: Exception) { }
+            if (wasAttached) {
+                try { windowManager.removeViewImmediate(oldView) } catch (_: Exception) { }
+            }
+            try { oldView.destroy() } catch (_: Exception) { }
+        }
+
+        broadcastUpdate(
+            JSONObject().put("state", "recognizer-recovering")
+                .put("details", "$reason Reinicio del reconocedor ${recognizerRestartAttempts}/$MAX_AUTOMATIC_RECOGNIZER_RESTARTS; la captura de pantalla permanece activa.")
+        )
+        val shift = (recognizerRestartAttempts - 1).coerceIn(0, 4)
+        val delayMs = minOf(750L * (1L shl shift), 12000L)
+        mainHandler.postDelayed({
+            recognizerRestartScheduled = false
+            if (!serviceAlive || webView != null) return@postDelayed
+            try {
+                createRecognizerWebView()
+            } catch (error: Exception) {
+                android.util.Log.e(TAG, "No se pudo reconstruir el reconocedor.", error)
+                broadcastUpdate(
+                    JSONObject().put("state", "recognizer-error")
+                        .put("details", "No se pudo reconstruir el reconocedor: ${error.message ?: error.javaClass.simpleName}")
+                )
+            }
+        }, delayMs)
+    }
+
     /** Enable SharedArrayBuffer for ONNX Runtime's threaded WebAssembly build.
      * All recognizer assets are local and same-origin; external requests are blocked above.
      */
@@ -389,7 +499,6 @@ class ScreenCaptureService : Service() {
         if (projection != null) return
         capturedContentVisible = true
         check(Settings.canDrawOverlays(this)) { "Se requiere permiso para la ventana flotante." }
-        check(webViewAttached) { "No se pudo crear la superficie local del reconocedor." }
         val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         val screenProjection = requireNotNull(manager.getMediaProjection(resultCode, data)) {
             "Android no devolvió la sesión de captura."
@@ -441,16 +550,28 @@ class ScreenCaptureService : Service() {
             imageReader = replacement
             try { oldReader.setOnImageAvailableListener(null, null) } catch (_: Exception) { }
             try { oldReader.close() } catch (_: Exception) { }
-        } catch (_: Exception) {
+        } catch (error: Exception) {
             try { replacement?.close() } catch (_: Exception) { }
-            android.util.Log.e(TAG, "Falló el reajuste de la superficie de captura.")
-            broadcastUpdate(
-                JSONObject().put("state", "capture-resize-error")
-                    .put("details", "Android cambió el tamaño del contenido y no se pudo reajustar la captura. La sesión se detuvo para evitar dejar un servicio bloqueado.")
-            )
-            stopCaptureResources()
-            stopForegroundCompat()
-            stopSelf()
+            android.util.Log.e(TAG, "Falló el reajuste de la superficie de captura; se intentará restaurar la superficie anterior.", error)
+            try {
+                // The replacement was not committed to imageReader. Restore the old
+                // dimensions/surface rather than ending the user's entire capture session.
+                display.resize(oldReader.width, oldReader.height, density)
+                display.setSurface(oldReader.surface)
+                broadcastUpdate(
+                    JSONObject().put("state", "capture-active")
+                        .put("details", "No se pudo aplicar el nuevo tamaño de Chess.com. Se conserva temporalmente la superficie anterior y se continúa la captura.")
+                )
+            } catch (rollbackError: Exception) {
+                android.util.Log.e(TAG, "Tampoco se pudo restaurar la superficie de captura.", rollbackError)
+                broadcastUpdate(
+                    JSONObject().put("state", "capture-resize-error")
+                        .put("details", "Falló el cambio de tamaño y no se pudo restaurar la superficie anterior. La captura se detendrá porque Android ya no ofrece una superficie válida.")
+                )
+                stopCaptureResources()
+                stopForegroundCompat()
+                stopSelf()
+            }
         }
     }
 
@@ -476,14 +597,20 @@ class ScreenCaptureService : Service() {
             if (now - lastCaptureAt < CAPTURE_INTERVAL_MS || !captureBusy.compareAndSet(false, true)) return
             lastCaptureAt = now
             val bitmap = imageToBitmap(acquired)
-            val scaled = downscale(bitmap, MAX_FRAME_DIMENSION)
+            val scaled = try {
+                downscale(bitmap, MAX_FRAME_DIMENSION)
+            } catch (error: Throwable) {
+                // A failed resize must not strand the full-resolution frame in memory.
+                if (!bitmap.isRecycled) bitmap.recycle()
+                throw error
+            }
             if (scaled !== bitmap) bitmap.recycle()
             val out = ByteArrayOutputStream()
             val jpegBytes = try {
                 check(scaled.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)) { "JPEG encoding failed" }
                 out.toByteArray()
             } finally {
-                scaled.recycle()
+                if (!scaled.isRecycled) scaled.recycle()
                 out.close()
             }
             val base64 = Base64.encodeToString(jpegBytes, Base64.NO_WRAP)
@@ -508,13 +635,10 @@ class ScreenCaptureService : Service() {
                     // Do not keep a foreground capture session silently doing zero useful work.
                     mainHandler.postDelayed({
                         if (frameSequence.get() == frameId && captureBusy.compareAndSet(true, false)) {
-                            broadcastUpdate(
-                                JSONObject().put("state", "frame-error")
-                                    .put("details", "El reconocedor no terminó el fotograma en 8 segundos. Se detiene la sesión para evitar un ciclo bloqueado.")
+                            android.util.Log.w(TAG, "Recognizer frame timed out after ${RECOGNIZER_FRAME_TIMEOUT_MS} ms; rebuilding WebView.")
+                            restartRecognizer(
+                                "El reconocedor no terminó el fotograma en ${RECOGNIZER_FRAME_TIMEOUT_MS / 1000} segundos. Se reiniciará el módulo; no se revoca el permiso de captura."
                             )
-                            stopCaptureResources()
-                            stopForegroundCompat()
-                            stopSelf()
                         }
                     }, RECOGNIZER_FRAME_TIMEOUT_MS)
                 } catch (error: Exception) {
@@ -547,13 +671,18 @@ class ScreenCaptureService : Service() {
         require(pixelStride == 4 && rowStride >= image.width * pixelStride) { "Formato de píxeles inesperado" }
         val paddedWidth = rowStride / pixelStride
         val full = Bitmap.createBitmap(paddedWidth, image.height, Bitmap.Config.ARGB_8888)
-        buffer.rewind()
-        full.copyPixelsFromBuffer(buffer)
-        // Bitmap.createBitmap may return the source bitmap unchanged when there is no row padding.
-        // Never recycle that object through the temporary `full` reference.
-        val cropped = if (paddedWidth == image.width) full else Bitmap.createBitmap(full, 0, 0, image.width, image.height)
-        if (cropped !== full) full.recycle()
-        return cropped
+        try {
+            buffer.rewind()
+            full.copyPixelsFromBuffer(buffer)
+            // Bitmap.createBitmap may return the source bitmap unchanged when there is no row padding.
+            // Never recycle that object through the temporary `full` reference.
+            val cropped = if (paddedWidth == image.width) full else Bitmap.createBitmap(full, 0, 0, image.width, image.height)
+            if (cropped !== full) full.recycle()
+            return cropped
+        } catch (error: Throwable) {
+            if (!full.isRecycled) full.recycle()
+            throw error
+        }
     }
 
     private fun downscale(source: Bitmap, maxDimension: Int): Bitmap {
@@ -565,30 +694,49 @@ class ScreenCaptureService : Service() {
         return Bitmap.createScaledBitmap(source, width, height, true)
     }
 
-    private inner class NativeBridge {
+    private inner class NativeBridge(private val generation: Long) {
         @JavascriptInterface
         fun onScan(json: String) {
             mainHandler.post {
+                if (generation != recognizerGeneration) return@post
                 val payload = try { JSONObject(json) } catch (_: Exception) { JSONObject() }
                 val state = payload.optString("state")
                 val fen = payload.optString("fen")
+                val reportedSelection = payload.optString("playerColorSelection", "auto")
+                playerColorSelection = when (reportedSelection) {
+                    "w" -> "w"
+                    "b" -> "b"
+                    else -> "auto"
+                }
+                boardOrientationSelection = when (payload.optString("boardOrientationSelection", boardOrientationSelection)) {
+                    "white" -> "white"
+                    "black" -> "black"
+                    else -> "auto"
+                }
                 val reportedColor = payload.optString("playerColor")
                 if (reportedColor == "w" || reportedColor == "b") {
                     detectedPlayerColor = reportedColor
+                } else if (playerColorSelection == "auto") {
+                    detectedPlayerColor = null
                 }
                 val reportedTurn = payload.optString("turn")
                 if (reportedTurn == "w" || reportedTurn == "b") currentTurn = reportedTurn
                 broadcastUpdate(payload)
                 if (state == "recognizer-fatal-error") {
-                    analysisIds.incrementAndGet()
-                    lastRequestedFen = null
-                    if (searchInProgress.get()) {
-                        try { stockfishEngine?.stop() } catch (_: Exception) { }
-                    }
-                    stopCaptureResources()
-                    stopForegroundCompat()
-                    stopSelf()
+                    restartRecognizer(
+                        payload.optString("details").ifBlank { "El reconocedor reportó un error recuperable." }
+                    )
                     return@post
+                }
+                // A loaded HTML page or JS bridge does not prove that ONNX inference works.
+                // Reset the recovery budget only after a completed scan attempt, including a
+                // legitimate "no board" result. Otherwise a stalled first inference could loop
+                // forever because every fresh WebView resets the counter before its first scan.
+                if (state in setOf(
+                    "no-board", "uncertain", "stabilizing", "position", "resync-required",
+                    "invalid-position", "waiting-player-turn", "waiting-player-color"
+                )) {
+                    recognizerRestartAttempts = 0
                 }
                 if (state in UNTRUSTED_STATES) {
                     // A previous analysis must not remain authoritative while the board is moving,
@@ -603,9 +751,33 @@ class ScreenCaptureService : Service() {
                     val turn = payload.optString("turn", currentTurn)
                     val ownColor = detectedPlayerColor
 
+                    // Never label a move as the user's move if the player's color is unknown.
+                    // Auto inference can be ambiguous in endgames or sparse-pawn positions;
+                    // the user can confirm the color from the overlay.
+                    if (ownColor == null) {
+                        val invalidatingCurrentWork = lastRequestedFen != null || searchInProgress.get()
+                        if (invalidatingCurrentWork) {
+                            analysisIds.incrementAndGet()
+                            lastRequestedFen = null
+                            if (searchInProgress.get()) {
+                                try { stockfishEngine?.stop() } catch (_: Exception) { }
+                            }
+                        }
+                        broadcastUpdate(
+                            JSONObject()
+                                .put("state", "waiting-player-color")
+                                .put("details", "No se pudo confirmar tu color. Elegí “blancas”, “negras” o “automático” en el panel para evitar sugerencias del bando equivocado.")
+                                .put("fen", fen)
+                                .put("turn", turn)
+                                .put("playerColorSelection", playerColorSelection)
+                        )
+                        lastWaitingFen = fen
+                        return@post
+                    }
+
                     // Only recommend a move for the detected player's turn. The side to move
                     // is tracked independently from the color the player is using.
-                    if (ownColor != null && turn != ownColor) {
+                    if (turn != ownColor) {
                         val invalidatingCurrentWork = lastRequestedFen != null || searchInProgress.get()
                         if (invalidatingCurrentWork) {
                             analysisIds.incrementAndGet()
@@ -647,7 +819,8 @@ class ScreenCaptureService : Service() {
         @JavascriptInterface
         fun onScanFinished(frameId: Long) {
             mainHandler.post {
-                // Ignore late callbacks from an old frame/session.
+                // Ignore late callbacks from an old recognizer generation or frame/session.
+                if (generation != recognizerGeneration) return@post
                 if (frameSequence.get() == frameId) {
                     frameSequence.incrementAndGet()
                     captureBusy.set(false)
@@ -657,6 +830,7 @@ class ScreenCaptureService : Service() {
 
         @JavascriptInterface
         fun onRecognizerLog(message: String) {
+            if (generation != recognizerGeneration) return
             android.util.Log.d(TAG, message.take(500))
         }
     }
@@ -693,6 +867,9 @@ class ScreenCaptureService : Service() {
                     }
                     val pv = bestInfo?.pv?.take(8)?.joinToString(" ") ?: result.bestMove
                     mainHandler.post {
+                        // The request can become stale after the worker's check but before
+                        // this main-thread callback runs. Validate again at publication time.
+                        if (!serviceAlive || request.id != analysisIds.get()) return@post
                         broadcastUpdate(
                             JSONObject()
                                 .put("state", "analysis-ready")
@@ -708,7 +885,14 @@ class ScreenCaptureService : Service() {
                     }
                 } catch (error: Exception) {
                     if (!serviceAlive) break
+                    // Stopping a superseded search can raise an engine exception. Do not
+                    // present a cancellation as a real engine failure for a newer position.
+                    if (request.id != analysisIds.get()) continue
                     mainHandler.post {
+                        if (!serviceAlive || request.id != analysisIds.get()) return@post
+                        // Allow the next stable frame to retry this exact FEN after a
+                        // transient engine failure instead of treating it as completed.
+                        lastRequestedFen = null
                         broadcastUpdate(
                             JSONObject().put("state", "engine-error")
                                 .put("details", "Motor de ajedrez: ${error.message ?: error.javaClass.simpleName}")
@@ -738,6 +922,71 @@ class ScreenCaptureService : Service() {
             JSONObject().put("state", "turn-confirmation")
                 .put("details", "Turno manual establecido; esperando una posición válida.")
                 .put("turn", currentTurn)
+        )
+    }
+
+    private fun handlePlayerColorChange(selection: String) {
+        playerColorSelection = when (selection) {
+            "w" -> "w"
+            "b" -> "b"
+            else -> "auto"
+        }
+        detectedPlayerColor = if (playerColorSelection == "auto") null else playerColorSelection
+        analysisIds.incrementAndGet()
+        lastRequestedFen = null
+        lastWaitingFen = null
+        if (searchInProgress.get()) {
+            try { stockfishEngine?.stop() } catch (_: Exception) { }
+        }
+        webView?.evaluateJavascript(
+            "window.ChessVision?.setPlayerColor(${JSONObject.quote(playerColorSelection)})",
+            null
+        )
+        broadcastUpdate(
+            JSONObject()
+                .put("state", "player-color-updated")
+                .put("details", when (playerColorSelection) {
+                    "w" -> "Color confirmado: blancas."
+                    "b" -> "Color confirmado: negras."
+                    else -> "Color en automático; se esperará una inferencia fiable."
+                })
+                .put("playerColorSelection", playerColorSelection)
+                .put("playerColor", detectedPlayerColor ?: "")
+        )
+    }
+
+    private fun handleBoardOrientationChange(selection: String) {
+        val normalized = when (selection) {
+            "white" -> "white"
+            "black" -> "black"
+            else -> "auto"
+        }
+        if (normalized == boardOrientationSelection) return
+        boardOrientationSelection = normalized
+        analysisIds.incrementAndGet()
+        lastRequestedFen = null
+        lastWaitingFen = null
+        // Automatic color inference depends on board orientation. Clear it before
+        // the next scan so the prior side cannot keep driving user-specific analysis.
+        detectedPlayerColor = if (playerColorSelection == "auto") null else playerColorSelection
+        if (searchInProgress.get()) {
+            try { stockfishEngine?.stop() } catch (_: Exception) { }
+        }
+        webView?.evaluateJavascript(
+            "window.ChessVision?.setBoardOrientation(${JSONObject.quote(boardOrientationSelection)})",
+            null
+        )
+        broadcastUpdate(
+            JSONObject()
+                .put("state", "orientation-updated")
+                .put("details", when (boardOrientationSelection) {
+                    "white" -> "Orientación fijada: blancas abajo. Se resincronizará la posición antes de continuar."
+                    "black" -> "Orientación fijada: negras abajo. Se resincronizará la posición antes de continuar."
+                    else -> "Orientación automática activada. Se resincronizará la posición antes de continuar."
+                })
+                .put("boardOrientationSelection", boardOrientationSelection)
+                .put("playerColorSelection", playerColorSelection)
+                .put("playerColor", detectedPlayerColor ?: "")
         )
     }
 
@@ -808,9 +1057,14 @@ class ScreenCaptureService : Service() {
         const val ACTION_STOP = "com.chessvision.lab.action.STOP_CAPTURE"
         const val ACTION_LIVE_UPDATE = "com.chessvision.lab.action.LIVE_UPDATE"
         const val ACTION_SET_TURN = "com.chessvision.lab.action.SET_TURN"
+        const val ACTION_SET_PLAYER_COLOR = "com.chessvision.lab.action.SET_PLAYER_COLOR"
+        const val ACTION_SET_BOARD_ORIENTATION = "com.chessvision.lab.action.SET_BOARD_ORIENTATION"
+        const val ACTION_RETRY_RECOGNIZER = "com.chessvision.lab.action.RETRY_RECOGNIZER"
         const val EXTRA_RESULT_CODE = "capture_result_code"
         const val EXTRA_RESULT_DATA = "capture_result_data"
         const val EXTRA_TURN = "side_to_move"
+        const val EXTRA_PLAYER_COLOR = "player_color"
+        const val EXTRA_BOARD_ORIENTATION = "board_orientation"
         const val EXTRA_PAYLOAD = "live_payload"
         private const val TAG = "ChessVision"
         private const val ASSET_HOST = "appassets.androidplatform.net"
@@ -820,11 +1074,13 @@ class ScreenCaptureService : Service() {
         private const val MAX_FRAME_DIMENSION = 1_600
         private const val JPEG_QUALITY = 65
         private const val SEARCH_TIME_MS = 1_500L
-        private const val RECOGNIZER_FRAME_TIMEOUT_MS = 8_000L
+        private const val RECOGNIZER_FRAME_TIMEOUT_MS = 20_000L
+        private const val MAX_AUTOMATIC_RECOGNIZER_RESTARTS = 3
         private val ANALYZABLE_STATES = setOf("position", "turn-updated")
         private val UNTRUSTED_STATES = setOf(
             "stabilizing", "uncertain", "no-board", "resync-required", "invalid-position",
-            "recognizer-error", "recognizer-fatal-error", "capture-error", "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden"
+            "waiting-player-color", "orientation-updated", "recognizer-error", "recognizer-recovering", "recognizer-fatal-error",
+            "capture-error", "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden"
         )
     }
 

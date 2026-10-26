@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Chess } from "chess.js";
+import { flipPlacement180 } from "../board-orientation.mjs";
 import { PositionTracker, placementOf } from "../position-tracker.mjs";
 import { inferPlayerColor, resolveInitialTurn } from "../player-context.mjs";
 import { assessBoardScan, hasExactlyOneKingEach } from "../scan-quality.mjs";
@@ -16,6 +17,31 @@ test("establishes a baseline without inventing a move", () => {
   assert.equal(result.kind, "baseline");
   assert.equal(result.turn, "w");
   assert.equal(result.plies, 0);
+});
+
+test("rotates all eight files and ranks when forcing the black-at-bottom view", () => {
+  const start = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
+  assert.equal(
+    flipPlacement180(start),
+    "RNBKQBNR/PPPPPPPP/8/8/8/8/pppppppp/rnbkqbnr"
+  );
+  assert.throws(() => flipPlacement180("8/8"), /eight ranks/);
+});
+
+test("manual orientation changes invalidate the old history until the side to move is confirmed", () => {
+  const source = new Chess();
+  const tracker = makeTracker("w");
+  tracker.observe(placement(source));
+  source.move("e4");
+  const orientedPlacement = placement(source);
+  const pending = tracker.requireTurnConfirmation(orientedPlacement);
+  assert.equal(pending.kind, "resync-required");
+  assert.equal(tracker.snapshot().fen, null);
+  assert.equal(tracker.observe(orientedPlacement).kind, "resync-required");
+  const rebased = tracker.setTurn("b");
+  assert.equal(rebased.kind, "rebased");
+  assert.equal(rebased.turn, "b");
+  assert.equal(placementOf(rebased.fen), orientedPlacement);
 });
 
 test("reconciles one legal move and updates side to move", () => {
