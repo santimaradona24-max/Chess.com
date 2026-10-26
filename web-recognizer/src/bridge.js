@@ -17,6 +17,7 @@ let candidateCount = 0;
 let lastStablePlacement = null;
 let currentTurn = "w";
 let playerColor = null;
+let playerColorOverride = null;
 let initialPositionHandled = false;
 const START_PLACEMENT = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
 function buildConservativeFen(placement, turn) {
@@ -37,9 +38,17 @@ let consecutiveRecognizerErrors = 0;
 let retryNotBefore = 0;
 let lastRecoveryNoticeAt = 0;
 
+function effectivePlayerColor() {
+  return playerColorOverride || playerColor;
+}
+
 function emit(payload) {
   try {
-    const json = JSON.stringify({ timestamp: Date.now(), ...payload });
+    const json = JSON.stringify({
+      timestamp: Date.now(),
+      playerColorSelection: playerColorOverride || "auto",
+      ...payload,
+    });
     if (window.NativeBridge && typeof window.NativeBridge.onScan === "function") {
       window.NativeBridge.onScan(json);
     }
@@ -85,6 +94,18 @@ function resetStability() {
   candidateCount = 0;
 }
 
+function setPlayerColor(side) {
+  playerColorOverride = side === "w" || side === "b" ? side : null;
+  emit({
+    state: "player-color-updated",
+    details: playerColorOverride
+      ? `Color del jugador confirmado: ${playerColorOverride === "w" ? "blancas" : "negras"}.`
+      : `Color del jugador en automático${playerColor ? `: ${playerColor === "w" ? "blancas" : "negras"} inferidas` : "; esperando una señal fiable"}.`,
+    playerColor: effectivePlayerColor() || "",
+    playerColorSelection: playerColorOverride || "auto",
+  });
+}
+
 function setTurn(side) {
   currentTurn = resolveInitialTurn(tracker.latestPlacement || "", side);
   const result = tracker.setTurn(currentTurn);
@@ -97,7 +118,7 @@ function setTurn(side) {
       : `Turno seleccionado: ${currentTurn === "w" ? "blancas" : "negras"}.`,
     fen: result.fen || null,
     turn: currentTurn,
-    playerColor: playerColor || "",
+    playerColor: effectivePlayerColor() || "",
   });
 }
 
@@ -182,7 +203,7 @@ async function scan(dataUrl, nativeFrameId) {
         meanConfidence: result.meanConfidence,
         minConfidence: result.minConfidence,
         orientation: orientationResult.orientation,
-        playerColor: playerColor || "",
+        playerColor: effectivePlayerColor() || "",
         corners: result.corners,
       });
       return;
@@ -223,7 +244,7 @@ async function scan(dataUrl, nativeFrameId) {
         meanConfidence: result.meanConfidence,
         minConfidence: result.minConfidence,
         orientation: orientationResult.orientation,
-        playerColor: playerColor || "",
+        playerColor: effectivePlayerColor() || "",
       });
       return;
     }
@@ -268,7 +289,7 @@ async function scan(dataUrl, nativeFrameId) {
       meanConfidence: result.meanConfidence,
       minConfidence: result.minConfidence,
       orientation: orientationResult.orientation,
-        playerColor: playerColor || "",
+        playerColor: effectivePlayerColor() || "",
       corners: result.corners,
     });
   } catch (error) {
@@ -326,6 +347,7 @@ window.ChessVision = Object.freeze({
   },
   scan,
   setTurn,
+  setPlayerColor,
   diagnostics: () => ({
     scanRunning,
     lastStatus,
@@ -333,7 +355,8 @@ window.ChessVision = Object.freeze({
     candidatePlacement,
     lastStablePlacement,
     sideToMove: currentTurn,
-    playerColor,
+    playerColor: effectivePlayerColor(),
+    playerColorOverride,
     consecutiveRecognizerErrors,
     retryNotBefore,
     recognizerCircuitOpen: Date.now() < retryNotBefore,
