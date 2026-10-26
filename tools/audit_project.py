@@ -191,8 +191,11 @@ require("requireNotNull(\n            screenProjection.createVirtualDisplay" in 
         "Capture startup must reject a null VirtualDisplay instead of claiming capture is active")
 require(capture.find("startForeground(") < capture.find("getMediaProjection"),
         "MediaProjection foreground service must be promoted before getMediaProjection")
-require('stopForegroundCompat()\n            stopSelf()' in capture[capture.find("private fun resizeCapture"):capture.find("private fun onImageAvailable")],
-        "Resize failure must stop and clean the capture service rather than leave a blocked session")
+resize_block = capture[capture.find("private fun resizeCapture"):capture.find("private fun onImageAvailable")]
+require("display.resize(oldReader.width, oldReader.height, density)" in resize_block and
+        "display.setSurface(oldReader.surface)" in resize_block and
+        "stopForegroundCompat()" in resize_block and "stopSelf()" in resize_block,
+        "Resize handling must restore the prior surface when possible and stop only if restoration also fails")
 
 if errors:
     print(f"STATIC AUDIT FAILED — {len(errors)} issue(s), {checks} checks executed")
