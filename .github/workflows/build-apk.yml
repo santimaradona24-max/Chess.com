@@ -26,6 +26,7 @@ jobs:
           node --check web-recognizer/src/bridge.js
           node --check web-recognizer/position-tracker.mjs
           node --check web-recognizer/player-context.mjs
+          node --check web-recognizer/scan-quality.mjs
           node --check web-recognizer/build.mjs
           node --check web-recognizer/test/position-tracker.test.mjs
 

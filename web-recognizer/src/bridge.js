@@ -3,6 +3,7 @@ import { Chess } from "chess.js";
 import { createRecognizer, resolveOrientation } from "@scoriiu/fenshot";
 import { PositionTracker } from "../position-tracker.mjs";
 import { inferPlayerColor, resolveInitialTurn } from "../player-context.mjs";
+import { hasExactlyOneKingEach, isReliableBoardScan } from "../scan-quality.mjs";
 
 const ASSET_BASE = "https://appassets.androidplatform.net/assets/";
 const CONFIDENCE_MIN = 0.70;
@@ -127,12 +128,15 @@ async function scan(dataUrl, nativeFrameId) {
       return;
     }
 
-    if (!result.plausible || !result.reliable || result.minConfidence < CONFIDENCE_MIN) {
+    // Fenshot's public BoardScanResult has no "plausible" property.
+    // Validate the fields it actually returns and independently require both kings.
+    const hasExpectedKings = hasExactlyOneKingEach(result.placement);
+    if (!isReliableBoardScan(result, CONFIDENCE_MIN)) {
       lastStatus = "uncertain";
       emit({
         state: "uncertain",
-        details: !result.plausible
-          ? "Se detectó una forma parecida a un tablero, pero la posición no contiene ambos reyes."
+        details: !hasExpectedKings
+          ? "Se detectó un tablero, pero no se reconoció exactamente un rey blanco y uno negro."
           : "Lectura ambigua; se omite el análisis hasta obtener una lectura estable.",
         meanConfidence: result.meanConfidence,
         minConfidence: result.minConfidence,

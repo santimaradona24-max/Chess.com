@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { Chess } from "chess.js";
 import { PositionTracker, placementOf } from "../position-tracker.mjs";
 import { inferPlayerColor, resolveInitialTurn } from "../player-context.mjs";
+import { hasExactlyOneKingEach, isReliableBoardScan } from "../scan-quality.mjs";
 
 const buildFen = (placement, turn) => `${placement} ${turn} KQkq - 0 1`;
 const placement = (game) => placementOf(game.fen());
@@ -163,4 +164,35 @@ test("a new game always starts with White to move, even for a Black player", () 
   assert.equal(resolveInitialTurn(start, "b"), "w");
   assert.equal(resolveInitialTurn(start, "w"), "w");
   assert.equal(resolveInitialTurn("8/8/8/8/8/8/4P3/4K2k", "b"), "b");
+});
+
+
+const START_PLACEMENT = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
+
+test("accepts Fenshot's documented result without an undocumented plausible field", () => {
+  const result = {
+    placement: START_PLACEMENT,
+    reliable: true,
+    minConfidence: 0.82,
+    meanConfidence: 0.94,
+    corners: { topLeft: { x: 0, y: 0 } },
+  };
+  assert.equal(Object.hasOwn(result, "plausible"), false);
+  assert.equal(hasExactlyOneKingEach(result.placement), true);
+  assert.equal(isReliableBoardScan(result), true);
+});
+
+test("rejects genuinely unreliable or structurally impossible board reads", () => {
+  assert.equal(isReliableBoardScan({
+    placement: START_PLACEMENT,
+    reliable: false,
+    minConfidence: 0.69,
+  }), false);
+  assert.equal(isReliableBoardScan({
+    placement: "8/8/8/8/8/8/8/8",
+    reliable: true,
+    minConfidence: 0.99,
+  }), false);
+  assert.equal(hasExactlyOneKingEach("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQ1BNR"), false);
+  assert.equal(isReliableBoardScan(null), false);
 });
