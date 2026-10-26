@@ -4,6 +4,7 @@ import { createRecognizer, resolveOrientation } from "@scoriiu/fenshot";
 import { PositionTracker } from "../position-tracker.mjs";
 import { inferPlayerColor, resolveInitialTurn } from "../player-context.mjs";
 import { assessBoardScan, hasExactlyOneKingEach } from "../scan-quality.mjs";
+import { planRecognizerRecovery } from "../recognizer-recovery.mjs";
 
 const ASSET_BASE = "https://appassets.androidplatform.net/assets/";
 const CONFIDENCE_MIN = 0.70;
@@ -33,7 +34,8 @@ const createTracker = (sideToMove) => new PositionTracker({
 let tracker = createTracker(currentTurn);
 let lastStatus = "initializing";
 let consecutiveRecognizerErrors = 0;
-let recognizerCircuitOpen = false;
+let retryNotBefore = 0;
+let lastRecoveryNoticeAt = 0;
 
 function emit(payload) {
   try {
@@ -57,17 +59,21 @@ function ensureRecognizer() {
     mjs: `${ASSET_BASE}ort/ort-wasm-simd-threaded.mjs`,
     wasm: `${ASSET_BASE}ort/ort-wasm-simd-threaded.wasm`,
   };
-  recognizerPromise = Promise.resolve().then(() => {
-    recognizer = createRecognizer({
+  recognizerPromise = Promise.resolve().then(async () => {
+    const candidate = createRecognizer({
       modelUrl: `${ASSET_BASE}models/chess-tiles-v2.onnx`,
       wasmPaths: {
         mjs: `${ASSET_BASE}ort/ort-wasm-simd-threaded.mjs`,
         wasm: `${ASSET_BASE}ort/ort-wasm-simd-threaded.wasm`,
       },
     });
-    try { recognizer.warmUp(); } catch (_) { /* first scan can still attempt loading */ }
-    return recognizer;
+    // Do not publish a half-initialized recognizer. Await warm-up so a model/WASM
+    // initialization failure is reported through the same bounded recovery path.
+    await candidate.warmUp();
+    recognizer = candidate;
+    return candidate;
   }).catch((error) => {
+    recognizer = null;
     recognizerPromise = null;
     throw error;
   });
@@ -96,9 +102,20 @@ function setTurn(side) {
 }
 
 async function scan(dataUrl, nativeFrameId) {
-  // After repeated runtime/model failures, stop retrying every frame. Native code receives a
-  // fatal state and ends the session instead of burning CPU or leaving stale analysis visible.
-  if (recognizerCircuitOpen) {
+  // Back off after repeated runtime/model failures without terminating MediaProjection.
+  // A temporary OCR/ONNX failure must not close the whole session.
+  const now = Date.now();
+  if (now < retryNotBefore) {
+    if (lastStatus !== "recognizer-recovering" || now - lastRecoveryNoticeAt >= 3000) {
+      lastStatus = "recognizer-recovering";
+      lastRecoveryNoticeAt = now;
+      emit({
+        state: "recognizer-recovering",
+        details: `El reconocedor está recuperándose; se reintentará en ${Math.max(1, Math.ceil((retryNotBefore - now) / 1000))} s. La captura continúa activa.`,
+        consecutiveErrors: consecutiveRecognizerErrors,
+        retryDelayMs: retryNotBefore - now,
+      });
+    }
     try { window.NativeBridge?.onScanFinished?.(Number(nativeFrameId) || -1); } catch (_) {}
     return;
   }
@@ -118,6 +135,7 @@ async function scan(dataUrl, nativeFrameId) {
     try {
       result = await instance.recognize(bitmap);
       consecutiveRecognizerErrors = 0;
+      retryNotBefore = 0;
     } finally {
       bitmap.close?.();
     }
@@ -255,15 +273,37 @@ async function scan(dataUrl, nativeFrameId) {
     });
   } catch (error) {
     consecutiveRecognizerErrors += 1;
-    const fatal = consecutiveRecognizerErrors >= 3;
-    if (fatal) recognizerCircuitOpen = true;
-    lastStatus = fatal ? "recognizer-fatal-error" : "recognizer-error";
+    const recovery = planRecognizerRecovery({
+      consecutiveFailures: consecutiveRecognizerErrors,
+      now: Date.now(),
+      baseDelayMs: 750,
+      maxDelayMs: 12000,
+    });
+    if (recovery.resetRecognizer) {
+      // ONNX Runtime or its WebAssembly session may be left in a failed state.
+      // Drop the instance and retry after bounded exponential backoff.
+      recognizer = null;
+      recognizerPromise = null;
+      retryNotBefore = recovery.retryAt;
+      resetStability();
+      lastRecoveryNoticeAt = Date.now();
+    }
+    lastStatus = recovery.state;
+    const message = String(error?.message || error).slice(0, 220);
+    try {
+      window.NativeBridge?.onRecognizerLog?.(
+        `recognizer exception ${consecutiveRecognizerErrors}: ${String(error?.stack || error).slice(0, 1200)}`
+      );
+    } catch (_) {}
     emit({
-      state: lastStatus,
-      details: fatal
-        ? `El reconocedor falló ${consecutiveRecognizerErrors} veces seguidas; la sesión se detendrá para evitar resultados obsoletos: ${String(error?.message || error).slice(0, 180)}`
-        : `Falló el reconocimiento (${consecutiveRecognizerErrors}/3): ${String(error?.message || error).slice(0, 220)}`,
+      state: recovery.state,
+      details: recovery.resetRecognizer
+        ? `Falló el reconocedor ${consecutiveRecognizerErrors} veces seguidas (${message}). Se reinicia automáticamente en ${Math.ceil(recovery.delayMs / 1000)} s; la captura no se detiene.`
+        : `Falló el reconocimiento (${consecutiveRecognizerErrors}; ${message}). Se volverá a intentar.`,
       consecutiveErrors: consecutiveRecognizerErrors,
+      errorName: String(error?.name || "Error").slice(0, 80),
+      errorStack: String(error?.stack || "").slice(0, 1200),
+      retryDelayMs: recovery.delayMs,
     });
   } finally {
     scanRunning = false;
@@ -295,7 +335,8 @@ window.ChessVision = Object.freeze({
     sideToMove: currentTurn,
     playerColor,
     consecutiveRecognizerErrors,
-    recognizerCircuitOpen,
+    retryNotBefore,
+    recognizerCircuitOpen: Date.now() < retryNotBefore,
   }),
 });
 
