@@ -377,7 +377,8 @@ class ScreenCaptureService : Service() {
                             return@evaluateJavascript
                         }
                         webViewReady = true
-                        recognizerRestartAttempts = 0
+                        // The HTML/bridge can load while ONNX inference still fails.
+                        // Keep the restart budget until a real scan state arrives.
                         recognizerRestartScheduled = false
                         loadedView.evaluateJavascript("window.ChessVision.setTurn(${JSONObject.quote(currentTurn)})", null)
                         loadedView.evaluateJavascript("window.ChessVision.setPlayerColor(${JSONObject.quote(playerColorSelection)})", null)
