@@ -608,7 +608,7 @@ class FloatingOverlayService : Service() {
         recognizerRetryButton?.visibility = if (state in setOf("recognizer-error", "recognizer-recovering", "recognizer-fatal-error", "frame-error")) View.VISIBLE else View.GONE
         if (details.isNotBlank()) liveDetailView?.text = details
 
-        if (isNewUnanalyzedPosition || state in setOf("stabilizing", "uncertain", "no-board", "resync-required", "invalid-position", "waiting-player-turn", "recognizer-error", "recognizer-fatal-error", "capture-error", "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden")) {
+        if (isNewUnanalyzedPosition || state in setOf("stabilizing", "uncertain", "no-board", "resync-required", "invalid-position", "waiting-player-turn", "waiting-player-color", "player-color-updated", "recognizer-error", "recognizer-recovering", "recognizer-fatal-error", "capture-error", "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden")) {
             liveMoveView?.text = "Mejor jugada: —"
             liveEvaluationView?.text = "Evaluación: —"
             livePvView?.text = "Variante: —"
