@@ -91,15 +91,19 @@ require("createScreenCaptureIntent" in activity, "Activity must request MediaPro
 require("onScanFinished(Number(nativeFrameId) || -1)" in bridge,
         "JS completion callback must retain frame identity")
 scan_quality = read("web-recognizer/scan-quality.mjs")
-require("isReliableBoardScan(result, CONFIDENCE_MIN)" in bridge and
+require("assessBoardScan(" in bridge and
         "result.reliable === true" in scan_quality and
-        "result.minConfidence >= minimumConfidence" in scan_quality,
-        "Uncertain visual positions must be rejected using Fenshot's documented result fields")
+        "result.minConfidence >= consensusConfidence" in scan_quality and
+        "requiredStableReads: 3" in scan_quality,
+        "Visual confidence policy must require temporal consensus for medium-confidence scans")
 require("hasExactlyOneKingEach" in scan_quality and
         "whiteKings === 1 && blackKings === 1" in scan_quality,
         "Recognized positions must contain exactly one king per side")
-require("result.plausible" not in bridge,
-        "Bridge must not depend on undocumented Fenshot result properties")
+require('typeof result.plausible === "boolean"' in bridge and
+        "hasExactlyOneKingEach" in bridge,
+        "Bridge must honor Fenshot plausibility when available and fall back to structural validation")
+require("placement === lastStablePlacement && tracker.snapshot().fen" in bridge,
+        "A previously validated unchanged board must survive a temporary confidence dip")
 require("consecutiveRecognizerErrors >= 3" in bridge and "recognizerCircuitOpen" in bridge,
         "Recognizer failures must use a bounded circuit breaker")
 require("setPosition(fen = request.fen)" in capture and "engine.search(moveTime = SEARCH_TIME_MS)" in capture,

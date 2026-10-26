@@ -1,9 +1,7 @@
 /**
- * Validates the public result contract of @scoriiu/fenshot.
- *
- * Fenshot's documented BoardScanResult contains placement, reliable,
- * minConfidence, meanConfidence, and corners. It does not expose a
- * `plausible` property; relying on one rejects every successful scan.
+ * Structural safeguards and temporal-confidence policy for Fenshot scans.
+ * A medium-confidence scan is usable only after three identical consecutive
+ * placements; low confidence or a structurally impossible board is rejected.
  */
 export function hasExactlyOneKingEach(placement) {
   if (typeof placement !== "string") return false;
@@ -38,13 +36,33 @@ export function hasExactlyOneKingEach(placement) {
   return whiteKings === 1 && blackKings === 1;
 }
 
-export function isReliableBoardScan(result, minimumConfidence = 0.70) {
-  return Boolean(
-    result &&
-    typeof result.placement === "string" &&
-    result.reliable === true &&
-    Number.isFinite(result.minConfidence) &&
-    result.minConfidence >= minimumConfidence &&
-    hasExactlyOneKingEach(result.placement)
-  );
+/**
+ * Fenshot 0.1.5 includes `plausible`, while its public docs do not list it.
+ * Honor it when present; otherwise apply the equivalent king-count check.
+ */
+export function assessBoardScan(result, strictConfidence = 0.70, consensusConfidence = 0.55) {
+  if (!result || typeof result.placement !== "string") {
+    return { accepted: false, reason: "missing-placement" };
+  }
+
+  const structureValid = hasExactlyOneKingEach(result.placement);
+  const plausible = typeof result.plausible === "boolean"
+    ? result.plausible
+    : structureValid;
+
+  if (!structureValid || !plausible) {
+    return { accepted: false, reason: "kings" };
+  }
+  if (!Number.isFinite(result.minConfidence)) {
+    return { accepted: false, reason: "confidence" };
+  }
+
+  if (result.reliable === true && result.minConfidence >= strictConfidence) {
+    return { accepted: true, mode: "strict", requiredStableReads: 2 };
+  }
+  if (result.minConfidence >= consensusConfidence) {
+    return { accepted: true, mode: "consensus", requiredStableReads: 3 };
+  }
+
+  return { accepted: false, reason: "confidence" };
 }

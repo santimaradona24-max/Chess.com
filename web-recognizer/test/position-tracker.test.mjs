@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { Chess } from "chess.js";
 import { PositionTracker, placementOf } from "../position-tracker.mjs";
 import { inferPlayerColor, resolveInitialTurn } from "../player-context.mjs";
-import { hasExactlyOneKingEach, isReliableBoardScan } from "../scan-quality.mjs";
+import { assessBoardScan, hasExactlyOneKingEach } from "../scan-quality.mjs";
 
 const buildFen = (placement, turn) => `${placement} ${turn} KQkq - 0 1`;
 const placement = (game) => placementOf(game.fen());
@@ -169,7 +169,7 @@ test("a new game always starts with White to move, even for a Black player", () 
 
 const START_PLACEMENT = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
 
-test("accepts Fenshot's documented result without an undocumented plausible field", () => {
+test("accepts a high-confidence scan using the documented Fenshot result fields", () => {
   const result = {
     placement: START_PLACEMENT,
     reliable: true,
@@ -179,20 +179,46 @@ test("accepts Fenshot's documented result without an undocumented plausible fiel
   };
   assert.equal(Object.hasOwn(result, "plausible"), false);
   assert.equal(hasExactlyOneKingEach(result.placement), true);
-  assert.equal(isReliableBoardScan(result), true);
+  assert.deepEqual(assessBoardScan(result), {
+    accepted: true,
+    mode: "strict",
+    requiredStableReads: 2,
+  });
 });
 
-test("rejects genuinely unreliable or structurally impossible board reads", () => {
-  assert.equal(isReliableBoardScan({
+test("uses three identical readings for medium-confidence scans", () => {
+  const result = {
     placement: START_PLACEMENT,
+    plausible: true,
     reliable: false,
-    minConfidence: 0.69,
-  }), false);
-  assert.equal(isReliableBoardScan({
+    minConfidence: 0.64,
+    meanConfidence: 0.84,
+  };
+  assert.deepEqual(assessBoardScan(result), {
+    accepted: true,
+    mode: "consensus",
+    requiredStableReads: 3,
+  });
+});
+
+test("rejects very low confidence, impossible king counts, and explicit implausibility", () => {
+  assert.equal(assessBoardScan({
+    placement: START_PLACEMENT,
+    plausible: true,
+    reliable: false,
+    minConfidence: 0.49,
+  }).accepted, false);
+  assert.equal(assessBoardScan({
     placement: "8/8/8/8/8/8/8/8",
+    plausible: true,
     reliable: true,
     minConfidence: 0.99,
-  }), false);
-  assert.equal(hasExactlyOneKingEach("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQ1BNR"), false);
-  assert.equal(isReliableBoardScan(null), false);
+  }).accepted, false);
+  assert.equal(assessBoardScan({
+    placement: START_PLACEMENT,
+    plausible: false,
+    reliable: true,
+    minConfidence: 0.99,
+  }).accepted, false);
+  assert.equal(assessBoardScan(null).accepted, false);
 });

@@ -3,10 +3,11 @@ import { Chess } from "chess.js";
 import { createRecognizer, resolveOrientation } from "@scoriiu/fenshot";
 import { PositionTracker } from "../position-tracker.mjs";
 import { inferPlayerColor, resolveInitialTurn } from "../player-context.mjs";
-import { hasExactlyOneKingEach, isReliableBoardScan } from "../scan-quality.mjs";
+import { assessBoardScan, hasExactlyOneKingEach } from "../scan-quality.mjs";
 
 const ASSET_BASE = "https://appassets.androidplatform.net/assets/";
 const CONFIDENCE_MIN = 0.70;
+const CONSENSUS_CONFIDENCE_MIN = 0.55;
 let recognizer = null;
 let recognizerPromise = null;
 let scanRunning = false;
@@ -128,16 +129,17 @@ async function scan(dataUrl, nativeFrameId) {
       return;
     }
 
-    // Fenshot's public BoardScanResult has no "plausible" property.
-    // Validate the fields it actually returns and independently require both kings.
+    // Fenshot 0.1.5 does return `plausible`, even though its README omits it.
+    // Keep a structural fallback for versions that only expose documented fields.
     const hasExpectedKings = hasExactlyOneKingEach(result.placement);
-    if (!isReliableBoardScan(result, CONFIDENCE_MIN)) {
+    const plausible = typeof result.plausible === "boolean"
+      ? result.plausible
+      : hasExpectedKings;
+    if (!hasExpectedKings || !plausible) {
       lastStatus = "uncertain";
       emit({
         state: "uncertain",
-        details: !hasExpectedKings
-          ? "Se detectó un tablero, pero no se reconoció exactamente un rey blanco y uno negro."
-          : "Lectura ambigua; se omite el análisis hasta obtener una lectura estable.",
+        details: "No se reconoció exactamente un rey blanco y uno negro; se espera otra lectura.",
         meanConfidence: result.meanConfidence,
         minConfidence: result.minConfidence,
       });
@@ -148,19 +150,70 @@ async function scan(dataUrl, nativeFrameId) {
     const orientationResult = resolveOrientation(result.placement);
     const placement = orientationResult.placement;
 
-    // Chess.com normally flips the board so the logged-in player is at the bottom.
-    // Infer that color from pawn direction, but keep the result unknown if the signal
-    // is weak (few pawns, equal ranks, or an unusual endgame).
-    if (playerColor === null) {
-      playerColor = inferPlayerColor(result.placement, orientationResult.orientation);
+    // Preserve an already validated position when a single frame is less clear.
+    // A changed board must still pass confidence and temporal-consensus checks.
+    if (placement === lastStablePlacement && tracker.snapshot().fen) {
+      const snapshot = tracker.snapshot();
+      resetStability();
+      lastStatus = "position";
+      emit({
+        state: "position",
+        details: "La posición validada sigue igual; se mantiene el análisis.",
+        fen: snapshot.fen,
+        turn: snapshot.turn,
+        meanConfidence: result.meanConfidence,
+        minConfidence: result.minConfidence,
+        orientation: orientationResult.orientation,
+        playerColor: playerColor || "",
+        corners: result.corners,
+      });
+      return;
     }
 
-    // The actual first move is always White's. Do not confuse the player's color
-    // with the side to move: a Black player still watches White move first.
+    const scanQuality = assessBoardScan(
+      result,
+      CONFIDENCE_MIN,
+      CONSENSUS_CONFIDENCE_MIN
+    );
+    if (!scanQuality.accepted) {
+      lastStatus = "uncertain";
+      emit({
+        state: "uncertain",
+        details: scanQuality.reason === "kings"
+          ? "La posición no contiene exactamente un rey de cada color."
+          : `Confianza visual baja (mínima: ${Math.round((result.minConfidence || 0) * 100)}%); se espera una lectura más clara.`,
+        meanConfidence: result.meanConfidence,
+        minConfidence: result.minConfidence,
+      });
+      resetStability();
+      return;
+    }
+
+    if (placement === candidatePlacement) candidateCount += 1;
+    else {
+      candidatePlacement = placement;
+      candidateCount = 1;
+    }
+
+    if (candidateCount < scanQuality.requiredStableReads) {
+      lastStatus = "stabilizing";
+      emit({
+        state: "stabilizing",
+        details: scanQuality.mode === "consensus"
+          ? `Lectura con confianza media; confirmando la misma posición (${candidateCount}/${scanQuality.requiredStableReads}) antes de analizar.`
+          : "Confirmando la posición con una segunda lectura…",
+        meanConfidence: result.meanConfidence,
+        minConfidence: result.minConfidence,
+        orientation: orientationResult.orientation,
+        playerColor: playerColor || "",
+      });
+      return;
+    }
+
+    // Apply game-start and player-color decisions only after the same placement
+    // has passed the required consecutive-read threshold.
     if (placement === START_PLACEMENT) {
       if (!initialPositionHandled) {
-        // A new game may put the same account on the opposite side; do not
-        // carry the last game's color into the next board orientation.
         const inferredAtNewGame = inferPlayerColor(result.placement, orientationResult.orientation);
         if (inferredAtNewGame !== null) playerColor = inferredAtNewGame;
         currentTurn = resolveInitialTurn(placement, currentTurn);
@@ -171,43 +224,8 @@ async function scan(dataUrl, nativeFrameId) {
     } else {
       initialPositionHandled = false;
     }
-
-    if (placement === candidatePlacement) candidateCount += 1;
-    else {
-      candidatePlacement = placement;
-      candidateCount = 1;
-    }
-
-    if (candidateCount < 2) {
-      lastStatus = "stabilizing";
-      emit({
-        state: "stabilizing",
-        details: "Confirmando la posición con una segunda lectura…",
-        meanConfidence: result.meanConfidence,
-        minConfidence: result.minConfidence,
-        orientation: orientationResult.orientation,
-        playerColor: playerColor || "",
-      });
-      return;
-    }
-
-    if (placement === lastStablePlacement && tracker.snapshot().fen) {
-      const snapshot = tracker.snapshot();
-      lastStatus = snapshot.kind === "resync-required" ? "resync-required" : "position";
-      emit({
-        state: snapshot.kind === "resync-required" ? "resync-required" : "position",
-        details: snapshot.kind === "resync-required"
-          ? "El tablero cambió y requiere confirmar el turno."
-          : "Posición estable; esperando cambios.",
-        fen: snapshot.fen,
-        turn: snapshot.turn,
-        meanConfidence: result.meanConfidence,
-        minConfidence: result.minConfidence,
-        orientation: orientationResult.orientation,
-        playerColor: playerColor || "",
-        corners: result.corners,
-      });
-      return;
+    if (playerColor === null) {
+      playerColor = inferPlayerColor(result.placement, orientationResult.orientation);
     }
 
     lastStablePlacement = placement;
