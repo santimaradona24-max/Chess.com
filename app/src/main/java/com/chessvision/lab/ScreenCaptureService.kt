@@ -83,13 +83,20 @@ class ScreenCaptureService : Service() {
     private var webView: WebView? = null
     private var webViewAttached = false
     private var projectionCallbackRegistered = false
+    private var recognizerRestartAttempts = 0
+    private var recognizerRestartScheduled = false
     private lateinit var windowManager: WindowManager
     private lateinit var assetLoader: WebViewAssetLoader
 
     private val turnReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action != ACTION_SET_TURN) return
-            handleTurnChange(intent.getStringExtra(EXTRA_TURN) ?: "w")
+            when (intent?.action) {
+                ACTION_SET_TURN -> handleTurnChange(intent.getStringExtra(EXTRA_TURN) ?: "w")
+                ACTION_RETRY_RECOGNIZER -> restartRecognizer(
+                    "Se solicitó reintentar el reconocedor desde el panel.",
+                    userInitiated = true
+                )
+            }
         }
     }
 
@@ -152,7 +159,9 @@ class ScreenCaptureService : Service() {
         // WebView creation is deferred until after startForeground() in onStartCommand.
         // Some OEM builds are strict about the foreground-service startup deadline.
         try {
-            val filter = android.content.IntentFilter(ACTION_SET_TURN)
+            val filter = android.content.IntentFilter(ACTION_SET_TURN).apply {
+                addAction(ACTION_RETRY_RECOGNIZER)
+            }
             if (Build.VERSION.SDK_INT >= 33) {
                 registerReceiver(turnReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
             } else {
@@ -302,14 +311,15 @@ class ScreenCaptureService : Service() {
 
                 override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean {
                     webViewReady = false
-                    broadcastUpdate(
-                        JSONObject().put("state", "recognizer-fatal-error")
-                            .put("details", "Android cerró el proceso de WebView; se detiene la sesión para evitar análisis obsoletos.")
-                    )
+                    val crashed = detail?.didCrash() == true
+                    android.util.Log.e(TAG, "WebView renderer exited; didCrash=$crashed")
                     mainHandler.post {
-                        stopCaptureResources()
-                        stopForegroundCompat()
-                        stopSelf()
+                        restartRecognizer(
+                            if (crashed)
+                                "Android cerró inesperadamente el proceso de reconocimiento. Se intentará reconstruirlo sin terminar la captura."
+                            else
+                                "Android descartó el proceso de reconocimiento. Se intentará reconstruirlo sin terminar la captura."
+                        )
                     }
                     return true
                 }
@@ -324,16 +334,14 @@ class ScreenCaptureService : Service() {
                     ) { result ->
                         if (result != "true") {
                             webViewReady = false
-                            broadcastUpdate(
-                                JSONObject().put("state", "recognizer-error")
-                                    .put("details", "La página local abrió, pero el módulo de reconocimiento no se inicializó. Revisa el paquete del modelo y WASM; la captura se detendrá para no dejar un servicio inútil.")
+                            restartRecognizer(
+                                "La página local abrió, pero el módulo de reconocimiento no se inicializó. Se reintentará cargar el paquete local de modelo/WASM."
                             )
-                            stopCaptureResources()
-                            stopForegroundCompat()
-                            stopSelf()
                             return@evaluateJavascript
                         }
                         webViewReady = true
+                        recognizerRestartAttempts = 0
+                        recognizerRestartScheduled = false
                         loadedView.evaluateJavascript("window.ChessVision.setTurn(${JSONObject.quote(currentTurn)})", null)
                         loadedView.evaluateJavascript("window.ChessVision.warmUp()", null)
                         broadcastUpdate(
@@ -370,6 +378,67 @@ class ScreenCaptureService : Service() {
             webViewAttached = false
         }
         view.loadUrl("https://$ASSET_HOST/assets/recognizer.html")
+    }
+
+    /**
+     * Rebuild only the local recognition WebView after renderer/model timeouts.
+     * The Android screen-capture permission and VirtualDisplay remain active.
+     */
+    private fun restartRecognizer(reason: String, userInitiated: Boolean = false) {
+        if (!serviceAlive) return
+        if (userInitiated) recognizerRestartAttempts = 0
+        if (recognizerRestartScheduled) return
+        if (!userInitiated && recognizerRestartAttempts >= MAX_AUTOMATIC_RECOGNIZER_RESTARTS) {
+            broadcastUpdate(
+                JSONObject().put("state", "recognizer-error")
+                    .put("details", "$reason Se agotaron los reintentos automáticos; la captura sigue activa. Abrí el panel y tocá “Reintentar reconocimiento”.")
+            )
+            return
+        }
+
+        recognizerRestartAttempts += 1
+        recognizerRestartScheduled = true
+        webViewReady = false
+        captureBusy.set(false)
+        frameSequence.incrementAndGet()
+        analysisIds.incrementAndGet()
+        lastRequestedFen = null
+        if (searchInProgress.get()) {
+            try { stockfishEngine?.stop() } catch (_: Exception) { }
+        }
+
+        val oldView = webView
+        val wasAttached = webViewAttached
+        webView = null
+        webViewAttached = false
+        if (oldView != null) {
+            try { oldView.removeJavascriptInterface("NativeBridge") } catch (_: Exception) { }
+            try { oldView.stopLoading() } catch (_: Exception) { }
+            if (wasAttached) {
+                try { windowManager.removeViewImmediate(oldView) } catch (_: Exception) { }
+            }
+            try { oldView.destroy() } catch (_: Exception) { }
+        }
+
+        broadcastUpdate(
+            JSONObject().put("state", "recognizer-recovering")
+                .put("details", "$reason Reinicio del reconocedor ${recognizerRestartAttempts}/$MAX_AUTOMATIC_RECOGNIZER_RESTARTS; la captura de pantalla permanece activa.")
+        )
+        val shift = (recognizerRestartAttempts - 1).coerceIn(0, 4)
+        val delayMs = minOf(750L * (1L shl shift), 12000L)
+        mainHandler.postDelayed({
+            recognizerRestartScheduled = false
+            if (!serviceAlive || webView != null) return@postDelayed
+            try {
+                createRecognizerWebView()
+            } catch (error: Exception) {
+                android.util.Log.e(TAG, "No se pudo reconstruir el reconocedor.", error)
+                broadcastUpdate(
+                    JSONObject().put("state", "recognizer-error")
+                        .put("details", "No se pudo reconstruir el reconocedor: ${error.message ?: error.javaClass.simpleName}")
+                )
+            }
+        }, delayMs)
     }
 
     /** Enable SharedArrayBuffer for ONNX Runtime's threaded WebAssembly build.
@@ -508,13 +577,10 @@ class ScreenCaptureService : Service() {
                     // Do not keep a foreground capture session silently doing zero useful work.
                     mainHandler.postDelayed({
                         if (frameSequence.get() == frameId && captureBusy.compareAndSet(true, false)) {
-                            broadcastUpdate(
-                                JSONObject().put("state", "frame-error")
-                                    .put("details", "El reconocedor no terminó el fotograma en 8 segundos. Se detiene la sesión para evitar un ciclo bloqueado.")
+                            android.util.Log.w(TAG, "Recognizer frame timed out after ${RECOGNIZER_FRAME_TIMEOUT_MS} ms; rebuilding WebView.")
+                            restartRecognizer(
+                                "El reconocedor no terminó el fotograma en ${RECOGNIZER_FRAME_TIMEOUT_MS / 1000} segundos. Se reiniciará el módulo; no se revoca el permiso de captura."
                             )
-                            stopCaptureResources()
-                            stopForegroundCompat()
-                            stopSelf()
                         }
                     }, RECOGNIZER_FRAME_TIMEOUT_MS)
                 } catch (error: Exception) {
@@ -580,15 +646,13 @@ class ScreenCaptureService : Service() {
                 if (reportedTurn == "w" || reportedTurn == "b") currentTurn = reportedTurn
                 broadcastUpdate(payload)
                 if (state == "recognizer-fatal-error") {
-                    analysisIds.incrementAndGet()
-                    lastRequestedFen = null
-                    if (searchInProgress.get()) {
-                        try { stockfishEngine?.stop() } catch (_: Exception) { }
-                    }
-                    stopCaptureResources()
-                    stopForegroundCompat()
-                    stopSelf()
+                    restartRecognizer(
+                        payload.optString("details").ifBlank { "El reconocedor reportó un error recuperable." }
+                    )
                     return@post
+                }
+                if (state !in setOf("recognizer-error", "recognizer-recovering", "frame-error")) {
+                    recognizerRestartAttempts = 0
                 }
                 if (state in UNTRUSTED_STATES) {
                     // A previous analysis must not remain authoritative while the board is moving,
@@ -808,6 +872,7 @@ class ScreenCaptureService : Service() {
         const val ACTION_STOP = "com.chessvision.lab.action.STOP_CAPTURE"
         const val ACTION_LIVE_UPDATE = "com.chessvision.lab.action.LIVE_UPDATE"
         const val ACTION_SET_TURN = "com.chessvision.lab.action.SET_TURN"
+        const val ACTION_RETRY_RECOGNIZER = "com.chessvision.lab.action.RETRY_RECOGNIZER"
         const val EXTRA_RESULT_CODE = "capture_result_code"
         const val EXTRA_RESULT_DATA = "capture_result_data"
         const val EXTRA_TURN = "side_to_move"
@@ -820,11 +885,12 @@ class ScreenCaptureService : Service() {
         private const val MAX_FRAME_DIMENSION = 1_600
         private const val JPEG_QUALITY = 65
         private const val SEARCH_TIME_MS = 1_500L
-        private const val RECOGNIZER_FRAME_TIMEOUT_MS = 8_000L
+        private const val RECOGNIZER_FRAME_TIMEOUT_MS = 20_000L
+        private const val MAX_AUTOMATIC_RECOGNIZER_RESTARTS = 3
         private val ANALYZABLE_STATES = setOf("position", "turn-updated")
         private val UNTRUSTED_STATES = setOf(
             "stabilizing", "uncertain", "no-board", "resync-required", "invalid-position",
-            "recognizer-error", "recognizer-fatal-error", "capture-error", "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden"
+            "recognizer-error", "recognizer-recovering", "recognizer-fatal-error", "capture-error", "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden"
         )
     }
 
