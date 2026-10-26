@@ -173,6 +173,9 @@ require("setBoardOrientation" in bridge and "boardOrientationOverride" in bridge
 require("flipPlacement" in bridge and "flipPlacement(start)" in tests and
         "manual orientation changes invalidate the old history" in tests,
         "Manual board orientation must have regression coverage for mapping and safe re-synchronization")
+require("if (playerColorOverride === null) playerColor = null" in bridge and
+        'detectedPlayerColor = if (playerColorSelection == "auto") null else playerColorSelection' in capture,
+        "Changing orientation must invalidate stale automatic player-color inference")
 require("@Volatile private var lastRequestedFen: String? = null" in capture and
         "Validate again at publication time" in capture and
         "retry this exact FEN after a" in capture,
