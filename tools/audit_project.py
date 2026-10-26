@@ -170,8 +170,9 @@ require("setBoardOrientation" in bridge and "boardOrientationOverride" in bridge
         "requireTurnConfirmation" in tracker and "ACTION_SET_BOARD_ORIENTATION" in capture and
         "boardOrientationButton" in activity and "liveBoardOrientationButton" in overlay,
         "Manual board orientation must be wired end-to-end and invalidate the previous legal history")
-require("flipPlacement" in bridge and "flipPlacement(start)" in tests and
-        "manual orientation changes invalidate the old history" in tests,
+require("flipPlacement180" in bridge and "flipPlacement180(start)" in tests and
+        "manual orientation changes invalidate the old history" in tests and
+        "export function flipPlacement180" in read("web-recognizer/board-orientation.mjs"),
         "Manual board orientation must have regression coverage for mapping and safe re-synchronization")
 require("if (playerColorOverride === null) playerColor = null" in bridge and
         'detectedPlayerColor = if (playerColorSelection == "auto") null else playerColorSelection' in capture,
