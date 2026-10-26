@@ -614,19 +614,20 @@ class ScreenCaptureService : Service() {
                                 try { stockfishEngine?.stop() } catch (_: Exception) { }
                             }
                         }
-                        if (lastWaitingFen != fen || invalidatingCurrentWork) {
-                            val movingSide = if (turn == "w") "blancas" else "negras"
-                            val playerSide = if (ownColor == "w") "blancas" else "negras"
-                            broadcastUpdate(
-                                JSONObject()
-                                    .put("state", "waiting-player-turn")
-                                    .put("details", "Mueven $movingSide; la app espera tu turno con $playerSide.")
-                                    .put("fen", fen)
-                                    .put("turn", turn)
-                                    .put("playerColor", ownColor)
-                            )
-                            lastWaitingFen = fen
-                        }
+                        val movingSide = if (turn == "w") "blancas" else "negras"
+                        val playerSide = if (ownColor == "w") "blancas" else "negras"
+                        // Position updates arrive on every stable scan. Re-emit the waiting
+                        // state last so the overlay does not immediately overwrite it with
+                        // a generic "position synced" message while the opponent is to move.
+                        broadcastUpdate(
+                            JSONObject()
+                                .put("state", "waiting-player-turn")
+                                .put("details", "Mueven $movingSide; la app espera tu turno con $playerSide.")
+                                .put("fen", fen)
+                                .put("turn", turn)
+                                .put("playerColor", ownColor)
+                        )
+                        lastWaitingFen = fen
                         return@post
                     }
 
