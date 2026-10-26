@@ -1,4 +1,6 @@
-import * as ort from "onnxruntime-web";
+// Must be the same module entry Fenshot uses internally; configuring the default
+// (JSEP/WebGPU) entry would not set the thread limit for the WASM inference session.
+import * as ort from "onnxruntime-web/wasm";
 import { Chess } from "chess.js";
 import { createRecognizer, resolveOrientation } from "@scoriiu/fenshot";
 import { PositionTracker } from "../position-tracker.mjs";
