@@ -72,6 +72,7 @@ class ScreenCaptureService : Service() {
     private var turnReceiverRegistered = false
     private var lastCaptureAt = 0L
     private var currentTurn = "w"
+    private var playerColorSelection = "auto"
     @Volatile private var detectedPlayerColor: String? = null
     private var lastWaitingFen: String? = null
 
@@ -92,6 +93,7 @@ class ScreenCaptureService : Service() {
         override fun onReceive(context: Context?, intent: Intent?) {
             when (intent?.action) {
                 ACTION_SET_TURN -> handleTurnChange(intent.getStringExtra(EXTRA_TURN) ?: "w")
+                ACTION_SET_PLAYER_COLOR -> handlePlayerColorChange(intent.getStringExtra(EXTRA_PLAYER_COLOR) ?: "auto")
                 ACTION_RETRY_RECOGNIZER -> restartRecognizer(
                     "Se solicitó reintentar el reconocedor desde el panel.",
                     userInitiated = true
@@ -160,6 +162,7 @@ class ScreenCaptureService : Service() {
         // Some OEM builds are strict about the foreground-service startup deadline.
         try {
             val filter = android.content.IntentFilter(ACTION_SET_TURN).apply {
+                addAction(ACTION_SET_PLAYER_COLOR)
                 addAction(ACTION_RETRY_RECOGNIZER)
             }
             if (Build.VERSION.SDK_INT >= 33) {
@@ -209,6 +212,12 @@ class ScreenCaptureService : Service() {
         }
 
         currentTurn = if (intent?.getStringExtra(EXTRA_TURN) == "b") "b" else "w"
+        playerColorSelection = when (intent?.getStringExtra(EXTRA_PLAYER_COLOR)) {
+            "w" -> "w"
+            "b" -> "b"
+            else -> "auto"
+        }
+        detectedPlayerColor = if (playerColorSelection == "auto") null else playerColorSelection
         val resultCode = intent?.getIntExtra(EXTRA_RESULT_CODE, 0) ?: 0
         val resultData = if (Build.VERSION.SDK_INT >= 33) {
             intent?.getParcelableExtra(EXTRA_RESULT_DATA, Intent::class.java)
@@ -343,6 +352,7 @@ class ScreenCaptureService : Service() {
                         recognizerRestartAttempts = 0
                         recognizerRestartScheduled = false
                         loadedView.evaluateJavascript("window.ChessVision.setTurn(${JSONObject.quote(currentTurn)})", null)
+                        loadedView.evaluateJavascript("window.ChessVision.setPlayerColor(${JSONObject.quote(playerColorSelection)})", null)
                         loadedView.evaluateJavascript("window.ChessVision.warmUp()", null)
                         broadcastUpdate(
                             JSONObject().put("state", "recognizer-loading")
@@ -638,9 +648,17 @@ class ScreenCaptureService : Service() {
                 val payload = try { JSONObject(json) } catch (_: Exception) { JSONObject() }
                 val state = payload.optString("state")
                 val fen = payload.optString("fen")
+                val reportedSelection = payload.optString("playerColorSelection", "auto")
+                playerColorSelection = when (reportedSelection) {
+                    "w" -> "w"
+                    "b" -> "b"
+                    else -> "auto"
+                }
                 val reportedColor = payload.optString("playerColor")
                 if (reportedColor == "w" || reportedColor == "b") {
                     detectedPlayerColor = reportedColor
+                } else if (playerColorSelection == "auto") {
+                    detectedPlayerColor = null
                 }
                 val reportedTurn = payload.optString("turn")
                 if (reportedTurn == "w" || reportedTurn == "b") currentTurn = reportedTurn
@@ -667,9 +685,33 @@ class ScreenCaptureService : Service() {
                     val turn = payload.optString("turn", currentTurn)
                     val ownColor = detectedPlayerColor
 
+                    // Never label a move as the user's move if the player's color is unknown.
+                    // Auto inference can be ambiguous in endgames or sparse-pawn positions;
+                    // the user can confirm the color from the overlay.
+                    if (ownColor == null) {
+                        val invalidatingCurrentWork = lastRequestedFen != null || searchInProgress.get()
+                        if (invalidatingCurrentWork) {
+                            analysisIds.incrementAndGet()
+                            lastRequestedFen = null
+                            if (searchInProgress.get()) {
+                                try { stockfishEngine?.stop() } catch (_: Exception) { }
+                            }
+                        }
+                        broadcastUpdate(
+                            JSONObject()
+                                .put("state", "waiting-player-color")
+                                .put("details", "No se pudo confirmar tu color. Elegí “blancas”, “negras” o “automático” en el panel para evitar sugerencias del bando equivocado.")
+                                .put("fen", fen)
+                                .put("turn", turn)
+                                .put("playerColorSelection", playerColorSelection)
+                        )
+                        lastWaitingFen = fen
+                        return@post
+                    }
+
                     // Only recommend a move for the detected player's turn. The side to move
                     // is tracked independently from the color the player is using.
-                    if (ownColor != null && turn != ownColor) {
+                    if (turn != ownColor) {
                         val invalidatingCurrentWork = lastRequestedFen != null || searchInProgress.get()
                         if (invalidatingCurrentWork) {
                             analysisIds.incrementAndGet()
@@ -805,6 +847,36 @@ class ScreenCaptureService : Service() {
         )
     }
 
+    private fun handlePlayerColorChange(selection: String) {
+        playerColorSelection = when (selection) {
+            "w" -> "w"
+            "b" -> "b"
+            else -> "auto"
+        }
+        detectedPlayerColor = if (playerColorSelection == "auto") null else playerColorSelection
+        analysisIds.incrementAndGet()
+        lastRequestedFen = null
+        lastWaitingFen = null
+        if (searchInProgress.get()) {
+            try { stockfishEngine?.stop() } catch (_: Exception) { }
+        }
+        webView?.evaluateJavascript(
+            "window.ChessVision?.setPlayerColor(${JSONObject.quote(playerColorSelection)})",
+            null
+        )
+        broadcastUpdate(
+            JSONObject()
+                .put("state", "player-color-updated")
+                .put("details", when (playerColorSelection) {
+                    "w" -> "Color confirmado: blancas."
+                    "b" -> "Color confirmado: negras."
+                    else -> "Color en automático; se esperará una inferencia fiable."
+                })
+                .put("playerColorSelection", playerColorSelection)
+                .put("playerColor", detectedPlayerColor ?: "")
+        )
+    }
+
     private fun stopCaptureResources() {
         analysisIds.incrementAndGet()
         lastRequestedFen = null
@@ -872,10 +944,12 @@ class ScreenCaptureService : Service() {
         const val ACTION_STOP = "com.chessvision.lab.action.STOP_CAPTURE"
         const val ACTION_LIVE_UPDATE = "com.chessvision.lab.action.LIVE_UPDATE"
         const val ACTION_SET_TURN = "com.chessvision.lab.action.SET_TURN"
+        const val ACTION_SET_PLAYER_COLOR = "com.chessvision.lab.action.SET_PLAYER_COLOR"
         const val ACTION_RETRY_RECOGNIZER = "com.chessvision.lab.action.RETRY_RECOGNIZER"
         const val EXTRA_RESULT_CODE = "capture_result_code"
         const val EXTRA_RESULT_DATA = "capture_result_data"
         const val EXTRA_TURN = "side_to_move"
+        const val EXTRA_PLAYER_COLOR = "player_color"
         const val EXTRA_PAYLOAD = "live_payload"
         private const val TAG = "ChessVision"
         private const val ASSET_HOST = "appassets.androidplatform.net"
