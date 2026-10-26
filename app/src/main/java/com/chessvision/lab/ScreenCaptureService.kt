@@ -691,7 +691,14 @@ class ScreenCaptureService : Service() {
                     )
                     return@post
                 }
-                if (state !in setOf("recognizer-error", "recognizer-recovering", "frame-error")) {
+                // A loaded HTML page or JS bridge does not prove that ONNX inference works.
+                // Reset the recovery budget only after a completed scan attempt, including a
+                // legitimate "no board" result. Otherwise a stalled first inference could loop
+                // forever because every fresh WebView resets the counter before its first scan.
+                if (state in setOf(
+                    "no-board", "uncertain", "stabilizing", "position", "resync-required",
+                    "invalid-position", "waiting-player-turn", "waiting-player-color"
+                )) {
                     recognizerRestartAttempts = 0
                 }
                 if (state in UNTRUSTED_STATES) {
