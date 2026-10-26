@@ -86,6 +86,7 @@ class ScreenCaptureService : Service() {
     private var projectionCallbackRegistered = false
     private var recognizerRestartAttempts = 0
     private var recognizerRestartScheduled = false
+    @Volatile private var recognizerGeneration = 0L
     private lateinit var windowManager: WindowManager
     private lateinit var assetLoader: WebViewAssetLoader
 
@@ -312,7 +313,7 @@ class ScreenCaptureService : Service() {
             settings.javaScriptCanOpenWindowsAutomatically = false
             setBackgroundColor(android.graphics.Color.TRANSPARENT)
             alpha = 0f
-            addJavascriptInterface(NativeBridge(), "NativeBridge")
+            addJavascriptInterface(NativeBridge(recognizerGeneration), "NativeBridge")
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest): WebResourceResponse? {
                     val uri = request.url
@@ -336,6 +337,7 @@ class ScreenCaptureService : Service() {
                 }
 
                 override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean {
+                    if (view == null || view !== webView) return true
                     webViewReady = false
                     val crashed = detail?.didCrash() == true
                     android.util.Log.e(TAG, "WebView renderer exited; didCrash=$crashed")
@@ -353,6 +355,7 @@ class ScreenCaptureService : Service() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
                     val loadedView = view ?: return
+                    if (loadedView !== webView) return
                     // HTML loading alone does not prove the bundled JS/model bridge loaded.
                     // A missing bundle otherwise leaves captureBusy locked forever on the first frame.
                     loadedView.evaluateJavascript(
@@ -424,6 +427,7 @@ class ScreenCaptureService : Service() {
         }
 
         recognizerRestartAttempts += 1
+        recognizerGeneration += 1L
         recognizerRestartScheduled = true
         webViewReady = false
         captureBusy.set(false)
@@ -663,10 +667,11 @@ class ScreenCaptureService : Service() {
         return Bitmap.createScaledBitmap(source, width, height, true)
     }
 
-    private inner class NativeBridge {
+    private inner class NativeBridge(private val generation: Long) {
         @JavascriptInterface
         fun onScan(json: String) {
             mainHandler.post {
+                if (generation != recognizerGeneration) return@post
                 val payload = try { JSONObject(json) } catch (_: Exception) { JSONObject() }
                 val state = payload.optString("state")
                 val fen = payload.optString("fen")
@@ -782,7 +787,8 @@ class ScreenCaptureService : Service() {
         @JavascriptInterface
         fun onScanFinished(frameId: Long) {
             mainHandler.post {
-                // Ignore late callbacks from an old frame/session.
+                // Ignore late callbacks from an old recognizer generation or frame/session.
+                if (generation != recognizerGeneration) return@post
                 if (frameSequence.get() == frameId) {
                     frameSequence.incrementAndGet()
                     captureBusy.set(false)
@@ -792,6 +798,7 @@ class ScreenCaptureService : Service() {
 
         @JavascriptInterface
         fun onRecognizerLog(message: String) {
+            if (generation != recognizerGeneration) return
             android.util.Log.d(TAG, message.take(500))
         }
     }
