@@ -2,7 +2,8 @@
 // (JSEP/WebGPU) entry would not set the thread limit for the WASM inference session.
 import * as ort from "onnxruntime-web/wasm";
 import { Chess } from "chess.js";
-import { createRecognizer, resolveOrientation, flipPlacement } from "@scoriiu/fenshot";
+import { createRecognizer, resolveOrientation } from "@scoriiu/fenshot";
+import { flipPlacement180 } from "../board-orientation.mjs";
 import { PositionTracker } from "../position-tracker.mjs";
 import { inferPlayerColor, resolveInitialTurn } from "../player-context.mjs";
 import { assessBoardScan, hasExactlyOneKingEach } from "../scan-quality.mjs";
@@ -143,7 +144,7 @@ function resolveBoardOrientation(rawPlacement) {
     return { placement: rawPlacement, orientation: "white" };
   }
   if (boardOrientationOverride === "black") {
-    return { placement: flipPlacement(rawPlacement), orientation: "black" };
+    return { placement: flipPlacement180(rawPlacement), orientation: "black" };
   }
   return resolveOrientation(rawPlacement);
 }
