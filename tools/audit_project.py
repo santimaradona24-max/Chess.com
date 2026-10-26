@@ -107,6 +107,8 @@ require("inferPlayerColor" in player_context and "resolveInitialTurn" in player_
         "Player-context inference and initial-turn correction are required")
 require("detectedPlayerColor" in capture and "waiting-player-turn" in capture,
         "Stockfish recommendations must be limited to the detected player's turn")
+require("Re-emit the waiting" in capture,
+        "Waiting-for-player-turn must remain visible over repeated stable scans")
 require("lastAnalyzedFen" in overlay and "isNewUnanalyzedPosition" in overlay,
         "The floating overlay must clear stale advice when the board position changes")
 require('.put("playerColor", detectedPlayerColor ?: "")' in capture,
