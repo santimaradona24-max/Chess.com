@@ -9,8 +9,15 @@ export function planRecognizerRecovery({
   maxDelayMs = 12000,
 } = {}) {
   const failures = Math.max(1, Math.trunc(Number(consecutiveFailures) || 1));
-  const safeBase = Math.max(1, Math.trunc(Number(baseDelayMs) || 750));
-  const safeMax = Math.max(safeBase, Math.trunc(Number(maxDelayMs) || 12000));
+  const baseCandidate = Number(baseDelayMs);
+  const maxCandidate = Number(maxDelayMs);
+  const safeBase = Number.isFinite(baseCandidate) && baseCandidate > 0
+    ? Math.trunc(baseCandidate)
+    : 750;
+  const safeMax = Math.max(
+    safeBase,
+    Number.isFinite(maxCandidate) && maxCandidate > 0 ? Math.trunc(maxCandidate) : 12000
+  );
   const resetRecognizer = failures >= 3;
   const exponent = Math.min(16, Math.max(0, failures - 3));
   const delayMs = resetRecognizer
