@@ -298,6 +298,7 @@ class MainActivity : Activity() {
             "capture-content-hidden" -> "Esperando Chess.com"
             "recognizer-loaded", "recognizer-loading" -> "Preparando reconocedor"
             "recognizer-ready" -> "Reconocedor listo"
+            "recognizer-recovering" -> "Recuperando reconocedor"
             "stabilizing" -> "Leyendo el tablero"
             "position" -> "Tablero sincronizado"
             "analysis-ready" -> "Análisis listo"
@@ -312,7 +313,7 @@ class MainActivity : Activity() {
         statusValue.text = title
         statusValue.setTextColor(
             if (state in setOf("capture-active", "recognizer-ready", "position", "analysis-ready")) color("#8CE6C4")
-            else if (state.contains("error") || state in setOf("uncertain", "no-board", "resync-required", "invalid-position")) color("#FFD28A")
+            else if (state.contains("error") || state == "recognizer-recovering" || state in setOf("uncertain", "no-board", "resync-required", "invalid-position")) color("#FFD28A")
             else color("#F1F6F7")
         )
         val moveDetail = if (bestMove.isNotBlank()) "Mejor jugada: $bestMove" + if (evaluation.isNotBlank()) " · $evaluation" else "" else ""
