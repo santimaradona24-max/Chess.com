@@ -73,6 +73,7 @@ class ScreenCaptureService : Service() {
     private var lastCaptureAt = 0L
     private var currentTurn = "w"
     private var playerColorSelection = "auto"
+    private var boardOrientationSelection = "auto"
     @Volatile private var detectedPlayerColor: String? = null
     private var lastWaitingFen: String? = null
 
@@ -95,6 +96,7 @@ class ScreenCaptureService : Service() {
             when (intent?.action) {
                 ACTION_SET_TURN -> handleTurnChange(intent.getStringExtra(EXTRA_TURN) ?: "w")
                 ACTION_SET_PLAYER_COLOR -> handlePlayerColorChange(intent.getStringExtra(EXTRA_PLAYER_COLOR) ?: "auto")
+                ACTION_SET_BOARD_ORIENTATION -> handleBoardOrientationChange(intent.getStringExtra(EXTRA_BOARD_ORIENTATION) ?: "auto")
                 ACTION_RETRY_RECOGNIZER -> restartRecognizer(
                     "Se solicitó reintentar el reconocedor desde el panel.",
                     userInitiated = true
@@ -164,6 +166,7 @@ class ScreenCaptureService : Service() {
         try {
             val filter = android.content.IntentFilter(ACTION_SET_TURN).apply {
                 addAction(ACTION_SET_PLAYER_COLOR)
+                addAction(ACTION_SET_BOARD_ORIENTATION)
                 addAction(ACTION_RETRY_RECOGNIZER)
             }
             if (Build.VERSION.SDK_INT >= 33) {
@@ -216,6 +219,11 @@ class ScreenCaptureService : Service() {
         playerColorSelection = when (intent?.getStringExtra(EXTRA_PLAYER_COLOR)) {
             "w" -> "w"
             "b" -> "b"
+            else -> "auto"
+        }
+        boardOrientationSelection = when (intent?.getStringExtra(EXTRA_BOARD_ORIENTATION)) {
+            "white" -> "white"
+            "black" -> "black"
             else -> "auto"
         }
         detectedPlayerColor = if (playerColorSelection == "auto") null else playerColorSelection
@@ -373,6 +381,7 @@ class ScreenCaptureService : Service() {
                         recognizerRestartScheduled = false
                         loadedView.evaluateJavascript("window.ChessVision.setTurn(${JSONObject.quote(currentTurn)})", null)
                         loadedView.evaluateJavascript("window.ChessVision.setPlayerColor(${JSONObject.quote(playerColorSelection)})", null)
+                        loadedView.evaluateJavascript("window.ChessVision.setBoardOrientation(${JSONObject.quote(boardOrientationSelection)})", null)
                         loadedView.evaluateJavascript("window.ChessVision.warmUp()", null)
                         broadcastUpdate(
                             JSONObject().put("state", "recognizer-loading")
@@ -686,6 +695,11 @@ class ScreenCaptureService : Service() {
                     "b" -> "b"
                     else -> "auto"
                 }
+                boardOrientationSelection = when (payload.optString("boardOrientationSelection", boardOrientationSelection)) {
+                    "white" -> "white"
+                    "black" -> "black"
+                    else -> "auto"
+                }
                 val reportedColor = payload.optString("playerColor")
                 if (reportedColor == "w" || reportedColor == "b") {
                     detectedPlayerColor = reportedColor
@@ -928,6 +942,36 @@ class ScreenCaptureService : Service() {
         )
     }
 
+    private fun handleBoardOrientationChange(selection: String) {
+        val normalized = when (selection) {
+            "white" -> "white"
+            "black" -> "black"
+            else -> "auto"
+        }
+        if (normalized == boardOrientationSelection) return
+        boardOrientationSelection = normalized
+        analysisIds.incrementAndGet()
+        lastRequestedFen = null
+        lastWaitingFen = null
+        if (searchInProgress.get()) {
+            try { stockfishEngine?.stop() } catch (_: Exception) { }
+        }
+        webView?.evaluateJavascript(
+            "window.ChessVision?.setBoardOrientation(${JSONObject.quote(boardOrientationSelection)})",
+            null
+        )
+        broadcastUpdate(
+            JSONObject()
+                .put("state", "orientation-updated")
+                .put("details", when (boardOrientationSelection) {
+                    "white" -> "Orientación fijada: blancas abajo. Se resincronizará la posición antes de continuar."
+                    "black" -> "Orientación fijada: negras abajo. Se resincronizará la posición antes de continuar."
+                    else -> "Orientación automática activada. Se resincronizará la posición antes de continuar."
+                })
+                .put("boardOrientationSelection", boardOrientationSelection)
+        )
+    }
+
     private fun stopCaptureResources() {
         analysisIds.incrementAndGet()
         lastRequestedFen = null
@@ -996,11 +1040,13 @@ class ScreenCaptureService : Service() {
         const val ACTION_LIVE_UPDATE = "com.chessvision.lab.action.LIVE_UPDATE"
         const val ACTION_SET_TURN = "com.chessvision.lab.action.SET_TURN"
         const val ACTION_SET_PLAYER_COLOR = "com.chessvision.lab.action.SET_PLAYER_COLOR"
+        const val ACTION_SET_BOARD_ORIENTATION = "com.chessvision.lab.action.SET_BOARD_ORIENTATION"
         const val ACTION_RETRY_RECOGNIZER = "com.chessvision.lab.action.RETRY_RECOGNIZER"
         const val EXTRA_RESULT_CODE = "capture_result_code"
         const val EXTRA_RESULT_DATA = "capture_result_data"
         const val EXTRA_TURN = "side_to_move"
         const val EXTRA_PLAYER_COLOR = "player_color"
+        const val EXTRA_BOARD_ORIENTATION = "board_orientation"
         const val EXTRA_PAYLOAD = "live_payload"
         private const val TAG = "ChessVision"
         private const val ASSET_HOST = "appassets.androidplatform.net"
@@ -1015,7 +1061,7 @@ class ScreenCaptureService : Service() {
         private val ANALYZABLE_STATES = setOf("position", "turn-updated")
         private val UNTRUSTED_STATES = setOf(
             "stabilizing", "uncertain", "no-board", "resync-required", "invalid-position",
-            "waiting-player-color", "recognizer-error", "recognizer-recovering", "recognizer-fatal-error",
+            "waiting-player-color", "orientation-updated", "recognizer-error", "recognizer-recovering", "recognizer-fatal-error",
             "capture-error", "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden"
         )
     }
