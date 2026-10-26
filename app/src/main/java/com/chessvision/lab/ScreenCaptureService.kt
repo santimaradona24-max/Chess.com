@@ -63,7 +63,7 @@ class ScreenCaptureService : Service() {
     private val analysisScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val analysisRequests = Channel<AnalysisRequest>(Channel.CONFLATED)
     private var analysisStarted = false
-    private var lastRequestedFen: String? = null
+    @Volatile private var lastRequestedFen: String? = null
     @Volatile private var webViewReady = false
     @Volatile private var capturedContentVisible = true
     @Volatile private var serviceAlive = true
@@ -840,6 +840,9 @@ class ScreenCaptureService : Service() {
                     }
                     val pv = bestInfo?.pv?.take(8)?.joinToString(" ") ?: result.bestMove
                     mainHandler.post {
+                        // The request can become stale after the worker's check but before
+                        // this main-thread callback runs. Validate again at publication time.
+                        if (!serviceAlive || request.id != analysisIds.get()) return@post
                         broadcastUpdate(
                             JSONObject()
                                 .put("state", "analysis-ready")
@@ -860,6 +863,9 @@ class ScreenCaptureService : Service() {
                     if (request.id != analysisIds.get()) continue
                     mainHandler.post {
                         if (!serviceAlive || request.id != analysisIds.get()) return@post
+                        // Allow the next stable frame to retry this exact FEN after a
+                        // transient engine failure instead of treating it as completed.
+                        lastRequestedFen = null
                         broadcastUpdate(
                             JSONObject().put("state", "engine-error")
                                 .put("details", "Motor de ajedrez: ${error.message ?: error.javaClass.simpleName}")
