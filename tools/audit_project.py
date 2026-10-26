@@ -105,7 +105,7 @@ require("inferPlayerColor" in player_context and "resolveInitialTurn" in player_
         "Player-context inference and initial-turn correction are required")
 require("detectedPlayerColor" in capture and "waiting-player-turn" in capture,
         "Stockfish recommendations must be limited to the detected player's turn")
-for special_case in ("castling", "en-passant", "promotion", "two-ply", "side confirmation", "Black-at-bottom", "White's to move"):
+for special_case in ("castling", "en-passant", "promotion", "two-ply", "side confirmation", "Black-at-bottom", "White to move"):
     require(special_case in tests, f"Regression tests must cover {special_case}")
 for asset in ("chess-tiles-v2.onnx", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"):
     require(asset in build_script and asset in workflow, f"Local recognizer build must package {asset}")
