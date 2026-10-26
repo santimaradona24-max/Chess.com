@@ -166,6 +166,10 @@ require("if (!full.isRecycled) full.recycle()" in capture and
 require("ACTION_SET_PLAYER_COLOR" in capture and "setPlayerColor" in bridge and
         "waiting-player-color" in capture and "playerColorButton" in activity and "livePlayerColorButton" in overlay,
         "Player color must be explicit when visual inference is ambiguous")
+require("@Volatile private var lastRequestedFen: String? = null" in capture and
+        "Validate again at publication time" in capture and
+        "retry this exact FEN after a" in capture,
+        "Engine result publication must reject stale searches and transient failures must be retryable")
 require('"waiting-player-color"' in overlay and '"player-color-updated"' in overlay and
         "liveEvaluationView?.text = \"Evaluación: —\"" in overlay,
         "The overlay must clear stale engine advice when position trust or color changes")
