@@ -35,8 +35,10 @@ class MainActivity : Activity() {
     private lateinit var statusDetail: TextView
     private lateinit var primaryButton: TextView
     private lateinit var sideButton: TextView
+    private lateinit var playerColorButton: TextView
 
     private var selectedTurn = "w"
+    private var selectedPlayerColor = "auto"
     private var captureReceiverRegistered = false
     private var captureRequestInFlight = false
     private var startingCaptureFlow = false
@@ -65,6 +67,7 @@ class MainActivity : Activity() {
         window.decorView.systemUiVisibility = 0
 
         selectedTurn = prefs.getString(KEY_SIDE_TO_MOVE, "w") ?: "w"
+        selectedPlayerColor = prefs.getString(KEY_PLAYER_COLOR, "auto") ?: "auto"
         setContentView(buildScreen())
         try {
             val filter = IntentFilter(ScreenCaptureService.ACTION_LIVE_UPDATE)
@@ -153,7 +156,27 @@ class MainActivity : Activity() {
             "Este selector no indica tu color. En la posición inicial empiezan blancas automáticamente; el color que jugás se infiere por la orientación del tablero.",
             11f, color("#91A4AD"), false
         ), marginParams(-1, -2, 0, 0, 0, 0))
-        content.addView(turnCard, marginParams(-1, -2, 0, 0, 0, 18))
+        content.addView(turnCard, marginParams(-1, -2, 0, 0, 0, 12))
+
+        val colorCard = card()
+        colorCard.addView(label("TU COLOR EN LA PARTIDA", 10f, color("#91A4AD"), true),
+            marginParams(-1, -2, 0, 0, 0, 7))
+        playerColorButton = actionButton(playerColorDescription(), primary = false) {
+            selectedPlayerColor = when (selectedPlayerColor) {
+                "auto" -> "w"
+                "w" -> "b"
+                else -> "auto"
+            }
+            prefs.edit().putString(KEY_PLAYER_COLOR, selectedPlayerColor).apply()
+            playerColorButton.text = playerColorDescription()
+            if (isCaptureServiceRunning()) requestPlayerColor(selectedPlayerColor)
+        }
+        colorCard.addView(playerColorButton, marginParams(-1, dp(44), 0, 0, 0, 7))
+        colorCard.addView(label(
+            "Automático usa la orientación cuando hay señales suficientes. Si el color no puede inferirse, el análisis espera tu confirmación en vez de mostrar jugadas del rival.",
+            11f, color("#91A4AD"), false
+        ), marginParams(-1, -2, 0, 0, 0, 0))
+        content.addView(colorCard, marginParams(-1, -2, 0, 0, 0, 18))
 
         primaryButton = actionButton("INICIAR PARA JUGAR", primary = true) {
             onPrimaryAction()
@@ -245,6 +268,7 @@ class MainActivity : Activity() {
                 .putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, resultCode)
                 .putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, data)
                 .putExtra(ScreenCaptureService.EXTRA_TURN, selectedTurn)
+                .putExtra(ScreenCaptureService.EXTRA_PLAYER_COLOR, selectedPlayerColor)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(service)
             else startService(service)
 
@@ -277,6 +301,20 @@ class MainActivity : Activity() {
         )
     }
 
+    private fun requestPlayerColor(selection: String) {
+        sendBroadcast(
+            Intent(ScreenCaptureService.ACTION_SET_PLAYER_COLOR)
+                .setPackage(packageName)
+                .putExtra(ScreenCaptureService.EXTRA_PLAYER_COLOR, selection)
+        )
+    }
+
+    private fun playerColorDescription(): String = when (selectedPlayerColor) {
+        "w" -> "Juego con blancas ♙"
+        "b" -> "Juego con negras ♟"
+        else -> "Color propio: automático"
+    }
+
     private fun refreshStatus() {
         if (!::statusValue.isInitialized) return
         if (isCaptureServiceRunning()) {
@@ -290,6 +328,7 @@ class MainActivity : Activity() {
         }
         updatePrimaryButton()
         if (::sideButton.isInitialized) sideButton.text = turnDescription()
+        if (::playerColorButton.isInitialized) playerColorButton.text = playerColorDescription()
     }
 
     private fun renderCaptureState(state: String, details: String, bestMove: String, evaluation: String) {
@@ -395,6 +434,7 @@ class MainActivity : Activity() {
         private const val REQUEST_SCREEN_CAPTURE = 7401
         private const val PREFS_NAME = "chess_vision"
         private const val KEY_SIDE_TO_MOVE = "side_to_move"
+        private const val KEY_PLAYER_COLOR = "player_color_selection"
         private const val KEY_PENDING_START = "pending_start_after_overlay_permission"
         private const val KEY_LAST_STATE = "last_capture_state"
         private const val KEY_LAST_DETAILS = "last_capture_details"
