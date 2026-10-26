@@ -550,16 +550,28 @@ class ScreenCaptureService : Service() {
             imageReader = replacement
             try { oldReader.setOnImageAvailableListener(null, null) } catch (_: Exception) { }
             try { oldReader.close() } catch (_: Exception) { }
-        } catch (_: Exception) {
+        } catch (error: Exception) {
             try { replacement?.close() } catch (_: Exception) { }
-            android.util.Log.e(TAG, "Falló el reajuste de la superficie de captura.")
-            broadcastUpdate(
-                JSONObject().put("state", "capture-resize-error")
-                    .put("details", "Android cambió el tamaño del contenido y no se pudo reajustar la captura. La sesión se detuvo para evitar dejar un servicio bloqueado.")
-            )
-            stopCaptureResources()
-            stopForegroundCompat()
-            stopSelf()
+            android.util.Log.e(TAG, "Falló el reajuste de la superficie de captura; se intentará restaurar la superficie anterior.", error)
+            try {
+                // The replacement was not committed to imageReader. Restore the old
+                // dimensions/surface rather than ending the user's entire capture session.
+                display.resize(oldReader.width, oldReader.height, density)
+                display.setSurface(oldReader.surface)
+                broadcastUpdate(
+                    JSONObject().put("state", "capture-active")
+                        .put("details", "No se pudo aplicar el nuevo tamaño de Chess.com. Se conserva temporalmente la superficie anterior y se continúa la captura.")
+                )
+            } catch (rollbackError: Exception) {
+                android.util.Log.e(TAG, "Tampoco se pudo restaurar la superficie de captura.", rollbackError)
+                broadcastUpdate(
+                    JSONObject().put("state", "capture-resize-error")
+                        .put("details", "Falló el cambio de tamaño y no se pudo restaurar la superficie anterior. La captura se detendrá porque Android ya no ofrece una superficie válida.")
+                )
+                stopCaptureResources()
+                stopForegroundCompat()
+                stopSelf()
+            }
         }
     }
 
