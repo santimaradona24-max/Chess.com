@@ -166,6 +166,10 @@ require("if (!full.isRecycled) full.recycle()" in capture and
 require("ACTION_SET_PLAYER_COLOR" in capture and "setPlayerColor" in bridge and
         "waiting-player-color" in capture and "playerColorButton" in activity and "livePlayerColorButton" in overlay,
         "Player color must be explicit when visual inference is ambiguous")
+require("setBoardOrientation" in bridge and "boardOrientationOverride" in bridge and
+        "requireTurnConfirmation" in tracker and "ACTION_SET_BOARD_ORIENTATION" in capture and
+        "boardOrientationButton" in activity and "liveBoardOrientationButton" in overlay,
+        "Manual board orientation must be wired end-to-end and invalidate the previous legal history")
 require("@Volatile private var lastRequestedFen: String? = null" in capture and
         "Validate again at publication time" in capture and
         "retry this exact FEN after a" in capture,
