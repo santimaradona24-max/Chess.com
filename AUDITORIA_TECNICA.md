@@ -33,6 +33,12 @@ Revisión estática de los módulos Kotlin/Android, el puente de reconocimiento 
 
 **Pendiente para precisión máxima:** añadir una vía explícita de corrección/sincronización del estado histórico cuando se entra a mitad de partida y distinguir en la interfaz “posición visual reconocida” de “historial legal completo”.
 
+### Medio — orientación ambigua cuando faltan señales de peones
+
+- Fenshot infiere si el tablero está girado usando la dirección media de avance de los peones. Su documentación indica que, si falta uno de los colores de peones o la señal empata, conserva la lectura con blancas abajo y deja la corrección al usuario.
+- El prototipo actual no tiene un selector independiente para fijar orientación del tablero (blancas abajo/negras abajo). El selector de color del jugador no corrige necesariamente la orientación física si el usuario giró el tablero manualmente.
+- **Pendiente:** incorporar una corrección manual de orientación separada del color del jugador y exigir resincronización al cambiarla durante una partida. No afirmo precisión total hasta cubrir este caso con pruebas.
+
 ### Alto — color del jugador no garantizado cuando la inferencia es débil
 
 - `inferPlayerColor` se basa en orientación y distribución de peones; devuelve `null` si la señal es insuficiente.
