@@ -152,6 +152,14 @@ require("pending_start_after_overlay_permission" in activity and "onResume()" in
         "Start action must resume automatically after the overlay permission settings")
 require("createScreenCaptureIntent()" in activity and "EXTRA_RESULT_DATA" in activity,
         "Start flow must request system capture consent and pass its result to the capture service")
+require("recognizerStartupFailure" in capture and "beginProjection(resultCode, resultData)" in capture,
+        "Initial recognizer startup failure must not consume consent by terminating screen capture")
+require("ACTION_SET_PLAYER_COLOR" in capture and "setPlayerColor" in bridge and
+        "waiting-player-color" in capture and "playerColorButton" in activity and "livePlayerColorButton" in overlay,
+        "Player color must be explicit when visual inference is ambiguous")
+require('"waiting-player-color"' in overlay and '"player-color-updated"' in overlay and
+        "liveEvaluationView?.text = \"Evaluación: —\"" in overlay,
+        "The overlay must clear stale engine advice when position trust or color changes")
 require("Elegí Chess.com" in activity, "Launcher must explain the Android app-sharing handoff to Chess.com")
 require("Primera prueba superada" not in overlay and "NATIVE OVERLAY LAB" not in overlay,
         "Overlay must not retain prototype/tutorial copy")
