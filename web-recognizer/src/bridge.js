@@ -155,6 +155,10 @@ async function scan(dataUrl, nativeFrameId) {
     // with the side to move: a Black player still watches White move first.
     if (placement === START_PLACEMENT) {
       if (!initialPositionHandled) {
+        // A new game may put the same account on the opposite side; do not
+        // carry the last game's color into the next board orientation.
+        const inferredAtNewGame = inferPlayerColor(result.placement, orientationResult.orientation);
+        if (inferredAtNewGame !== null) playerColor = inferredAtNewGame;
         currentTurn = resolveInitialTurn(placement, currentTurn);
         tracker = createTracker(currentTurn);
         lastStablePlacement = null;
