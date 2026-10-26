@@ -68,7 +68,7 @@ function ensureRecognizer() {
     mjs: `${ASSET_BASE}ort/ort-wasm-simd-threaded.mjs`,
     wasm: `${ASSET_BASE}ort/ort-wasm-simd-threaded.wasm`,
   };
-  recognizerPromise = Promise.resolve().then(async () => {
+  recognizerPromise = Promise.resolve().then(() => {
     const candidate = createRecognizer({
       modelUrl: `${ASSET_BASE}models/chess-tiles-v2.onnx`,
       wasmPaths: {
@@ -76,9 +76,11 @@ function ensureRecognizer() {
         wasm: `${ASSET_BASE}ort/ort-wasm-simd-threaded.wasm`,
       },
     });
-    // Do not publish a half-initialized recognizer. Await warm-up so a model/WASM
-    // initialization failure is reported through the same bounded recovery path.
-    await candidate.warmUp();
+    // Fenshot 0.1.5 defines warmUp(): void and deliberately swallows warm-up
+    // errors. It is a preloader, not an awaitable readiness signal; the first
+    // recognize() call is what exposes a model/WASM initialization failure to
+    // this recovery path. Keep those failures inside the bounded retry policy.
+    candidate.warmUp();
     recognizer = candidate;
     return candidate;
   }).catch((error) => {
@@ -96,6 +98,11 @@ function resetStability() {
 
 function setPlayerColor(side) {
   playerColorOverride = side === "w" || side === "b" ? side : null;
+  if (playerColorOverride === null) {
+    // Returning to automatic mode invalidates any earlier/manual inference.
+    // Reusing it could silently analyze the opposite side after a color switch.
+    playerColor = null;
+  }
   emit({
     state: "player-color-updated",
     details: playerColorOverride
