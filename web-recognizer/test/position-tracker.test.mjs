@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Chess } from "chess.js";
+import { flipPlacement } from "@scoriiu/fenshot";
 import { PositionTracker, placementOf } from "../position-tracker.mjs";
 import { inferPlayerColor, resolveInitialTurn } from "../player-context.mjs";
 import { assessBoardScan, hasExactlyOneKingEach } from "../scan-quality.mjs";
@@ -16,6 +17,14 @@ test("establishes a baseline without inventing a move", () => {
   assert.equal(result.kind, "baseline");
   assert.equal(result.turn, "w");
   assert.equal(result.plies, 0);
+});
+
+test("rotates all eight files and ranks when forcing the black-at-bottom view", () => {
+  const start = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
+  assert.equal(
+    flipPlacement(start),
+    "RNBKQBNR/PPPPPPPP/8/8/8/8/pppppppp/rnbkqbnr"
+  );
 });
 
 test("manual orientation changes invalidate the old history until the side to move is confirmed", () => {
