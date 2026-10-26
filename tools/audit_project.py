@@ -90,8 +90,16 @@ require("ACTION_SET_TURN" in overlay, "Overlay must expose explicit turn resynch
 require("createScreenCaptureIntent" in activity, "Activity must request MediaProjection consent")
 require("onScanFinished(Number(nativeFrameId) || -1)" in bridge,
         "JS completion callback must retain frame identity")
-require("result.minConfidence < CONFIDENCE_MIN" in bridge,
-        "Uncertain visual positions must be rejected")
+scan_quality = read("web-recognizer/scan-quality.mjs")
+require("isReliableBoardScan(result, CONFIDENCE_MIN)" in bridge and
+        "result.reliable === true" in scan_quality and
+        "result.minConfidence >= minimumConfidence" in scan_quality,
+        "Uncertain visual positions must be rejected using Fenshot's documented result fields")
+require("hasExactlyOneKingEach" in scan_quality and
+        "whiteKings === 1 && blackKings === 1" in scan_quality,
+        "Recognized positions must contain exactly one king per side")
+require("result.plausible" not in bridge,
+        "Bridge must not depend on undocumented Fenshot result properties")
 require("consecutiveRecognizerErrors >= 3" in bridge and "recognizerCircuitOpen" in bridge,
         "Recognizer failures must use a bounded circuit breaker")
 require("setPosition(fen = request.fen)" in capture and "engine.search(moveTime = SEARCH_TIME_MS)" in capture,
