@@ -14,14 +14,14 @@ Revisión estática de los módulos Kotlin/Android, el puente de reconocimiento 
 - `app/src/main/java/com/chessvision/lab/ScreenCaptureService.kt`: el estado fatal llevaba a `stopCaptureResources()`, `stopForegroundCompat()` y `stopSelf()`. Una excepción de carga ONNX, WASM o inferencia podía terminar la sesión completa.
 - Separación correcta de estados: `uncertain` por confianza baja o por una distribución de piezas dudosa no llama por sí mismo a `stopSelf()`. Sin Logcat no se puede asegurar que ese estado sea la causa directa del cierre observado; el cierre posterior sí es compatible con la ruta fatal y con el tiempo de espera de fotograma que también detiene el servicio.
 
-**Corrección iniciada:** política de reintento con reinicio del reconocedor y espera exponencial; la lectura incierta se mantiene como un estado de observación, no como orden de terminar la sesión.
+**Corrección implementada en la rama de auditoría:** tras tres excepciones consecutivas, el puente descarta el runtime fallido y programa un reinicio con espera exponencial limitada. El servicio Android conserva MediaProjection y el usuario dispone de una acción manual para reintentar. La lectura incierta sigue siendo un estado de observación, no una orden de terminar la sesión.
 
 ### Alto — el primer fotograma podía terminar toda la sesión
 
 - El tiempo de espera de reconocimiento era de 8 segundos. Si el WebView/ONNX quedaba lento en frío o no invocaba el callback final, se detenía el servicio, sin reiniciar el runtime.
 - El código del callback `onPageFinished` también detenía el servicio inmediatamente si `window.ChessVision.scan` no estaba visible en una comprobación inicial. No había recuperación de carga del bundle.
 
-**Corrección iniciada:** reinicio recuperable del runtime en caso de timeout o fallo de inicialización, con estado y diagnóstico visible; los errores de escaneo no deben borrar el permiso ni cerrar la sesión automáticamente.
+**Corrección implementada en la rama de auditoría:** el servicio reconstruye el WebView después de fallos de inicialización, cierre del renderer o timeout de fotograma, y el tiempo de espera se elevó de 8 a 20 segundos para tolerar cargas iniciales pesadas. Se limita el reintento automático a tres reinicios y se muestra una opción manual; los errores de lectura no deben revocar el permiso ni cerrar toda la captura.
 
 ### Alto — FEN exacto no siempre recuperable solo desde una captura
 
@@ -36,7 +36,7 @@ Revisión estática de los módulos Kotlin/Android, el puente de reconocimiento 
 - `inferPlayerColor` se basa en orientación y distribución de peones; devuelve `null` si la señal es insuficiente.
 - En el puente nativo, el filtro de “solo mi turno” se aplicaba únicamente cuando el color ya era conocido. Si era `null`, podía analizar posiciones de ambos bandos en lugar de pedir confirmación.
 
-**Pendiente para precisión máxima:** introducir selección manual del color del jugador y no presentar una jugada como “tu jugada” si el color no está confirmado.
+**Implementado en la rama de auditoría:** la pantalla principal y el panel flotante permiten seleccionar automático/blancas/negras. Si el color queda desconocido en automático, se detiene el análisis específico del usuario y se solicita confirmación en lugar de recomendar movimientos del rival.
 
 ### Medio — detección de pantalla y gestión de recursos
 
@@ -55,7 +55,7 @@ Revisión estática de los módulos Kotlin/Android, el puente de reconocimiento 
 
 Las pruebas unitarias del seguimiento de posiciones pueden demostrar comportamiento de transición para sus casos cubiertos; no prueban que WebView, MediaProjection, la app Chess.com de Play Store y Stockfish funcionen de extremo a extremo en el teléfono. La compilación de CI tampoco prueba la exactitud visual real.
 
-Para una medida estadística defendible se necesita un corpus de capturas de Chess.com móvil con FEN de referencia, temas de tablero variados, partidas de ambos colores y estados de animación. Se deben medir: FEN exacto de 64 casillas, tasa de falsas aceptaciones, orientación, sincronización de turno, latencia p50/p95, consumo de memoria y cierres inesperados. Como referencia estadística, 0 fallos en N pruebas independientes solo permite una cota aproximada del 95% de (3/N); por ejemplo, hacen falta alrededor de 300 casos sin fallo para situar esa cota cerca del 1%. Eso no garantiza que casos no representados en el conjunto funcionen igual.
+Para una medida estadística defendible se necesita un corpus de capturas de Chess.com móvil con FEN de referencia, temas de tablero variados, partidas de ambos colores y estados de animación. Ese corpus y la prueba de extremo a extremo en el Redmi 14C todavía no están disponibles, así que no hay una tasa medida de errores visuales para este dispositivo. Se deben medir: FEN exacto de 64 casillas, tasa de falsas aceptaciones, orientación, sincronización de turno, latencia p50/p95, consumo de memoria y cierres inesperados. Como referencia estadística, 0 fallos en N pruebas independientes solo permite una cota aproximada del 95% de (3/N); por ejemplo, hacen falta alrededor de 300 casos sin fallo para situar esa cota cerca del 1%. Eso no garantiza que casos no representados en el conjunto funcionen igual.
 
 ## Límite de fuerza ajedrecística
 
