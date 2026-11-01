@@ -1,0 +1,32 @@
+name: Build INJECTOR APK
+on:
+  push:
+    branches: [injector-android]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract Android project
+        run: base64 --decode INJECTOR_Android_Source.b64 > /tmp/injector-source.zip && unzip -o /tmp/injector-source.zip -d injector-app
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Build APK
+        working-directory: injector-app
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: INJECTOR-Android-APK
+          path: injector-app/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
