@@ -11,8 +11,6 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Extract Android project
-        run: base64 --decode INJECTOR_Android_Source.b64 > /tmp/injector-source.zip && unzip -o /tmp/injector-source.zip -d injector-app
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -22,15 +20,14 @@ jobs:
           gradle-version: '8.10.2'
       - name: Install Android platform
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-35" "build-tools;35.0.0"
       - name: Build APK
-        working-directory: injector-app
+        working-directory: INJECTOR
         run: gradle :app:assembleDebug --no-daemon --stacktrace
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: INJECTOR-Android-APK
-          path: injector-app/app/build/outputs/apk/debug/app-debug.apk
+          path: INJECTOR/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
