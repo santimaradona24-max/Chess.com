@@ -880,7 +880,7 @@ class ScreenCaptureService : Service() {
                     if (!serviceAlive) break
                     if (!engineReady) {
                         engine.setOption("Threads", "1")
-                        engine.setOption("Hash", "32")
+                        engine.setOption("Hash", "64")
                         engine.setOption("MultiPV", "1")
                         engineReady = true
                     }
@@ -890,7 +890,11 @@ class ScreenCaptureService : Service() {
                     searchInProgress.set(true)
                     val result = try { engine.search(moveTime = SEARCH_TIME_MS) } finally { searchInProgress.set(false) }
                     if (!serviceAlive || request.id != analysisIds.get()) continue // never publish stale analysis
-                    val bestInfo = result.info.lastOrNull { it.score != null }
+                    val bestMove = result.bestMove.toString().trim().lowercase()
+                    val bestInfo = result.info.lastOrNull { it.score != null && it.pv?.firstOrNull()?.toString()?.lowercase() == bestMove }
+                    if (bestMove != "0000" && bestMove != "(none)" && !Regex("^[a-h][1-8][a-h][1-8][qrbn]?$").matches(bestMove)) {
+                        throw IllegalStateException("Respuesta UCI inválida")
+                    }
                     var scoreText = "Evaluación disponible"
                     when (val score = bestInfo?.score) {
                         is Score.Cp -> {
@@ -911,7 +915,7 @@ class ScreenCaptureService : Service() {
                                 .put("details", "Análisis local completado")
                                 .put("fen", request.fen)
                                 .put("turn", request.turn)
-                                .put("bestMove", result.bestMove)
+                                .put("bestMove", bestMove)
                                 .put("engine_ms",SystemClock.elapsedRealtime()-engineStart)
                                 .put("request_id",request.id)
                                 .put("evaluation", scoreText)
@@ -1112,7 +1116,7 @@ class ScreenCaptureService : Service() {
         private const val CAPTURE_INTERVAL_MS = 700L
         private const val MAX_FRAME_DIMENSION = 1_280
         private const val JPEG_QUALITY = 85
-        private const val SEARCH_TIME_MS = 1_500L
+        private const val SEARCH_TIME_MS = 2_400L
         private const val RECOGNIZER_FRAME_TIMEOUT_MS = 20_000L
         private const val MAX_AUTOMATIC_RECOGNIZER_RESTARTS = 3
         private val ANALYZABLE_STATES = setOf("position", "turn-updated")
