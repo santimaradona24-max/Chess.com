@@ -2,7 +2,7 @@ name: Build Chess Vision Lab APK
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, integrated-vision-v3, vision-v4-interface]
   pull_request:
     branches: [main, master]
   workflow_dispatch:
@@ -83,7 +83,31 @@ jobs:
           yes | sdkmanager --licenses || true
           sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
+      - name: Provision optional persistent signing key
+        env:
+          CV_KEY_B64: ${{ secrets.CV_SIGNING_KEYSTORE_B64 }}
+          CV_STORE_PASSWORD: ${{ secrets.CV_SIGNING_STORE_PASSWORD }}
+          CV_ALIAS: ${{ secrets.CV_SIGNING_ALIAS }}
+          CV_KEY_PASSWORD: ${{ secrets.CV_SIGNING_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -n "$CV_KEY_B64" ]; then
+            test -n "$CV_STORE_PASSWORD"
+            test -n "$CV_ALIAS"
+            test -n "$CV_KEY_PASSWORD"
+            umask 077
+            printf '%s' "$CV_KEY_B64" | base64 -d > "$RUNNER_TEMP/cv-signing.jks"
+            printf 'CV_SIGNING_STORE=%s\n' "$RUNNER_TEMP/cv-signing.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No persistent signing key configured; debug APK is not a verified upgrade."
+          fi
+
       - name: Build debug APK
+        env:
+          CV_SIGNING_STORE_PASSWORD: ${{ secrets.CV_SIGNING_STORE_PASSWORD }}
+          CV_SIGNING_ALIAS: ${{ secrets.CV_SIGNING_ALIAS }}
+          CV_SIGNING_KEY_PASSWORD: ${{ secrets.CV_SIGNING_KEY_PASSWORD }}
         run: gradle --no-daemon clean assembleDebug --stacktrace
 
       - name: Upload debug APK

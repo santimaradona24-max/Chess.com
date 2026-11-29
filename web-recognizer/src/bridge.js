@@ -15,6 +15,7 @@ const CONSENSUS_CONFIDENCE_MIN = 0.55;
 let recognizer = null;
 let recognizerPromise = null;
 let scanRunning = false;
+let frameMeta = null;
 let candidatePlacement = null;
 let candidateCount = 0;
 let lastStablePlacement = null;
@@ -52,6 +53,8 @@ function emit(payload) {
     const json = JSON.stringify({
       timestamp: Date.now(),
       playerColorSelection: playerColorOverride || "auto",
+      ...(frameMeta || {}),
+      ...(frameMeta ? {scanMs: Date.now()-frameMeta.scanStart} : {}),
       ...payload,
     });
     if (window.NativeBridge && typeof window.NativeBridge.onScan === "function") {
@@ -190,6 +193,7 @@ async function scan(dataUrl, nativeFrameId) {
     return;
   }
   scanRunning = true;
+  frameMeta={frameId:Number(nativeFrameId)||-1,scanStart:Date.now()};
   try {
     const instance = await ensureRecognizer();
     const response = await fetch(dataUrl);
@@ -197,7 +201,9 @@ async function scan(dataUrl, nativeFrameId) {
     const bitmap = await createImageBitmap(blob);
     let result;
     try {
+      frameMeta.imageWidth=bitmap.width;frameMeta.imageHeight=bitmap.height;
       result = await instance.recognize(bitmap);
+      if(result){ frameMeta.rawPlacement=result.placement;frameMeta.corners=result.corners;frameMeta.meanConfidence=result.meanConfidence;frameMeta.minConfidence=result.minConfidence;frameMeta.reliable=result.reliable; }
       consecutiveRecognizerErrors = 0;
       retryNotBefore = 0;
     } finally {
@@ -205,7 +211,7 @@ async function scan(dataUrl, nativeFrameId) {
     }
 
     if (!result) {
-      if (lastStatus !== "no-board") emit({ state: "no-board", details: "No se detecta un tablero completo en la pantalla." });
+      emit({ state: "no-board", details: "No se detecta un tablero completo en la pantalla." });
       lastStatus = "no-board";
       resetStability();
       return;
@@ -234,7 +240,7 @@ async function scan(dataUrl, nativeFrameId) {
 
     // Preserve an already validated position when a single frame is less clear.
     // A changed board must still pass confidence and temporal-consensus checks.
-    if (placement === lastStablePlacement && tracker.snapshot().fen) {
+    if (placement === lastStablePlacement && tracker.snapshot().fen && assessBoardScan(result, CONFIDENCE_MIN, CONSENSUS_CONFIDENCE_MIN).accepted) {
       const snapshot = tracker.snapshot();
       resetStability();
       lastStatus = "position";
@@ -396,6 +402,7 @@ async function scan(dataUrl, nativeFrameId) {
     });
   } finally {
     scanRunning = false;
+    frameMeta = null;
     try {
       if (window.NativeBridge && typeof window.NativeBridge.onScanFinished === "function") {
         window.NativeBridge.onScanFinished(Number(nativeFrameId) || -1);
