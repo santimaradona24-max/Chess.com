@@ -9,11 +9,12 @@ android {
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "org.chessvision.diagnostics"
+        applicationId = "org.chessvision.amber"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.3.0-integrated"
+        versionCode = 5
+        versionName = "0.4.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     compileOptions {
@@ -35,6 +36,10 @@ kotlin {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
     implementation("androidx.webkit:webkit:1.17.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("fr.axl-lvy:stockfish-multiplatform-lite:0.1.0")

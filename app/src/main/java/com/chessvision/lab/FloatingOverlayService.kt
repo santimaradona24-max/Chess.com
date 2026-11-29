@@ -44,23 +44,15 @@ class FloatingOverlayService : Service() {
     private var bubbleParams: WindowManager.LayoutParams? = null
     private var panelParams: WindowManager.LayoutParams? = null
     private var appOpsManager: AppOpsManager? = null
-    private var panelWasVisibleBeforeConfigurationChange = false
-    private var liveStateView: TextView? = null
-    private var liveDetailView: TextView? = null
-    private var liveMoveView: TextView? = null
-    private var liveEvaluationView: TextView? = null
-    private var livePvView: TextView? = null
-    private var liveFenView: TextView? = null
-    private var liveConfidenceView: TextView? = null
-    private var turnButtonsContainer: LinearLayout? = null
-    private var resyncHintView: TextView? = null
-    private var recognizerRetryButton: TextView? = null
-    private var livePlayerColorButton: TextView? = null
+    private val guide = MoveGuide()
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val prefs by lazy { getSharedPreferences("chess_vision", MODE_PRIVATE) }
+    private var moveLabel: TextView? = null
+    private var arrow: View? = null
+    private val endPulse = Runnable { removeArrow() }
     private var livePlayerColorSelection = "auto"
-    private var liveBoardOrientationButton: TextView? = null
-    private var liveBoardOrientationSelection = "auto"
+
     private var liveReceiverRegistered = false
-    private var lastAnalyzedFen: String? = null
 
     private val liveUpdateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -70,18 +62,6 @@ class FloatingOverlayService : Service() {
             renderLiveUpdate(data)
         }
     }
-
-    private var bubbleDownRawX = 0f
-    private var bubbleDownRawY = 0f
-    private var bubbleStartX = 0
-    private var bubbleStartY = 0
-    private var bubbleMoved = false
-
-    private var panelDownRawX = 0f
-    private var panelDownRawY = 0f
-    private var panelStartX = 0
-    private var panelStartY = 0
-    private var panelMoved = false
 
     private val overlayPermissionWatcher = AppOpsManager.OnOpChangedListener { _, changedPackage ->
         if (changedPackage == packageName || changedPackage == null) {
@@ -127,8 +107,7 @@ class FloatingOverlayService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            closeOverlayViews()
-            stopForegroundCompat()
+            stopOverlay()
             stopSelf(startId)
             return START_NOT_STICKY
         }
@@ -162,564 +141,252 @@ class FloatingOverlayService : Service() {
         return START_NOT_STICKY
     }
 
+
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        panelWasVisibleBeforeConfigurationChange = panelView != null
         closeOverlayViews()
-        if (Settings.canDrawOverlays(this)) {
-            if (panelWasVisibleBeforeConfigurationChange) showPanel() else showBubble()
-        } else {
-            stopForegroundCompat()
-            stopSelf()
-        }
+        guide.clear("Leyendo…")
+        if (Settings.canDrawOverlays(this)) showBubble() else stopSelf()
     }
 
     override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
         closeOverlayViews()
-        try {
-            appOpsManager?.stopWatchingMode(overlayPermissionWatcher)
-        } catch (_: Exception) {
-            // Watcher may not have registered on this OEM build.
-        }
-        appOpsManager = null
-        if (liveReceiverRegistered) {
-            try { unregisterReceiver(liveUpdateReceiver) } catch (_: Exception) { }
-            liveReceiverRegistered = false
-        }
+        runCatching { appOpsManager?.stopWatchingMode(overlayPermissionWatcher) }
+        if (liveReceiverRegistered) runCatching { unregisterReceiver(liveUpdateReceiver) }
         super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    private fun overlayParams(w: Int, h: Int) = WindowManager.LayoutParams(
+        w, h, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+        PixelFormat.TRANSLUCENT
+    ).apply { gravity = Gravity.TOP or Gravity.LEFT }
+
+    private fun addWindow(view: View, params: WindowManager.LayoutParams): Boolean {
+        return try { windowManager.addView(view, params); true }
+        catch (_: RuntimeException) { false }
+    }
+
+    private fun badgeSize(): Int = dp(if (resources.configuration.fontScale > 1.2f) 158 else 136)
+
     private fun showBubble() {
-        if (!Settings.canDrawOverlays(this)) {
-            stopSelf()
-            return
-        }
         removePanelOnly()
-        if (bubbleView != null) return
-
-        val diameter = dp(50)
-        val bubble = FrameLayout(this).apply {
-            background = rounded("#8CE6C4", diameter / 2, "#D9FFF0", dp(1))
-            elevation = dp(12).toFloat()
-            contentDescription = "Chess Vision: ver jugada y evaluación"
-            isClickable = true
-            isFocusable = false
+        if (bubbleView != null || !Settings.canDrawOverlays(this)) return
+        val w = badgeSize().coerceAtMost(resources.displayMetrics.widthPixels)
+        val h = dp(44)
+        val chip = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(5), dp(3), dp(7), dp(3))
+            background = AmberStyle.enamel(this@FloatingOverlayService, 22)
+            elevation = dp(3).toFloat()
+            isClickable = true; isFocusable = true
         }
-        val glyph = TextView(this).apply {
-            this.text = "♞"
-            textSize = 26f
-            typeface = Typeface.create("serif", Typeface.BOLD)
-            setTextColor(color("#0B1218"))
+        val crest = android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.knight_medallion)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        chip.addView(crest, LinearLayout.LayoutParams(dp(29), dp(29)))
+        moveLabel = TextView(this).apply {
             gravity = Gravity.CENTER
+            setTextColor(color("#FFF2D4"))
+            typeface = resources.getFont(R.font.amber_display)
+            setSingleLine(true); includeFontPadding = false
+            setAutoSizeTextTypeUniformWithConfiguration(10, 19, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
         }
-        bubble.addView(glyph, FrameLayout.LayoutParams(-1, -1))
-
-        val params = WindowManager.LayoutParams(
-            diameter,
-            diameter,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
-            PixelFormat.TRANSLUCENT
-        ).apply {
-            gravity = Gravity.TOP or Gravity.START
-            x = (resources.displayMetrics.widthPixels - diameter - dp(12)).coerceAtLeast(dp(8))
-            y = dp(140)
+        chip.addView(moveLabel, LinearLayout.LayoutParams(0, -1, 1f))
+        val params = overlayParams(w, h)
+        val maxX = (resources.displayMetrics.widthPixels - w).coerceAtLeast(0)
+        val maxY = (resources.displayMetrics.heightPixels - h).coerceAtLeast(0)
+        val slot = resources.configuration.orientation
+        params.x = (prefs.getFloat("chip_x_$slot", .96f) * maxX).toInt()
+        params.y = (prefs.getFloat("chip_y_$slot", .025f) * maxY).toInt()
+        if (!addWindow(chip, params)) { stopSelf(); return }
+        bubbleView = chip; bubbleParams = params
+        chip.setOnClickListener {
+            if (guide.move != null) showTrajectory(true) else showPanel()
         }
+        chip.setOnLongClickListener { showPanel(); true }
+        setupDrag(chip, params, maxX, maxY, slot)
+        renderBadge()
+    }
 
-        bubble.setOnTouchListener { view, event -> handleBubbleTouch(view, event) }
-        try {
-            windowManager.addView(bubble, params)
-            bubbleView = bubble
-            bubbleParams = params
-            panelView = null
-            panelParams = null
-        } catch (_: WindowManager.BadTokenException) {
-            stopSelf()
-        } catch (_: SecurityException) {
-            stopSelf()
-        } catch (_: IllegalStateException) {
-            stopSelf()
+    private fun setupDrag(chip: View, params: WindowManager.LayoutParams, maxX: Int, maxY: Int, slot: Int) {
+        val slop = android.view.ViewConfiguration.get(this).scaledTouchSlop
+        var x = 0f; var y = 0f; var px = 0; var py = 0; var dragged = false; var held = false
+        val longPress = Runnable { if (chip.isAttachedToWindow) { held = true; chip.performLongClick() } }
+        chip.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    x = event.rawX; y = event.rawY; px = params.x; py = params.y
+                    dragged = false; held = false
+                    handler.postDelayed(longPress, android.view.ViewConfiguration.getLongPressTimeout().toLong())
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = event.rawX - x; val dy = event.rawY - y
+                    if (!held && (abs(dx) > slop || abs(dy) > slop)) {
+                        dragged = true; handler.removeCallbacks(longPress)
+                        params.x = (px + dx.toInt()).coerceIn(0, maxX)
+                        params.y = (py + dy.toInt()).coerceIn(0, maxY)
+                        if (chip.isAttachedToWindow) runCatching { windowManager.updateViewLayout(chip, params) }
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    handler.removeCallbacks(longPress)
+                    if (dragged) prefs.edit().putFloat("chip_x_$slot", params.x / maxX.coerceAtLeast(1).toFloat())
+                        .putFloat("chip_y_$slot", params.y / maxY.coerceAtLeast(1).toFloat()).apply()
+                    else if (!held && event.actionMasked == MotionEvent.ACTION_UP) chip.performClick()
+                }
+            }
+            true
         }
     }
 
     private fun showPanel() {
-        if (!Settings.canDrawOverlays(this)) {
-            stopSelf()
-            return
-        }
-        removeBubbleOnly()
-        if (panelView != null) return
-
-        val root = LinearLayout(this).apply {
+        if (!Settings.canDrawOverlays(this)) return
+        val anchor = bubbleParams ?: panelParams ?: return
+        val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(15), dp(12), dp(15), dp(13))
-            background = rounded("#101B23", dp(20), "#49616B", dp(1))
-            elevation = dp(16).toFloat()
+            setPadding(dp(6), dp(5), dp(6), dp(5))
+            background = AmberStyle.enamel(this@FloatingOverlayService, 15)
         }
-
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        val titleColumn = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        val title = text("CHESS VISION", 13f, "#ECF5F5", true).apply {
-            letterSpacing = 0.08f
-        }
-        val subtitle = text("ANÁLISIS LOCAL", 9f, "#8CE6C4", true).apply {
-            letterSpacing = 0.10f
-        }
-        titleColumn.addView(title)
-        titleColumn.addView(subtitle, linearParams(-1, -2, top = dp(2)))
-        header.addView(titleColumn, LinearLayout.LayoutParams(0, dp(43), 1f))
-
-        val close = text("×", 27f, "#D9E5E8", false).apply {
-            gravity = Gravity.CENTER
-            background = rounded("#20313B", dp(11))
-            isClickable = true
-            isFocusable = true
-            contentDescription = "Contraer el panel a la burbuja"
-            setOnClickListener { showBubble() }
-        }
-        header.addView(close, linearParams(dp(40), dp(40), left = dp(8)))
-        root.addView(header, linearParams(-1, dp(44)))
-        header.setOnTouchListener { _, event -> handlePanelDrag(event) }
-        titleColumn.setOnTouchListener { _, event -> handlePanelDrag(event) }
-        title.setOnTouchListener { _, event -> handlePanelDrag(event) }
-
-        val separator = View(this).apply { setBackgroundColor(color("#2B3E48")) }
-        root.addView(separator, linearParams(-1, dp(1), top = dp(8), bottom = dp(12)))
-
-        val scroll = ScrollView(this).apply {
-            isFillViewport = false
-            isVerticalScrollBarEnabled = false
-            overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
-        }
-        val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        scroll.addView(body, FrameLayout.LayoutParams(-1, -2))
-
-        val status = text("●  CHESS VISION EN VIVO", 10f, "#8CE6C4", true).apply {
-            letterSpacing = 0.03f
-            background = rounded("#18372F", dp(9))
-            setPadding(dp(10), dp(8), dp(10), dp(8))
-        }
-        body.addView(status, linearParams(-2, -2, bottom = dp(13)))
-
-        body.addView(text("JUGADA Y EVALUACIÓN", 9f, "#91A7B0", true),
-            linearParams(-1, -2, bottom = dp(7)))
-
-        val readCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(11), dp(11), dp(11), dp(11))
-            background = rounded("#192832", dp(13), "#2D4652", dp(1))
-        }
-        readCard.addView(text("ESTADO DEL TABLERO", 9f, "#91A7B0", true),
-            linearParams(-1, -2, bottom = dp(5)))
-        liveStateView = text("Lectura no iniciada", 13f, "#8CE6C4", true)
-        readCard.addView(liveStateView, linearParams(-1, -2, bottom = dp(4)))
-        liveDetailView = text("Concedé el permiso y comenzá la captura desde la aplicación.", 11f, "#E0E9EB", false)
-        readCard.addView(liveDetailView, linearParams(-1, -2, bottom = dp(8)))
-        liveMoveView = text("Mejor jugada: —", 16f, "#F1F6F7", true)
-        readCard.addView(liveMoveView, linearParams(-1, -2, bottom = dp(4)))
-        liveEvaluationView = text("Evaluación: —", 12f, "#8CE6C4", true)
-        readCard.addView(liveEvaluationView, linearParams(-1, -2, bottom = dp(4)))
-        livePvView = text("Variante: —", 11f, "#B6C7CD", false)
-        readCard.addView(livePvView, linearParams(-1, -2, bottom = dp(4)))
-        body.addView(readCard, linearParams(-1, -2, bottom = dp(10)))
-
-        livePlayerColorButton = panelButton(playerColorDescription(), primary = false) {
-            cyclePlayerColor()
-        }
-        body.addView(livePlayerColorButton, linearParams(-1, dp(40), bottom = dp(8)))
-
-        liveBoardOrientationButton = panelButton(boardOrientationDescription(), primary = false) {
-            cycleBoardOrientation()
-        }
-        body.addView(liveBoardOrientationButton, linearParams(-1, dp(40), bottom = dp(8)))
-
-        val turnButtons = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-        }
-        turnButtons.addView(panelButton("Mueven blancas", primary = false) { requestTurn("w") },
-            LinearLayout.LayoutParams(0, dp(39), 1f).apply { rightMargin = dp(4) })
-        turnButtons.addView(panelButton("Mueven negras", primary = false) { requestTurn("b") },
-            LinearLayout.LayoutParams(0, dp(39), 1f).apply { leftMargin = dp(4) })
-        turnButtons.visibility = View.GONE
-        turnButtonsContainer = turnButtons
-        body.addView(turnButtons, linearParams(-1, dp(42), bottom = dp(4)))
-
-        resyncHintView = text("La lectura perdió sincronización. Elegí quién mueve para volver a validar la posición.", 10f, "#FFD28A", false)
-        resyncHintView?.visibility = View.GONE
-        body.addView(resyncHintView, linearParams(-1, -2, bottom = dp(8)))
-
-        recognizerRetryButton = panelButton("Reintentar reconocimiento", primary = true) {
-            requestRecognizerRetry()
-        }.apply { visibility = View.GONE }
-        body.addView(recognizerRetryButton, linearParams(-1, dp(40), bottom = dp(8)))
-
-        body.addView(panelButton("Detener sesión", primary = false) { stopOverlay() },
-            linearParams(-1, dp(40), bottom = dp(2)))
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-
-        val screenWidth = resources.displayMetrics.widthPixels
-        val screenHeight = resources.displayMetrics.heightPixels
-        val overlayWidth = min(dp(280), (screenWidth - dp(20)).coerceAtLeast(dp(220)))
-        val overlayHeight = min(dp(310), (screenHeight - dp(72)).coerceAtLeast(dp(220)))
-        val params = WindowManager.LayoutParams(
-            overlayWidth,
-            overlayHeight,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
-            PixelFormat.TRANSLUCENT
-        ).apply {
-            gravity = Gravity.TOP or Gravity.START
-            x = (screenWidth - overlayWidth - dp(12)).coerceAtLeast(dp(8))
-            y = (screenHeight - overlayHeight - dp(72)).coerceAtLeast(dp(48))
-        }
-
-        try {
-            windowManager.addView(root, params)
-            panelView = root
-            panelParams = params
-            bubbleView = null
-            bubbleParams = null
-            clampParams(params, root)
-            windowManager.updateViewLayout(root, params)
-        } catch (_: WindowManager.BadTokenException) {
-            stopSelf()
-        } catch (_: SecurityException) {
-            stopSelf()
-        } catch (_: IllegalStateException) {
-            stopSelf()
-        }
-    }
-
-    private fun handleBubbleTouch(view: View, event: MotionEvent): Boolean {
-        val params = bubbleParams ?: return true
-        when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                bubbleDownRawX = event.rawX
-                bubbleDownRawY = event.rawY
-                bubbleStartX = params.x
-                bubbleStartY = params.y
-                bubbleMoved = false
-                return true
+        fun action(title: String, run: () -> Unit) {
+            val item = TextView(this).apply {
+                text = title; typeface = resources.getFont(R.font.amber_text); textSize = 14f; setTextColor(color("#FFF2D4")); gravity = Gravity.CENTER
+                isFocusable = true; setOnClickListener { run() }
             }
-            MotionEvent.ACTION_MOVE -> {
-                val dx = event.rawX - bubbleDownRawX
-                val dy = event.rawY - bubbleDownRawY
-                if (abs(dx) > dp(5) || abs(dy) > dp(5)) bubbleMoved = true
-                if (bubbleMoved) {
-                    params.x = bubbleStartX + dx.toInt()
-                    params.y = bubbleStartY + dy.toInt()
-                    clampParams(params, view)
-                    safeUpdate(view, params)
+            panel.addView(item, LinearLayout.LayoutParams(-1, dp(38)))
+        }
+        action("Volver a la jugada") { showBubble() }
+        when (guide.state) {
+            "resync-required", "invalid-position" -> {
+                action("Mueven blancas") { requestTurn("w"); showBubble() }
+                action("Mueven negras") { requestTurn("b"); showBubble() }
+            }
+            "recognizer-error", "recognizer-recovering", "recognizer-fatal-error", "frame-error" ->
+                action("Reintentar lectura") {
+                    sendBroadcast(Intent(ScreenCaptureService.ACTION_RETRY_RECOGNIZER).setPackage(packageName)); showBubble()
                 }
-                return true
-            }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                if (event.actionMasked == MotionEvent.ACTION_UP && !bubbleMoved) showPanel()
-                return true
-            }
-        }
-        return true
-    }
-
-    private fun handlePanelDrag(event: MotionEvent): Boolean {
-        val view = panelView ?: return true
-        val params = panelParams ?: return true
-        when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                panelDownRawX = event.rawX
-                panelDownRawY = event.rawY
-                panelStartX = params.x
-                panelStartY = params.y
-                panelMoved = false
-                return true
-            }
-            MotionEvent.ACTION_MOVE -> {
-                val dx = event.rawX - panelDownRawX
-                val dy = event.rawY - panelDownRawY
-                if (abs(dx) > dp(5) || abs(dy) > dp(5)) panelMoved = true
-                if (panelMoved) {
-                    params.x = panelStartX + dx.toInt()
-                    params.y = panelStartY + dy.toInt()
-                    clampParams(params, view)
-                    safeUpdate(view, params)
+            else -> {
+                action("Mi color · " + when (livePlayerColorSelection) { "w" -> "Blancas"; "b" -> "Negras"; else -> "Auto" }) {
+                    val next = when (livePlayerColorSelection) { "auto" -> "w"; "w" -> "b"; else -> "auto" }
+                    livePlayerColorSelection = next
+                    prefs.edit().putString("player_color_selection", next).apply()
+                    sendBroadcast(Intent(ScreenCaptureService.ACTION_SET_PLAYER_COLOR).setPackage(packageName)
+                        .putExtra(ScreenCaptureService.EXTRA_PLAYER_COLOR, next))
+                    showPanel()
                 }
-                return true
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> return true
         }
-        return true
-    }
-
-    private fun clampParams(params: WindowManager.LayoutParams, view: View) {
-        val displayWidth = resources.displayMetrics.widthPixels
-        val displayHeight = resources.displayMetrics.heightPixels
-        val viewWidth = if (view.width > 0) view.width else params.width.coerceAtLeast(0)
-        val viewHeight = if (view.height > 0) view.height else params.height.coerceAtLeast(0)
-        params.x = params.x.coerceIn(0, (displayWidth - viewWidth).coerceAtLeast(0))
-        params.y = params.y.coerceIn(dp(24), (displayHeight - viewHeight - dp(24)).coerceAtLeast(dp(24)))
-    }
-
-    private fun safeUpdate(view: View, params: WindowManager.LayoutParams) {
-        if (!Settings.canDrawOverlays(this)) {
-            stopSelf()
-            return
+        action("Ajustes de la sesión") {
+            showBubble()
+            startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
         }
-        try {
-            windowManager.updateViewLayout(view, params)
-        } catch (_: Exception) {
-            closeOverlayViews()
-            stopForegroundCompat()
-            stopSelf()
+        action("Detener sesión") { stopOverlay() }
+        val w = min(dp(188), resources.displayMetrics.widthPixels)
+        val h = min(dp(10 + panel.childCount * 38), resources.displayMetrics.heightPixels)
+        val params = overlayParams(w, h).also {
+            it.x = anchor.x.coerceIn(0, (resources.displayMetrics.widthPixels-w).coerceAtLeast(0))
+            it.y = anchor.y.coerceIn(0, (resources.displayMetrics.heightPixels-h).coerceAtLeast(0))
         }
-    }
-
-    private fun panelButton(title: String, primary: Boolean, action: () -> Unit): TextView =
-        text(title, 12f, if (primary) "#0B1218" else "#DCE6E8", true).apply {
-            gravity = Gravity.CENTER
-            background = rounded(
-                if (primary) "#8CE6C4" else "#1C2B34",
-                dp(12),
-                if (primary) "#8CE6C4" else "#3C525C",
-                dp(1)
-            )
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { action() }
-        }
-
-    private fun text(value: String, size: Float, hex: String, bold: Boolean): TextView = TextView(this).apply {
-        this.text = value
-        textSize = size
-        setTextColor(color(hex))
-        typeface = Typeface.create("sans-serif", if (bold) Typeface.BOLD else Typeface.NORMAL)
-        includeFontPadding = true
-        setLineSpacing(dp(2).toFloat(), 1f)
-    }
-
-    private fun rounded(fill: String, radius: Int, stroke: String? = null, strokeWidth: Int = 0): GradientDrawable =
-        GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = radius.toFloat()
-            setColor(color(fill))
-            if (stroke != null && strokeWidth > 0) setStroke(strokeWidth, color(stroke))
-        }
-
-    private fun linearParams(
-        width: Int,
-        height: Int,
-        left: Int = 0,
-        top: Int = 0,
-        right: Int = 0,
-        bottom: Int = 0
-    ): LinearLayout.LayoutParams = LinearLayout.LayoutParams(width, height).apply {
-        setMargins(left, top, right, bottom)
-    }
-
-    private fun stopOverlay() {
-        try { stopService(Intent(this, ScreenCaptureService::class.java).setAction(ScreenCaptureService.ACTION_STOP)) } catch (_: Exception) { }
-        closeOverlayViews()
-        stopForegroundCompat()
-        stopSelf()
+        removeArrow()
+        if (!addWindow(panel, params)) return
+        removePanelOnly(); removeBubbleOnly()
+        panelView = panel; panelParams = params
     }
 
     private fun requestTurn(turn: String) {
-        val intent = Intent(ScreenCaptureService.ACTION_SET_TURN)
-            .setPackage(packageName)
-            .putExtra(ScreenCaptureService.EXTRA_TURN, turn)
-        sendBroadcast(intent)
+        prefs.edit().putString("side_to_move", turn).apply()
+        sendBroadcast(Intent(ScreenCaptureService.ACTION_SET_TURN).setPackage(packageName)
+            .putExtra(ScreenCaptureService.EXTRA_TURN, turn))
     }
 
-    private fun requestRecognizerRetry() {
-        sendBroadcast(
-            Intent(ScreenCaptureService.ACTION_RETRY_RECOGNIZER)
-                .setPackage(packageName)
-        )
+    private fun stopOverlay() {
+        stopService(Intent(this, ScreenCaptureService::class.java))
+        closeOverlayViews(); stopForegroundCompat(); stopSelf()
     }
 
-    private fun cyclePlayerColor() {
-        livePlayerColorSelection = when (livePlayerColorSelection) {
-            "auto" -> "w"
-            "w" -> "b"
-            else -> "auto"
-        }
-        livePlayerColorButton?.text = playerColorDescription()
-        sendBroadcast(
-            Intent(ScreenCaptureService.ACTION_SET_PLAYER_COLOR)
-                .setPackage(packageName)
-                .putExtra(ScreenCaptureService.EXTRA_PLAYER_COLOR, livePlayerColorSelection)
-        )
-    }
-
-    private fun playerColorDescription(): String = when (livePlayerColorSelection) {
-        "w" -> "Tu color: blancas ♙ · tocar para cambiar"
-        "b" -> "Tu color: negras ♟ · tocar para cambiar"
-        else -> "Tu color: automático · tocar para cambiar"
-    }
-
-    private fun cycleBoardOrientation() {
-        liveBoardOrientationSelection = when (liveBoardOrientationSelection) {
-            "auto" -> "white"
-            "white" -> "black"
-            else -> "auto"
-        }
-        liveBoardOrientationButton?.text = boardOrientationDescription()
-        sendBroadcast(
-            Intent(ScreenCaptureService.ACTION_SET_BOARD_ORIENTATION)
-                .setPackage(packageName)
-                .putExtra(ScreenCaptureService.EXTRA_BOARD_ORIENTATION, liveBoardOrientationSelection)
-        )
-    }
-
-    private fun boardOrientationDescription(): String = when (liveBoardOrientationSelection) {
-        "white" -> "Tablero: blancas abajo · tocar para cambiar"
-        "black" -> "Tablero: negras abajo · tocar para cambiar"
-        else -> "Tablero: orientación automática · tocar para cambiar"
+    private fun renderBadge() {
+        if (moveLabel?.text?.toString() != guide.label) moveLabel?.text = guide.label
+        bubbleView?.contentDescription = guide.move?.spoken ?: guide.label
     }
 
     private fun renderLiveUpdate(data: JSONObject) {
-        val state = data.optString("state", "unknown")
-        val details = data.optString("details", "")
-        val selection = data.optString("playerColorSelection", livePlayerColorSelection)
-        livePlayerColorSelection = when (selection) {
-            "w" -> "w"
-            "b" -> "b"
-            else -> "auto"
-        }
-        livePlayerColorButton?.text = playerColorDescription()
-        val reportedOrientation = data.optString("boardOrientationSelection", liveBoardOrientationSelection)
-        liveBoardOrientationSelection = when (reportedOrientation) {
-            "white" -> "white"
-            "black" -> "black"
-            else -> "auto"
-        }
-        liveBoardOrientationButton?.text = boardOrientationDescription()
-        val incomingFen = data.optString("fen", "")
-        val isNewUnanalyzedPosition =
-            state == "position" && incomingFen.isNotBlank() && incomingFen != lastAnalyzedFen
-        if (state == "analysis-ready" && incomingFen.isNotBlank()) {
-            lastAnalyzedFen = incomingFen
-        }
-        if (state in setOf("stabilizing", "uncertain", "no-board", "resync-required", "invalid-position",
-                "waiting-player-turn", "waiting-player-color", "player-color-updated", "orientation-updated", "recognizer-error", "recognizer-recovering", "recognizer-fatal-error", "capture-error",
-                "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden")) {
-            lastAnalyzedFen = null
-        }
-        val stateLabel = when (state) {
-            "capture-active" -> "CAPTURA ACTIVA"
-            "capture-content-hidden" -> "APP CAPTURADA OCULTA"
-            "recognizer-loaded", "recognizer-loading" -> "CARGANDO RECONOCIMIENTO"
-            "recognizer-ready" -> "RECONOCEDOR LISTO"
-            "recognizer-recovering" -> "RECUPERANDO RECONOCIMIENTO"
-            "stabilizing" -> "CONFIRMANDO TABLERO"
-            "position" -> "POSICIÓN SINCRONIZADA"
-            "turn-updated", "turn-confirmation" -> "TURNO CONFIRMADO"
-            "analysis-ready" -> "STOCKFISH · ANÁLISIS LISTO"
-            "waiting-player-turn" -> "ESPERANDO TU TURNO"
-            "waiting-player-color" -> "CONFIRMÁ TU COLOR"
-            "player-color-updated" -> "COLOR DEL JUGADOR ACTUALIZADO"
-            "orientation-updated" -> "ORIENTACIÓN CAMBIADA · RESINCRONIZÁ"
-            "uncertain" -> "LECTURA INCIERTA"
-            "no-board" -> "BUSCANDO TABLERO"
-            "resync-required" -> "HACE FALTA SINCRONIZAR"
-            "invalid-position" -> "POSICIÓN NO VÁLIDA"
-            "engine-error", "recognizer-error", "recognizer-fatal-error", "capture-error", "capture-resize-error", "frame-error" -> "ERROR DE MÓDULO"
-            "capture-stopped" -> "CAPTURA DETENIDA"
-            else -> state.uppercase()
-        }
-        liveStateView?.text = stateLabel
-        val needsResync = state == "resync-required" || state == "invalid-position"
-        turnButtonsContainer?.visibility = if (needsResync) View.VISIBLE else View.GONE
-        resyncHintView?.visibility = if (needsResync) View.VISIBLE else View.GONE
-        liveStateView?.setTextColor(if (state in setOf("analysis-ready", "position", "turn-updated", "player-color-updated", "capture-active", "recognizer-ready")) color("#8CE6C4") else if (state.contains("error") || state == "recognizer-recovering" || state in setOf("uncertain", "resync-required", "invalid-position", "waiting-player-color", "orientation-updated")) color("#FFD28A") else color("#F1F6F7"))
-        recognizerRetryButton?.visibility = if (state in setOf("recognizer-error", "recognizer-recovering", "recognizer-fatal-error", "frame-error")) View.VISIBLE else View.GONE
-        if (details.isNotBlank()) liveDetailView?.text = details
+        val before = guide.move
+        val oldBoard = guide.board
+        guide.accept(data)
+        if (data.has("playerColorSelection")) livePlayerColorSelection = data.optString("playerColorSelection", "auto")
+        if (before != guide.move || oldBoard != guide.board) removeArrow()
+        renderBadge()
+        if (guide.move != null && guide.move != before && prefs.getBoolean("automatic_arrow", false) && panelView == null) showTrajectory(false)
+        if (data.optString("state") == "capture-stopped") { closeOverlayViews(); stopForegroundCompat(); stopSelf() }
+    }
 
-        if (isNewUnanalyzedPosition || state in setOf("stabilizing", "uncertain", "no-board", "resync-required", "invalid-position", "waiting-player-turn", "waiting-player-color", "player-color-updated", "orientation-updated", "recognizer-error", "recognizer-recovering", "recognizer-fatal-error", "capture-error", "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden")) {
-            liveMoveView?.text = "Mejor jugada: —"
-            liveEvaluationView?.text = "Evaluación: —"
-            livePvView?.text = "Variante: —"
-        }
-        if (data.has("bestMove")) {
-            liveMoveView?.text = "Mejor jugada: ${formatUciMove(data.optString("bestMove", "—"))}"
-            liveEvaluationView?.text = "Evaluación: ${data.optString("evaluation", "—")}"
-            livePvView?.text = "Variante: ${formatVariation(data.optString("pv", "—"))} · profundidad ${data.optInt("depth", 0)}"
-        }
-        if (data.has("meanConfidence")) {
-            val confidence = (data.optDouble("meanConfidence", 0.0) * 100.0).coerceIn(0.0, 100.0)
-            val minimum = (data.optDouble("minConfidence", 0.0) * 100.0).coerceIn(0.0, 100.0)
-            liveConfidenceView?.text = "Confianza visual: ${confidence.toInt()}% media · ${minimum.toInt()}% mínima"
-        }
-        val fen = data.optString("fen", "")
-        if (fen.isNotBlank()) {
-            val placement = fen.substringBefore(' ')
-            val movingSide = if (data.optString("turn") == "b") "negras" else "blancas"
-            val playerSide = when (data.optString("playerColor")) {
-                "w" -> "blancas"
-                "b" -> "negras"
-                else -> "detectando"
+    private fun viewports(): List<PixelArea> {
+        if (Build.VERSION.SDK_INT >= 30) {
+            val metrics = windowManager.maximumWindowMetrics
+            val bounds = metrics.bounds
+            val full = PixelArea(bounds.left, bounds.top, bounds.right, bounds.bottom)
+            val types = android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout()
+            val candidates = mutableListOf(full)
+            for (ins in listOf(metrics.windowInsets.getInsets(types), metrics.windowInsets.getInsetsIgnoringVisibility(types))) {
+                for (top in listOf(0, ins.top)) for (bottom in listOf(0, ins.bottom)) {
+                    for (left in listOf(0, ins.left)) for (right in listOf(0, ins.right)) {
+                        candidates += PixelArea(full.left+left, full.top+top, full.right-right, full.bottom-bottom)
+                    }
+                }
             }
-            liveFenView?.text = "Turno: $movingSide · vos: $playerSide · piezas: ${placement.count { it.isLetter() }}"
-        } else if (state == "resync-required") {
-            liveFenView?.text = "Posición no confiable: confirma el turno para resincronizar."
-            liveMoveView?.text = "Mejor jugada: esperando resincronización"
-        } else if (state == "capture-content-hidden") {
-            liveFenView?.text = "La app compartida no está visible; esperando que vuelva."
+            return candidates
         }
-        if (state == "capture-stopped") {
-            liveMoveView?.text = "Mejor jugada: —"
-            liveEvaluationView?.text = "Evaluación: —"
-            livePvView?.text = "Variante: —"
+        val metrics = android.util.DisplayMetrics()
+        @Suppress("DEPRECATION")
+        windowManager.defaultDisplay.getRealMetrics(metrics)
+        return listOf(PixelArea(0, 0, metrics.widthPixels, metrics.heightPixels))
+    }
+
+    private fun showTrajectory(manual: Boolean) {
+        val choice = guide.move ?: return
+        val board = guide.board
+        val area = board?.viewport(viewports())
+        if (board == null || area == null) {
+            if (manual) Toast.makeText(this, "Usá las casillas de la ficha en esta vista.", Toast.LENGTH_SHORT).show()
+            return
         }
+        if (arrow != null) return
+        val from = board.point(choice.from, area); val to = board.point(choice.to, area)
+        val view = TrajectoryView(this, from, to, area.width * (board.right-board.left)/8f)
+        val params = overlayParams(-1,-1).apply {
+            flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+            if (Build.VERSION.SDK_INT >= 28) layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            val limit = if (Build.VERSION.SDK_INT >= 31)
+                getSystemService(android.hardware.input.InputManager::class.java).maximumObscuringOpacityForTouch else .8f
+            alpha = min(.68f, limit * .9f)
+        }
+        GuidePulse.start()
+        if (!addWindow(view, params)) { GuidePulse.end(); return }
+        arrow = view
+        handler.postDelayed(endPulse, 900)
     }
 
-    private fun formatUciMove(raw: String): String {
-        val move = raw.trim()
-        val match = Regex("^([a-h][1-8])([a-h][1-8])([qrbnQRBN]?)$").matchEntire(move) ?: return move
-        val promotion = match.groupValues[3].let { if (it.isEmpty()) "" else "=${it.uppercase()}" }
-        return "${match.groupValues[1]} → ${match.groupValues[2]}$promotion"
+    private fun removeArrow() {
+        val existing = arrow ?: return
+        handler.removeCallbacks(endPulse)
+        runCatching { windowManager.removeViewImmediate(existing) }
+        arrow = null
+        GuidePulse.end()
     }
 
-    private fun formatVariation(raw: String): String =
-        raw.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.take(8).joinToString(" · ") { formatUciMove(it) }
-
-    private fun closeOverlayViews() {
-        removePanelOnly()
-        removeBubbleOnly()
-    }
-
+    private fun closeOverlayViews() { removeArrow(); removePanelOnly(); removeBubbleOnly() }
     private fun removePanelOnly() {
-        val existing = panelView
-        panelView = null
-        panelParams = null
-        if (existing != null) {
-            try {
-                windowManager.removeView(existing)
-            } catch (_: Exception) {
-                // The OS may already have removed an overlay after a permission change.
-            }
-        }
+        panelView?.let { runCatching { windowManager.removeViewImmediate(it) } }
+        panelView = null; panelParams = null
     }
-
     private fun removeBubbleOnly() {
-        val existing = bubbleView
-        bubbleView = null
-        bubbleParams = null
-        if (existing != null) {
-            try {
-                windowManager.removeView(existing)
-            } catch (_: Exception) {
-                // The OS may already have removed an overlay after a permission change.
-            }
-        }
+        bubbleView?.let { runCatching { windowManager.removeViewImmediate(it) } }
+        bubbleView = null; bubbleParams = null; moveLabel = null
     }
 
     private fun stopForegroundCompat() {
@@ -735,10 +402,10 @@ class FloatingOverlayService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Chess Vision Lab",
+                "Chess Vision Ámbar",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Indica cuándo la ventana flotante de prueba está activa."
+                description = "Indica cuándo la guía de jugadas está activa."
                 setShowBadge(false)
             }
             (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
@@ -758,9 +425,9 @@ class FloatingOverlayService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_view)
-            .setContentTitle("Chess Vision Lab está activa")
-            .setContentText("La burbuja flotante de prueba está en ejecución.")
+            .setSmallIcon(R.drawable.ic_guide_notification)
+            .setContentTitle("Guía de Chess Vision activa")
+            .setContentText("Tocá la jugada para ver su recorrido.")
             .setContentIntent(openPendingIntent)
             .setOngoing(true)
             .setCategory(Notification.CATEGORY_SERVICE)

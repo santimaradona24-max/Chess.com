@@ -74,15 +74,17 @@ class MainActivity : Activity() {
                 .putString(KEY_LAST_STATE, state)
                 .putString(KEY_LAST_DETAILS, details)
                 .apply()
-            renderCaptureState(state, details, data.optString("bestMove"), data.optString("evaluation"))
+            renderCaptureState(state, details, data.optString("bestMove"))
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(11, 18, 24)
-        window.navigationBarColor = Color.rgb(11, 18, 24)
-        window.decorView.systemUiVisibility = 0
+        window.statusBarColor = Color.rgb(57, 34, 41)
+        window.navigationBarColor = Color.rgb(57, 34, 41)
+        if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
+        else @Suppress("DEPRECATION") run { window.decorView.systemUiVisibility =
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION }
 
         selectedTurn = prefs.getString(KEY_SIDE_TO_MOVE, "w") ?: "w"
         selectedPlayerColor = prefs.getString(KEY_PLAYER_COLOR, "auto") ?: "auto"
@@ -118,7 +120,7 @@ class MainActivity : Activity() {
                 return
             }
             statusValue.text = "Falta el permiso de superposición"
-            statusDetail.text = "Activá “Mostrar sobre otras aplicaciones” y volvé a tocar Iniciar."
+            statusDetail.text = "Activá “Mostrar sobre otras aplicaciones” y volvé a tocar Activar."
             updatePrimaryButton()
             return
         }
@@ -135,114 +137,102 @@ class MainActivity : Activity() {
 
     private fun buildScreen(): View {
         val scroll = ScrollView(this).apply {
-            isFillViewport = true
-            setBackgroundColor(color("#0B1218"))
+            isFillViewport = true; setBackgroundColor(color("#F5ECDC"))
             isVerticalScrollBarEnabled = false
         }
-        val content = LinearLayout(this).apply {
+        scroll.setOnApplyWindowInsetsListener { view, insets ->
+            @Suppress("DEPRECATION")
+            view.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
+                insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+            insets
+        }
+        val canvas = FrameLayout(this)
+        val sheet = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(22), dp(28), dp(22), dp(28))
+            setPadding(dp(20), dp(20), dp(20), dp(20))
         }
-        scroll.addView(content, FrameLayout.LayoutParams(-1, -2))
-
-        content.addView(label("CHESS VISION", 29f, color("#F1F6F7"), true),
-            marginParams(-1, -2, 0, 0, 0, 5))
-        content.addView(label("ANÁLISIS LOCAL PARA CHESS.COM MÓVIL", 10f, color("#8CE6C4"), true).apply {
-            letterSpacing = 0.06f
-        }, marginParams(-1, -2, 0, 0, 0, 26))
-
-        val statusCard = card()
-        statusCard.addView(label("SESIÓN", 10f, color("#91A4AD"), true),
-            marginParams(-1, -2, 0, 0, 0, 8))
-        statusValue = label("Listo para iniciar", 18f, color("#F1F6F7"), true)
-        statusCard.addView(statusValue, marginParams(-1, -2, 0, 0, 0, 6))
-        statusDetail = label("Prepará la sesión antes de empezar la partida. La captura solo se activa con tu permiso de Android.", 13f, color("#A7B8C0"), false)
-        statusCard.addView(statusDetail, marginParams(-1, -2, 0, 0, 0, 0))
-        content.addView(statusCard, marginParams(-1, -2, 0, 0, 0, 16))
-
-        val turnCard = card()
-        turnCard.addView(label("TURNO ACTUAL (si entrás a mitad de partida)", 10f, color("#91A4AD"), true),
-            marginParams(-1, -2, 0, 0, 0, 7))
-        sideButton = actionButton(turnDescription(), primary = false) {
-            selectedTurn = if (selectedTurn == "w") "b" else "w"
-            prefs.edit().putString(KEY_SIDE_TO_MOVE, selectedTurn).apply()
-            sideButton.text = turnDescription()
-            if (isCaptureServiceRunning()) requestTurn(selectedTurn)
+        val maxWidth = minOf(resources.displayMetrics.widthPixels, dp(548))
+        canvas.addView(sheet, FrameLayout.LayoutParams(maxWidth, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+        scroll.addView(canvas)
+        val cover = FrameLayout(this).apply {
+            background = rounded("#302027", dp(18)); clipToOutline = true
         }
-        turnCard.addView(sideButton, marginParams(-1, dp(44), 0, 0, 0, 7))
-        turnCard.addView(label(
-            "Este selector no indica tu color. En la posición inicial empiezan blancas automáticamente; el color que jugás se infiere por la orientación del tablero.",
-            11f, color("#91A4AD"), false
-        ), marginParams(-1, -2, 0, 0, 0, 0))
-        content.addView(turnCard, marginParams(-1, -2, 0, 0, 0, 12))
+        cover.addView(AmberCrest(this), FrameLayout.LayoutParams(-1, -1))
+        val masthead = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(17), 0, dp(9), 0)
+        }
+        masthead.addView(label("CHESS VISION", 13f, color("#F0CF98"), false).apply { letterSpacing = .15f })
+        masthead.addView(label("Ámbar", 47f, color("#FFF1D9"), true))
+        cover.addView(masthead, FrameLayout.LayoutParams(-2, -1))
+        sheet.addView(cover, marginParams(-1, dp(132), 0, 0, 0, 17))
 
-        val colorCard = card()
-        colorCard.addView(label("TU COLOR EN LA PARTIDA", 10f, color("#91A4AD"), true),
-            marginParams(-1, -2, 0, 0, 0, 7))
-        playerColorButton = actionButton(playerColorDescription(), primary = false) {
-            selectedPlayerColor = when (selectedPlayerColor) {
-                "auto" -> "w"
-                "w" -> "b"
-                else -> "auto"
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(14), dp(16), dp(15))
+            background = rounded("#FFF9EF", dp(14), "#D3BDA3", dp(1))
+        }
+        statusValue = label("Listo para jugar", 23f, color("#34202A"), true)
+        statusDetail = label("", 15f, color("#6C5249"), false)
+        card.addView(statusValue); card.addView(statusDetail, marginParams(-1, -2, 0, 3, 0, 0))
+        primaryButton = actionButton("Activar guía", true) { onPrimaryAction() }
+        card.addView(primaryButton, marginParams(-1, dp(52), 0, dp(14), 0, 0))
+        sheet.addView(card, marginParams(-1, -2, 0, 0, 0, dp(16)))
+
+        fun section(title: String, body: LinearLayout) {
+            val toggle = actionButton("$title   ＋", false) {}
+            toggle.setOnClickListener {
+                val open = body.visibility != View.VISIBLE
+                body.visibility = if (open) View.VISIBLE else View.GONE
+                toggle.text = if (open) "$title   −" else "$title   ＋"
             }
-            prefs.edit().putString(KEY_PLAYER_COLOR, selectedPlayerColor).apply()
-            playerColorButton.text = playerColorDescription()
+            sheet.addView(toggle, marginParams(-1, dp(46), 0, 0, 0, dp(6)))
+            body.visibility = View.GONE
+            sheet.addView(body, marginParams(-1, -2, 0, 0, 0, dp(8)))
+        }
+        val settings = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun option(title: String, callback: (TextView) -> Unit): TextView {
+            val button = actionButton(title, false) {}
+            button.setOnClickListener { callback(button) }
+            settings.addView(button, marginParams(-1, dp(46), 0, 0, 0, dp(4)))
+            return button
+        }
+        fun arrowLabel() = if (prefs.getBoolean("automatic_arrow", false)) "Flecha · En cada jugada" else "Flecha · Al tocar la ficha"
+        option(arrowLabel()) { button ->
+            prefs.edit().putBoolean("automatic_arrow", !prefs.getBoolean("automatic_arrow", false)).apply()
+            button.text = arrowLabel()
+        }
+        playerColorButton = option(playerColorDescription()) {
+            selectedPlayerColor = when(selectedPlayerColor) { "auto" -> "w"; "w" -> "b"; else -> "auto" }
+            prefs.edit().putString(KEY_PLAYER_COLOR, selectedPlayerColor).apply(); it.text = playerColorDescription()
             if (isCaptureServiceRunning()) requestPlayerColor(selectedPlayerColor)
         }
-        colorCard.addView(playerColorButton, marginParams(-1, dp(44), 0, 0, 0, 7))
-        colorCard.addView(label(
-            "Automático usa la orientación cuando hay señales suficientes. Si el color no puede inferirse, el análisis espera tu confirmación en vez de mostrar jugadas del rival.",
-            11f, color("#91A4AD"), false
-        ), marginParams(-1, -2, 0, 0, 0, 0))
-        content.addView(colorCard, marginParams(-1, -2, 0, 0, 0, 12))
-
-        val orientationCard = card()
-        orientationCard.addView(label("ORIENTACIÓN DEL TABLERO", 10f, color("#91A4AD"), true),
-            marginParams(-1, -2, 0, 0, 0, 7))
-        boardOrientationButton = actionButton(boardOrientationDescription(), primary = false) {
-            selectedBoardOrientation = when (selectedBoardOrientation) {
-                "auto" -> "white"
-                "white" -> "black"
-                else -> "auto"
-            }
-            prefs.edit().putString(KEY_BOARD_ORIENTATION, selectedBoardOrientation).apply()
-            boardOrientationButton.text = boardOrientationDescription()
+        boardOrientationButton = option(boardOrientationDescription()) {
+            selectedBoardOrientation = when(selectedBoardOrientation) { "auto" -> "white"; "white" -> "black"; else -> "auto" }
+            prefs.edit().putString(KEY_BOARD_ORIENTATION, selectedBoardOrientation).apply(); it.text = boardOrientationDescription()
             if (isCaptureServiceRunning()) requestBoardOrientation(selectedBoardOrientation)
         }
-        orientationCard.addView(boardOrientationButton, marginParams(-1, dp(44), 0, 0, 0, 7))
-        orientationCard.addView(label(
-            "Automático estima la orientación por los peones. Si jugás con el tablero girado o quedan pocos peones, fijá “blancas abajo” o “negras abajo”. Cambiarlo durante la partida obliga a resincronizar el turno.",
-            11f, color("#91A4AD"), false
-        ), marginParams(-1, -2, 0, 0, 0, 0))
-        content.addView(orientationCard, marginParams(-1, -2, 0, 0, 0, 18))
-
-        primaryButton = actionButton("INICIAR PARA JUGAR", primary = true) {
-            onPrimaryAction()
+        sideButton = option(turnDescription()) {
+            selectedTurn = if (selectedTurn == "w") "b" else "w"
+            prefs.edit().putString(KEY_SIDE_TO_MOVE, selectedTurn).apply(); it.text = turnDescription()
+            if (isCaptureServiceRunning()) requestTurn(selectedTurn)
         }
-        content.addView(primaryButton, marginParams(-1, dp(56), 0, 0, 0, 12))
+        section("Ajustes de partida", settings)
 
-        content.addView(label(
-            "En el selector de Android elegí Chess.com si aparece como aplicación individual. Android puede abrirla automáticamente; si solo ofrece pantalla completa, cambiá a Chess.com sin detener la sesión.",
-            12f, color("#91A4AD"), false
-        ), marginParams(-1, -2, 0, 0, 0, 15))
-
-        content.addView(actionButton("COPIAR INFORME COMPLETO", primary=false) {
-            val report=SessionDiagnostics.read(this)
-            val clipboard=getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Chess Vision diagnóstico",report))
-            android.widget.Toast.makeText(this,"Informe copiado",android.widget.Toast.LENGTH_SHORT).show()
-        },marginParams(-1,dp(48),0,0,0,10))
-        content.addView(actionButton("VER DIAGNÓSTICO", primary=false) {
-            val report=SessionDiagnostics.read(this)
-            val tv=TextView(this).apply { text=report;setTextIsSelectable(true);textSize=12f;setPadding(dp(16),dp(12),dp(16),dp(12)) }
-            val view=ScrollView(this).apply {addView(tv)}
-            android.app.AlertDialog.Builder(this).setTitle("Informe de sesión").setView(view).setPositiveButton("Cerrar",null).show()
-        },marginParams(-1,dp(48),0,0,0,10))
-        content.addView(label("La lectura se procesa en el dispositivo; no se guardan capturas.", 11f, color("#627780"), false).apply {
-            gravity = Gravity.CENTER
-        }, marginParams(-1, -2, 0, 0, 0, 0))
-
+        val reports = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        reports.addView(actionButton("Ver informe", false) {
+            val report = TextView(this).apply {
+                text = SessionDiagnostics.read(this@MainActivity); setTextIsSelectable(true); textSize = 12f
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+            }
+            android.app.AlertDialog.Builder(this).setTitle("Informe de sesión")
+                .setView(ScrollView(this).apply { addView(report) }).setPositiveButton("Cerrar", null).show()
+        }, marginParams(-1, dp(46), 0, 0, 0, dp(4)))
+        reports.addView(actionButton("Copiar informe completo", false) {
+            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Chess Vision", SessionDiagnostics.read(this)))
+            Toast.makeText(this, "Informe copiado", Toast.LENGTH_SHORT).show()
+        }, marginParams(-1, dp(46), 0, 0, 0, 0))
+        section("Diagnóstico", reports)
         return scroll
     }
 
@@ -252,13 +242,7 @@ class MainActivity : Activity() {
             stopSession()
             return
         }
-        confirmSession()
-    }
-
-    private fun confirmSession() {
-        android.app.AlertDialog.Builder(this).setTitle("Asistencia en partidas permitidas")
-            .setMessage("Usá el análisis en partidas contra bots o modalidades que permitan motores externos.")
-            .setNegativeButton("Cancelar",null).setPositiveButton("Continuar"){_,_->preparePermissions()}.show()
+        preparePermissions()
     }
 
     private fun preparePermissions() {
@@ -319,7 +303,7 @@ class MainActivity : Activity() {
 
         if (resultCode != Activity.RESULT_OK || data == null) {
             try { stopService(Intent(this, FloatingOverlayService::class.java).setAction(FloatingOverlayService.ACTION_STOP)) } catch (_: Exception) { }
-            setStatus("Captura cancelada", "No se inició ninguna sesión. Podés volver a tocar Iniciar cuando estés listo.")
+            setStatus("Captura cancelada", "No se inició ninguna sesión. Podés volver a tocar Activar cuando estés listo.")
             updatePrimaryButton()
             return
         }
@@ -335,8 +319,8 @@ class MainActivity : Activity() {
             else startService(service)
 
             statusValue.text = "Conectando con Chess.com"
-            statusDetail.text = "La burbuja queda activa mientras Android mantiene el permiso de captura."
-            primaryButton.text = "DETENER SESIÓN"
+            statusDetail.text = "La jugada aparece directamente en la ficha."
+            primaryButton.text = "Detener sesión"
         } catch (error: Exception) {
             try { stopService(Intent(this, FloatingOverlayService::class.java).setAction(FloatingOverlayService.ACTION_STOP)) } catch (_: Exception) { }
             setStatus("No se pudo iniciar la sesión", error.message ?: error.javaClass.simpleName)
@@ -351,7 +335,7 @@ class MainActivity : Activity() {
             .putString(KEY_LAST_STATE, "capture-stopped")
             .putString(KEY_LAST_DETAILS, "Sesión detenida por el usuario.")
             .apply()
-        setStatus("Sesión detenida", "Tocá Iniciar para preparar otra partida.")
+        setStatus("Sesión detenida", "Tocá Activar para preparar otra partida.")
         updatePrimaryButton()
     }
 
@@ -396,11 +380,11 @@ class MainActivity : Activity() {
         if (isCaptureServiceRunning()) {
             val state = prefs.getString(KEY_LAST_STATE, "capture-active") ?: "capture-active"
             val details = prefs.getString(KEY_LAST_DETAILS, "") ?: ""
-            renderCaptureState(state, details, "", "")
+            renderCaptureState(state, details, "")
         } else if (!Settings.canDrawOverlays(this)) {
-            setStatus("Permiso de superposición pendiente", "Tocá Iniciar una vez para abrir los permisos. Al volver, se solicitará la captura.")
+            setStatus("Listo para jugar", "Activá la guía para tu partida contra un bot.")
         } else {
-            setStatus("Listo para iniciar", "Tocá Iniciar para pedir el permiso de Android y preparar la burbuja.")
+            setStatus("Listo para jugar", "Elegí Chess.com cuando Android te pida compartir pantalla.")
         }
         updatePrimaryButton()
         if (::sideButton.isInitialized) sideButton.text = turnDescription()
@@ -408,8 +392,10 @@ class MainActivity : Activity() {
         if (::boardOrientationButton.isInitialized) boardOrientationButton.text = boardOrientationDescription()
     }
 
-    private fun renderCaptureState(state: String, details: String, bestMove: String, evaluation: String) {
+    private fun renderCaptureState(state: String, details: String, bestMove: String) {
         val title = when (state) {
+            "game-over" -> "Partida terminada"
+            "capture-resized" -> "Ajustando la lectura"
             "capture-active" -> "Captura activa"
             "capture-content-hidden" -> "Esperando Chess.com"
             "recognizer-loaded", "recognizer-loading" -> "Preparando reconocedor"
@@ -431,11 +417,11 @@ class MainActivity : Activity() {
         }
         statusValue.text = title
         statusValue.setTextColor(
-            if (state in setOf("capture-active", "recognizer-ready", "position", "analysis-ready")) color("#8CE6C4")
-            else if (state.contains("error") || state == "recognizer-recovering" || state in setOf("uncertain", "no-board", "resync-required", "invalid-position", "waiting-player-color", "orientation-updated")) color("#FFD28A")
-            else color("#F1F6F7")
+            if (state in setOf("capture-active", "recognizer-ready", "position", "analysis-ready")) color("#315B4B")
+            else if (state.contains("error") || state == "recognizer-recovering" || state in setOf("uncertain", "no-board", "resync-required", "invalid-position", "waiting-player-color", "orientation-updated")) color("#854526")
+            else color("#432A30")
         )
-        val moveDetail = if (bestMove.isNotBlank()) "Mejor jugada: $bestMove" + if (evaluation.isNotBlank()) " · $evaluation" else "" else ""
+        val moveDetail = GuideMove.parse(bestMove)?.spoken.orEmpty()
         statusDetail.text = moveDetail.ifBlank {
             details.ifBlank { "La sesión está activa. La lectura se detiene si Android revoca el permiso." }
         }
@@ -445,16 +431,16 @@ class MainActivity : Activity() {
     private fun setStatus(title: String, detail: String) {
         if (!::statusValue.isInitialized) return
         statusValue.text = title
-        statusValue.setTextColor(color("#F1F6F7"))
+        statusValue.setTextColor(color("#432A30"))
         statusDetail.text = detail
     }
 
     private fun updatePrimaryButton() {
         if (!::primaryButton.isInitialized) return
         primaryButton.text = if (isCaptureServiceRunning() || captureRequestInFlight || startingCaptureFlow) {
-            "DETENER SESIÓN"
+            "Detener sesión"
         } else {
-            "INICIAR PARA JUGAR"
+            "Activar guía"
         }
     }
 
@@ -469,21 +455,17 @@ class MainActivity : Activity() {
 
     private fun turnDescription(): String = if (selectedTurn == "w") "Mueven blancas ♙" else "Mueven negras ♟"
 
-    private fun card(): LinearLayout = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        setPadding(dp(16), dp(16), dp(16), dp(16))
-        background = rounded("#142029", dp(18), "#263943", dp(1))
-    }
-
     private fun actionButton(text: String, primary: Boolean, action: () -> Unit): TextView = TextView(this).apply {
         this.text = text
-        textSize = if (primary) 15f else 13f
-        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-        gravity = Gravity.CENTER
-        setTextColor(if (primary) color("#0B1218") else color("#EAF2F3"))
-        background = rounded(if (primary) "#8CE6C4" else "#1A2932", dp(16), if (primary) "#8CE6C4" else "#344954", dp(1))
-        isClickable = true
-        isFocusable = true
+        textSize = if (primary) 19f else 16f
+        typeface = resources.getFont(if (primary) R.font.amber_display else R.font.amber_text)
+        gravity = if (primary) Gravity.CENTER else Gravity.CENTER_VERTICAL or Gravity.START
+        setPadding(dp(15), 0, dp(12), 0)
+        setTextColor(color(if (primary) "#FFF2D4" else "#4B312B"))
+        val base = if (primary) AmberStyle.enamel(this@MainActivity, 12)
+            else rounded("#F1E5D3", dp(9), "#D1B99A", dp(1))
+        background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x306D4834), base, null)
+        isClickable = true; isFocusable = true
         setOnClickListener { action() }
     }
 
@@ -491,7 +473,7 @@ class MainActivity : Activity() {
         this.text = text
         textSize = size
         setTextColor(textColor)
-        typeface = Typeface.create(if (bold) "sans-serif-medium" else "sans-serif", if (bold) Typeface.BOLD else Typeface.NORMAL)
+        typeface = resources.getFont(if (bold) R.font.amber_display else R.font.amber_text)
         includeFontPadding = true
         setLineSpacing(dp(2).toFloat(), 1f)
     }

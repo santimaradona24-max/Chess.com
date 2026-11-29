@@ -52,6 +52,7 @@ object SessionDiagnostics {
         val state=data.optString("state","unknown")
         count("event_"+state)
         val copy=JSONObject(data.toString())
+        copy.remove("legalMoves")
         copy.put("elapsed_ms",(SystemClock.elapsedRealtime()-started).coerceAtLeast(0))
         latestState=state;lastStates[state]=copy
         val previous=events.peekLast()
@@ -68,7 +69,7 @@ object SessionDiagnostics {
         val states=JSONObject();lastStates.forEach{(k,v)->states.put(k,v)}
         val history=JSONArray();events.forEach{history.put(it)}
         val counters=JSONObject();counts.forEach{(k,v)->counters.put(k,v)}
-        return JSONObject().put("schema",3).put("device",Build.MANUFACTURER+" "+Build.MODEL)
+        return JSONObject().put("schema",4).put("device",Build.MANUFACTURER+" "+Build.MODEL)
             .put("android",Build.VERSION.RELEASE).put("sdk",Build.VERSION.SDK_INT)
             .put("abi",Build.SUPPORTED_ABIS.joinToString(",")).put("webview",webViewVersion)
             .put("capture_active",active).put("content_visible",visible).put("latest_state",latestState)

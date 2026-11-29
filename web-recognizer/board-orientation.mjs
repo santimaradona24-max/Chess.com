@@ -14,3 +14,16 @@ export function flipPlacement180(placement) {
     .map((rank) => [...rank].reverse().join(""))
     .join("/");
 }
+
+/** Hold an established orientation through pawnless endings. An exact rotated board
+ * or a fresh initial position supplies independent evidence of a real flip. */
+export function automaticOrientation(raw, previous, placement, estimate, startingPosition) {
+  const rotated = flipPlacement180(raw);
+  if (raw === startingPosition) return { placement: raw, orientation: "white" };
+  if (rotated === startingPosition) return { placement: rotated, orientation: "black" };
+  if (!previous) return estimate(raw);
+  if (raw === placement) return { placement: raw, orientation: "white" };
+  if (rotated === placement) return { placement: rotated, orientation: "black" };
+  return previous === "black" ? { placement: rotated, orientation: "black" }
+    : { placement: raw, orientation: "white" };
+}

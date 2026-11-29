@@ -80,7 +80,7 @@ class ScreenCaptureService : Service() {
 
     private var projection: MediaProjection? = null
     private var virtualDisplay: VirtualDisplay? = null
-    private var imageReader: ImageReader? = null
+    @Volatile private var imageReader: ImageReader? = null
     private var captureThread: HandlerThread? = null
     private var captureHandler: Handler? = null
     private var webView: WebView? = null
@@ -281,6 +281,7 @@ class ScreenCaptureService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        broadcastUpdate(JSONObject().put("state", "capture-stopped").put("details", "La captura terminó."))
         serviceAlive = false
         mainHandler.removeCallbacks(diagnosticTick)
         SessionDiagnostics.end()
@@ -549,7 +550,7 @@ class ScreenCaptureService : Service() {
         val display = virtualDisplay ?: return
         val oldReader = imageReader ?: return
         if (oldReader.width == width && oldReader.height == height) return
-        SessionDiagnostics.event(JSONObject().put("state","capture-resize").put("width",width).put("height",height))
+        broadcastUpdate(JSONObject().put("state","capture-resized").put("width",width).put("height",height))
         analysisIds.incrementAndGet()
         frameSequence.incrementAndGet()
         captureBusy.set(false)
@@ -591,6 +592,7 @@ class ScreenCaptureService : Service() {
 
     private fun onImageAvailable(reader: ImageReader) {
         var image: Image? = null
+        var acquiredFrameId = -1L
         try {
             // Always drain the reader first, even before the WebView is ready or while
             // Android marks a selected app as hidden; otherwise maxImages can fill and
@@ -609,9 +611,14 @@ class ScreenCaptureService : Service() {
                 }
                 return
             }
+            if (GuidePulse.coversFrame()) { SessionDiagnostics.count("discarded_guide_visible"); return }
             val now = SystemClock.elapsedRealtime()
             if (now - lastCaptureAt < CAPTURE_INTERVAL_MS) { SessionDiagnostics.count("discarded_throttle"); return }
             if (!captureBusy.compareAndSet(false,true)) { SessionDiagnostics.count("discarded_busy"); return }
+            val frameId = frameSequence.incrementAndGet()
+            acquiredFrameId = frameId
+            val sourceWidth = acquired.width
+            val sourceHeight = acquired.height
             lastCaptureAt = now
             val bitmap = imageToBitmap(acquired)
             val scaled = try {
@@ -633,10 +640,15 @@ class ScreenCaptureService : Service() {
             }
             val base64 = Base64.encodeToString(jpegBytes, Base64.NO_WRAP)
             val dataUrl = "data:image/jpeg;base64,$base64"
-            val frameId = frameSequence.incrementAndGet()
             mainHandler.post {
                 val currentWebView = webView
-                if (!serviceAlive || frameSequence.get()!=frameId || !capturedContentVisible || currentWebView == null || !webViewAttached || !webViewReady) {
+                if (frameSequence.get() != frameId || reader !== imageReader) return@post
+                if (!serviceAlive || !capturedContentVisible || GuidePulse.coversFrame()) {
+                    frameSequence.incrementAndGet()
+                    captureBusy.set(false)
+                    return@post
+                }
+                if (currentWebView == null || !webViewAttached || !webViewReady) {
                     captureBusy.set(false)
                     broadcastUpdate(
                         JSONObject().put("state", "capture-error")
@@ -646,7 +658,7 @@ class ScreenCaptureService : Service() {
                 }
                 try {
                     currentWebView.evaluateJavascript(
-                        "window.ChessVision.scan(${JSONObject.quote(dataUrl)}, $frameId)",
+                        "window.ChessVision.scan(${JSONObject.quote(dataUrl)}, $frameId, $sourceWidth, $sourceHeight)",
                         null
                     )
                     // Fail closed if the renderer wedges or never calls the native completion hook.
@@ -670,8 +682,9 @@ class ScreenCaptureService : Service() {
                 }
             }
         } catch (error: Exception) {
-            captureBusy.set(false)
             mainHandler.post {
+                if (reader !== imageReader || !serviceAlive || (acquiredFrameId > 0 && frameSequence.get() != acquiredFrameId)) return@post
+                if (acquiredFrameId > 0) { frameSequence.incrementAndGet(); captureBusy.set(false) }
                 broadcastUpdate(
                     JSONObject().put("state", "frame-error")
                         .put("details", "No se pudo procesar un fotograma: ${error.message ?: error.javaClass.simpleName}")
@@ -837,12 +850,15 @@ class ScreenCaptureService : Service() {
 
                     lastWaitingFen = null
                     if (fen != lastRequestedFen) {
+                        val array = payload.optJSONArray("legalMoves") ?: return@post
+                        val legal = (0 until array.length()).mapTo(linkedSetOf()) { array.optString(it) }
+                        if (legal.isEmpty()) return@post
                         lastRequestedFen = fen
                         val requestId = analysisIds.incrementAndGet()
                         if (searchInProgress.get()) {
                             try { stockfishEngine?.stop() } catch (_: Exception) { }
                         }
-                        analysisRequests.trySend(AnalysisRequest(requestId, fen, turn))
+                        analysisRequests.trySend(AnalysisRequest(requestId, fen, turn, legal))
                     }
                 }
             }
@@ -876,10 +892,13 @@ class ScreenCaptureService : Service() {
             var engineReady = false
             for (request in analysisRequests) {
                 try {
+                    if (!serviceAlive || request.id != analysisIds.get()) continue
                     val engine = stockfishEngine ?: getStockfish().also { stockfishEngine=it }
                     if (!serviceAlive) break
                     if (!engineReady) {
-                        engine.setOption("Threads", "1")
+                        val memory = getSystemService(android.app.ActivityManager::class.java)
+                        val threads = if (!memory.isLowRamDevice && Runtime.getRuntime().availableProcessors() >= 4) "2" else "1"
+                        engine.setOption("Threads", threads)
                         engine.setOption("Hash", "32")
                         engine.setOption("MultiPV", "1")
                         engineReady = true
@@ -887,38 +906,34 @@ class ScreenCaptureService : Service() {
                     val engineStart=SystemClock.elapsedRealtime()
                     SessionDiagnostics.event(JSONObject().put("state","engine-start").put("fen",request.fen).put("request_id",request.id))
                     engine.setPosition(fen = request.fen)
-                    searchInProgress.set(true)
-                    val result = try { engine.search(moveTime = SEARCH_TIME_MS) } finally { searchInProgress.set(false) }
-                    if (!serviceAlive || request.id != analysisIds.get()) continue // never publish stale analysis
-                    val bestInfo = result.info.lastOrNull { it.score != null }
-                    var scoreText = "Evaluación disponible"
-                    when (val score = bestInfo?.score) {
-                        is Score.Cp -> {
-                            val pawns = score.centipawns / 100.0
-                            scoreText = String.format(java.util.Locale.US, "%+.2f peones (al turno)", pawns)
+                    for ((stage, budget) in listOf("rápida" to QUICK_SEARCH_MS, "profunda" to DEEP_SEARCH_MS)) {
+                        if (!serviceAlive || request.id != analysisIds.get()) break
+                        searchInProgress.set(true)
+                        val result = try {
+                            if (request.id != analysisIds.get()) break
+                            engine.search(moveTime = budget)
+                        } finally { searchInProgress.set(false) }
+                        if (!serviceAlive || request.id != analysisIds.get()) break
+                        check(result.bestMove in request.legal) { "El motor devolvió una jugada ajena a esta posición." }
+                        val info = result.info.filter { it.score != null && it.pv?.firstOrNull() == result.bestMove }
+                            .maxByOrNull { it.depth ?: 0 }
+                        val scoreText = when (val score = info?.score) {
+                            is Score.Cp -> String.format(java.util.Locale.US, "%+.2f", score.centipawns / 100.0)
+                            is Score.Mate -> if (score.moves > 0) "Mate a favor en ${score.moves}"
+                                else "Mate en contra en ${kotlin.math.abs(score.moves)}"
+                            null -> "Sin evaluación"
                         }
-                        is Score.Mate -> scoreText = "Mate en ${score.moves} (al turno)"
-                        null -> Unit
-                    }
-                    val pv = bestInfo?.pv?.take(8)?.joinToString(" ") ?: result.bestMove
-                    mainHandler.post {
-                        // The request can become stale after the worker's check but before
-                        // this main-thread callback runs. Validate again at publication time.
-                        if (!serviceAlive || request.id != analysisIds.get()) return@post
-                        broadcastUpdate(
-                            JSONObject()
-                                .put("state", "analysis-ready")
-                                .put("details", "Análisis local completado")
-                                .put("fen", request.fen)
-                                .put("turn", request.turn)
-                                .put("bestMove", result.bestMove)
-                                .put("engine_ms",SystemClock.elapsedRealtime()-engineStart)
-                                .put("request_id",request.id)
-                                .put("evaluation", scoreText)
-                                .put("pv", pv)
-                                .put("depth", bestInfo?.depth ?: 0)
-                                .put("playerColor", detectedPlayerColor ?: "")
-                        )
+                        val payload = JSONObject().put("state", "analysis-ready").put("details", "Búsqueda $stage")
+                            .put("fen", request.fen).put("turn", request.turn).put("bestMove", result.bestMove)
+                            .put("engine_ms", SystemClock.elapsedRealtime()-engineStart).put("budget_ms", budget)
+                            .put("stage",stage).put("request_id", request.id).put("evaluation", scoreText)
+                            .put("pv", info?.pv?.take(8)?.joinToString(" ") ?: result.bestMove)
+                            .put("depth", info?.depth ?: 0).put("playerColor", detectedPlayerColor ?: "")
+                        mainHandler.post {
+                            if (!serviceAlive || request.id != analysisIds.get()) return@post
+                            broadcastUpdate(payload)
+                        }
+                        if (request.legal.size == 1 || ((info?.score as? Score.Mate)?.moves == 1)) break
                     }
                 } catch (error: Exception) {
                     if (!serviceAlive) break
@@ -955,6 +970,8 @@ class ScreenCaptureService : Service() {
 
     private fun handleTurnChange(turn: String) {
         currentTurn = if (turn == "b") "b" else "w"
+        analysisIds.incrementAndGet()
+        if (searchInProgress.get()) runCatching { stockfishEngine?.stop() }
         lastRequestedFen = null
         webView?.evaluateJavascript("window.ChessVision?.setTurn(${JSONObject.quote(currentTurn)})", null)
         broadcastUpdate(
@@ -1082,7 +1099,7 @@ class ScreenCaptureService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_camera)
+            .setSmallIcon(R.drawable.ic_guide_notification)
             .setContentTitle("Chess Vision está leyendo la pantalla")
             .setContentText("Reconocimiento local; toca Detener para finalizar.")
             .setContentIntent(open)
@@ -1112,16 +1129,17 @@ class ScreenCaptureService : Service() {
         private const val CAPTURE_INTERVAL_MS = 700L
         private const val MAX_FRAME_DIMENSION = 1_280
         private const val JPEG_QUALITY = 85
-        private const val SEARCH_TIME_MS = 1_500L
+        private const val QUICK_SEARCH_MS = 650L
+        private const val DEEP_SEARCH_MS = 3_200L
         private const val RECOGNIZER_FRAME_TIMEOUT_MS = 20_000L
         private const val MAX_AUTOMATIC_RECOGNIZER_RESTARTS = 3
         private val ANALYZABLE_STATES = setOf("position", "turn-updated")
         private val UNTRUSTED_STATES = setOf(
-            "stabilizing", "uncertain", "no-board", "resync-required", "invalid-position",
+            "game-over", "stabilizing", "uncertain", "no-board", "resync-required", "invalid-position",
             "waiting-player-color", "orientation-updated", "recognizer-error", "recognizer-recovering", "recognizer-fatal-error",
             "capture-error", "capture-resize-error", "frame-error", "capture-stopped", "capture-content-hidden"
         )
     }
 
-    private data class AnalysisRequest(val id: Long, val fen: String, val turn: String)
+    private data class AnalysisRequest(val id: Long, val fen: String, val turn: String, val legal: Set<String>)
 }

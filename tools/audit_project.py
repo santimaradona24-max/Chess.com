@@ -55,6 +55,7 @@ if services.get(".FloatingOverlayService") is not None:
 
 capture = read("app/src/main/java/com/chessvision/lab/ScreenCaptureService.kt")
 overlay = read("app/src/main/java/com/chessvision/lab/FloatingOverlayService.kt")
+guide = read("app/src/main/java/com/chessvision/lab/MoveGuide.kt")
 activity = read("app/src/main/java/com/chessvision/lab/MainActivity.kt")
 bridge = read("web-recognizer/src/bridge.js")
 player_context = read("web-recognizer/player-context.mjs")
@@ -116,7 +117,7 @@ require("uses exponential backoff" in recovery_tests and
         "first two transient errors" in recovery_tests and
         "third consecutive error" in recovery_tests,
         "Recognizer recovery policy must have regression tests")
-require("setPosition(fen = request.fen)" in capture and "engine.search(moveTime = SEARCH_TIME_MS)" in capture,
+require("setPosition(fen = request.fen)" in capture and "engine.search(moveTime = budget)" in capture,
         "Stockfish must run on the validated, current position")
 require("#findOnePly" in tracker and "#findTwoPly" in tracker,
         "Position tracker must validate legal transitions rather than count piece changes")
@@ -131,7 +132,7 @@ require("detectedPlayerColor" in capture and "waiting-player-turn" in capture,
         "Stockfish recommendations must be limited to the detected player's turn")
 require("Re-emit the waiting" in capture,
         "Waiting-for-player-turn must remain visible over repeated stable scans")
-require("lastAnalyzedFen" in overlay and "isNewUnanalyzedPosition" in overlay,
+require("position != fen" in guide and "fen != position" in guide and "guide.accept(data)" in overlay,
         "The floating overlay must clear stale advice when the board position changes")
 require('.put("playerColor", detectedPlayerColor ?: "")' in capture,
         "Analysis-ready events must preserve the detected player color in the overlay")
@@ -150,7 +151,7 @@ require('import * as ort from "onnxruntime-web/wasm"' in bridge and
 
 # The launcher should start the complete session in one action and resume after
 # granting overlay permission; old tutorial copy is a regression for the mobile UI.
-require('"INICIAR PARA JUGAR"' in activity, "Main launcher must expose the one-button play/start action")
+require('"Activar guía"' in activity, "Main launcher must expose the one-button play/start action")
 require("pending_start_after_overlay_permission" in activity and "onResume()" in activity,
         "Start action must resume automatically after the overlay permission settings")
 require("createScreenCaptureIntent()" in activity and "EXTRA_RESULT_DATA" in activity,
@@ -164,11 +165,11 @@ require("if (!full.isRecycled) full.recycle()" in capture and
         "if (!bitmap.isRecycled) bitmap.recycle()" in capture,
         "Bitmap memory must be released when pixel copy or downscaling fails")
 require("ACTION_SET_PLAYER_COLOR" in capture and "setPlayerColor" in bridge and
-        "waiting-player-color" in capture and "playerColorButton" in activity and "livePlayerColorButton" in overlay,
+        "waiting-player-color" in capture and "playerColorButton" in activity and "ACTION_SET_PLAYER_COLOR" in overlay,
         "Player color must be explicit when visual inference is ambiguous")
 require("setBoardOrientation" in bridge and "boardOrientationOverride" in bridge and
         "requireTurnConfirmation" in tracker and "ACTION_SET_BOARD_ORIENTATION" in capture and
-        "boardOrientationButton" in activity and "liveBoardOrientationButton" in overlay,
+        "boardOrientationButton" in activity and "setBoardOrientation" in capture,
         "Manual board orientation must be wired end-to-end and invalidate the previous legal history")
 require("flipPlacement180" in bridge and "flipPlacement180(start)" in tests and
         "manual orientation changes invalidate the old history" in tests and
@@ -178,18 +179,17 @@ require("if (playerColorOverride === null) playerColor = null" in bridge and
         'detectedPlayerColor = if (playerColorSelection == "auto") null else playerColorSelection' in capture,
         "Changing orientation must invalidate stale automatic player-color inference")
 require("@Volatile private var lastRequestedFen: String? = null" in capture and
-        "Validate again at publication time" in capture and
+        "if (!serviceAlive || request.id != analysisIds.get()) return@post" in capture and
         "retry this exact FEN after a" in capture,
         "Engine result publication must reject stale searches and transient failures must be retryable")
-require('"waiting-player-color"' in overlay and '"player-color-updated"' in overlay and
-        "liveEvaluationView?.text = \"Evaluación: —\"" in overlay,
-        "The overlay must clear stale engine advice when position trust or color changes")
+require('"waiting-player-color"' in guide and '"player-color-updated"' in guide and "move = null" in guide,
+        "The guide must clear stale engine advice when position trust or color changes")
 require("Elegí Chess.com" in activity, "Launcher must explain the Android app-sharing handoff to Chess.com")
 require("Primera prueba superada" not in overlay and "NATIVE OVERLAY LAB" not in overlay,
         "Overlay must not retain prototype/tutorial copy")
-require('setOnClickListener { showBubble() }' in overlay,
+require('action("Volver a la jugada") { showBubble() }' in overlay,
         "Closing the expanded panel must collapse it without stopping capture")
-require('panelButton("Detener sesión"' in overlay,
+require('action("Detener sesión"' in overlay,
         "Overlay must have an explicit stop-session action")
 require("requireNotNull(\n            screenProjection.createVirtualDisplay" in capture,
         "Capture startup must reject a null VirtualDisplay instead of claiming capture is active")
@@ -205,10 +205,10 @@ diagnostic = read("app/src/main/java/com/chessvision/lab/SessionDiagnostics.kt")
 require("SessionDiagnostics.frame" in capture and "SessionDiagnostics.submitted" in capture and "SessionDiagnostics.finished" in capture, "Capture stages must be independently counted")
 require("discarded_stale_scan" in capture and "reportedFrame!=frameSequence.get()" in capture, "Late scans must not overwrite a newer frame")
 require("frameMeta.rawPlacement" in bridge and "frameMeta.corners" in bridge and "scanMs:" in bridge, "Per-frame detection result and timings must be observable")
-require("COPIAR INFORME COMPLETO" in activity and "SessionDiagnostics.read" in activity, "Full diagnostic report must be copyable")
+require("Copiar informe completo" in activity and "SessionDiagnostics.read" in activity, "Full diagnostic report must be copyable")
 require("events.size>=120" in diagnostic and "process_pss_mb" in diagnostic and "source_width" in diagnostic, "Telemetry must be bounded and include memory and capture geometry")
 require("assessBoardScan(result, CONFIDENCE_MIN, CONSENSUS_CONFIDENCE_MIN).accepted" in bridge, "Repeated low-confidence frames must not bypass quality validation")
-require('applicationId = "org.chessvision.diagnostics"' in app_gradle, "Maintain previous Android package ID")
+require('applicationId = "org.chessvision.amber"' in app_gradle, "Keep the stable Amber application ID")
 if errors:
     print(f"STATIC AUDIT FAILED — {len(errors)} issue(s), {checks} checks executed")
     for item in errors:

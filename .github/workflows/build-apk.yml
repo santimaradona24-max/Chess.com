@@ -2,7 +2,7 @@ name: Build Chess Vision Lab APK
 
 on:
   push:
-    branches: [main, master, integrated-vision-v3]
+    branches: [main, master, integrated-vision-v3, amber-0.4]
   pull_request:
     branches: [main, master]
   workflow_dispatch:
@@ -83,8 +83,15 @@ jobs:
           yes | sdkmanager --licenses || true
           sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Build debug APK
-        run: gradle --no-daemon clean assembleDebug --stacktrace
+      - name: Build and test Android package
+        run: gradle --no-daemon testDebugUnitTest assembleDebug assembleDebugAndroidTest --stacktrace
+
+      - name: Upload Android device tests
+        uses: actions/upload-artifact@v4
+        with:
+          name: amber-device-tests
+          path: app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          retention-days: 3
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
@@ -94,14 +101,37 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload recognizer assets for inspection
-        uses: actions/upload-artifact@v4
+
+  device:
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
         with:
-          name: chess-vision-recognizer-assets
-          path: |
-            app/src/main/assets/chess-recognizer.js
-            app/src/main/assets/models/chess-tiles-v2.onnx
-            app/src/main/assets/ort/ort-wasm-simd-threaded.mjs
-            app/src/main/assets/ort/ort-wasm-simd-threaded.wasm
-          if-no-files-found: error
-          retention-days: 7
+          name: chess-vision-lab-debug-apk
+          path: apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: amber-device-tests
+          path: test
+      - name: Enable Android hardware virtualization
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Exercise native engine, compact overlay and Android installer
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb install -r apk/app-debug.apk
+            adb install -r test/app-debug-androidTest.apk
+            adb shell appops set org.chessvision.amber SYSTEM_ALERT_WINDOW allow
+            adb shell pm grant org.chessvision.amber android.permission.POST_NOTIFICATIONS
+            adb shell am instrument -w org.chessvision.amber.test/androidx.test.runner.AndroidJUnitRunner | tee device-tests.txt
+            grep -E '^OK \([0-9]+ tests?\)' device-tests.txt

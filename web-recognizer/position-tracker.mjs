@@ -29,6 +29,9 @@ export class PositionTracker {
       this.awaitingTurnConfirmation = false;
       return { kind: "turn-set", fen: null, turn: this.defaultTurn };
     }
+    if (this.game && !this.awaitingTurnConfirmation && this.game.turn() === this.defaultTurn) {
+      return { kind: "same", fen: this.game.fen(), turn: this.game.turn() };
+    }
     try {
       this.game = new this.ChessClass(this.buildFen(this.latestPlacement, this.defaultTurn));
       this.awaitingTurnConfirmation = false;
@@ -86,7 +89,8 @@ export class PositionTracker {
     }
 
     const oldFen = this.game.fen();
-    const onePly = this.#findOnePly(nextPlacement);
+    const choices = this.game.moves({ verbose: true });
+    const onePly = this.#findOnePly(choices, nextPlacement);
     if (onePly) {
       const applied = this.game.move(moveSpec(onePly));
       return { kind: "move", fen: this.game.fen(), turn: this.game.turn(), move: applied.san, plies: 1 };
@@ -94,7 +98,7 @@ export class PositionTracker {
 
     // A capture callback can arrive after two quick moves. Try exactly two legal
     // plies before declaring sync lost. Search is bounded to legal chess moves.
-    const twoPly = this.#findTwoPly(nextPlacement);
+    const twoPly = this.#findTwoPly(choices, nextPlacement);
     if (twoPly) {
       const first = this.game.move(moveSpec(twoPly[0]));
       const second = this.game.move(moveSpec(twoPly[1]));
@@ -115,41 +119,15 @@ export class PositionTracker {
     };
   }
 
-  #findOnePly(targetPlacement) {
-    if (!this.game) return null;
-    for (const move of this.game.moves({ verbose: true })) {
-      try {
-        const trial = new this.ChessClass(this.game.fen());
-        trial.move(moveSpec(move));
-        if (placementOf(trial.fen()) === targetPlacement) return move;
-      } catch (_) {
-        // An individual candidate can be discarded; the next legal move is tried.
-      }
-    }
-    return null;
+  #findOnePly(choices, targetPlacement) {
+    return choices.find(move => placementOf(move.after) === targetPlacement);
   }
 
-  #findTwoPly(targetPlacement) {
-    if (!this.game) return null;
-    const firstMoves = this.game.moves({ verbose: true });
-    for (const first of firstMoves) {
-      let afterFirst;
-      try {
-        afterFirst = new this.ChessClass(this.game.fen());
-        afterFirst.move(moveSpec(first));
-      } catch (_) {
-        continue;
-      }
-      if (placementOf(afterFirst.fen()) === targetPlacement) return [first];
-      for (const second of afterFirst.moves({ verbose: true })) {
-        try {
-          const afterSecond = new this.ChessClass(afterFirst.fen());
-          afterSecond.move(moveSpec(second));
-          if (placementOf(afterSecond.fen()) === targetPlacement) return [first, second];
-        } catch (_) {
-          // Continue through the remaining legal candidates.
-        }
-      }
+  #findTwoPly(choices, targetPlacement) {
+    for (const first of choices) {
+      const afterFirst = new this.ChessClass(first.after);
+      const second = this.#findOnePly(afterFirst.moves({ verbose: true }), targetPlacement);
+      if (second) return [first, second];
     }
     return null;
   }

@@ -3,7 +3,8 @@
 import * as ort from "onnxruntime-web/wasm";
 import { Chess } from "chess.js";
 import { createRecognizer, resolveOrientation } from "@scoriiu/fenshot";
-import { flipPlacement180 } from "../board-orientation.mjs";
+import { positionAdvice } from "../position-advice.mjs";
+import { automaticOrientation, flipPlacement180 } from "../board-orientation.mjs";
 import { PositionTracker } from "../position-tracker.mjs";
 import { inferPlayerColor, resolveInitialTurn } from "../player-context.mjs";
 import { assessBoardScan, hasExactlyOneKingEach } from "../scan-quality.mjs";
@@ -25,6 +26,10 @@ let playerColorOverride = null;
 let boardOrientationOverride = "auto";
 let forceResyncOnNextStableRead = false;
 let initialPositionHandled = false;
+let stableOrientation = null;
+let adviceGame = null;
+let adviceFen = null;
+let cachedAdvice = null;
 const START_PLACEMENT = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
 function buildConservativeFen(placement, turn) {
   // A screenshot cannot reveal castling history or the en-passant target.
@@ -50,6 +55,18 @@ function effectivePlayerColor() {
 
 function emit(payload) {
   try {
+    if (payload.fen && tracker.game && (payload.state === "position" || payload.state === "turn-updated")) {
+      if (adviceFen !== payload.fen || adviceGame !== tracker.game) {
+        cachedAdvice = positionAdvice(tracker.game);
+        adviceGame = tracker.game;
+        adviceFen = payload.fen;
+      }
+      if (cachedAdvice.terminal) {
+        payload = { ...payload, state: "game-over", terminal: cachedAdvice.terminal };
+      } else {
+        payload = { ...payload, legalMoves: cachedAdvice.legalMoves };
+      }
+    }
     const json = JSON.stringify({
       timestamp: Date.now(),
       playerColorSelection: playerColorOverride || "auto",
@@ -125,6 +142,7 @@ function setBoardOrientation(selection) {
   const normalized = selection === "white" || selection === "black" ? selection : "auto";
   if (normalized === boardOrientationOverride) return;
   boardOrientationOverride = normalized;
+  stableOrientation = null;
   lastStablePlacement = null;
   resetStability();
   initialPositionHandled = false;
@@ -149,7 +167,7 @@ function resolveBoardOrientation(rawPlacement) {
   if (boardOrientationOverride === "black") {
     return { placement: flipPlacement180(rawPlacement), orientation: "black" };
   }
-  return resolveOrientation(rawPlacement);
+  return automaticOrientation(rawPlacement, stableOrientation, lastStablePlacement, resolveOrientation, START_PLACEMENT);
 }
 
 function setTurn(side) {
@@ -168,7 +186,7 @@ function setTurn(side) {
   });
 }
 
-async function scan(dataUrl, nativeFrameId) {
+async function scan(dataUrl, nativeFrameId, sourceWidth, sourceHeight) {
   // Back off after repeated runtime/model failures without terminating MediaProjection.
   // A temporary OCR/ONNX failure must not close the whole session.
   const now = Date.now();
@@ -193,7 +211,7 @@ async function scan(dataUrl, nativeFrameId) {
     return;
   }
   scanRunning = true;
-  frameMeta={frameId:Number(nativeFrameId)||-1,scanStart:Date.now()};
+  frameMeta={frameId:Number(nativeFrameId)||-1,scanStart:Date.now(), sourceWidth, sourceHeight};
   try {
     const instance = await ensureRecognizer();
     const response = await fetch(dataUrl);
@@ -240,7 +258,7 @@ async function scan(dataUrl, nativeFrameId) {
 
     // Preserve an already validated position when a single frame is less clear.
     // A changed board must still pass confidence and temporal-consensus checks.
-    if (placement === lastStablePlacement && tracker.snapshot().fen && assessBoardScan(result, CONFIDENCE_MIN, CONSENSUS_CONFIDENCE_MIN).accepted) {
+    if (placement === lastStablePlacement && tracker.snapshot().fen && stableOrientation === orientationResult.orientation && assessBoardScan(result, CONFIDENCE_MIN, CONSENSUS_CONFIDENCE_MIN).accepted) {
       const snapshot = tracker.snapshot();
       resetStability();
       lastStatus = "position";
@@ -323,8 +341,10 @@ async function scan(dataUrl, nativeFrameId) {
 
     // Apply game-start and player-color decisions only after the same placement
     // has passed the required consecutive-read threshold.
+    const orientationChanged = stableOrientation !== orientationResult.orientation;
+    stableOrientation = orientationResult.orientation;
     if (placement === START_PLACEMENT) {
-      if (!initialPositionHandled) {
+      if (!initialPositionHandled || orientationChanged) {
         const inferredAtNewGame = inferPlayerColor(result.placement, orientationResult.orientation);
         // In automatic mode, do not carry the previous game's color into a new game
         // when the new orientation signal is ambiguous.
