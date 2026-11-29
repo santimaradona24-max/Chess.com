@@ -18,12 +18,14 @@ export class PositionTracker {
     this.buildFen = buildFen;
     this.defaultTurn = sideToMove === "b" ? "b" : "w";
     this.game = null;
+    this.recoveryGame = null;
     this.latestPlacement = null;
     this.awaitingTurnConfirmation = false;
   }
 
   setTurn(sideToMove) {
     this.defaultTurn = sideToMove === "b" ? "b" : "w";
+    this.recoveryGame = null;
     if (!this.latestPlacement) {
       this.game = null;
       this.awaitingTurnConfirmation = false;
@@ -45,6 +47,7 @@ export class PositionTracker {
     if (!nextPlacement) return { kind: "invalid-observation", fen: null };
     this.latestPlacement = nextPlacement;
     this.game = null;
+    this.recoveryGame = null;
     this.awaitingTurnConfirmation = true;
     return {
       kind: "resync-required",
@@ -63,8 +66,9 @@ export class PositionTracker {
   // A strong single frame may establish a move only when it reproduces exactly
   // one legal ply from the already validated game. This check never mutates it.
   canConfirmSinglePly(placement) {
-    if (!this.game || this.awaitingTurnConfirmation || placement === placementOf(this.game.fen())) return false;
-    return this.#findOnePly(placement) !== null;
+    const game = this.game || this.recoveryGame;
+    if (!game || placement === placementOf(game.fen())) return false;
+    return this.#findOnePly(placement, game) !== null;
   }
 
   observe(placement) {
@@ -73,7 +77,17 @@ export class PositionTracker {
     this.latestPlacement = nextPlacement;
 
     if (this.awaitingTurnConfirmation) {
-      return { kind: "resync-required", fen: null, placement: nextPlacement, turn: this.defaultTurn };
+      // A transient dialog or animation must not permanently erase the trusted history.
+      // Recover only when a later observation is the old board or an exact legal transition.
+      const anchor = this.recoveryGame;
+      if (anchor && (nextPlacement === placementOf(anchor.fen()) ||
+          this.#findOnePly(nextPlacement, anchor) || this.#findTwoPly(nextPlacement, anchor))) {
+        this.game = anchor;
+        this.recoveryGame = null;
+        this.awaitingTurnConfirmation = false;
+      } else {
+        return { kind: "resync-required", fen: null, placement: nextPlacement, turn: this.defaultTurn };
+      }
     }
 
     if (!this.game) {
@@ -110,6 +124,7 @@ export class PositionTracker {
 
     // Not a legal 1- or 2-ply transition from the last trusted position.
     // Preserve the newly observed placement but do not guess whose turn it is.
+    this.recoveryGame = this.game;
     this.game = null;
     this.awaitingTurnConfirmation = true;
     return {
@@ -122,11 +137,11 @@ export class PositionTracker {
     };
   }
 
-  #findOnePly(targetPlacement) {
-    if (!this.game) return null;
-    for (const move of this.game.moves({ verbose: true })) {
+  #findOnePly(targetPlacement, game = this.game) {
+    if (!game) return null;
+    for (const move of game.moves({ verbose: true })) {
       try {
-        const trial = new this.ChessClass(this.game.fen());
+        const trial = new this.ChessClass(game.fen());
         trial.move(moveSpec(move));
         if (placementOf(trial.fen()) === targetPlacement) return move;
       } catch (_) {
@@ -136,18 +151,17 @@ export class PositionTracker {
     return null;
   }
 
-  #findTwoPly(targetPlacement) {
-    if (!this.game) return null;
-    const firstMoves = this.game.moves({ verbose: true });
+  #findTwoPly(targetPlacement, game = this.game) {
+    if (!game) return null;
+    const firstMoves = game.moves({ verbose: true });
     for (const first of firstMoves) {
       let afterFirst;
       try {
-        afterFirst = new this.ChessClass(this.game.fen());
+        afterFirst = new this.ChessClass(game.fen());
         afterFirst.move(moveSpec(first));
       } catch (_) {
         continue;
       }
-      if (placementOf(afterFirst.fen()) === targetPlacement) return [first];
       for (const second of afterFirst.moves({ verbose: true })) {
         try {
           const afterSecond = new this.ChessClass(afterFirst.fen());

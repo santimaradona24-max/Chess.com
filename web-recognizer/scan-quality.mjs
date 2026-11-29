@@ -53,6 +53,12 @@ export function assessBoardScan(result, strictConfidence = 0.70, consensusConfid
   if (!structureValid || !plausible) {
     return { accepted: false, reason: "kings" };
   }
+  // A pawn on either back rank cannot be a completed legal position.
+  // Promotion dialogs and animation frames can expose exactly this transient state.
+  const ranks = result.placement.split("/");
+  if (/[pP]/.test(ranks[0]) || /[pP]/.test(ranks[7])) {
+    return { accepted: false, reason: "promotion-pending" };
+  }
   if (!Number.isFinite(result.minConfidence)) {
     return { accepted: false, reason: "confidence" };
   }
