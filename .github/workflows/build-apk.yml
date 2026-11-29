@@ -83,7 +83,9 @@ jobs:
           yes | sdkmanager --licenses || true
           sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Provision optional persistent signing key
+      - name: Provision persistent signing key for trusted builds
+        id: signing
+        if: github.event_name != 'pull_request'
         env:
           CV_KEY_B64: ${{ secrets.CV_SIGNING_KEYSTORE_B64 }}
           CV_STORE_PASSWORD: ${{ secrets.CV_SIGNING_STORE_PASSWORD }}
@@ -99,8 +101,10 @@ jobs:
             umask 077
             printf '%s' "$CV_KEY_B64" | base64 -d > "$RUNNER_TEMP/cv-signing.jks"
             printf 'CV_SIGNING_STORE=%s\n' "$RUNNER_TEMP/cv-signing.jks" >> "$GITHUB_ENV"
+            printf 'configured=true\n' >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::No persistent signing key configured; debug APK is not a verified upgrade."
+            printf 'configured=false\n' >> "$GITHUB_OUTPUT"
+            echo "::warning::No persistent signing key configured; this build is for testing only, not an upgrade."
           fi
 
       - name: Build debug APK
@@ -110,11 +114,31 @@ jobs:
           CV_SIGNING_KEY_PASSWORD: ${{ secrets.CV_SIGNING_KEY_PASSWORD }}
         run: gradle --no-daemon clean assembleDebug --stacktrace
 
-      - name: Upload debug APK
+      - name: Verify APK signing certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk | tee apk-signature.txt
+
+      - name: Upload signed update APK
+        if: steps.signing.outputs.configured == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: chess-vision-lab-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: chess-vision-atelier-signed-update
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            apk-signature.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload test-only APK (not an update)
+        if: steps.signing.outputs.configured != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-vision-test-only-not-upgrade
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            apk-signature.txt
           if-no-files-found: error
           retention-days: 14
 

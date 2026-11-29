@@ -269,7 +269,9 @@ async function scan(dataUrl, nativeFrameId) {
         state: "uncertain",
         details: scanQuality.reason === "kings"
           ? "La posición no contiene exactamente un rey de cada color."
-          : `Confianza visual baja (mínima: ${Math.round((result.minConfidence || 0) * 100)}%); se espera una lectura más clara.`,
+          : scanQuality.reason === "promotion-pending"
+            ? "Coronación en curso; se conserva el historial hasta que aparezca la pieza definitiva."
+            : `Confianza visual baja (mínima: ${Math.round((result.minConfidence || 0) * 100)}%); se espera una lectura más clara.`,
         meanConfidence: result.meanConfidence,
         minConfidence: result.minConfidence,
       });
