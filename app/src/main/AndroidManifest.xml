@@ -9,7 +9,8 @@
 
     <application
         android:allowBackup="false"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/vision_studio_icon"
+        android:roundIcon="@drawable/vision_studio_icon"
         android:label="Chess Vision"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
