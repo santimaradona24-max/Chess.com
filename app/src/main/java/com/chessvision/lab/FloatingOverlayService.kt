@@ -214,9 +214,9 @@ class FloatingOverlayService : Service() {
             gravity = Gravity.CENTER
             setPadding(dp(8), dp(4), dp(8), dp(4))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(color("#362747"),color("#191421"))).apply {
+                intArrayOf(color("#264D58"),color("#102332"))).apply {
                 cornerRadius = dp(18).toFloat()
-                setStroke(dp(1),color("#D9AD69"))
+                setStroke(dp(1),color("#74B8AC"))
             }
             elevation = dp(8).toFloat()
             isClickable = true
@@ -226,21 +226,21 @@ class FloatingOverlayService : Service() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        compactOrigin = text("—", 20f, "#FFF1D6", true).apply {
+        compactOrigin = text("—", 20f, "#EAF2E9", true).apply {
             gravity = Gravity.CENTER
-            background = rounded("#514063", dp(9))
+            background = rounded("#315A63", dp(9))
             includeFontPadding = false
         }
-        compactTarget = text("—", 20f, "#20182B", true).apply {
+        compactTarget = text("—", 20f, "#102332", true).apply {
             gravity = Gravity.CENTER
-            background = rounded("#E6BA76", dp(9))
+            background = rounded("#E0B883", dp(9))
             includeFontPadding = false
         }
         moves.addView(compactOrigin, linearParams(dp(46),dp(31)))
-        moves.addView(text("→",17f,"#E6BA76",true).apply { gravity=Gravity.CENTER },linearParams(dp(23),dp(31)))
+        moves.addView(text("→",17f,"#E0B883",true).apply { gravity=Gravity.CENTER },linearParams(dp(23),dp(31)))
         moves.addView(compactTarget,linearParams(dp(54),dp(31)))
         bubble.addView(moves,linearParams(-1,dp(31)))
-        compactCaption = text(compactStatus,9f,"#D2C3D8",true).apply {
+        compactCaption = text(compactStatus,9f,"#B7CBCD",true).apply {
             gravity = Gravity.CENTER
             maxLines = 1
             includeFontPadding = false
@@ -285,7 +285,7 @@ class FloatingOverlayService : Service() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(15), dp(12), dp(15), dp(13))
-            background = rounded("#21192E", dp(20), "#8C7050", dp(1))
+            background = rounded("#142B38", dp(20), "#426D75", dp(1))
             elevation = dp(16).toFloat()
         }
 
@@ -297,20 +297,20 @@ class FloatingOverlayService : Service() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val title = text("♞  VISION STUDIO", 14f, "#FFF1D6", true).apply {
+        val title = text("VISION ATELIER", 14f, "#EAF2E9", true).apply {
             typeface = Typeface.create("serif", Typeface.BOLD)
             letterSpacing = 0.04f
         }
-        val subtitle = text("ANÁLISIS LOCAL", 9f, "#E6BA76", true).apply {
+        val subtitle = text("ANÁLISIS LOCAL", 9f, "#E0B883", true).apply {
             letterSpacing = 0.10f
         }
         titleColumn.addView(title)
         titleColumn.addView(subtitle, linearParams(-1, -2, top = dp(2)))
         header.addView(titleColumn, LinearLayout.LayoutParams(0, dp(43), 1f))
 
-        val close = text("×", 27f, "#FFF1D6", false).apply {
+        val close = text("×", 27f, "#EAF2E9", false).apply {
             gravity = Gravity.CENTER
-            background = rounded("#3C2E4D", dp(11))
+            background = rounded("#193644", dp(11))
             isClickable = true
             isFocusable = true
             contentDescription = "Contraer el panel a la burbuja"
@@ -322,7 +322,7 @@ class FloatingOverlayService : Service() {
         titleColumn.setOnTouchListener { _, event -> handlePanelDrag(event) }
         title.setOnTouchListener { _, event -> handlePanelDrag(event) }
 
-        val separator = View(this).apply { setBackgroundColor(color("#66506F")) }
+        val separator = View(this).apply { setBackgroundColor(color("#315A63")) }
         root.addView(separator, linearParams(-1, dp(1), top = dp(8), bottom = dp(12)))
 
         val scroll = ScrollView(this).apply {
@@ -333,32 +333,32 @@ class FloatingOverlayService : Service() {
         val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scroll.addView(body, FrameLayout.LayoutParams(-1, -2))
 
-        val status = text("●  CHESS VISION EN VIVO", 10f, "#E6BA76", true).apply {
+        val status = text("●  CHESS VISION EN VIVO", 10f, "#E0B883", true).apply {
             letterSpacing = 0.03f
-            background = rounded("#45334F", dp(9))
+            background = rounded("#264D58", dp(9))
             setPadding(dp(10), dp(8), dp(10), dp(8))
         }
         body.addView(status, linearParams(-2, -2, bottom = dp(13)))
 
-        body.addView(text("JUGADA Y EVALUACIÓN", 9f, "#B8A7C6", true),
+        body.addView(text("JUGADA Y EVALUACIÓN", 9f, "#9FB9C0", true),
             linearParams(-1, -2, bottom = dp(7)))
 
         val readCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(11), dp(11), dp(11), dp(11))
-            background = rounded("#302540", dp(13), "#66506F", dp(1))
+            background = rounded("#193644", dp(13), "#315A63", dp(1))
         }
-        readCard.addView(text("ESTADO DEL TABLERO", 9f, "#B8A7C6", true),
+        readCard.addView(text("ESTADO DEL TABLERO", 9f, "#9FB9C0", true),
             linearParams(-1, -2, bottom = dp(5)))
-        liveStateView = text("Lectura no iniciada", 13f, "#E6BA76", true)
+        liveStateView = text("Lectura no iniciada", 13f, "#E0B883", true)
         readCard.addView(liveStateView, linearParams(-1, -2, bottom = dp(4)))
-        liveDetailView = text("Concedé el permiso y comenzá la captura desde la aplicación.", 11f, "#D2C3D8", false)
+        liveDetailView = text("Concedé el permiso y comenzá la captura desde la aplicación.", 11f, "#B7CBCD", false)
         readCard.addView(liveDetailView, linearParams(-1, -2, bottom = dp(8)))
-        liveMoveView = text("Mejor jugada: —", 16f, "#FFF1D6", true)
+        liveMoveView = text("Mejor jugada: —", 16f, "#EAF2E9", true)
         readCard.addView(liveMoveView, linearParams(-1, -2, bottom = dp(4)))
-        liveEvaluationView = text("Evaluación: —", 12f, "#E6BA76", true)
+        liveEvaluationView = text("Evaluación: —", 12f, "#E0B883", true)
         readCard.addView(liveEvaluationView, linearParams(-1, -2, bottom = dp(4)))
-        livePvView = text("Variante: —", 11f, "#D2C3D8", false)
+        livePvView = text("Variante: —", 11f, "#B7CBCD", false)
         readCard.addView(livePvView, linearParams(-1, -2, bottom = dp(4)))
         body.addView(readCard, linearParams(-1, -2, bottom = dp(10)))
 
@@ -384,7 +384,7 @@ class FloatingOverlayService : Service() {
         turnButtonsContainer = turnButtons
         body.addView(turnButtons, linearParams(-1, dp(42), bottom = dp(4)))
 
-        resyncHintView = text("La lectura perdió sincronización. Elegí quién mueve para volver a validar la posición.", 10f, "#FFBE84", false)
+        resyncHintView = text("La lectura perdió sincronización. Elegí quién mueve para volver a validar la posición.", 10f, "#F0BB83", false)
         resyncHintView?.visibility = View.GONE
         body.addView(resyncHintView, linearParams(-1, -2, bottom = dp(8)))
 
@@ -518,12 +518,12 @@ class FloatingOverlayService : Service() {
     }
 
     private fun panelButton(title: String, primary: Boolean, action: () -> Unit): TextView =
-        text(title, 12f, if (primary) "#15111F" else "#FFF1D6", true).apply {
+        text(title, 12f, if (primary) "#0D1B27" else "#EAF2E9", true).apply {
             gravity = Gravity.CENTER
             background = rounded(
-                if (primary) "#E6BA76" else "#302540",
+                if (primary) "#E0B883" else "#193644",
                 dp(12),
-                if (primary) "#E6BA76" else "#765B80",
+                if (primary) "#E0B883" else "#426D75",
                 dp(1)
             )
             isClickable = true
@@ -695,7 +695,7 @@ class FloatingOverlayService : Service() {
         val needsResync = state == "resync-required" || state == "invalid-position"
         turnButtonsContainer?.visibility = if (needsResync) View.VISIBLE else View.GONE
         resyncHintView?.visibility = if (needsResync) View.VISIBLE else View.GONE
-        liveStateView?.setTextColor(if (state in setOf("analysis-ready", "position", "turn-updated", "player-color-updated", "capture-active", "recognizer-ready")) color("#E6BA76") else if (state.contains("error") || state == "recognizer-recovering" || state in setOf("uncertain", "resync-required", "invalid-position", "waiting-player-color", "orientation-updated")) color("#FFBE84") else color("#FFF1D6"))
+        liveStateView?.setTextColor(if (state in setOf("analysis-ready", "position", "turn-updated", "player-color-updated", "capture-active", "recognizer-ready")) color("#E0B883") else if (state.contains("error") || state == "recognizer-recovering" || state in setOf("uncertain", "resync-required", "invalid-position", "waiting-player-color", "orientation-updated")) color("#F0BB83") else color("#EAF2E9"))
         recognizerRetryButton?.visibility = if (state in setOf("recognizer-error", "recognizer-recovering", "recognizer-fatal-error", "frame-error")) View.VISIBLE else View.GONE
         if (details.isNotBlank()) liveDetailView?.text = details
 
@@ -825,7 +825,7 @@ class FloatingOverlayService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_view)
+            .setSmallIcon(R.drawable.vision_studio_icon)
             .setContentTitle("Chess Vision Lab está activa")
             .setContentText("La burbuja flotante de prueba está en ejecución.")
             .setContentIntent(openPendingIntent)
