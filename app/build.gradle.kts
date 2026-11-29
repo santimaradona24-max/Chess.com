@@ -12,8 +12,20 @@ android {
         applicationId = "org.chessvision.diagnostics"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.3.0-integrated"
+        versionCode = 5
+        versionName = "0.4.0-studio"
+    }
+
+    // An externally provisioned keystore keeps future APK updates compatible.
+    // Do not commit signing material to this repository.
+    val stableStore = System.getenv("CV_SIGNING_STORE")
+    if (!stableStore.isNullOrBlank()) {
+        signingConfigs.getByName("debug").apply {
+            storeFile = file(stableStore)
+            storePassword = System.getenv("CV_SIGNING_STORE_PASSWORD")
+            keyAlias = System.getenv("CV_SIGNING_ALIAS")
+            keyPassword = System.getenv("CV_SIGNING_KEY_PASSWORD")
+        }
     }
 
     compileOptions {
