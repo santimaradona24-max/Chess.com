@@ -1130,7 +1130,7 @@ class ScreenCaptureService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_camera)
+            .setSmallIcon(R.drawable.vision_studio_icon)
             .setContentTitle("Chess Vision está leyendo la pantalla")
             .setContentText("Reconocimiento local; toca Detener para finalizar.")
             .setContentIntent(open)
