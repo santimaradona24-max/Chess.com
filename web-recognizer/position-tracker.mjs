@@ -60,6 +60,13 @@ export class PositionTracker {
     return { kind: "same", fen: this.game.fen(), turn: this.game.turn() };
   }
 
+  // A strong single frame may establish a move only when it reproduces exactly
+  // one legal ply from the already validated game. This check never mutates it.
+  canConfirmSinglePly(placement) {
+    if (!this.game || this.awaitingTurnConfirmation || placement === placementOf(this.game.fen())) return false;
+    return this.#findOnePly(placement) !== null;
+  }
+
   observe(placement) {
     const nextPlacement = String(placement || "").trim();
     if (!nextPlacement) return { kind: "invalid-observation", fen: null };
