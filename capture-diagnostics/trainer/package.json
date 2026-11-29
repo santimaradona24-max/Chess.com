@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"test":"node --test test.mjs","build":"esbuild training.mjs --bundle --minify --platform=browser --format=iife --outfile=../app/src/main/assets/training.js"},"dependencies":{"chess.js":"1.4.0"},"devDependencies":{"esbuild":"0.25.10"}}

@@ -1,4 +1,4 @@
-name: Capture diagnostics APK
+name: Capture diagnostics and local trainer APK
 on:
   push:
     branches: [capture-diagnostics]
@@ -8,9 +8,14 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund && npm test && npm run build
+        working-directory: capture-diagnostics/trainer
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -20,11 +25,11 @@ jobs:
           packages: platform-tools
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
-      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          gradle-version: '8.13'
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
       - run: gradle --no-daemon -p capture-diagnostics :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: capture-diagnostics-debug
+          name: chess-vision-lab-02
           path: capture-diagnostics/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
