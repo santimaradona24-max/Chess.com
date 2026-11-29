@@ -248,3 +248,22 @@ test("rejects very low confidence, impossible king counts, and explicit implausi
   }).accepted, false);
   assert.equal(assessBoardScan(null).accepted, false);
 });
+
+test("static-frame single-ply validation is nonmutating and rejects illegal or multiple plies", () => {
+  const game = new Chess();
+  const tracker = makeTracker("w");
+  assert.equal(tracker.canConfirmSinglePly(placement(game)), false);
+  tracker.observe(placement(game));
+  const original = tracker.snapshot().fen;
+  game.move("e4");
+  const afterOne = placement(game);
+  assert.equal(tracker.canConfirmSinglePly(afterOne), true);
+  assert.equal(tracker.snapshot().fen, original);
+  game.move("e5");
+  assert.equal(tracker.canConfirmSinglePly(placement(game)), false);
+  assert.equal(tracker.canConfirmSinglePly("8/8/8/8/8/8/8/8"), false);
+  assert.equal(tracker.observe(afterOne).plies, 1);
+  assert.equal(tracker.canConfirmSinglePly(afterOne), false);
+  tracker.requireTurnConfirmation(afterOne);
+  assert.equal(tracker.canConfirmSinglePly(placement(game)), false);
+});
