@@ -227,6 +227,18 @@ class MainActivity : Activity() {
             12f, color("#91A4AD"), false
         ), marginParams(-1, -2, 0, 0, 0, 15))
 
+        content.addView(actionButton("COPIAR INFORME COMPLETO", primary=false) {
+            val report=SessionDiagnostics.read(this)
+            val clipboard=getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Chess Vision diagnóstico",report))
+            android.widget.Toast.makeText(this,"Informe copiado",android.widget.Toast.LENGTH_SHORT).show()
+        },marginParams(-1,dp(48),0,0,0,10))
+        content.addView(actionButton("VER DIAGNÓSTICO", primary=false) {
+            val report=SessionDiagnostics.read(this)
+            val tv=TextView(this).apply { text=report;setTextIsSelectable(true);textSize=12f;setPadding(dp(16),dp(12),dp(16),dp(12)) }
+            val view=ScrollView(this).apply {addView(tv)}
+            android.app.AlertDialog.Builder(this).setTitle("Informe de sesión").setView(view).setPositiveButton("Cerrar",null).show()
+        },marginParams(-1,dp(48),0,0,0,10))
         content.addView(label("La lectura se procesa en el dispositivo; no se guardan capturas.", 11f, color("#627780"), false).apply {
             gravity = Gravity.CENTER
         }, marginParams(-1, -2, 0, 0, 0, 0))
@@ -240,6 +252,16 @@ class MainActivity : Activity() {
             stopSession()
             return
         }
+        confirmSession()
+    }
+
+    private fun confirmSession() {
+        android.app.AlertDialog.Builder(this).setTitle("Asistencia en partidas permitidas")
+            .setMessage("Usá el análisis en partidas contra bots o modalidades que permitan motores externos.")
+            .setNegativeButton("Cancelar",null).setPositiveButton("Continuar"){_,_->preparePermissions()}.show()
+    }
+
+    private fun preparePermissions() {
         if (!Settings.canDrawOverlays(this)) {
             prefs.edit().putBoolean(KEY_PENDING_START, true).apply()
             try {

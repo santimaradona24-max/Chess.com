@@ -2,7 +2,7 @@ name: Build Chess Vision Lab APK
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, integrated-vision-v3]
   pull_request:
     branches: [main, master]
   workflow_dispatch:

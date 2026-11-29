@@ -58,6 +58,7 @@ import kotlin.math.roundToInt
 class ScreenCaptureService : Service() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val captureBusy = AtomicBoolean(false)
+    private val diagnosticTick=object:Runnable { override fun run(){ if(!serviceAlive)return; SessionDiagnostics.persist(this@ScreenCaptureService); mainHandler.postDelayed(this,1500L) } }
     private val analysisIds = AtomicLong(0L)
     private val frameSequence = AtomicLong(0L)
     private val analysisScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -130,6 +131,7 @@ class ScreenCaptureService : Service() {
             // no longer the visible captured content. Keep draining ImageReader frames,
             // but do not analyze an old/blank frame while the captured app is hidden.
             capturedContentVisible = isVisible
+            SessionDiagnostics.visibility(isVisible)
             mainHandler.post {
                 if (!serviceAlive) return@post
                 if (!isVisible) {
@@ -155,6 +157,8 @@ class ScreenCaptureService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        SessionDiagnostics.reset(this)
+        mainHandler.post(diagnosticTick)
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         createNotificationChannel()
         startCaptureThread()
@@ -278,6 +282,10 @@ class ScreenCaptureService : Service() {
 
     override fun onDestroy() {
         serviceAlive = false
+        mainHandler.removeCallbacks(diagnosticTick)
+        SessionDiagnostics.end()
+        SessionDiagnostics.event(JSONObject().put("state","service-destroyed"))
+        SessionDiagnostics.persist(this,true)
         analysisIds.incrementAndGet()
         stopCaptureResources()
         analysisRequests.close()
@@ -540,6 +548,12 @@ class ScreenCaptureService : Service() {
     private fun resizeCapture(width: Int, height: Int) {
         val display = virtualDisplay ?: return
         val oldReader = imageReader ?: return
+        if (oldReader.width == width && oldReader.height == height) return
+        SessionDiagnostics.event(JSONObject().put("state","capture-resize").put("width",width).put("height",height))
+        analysisIds.incrementAndGet()
+        frameSequence.incrementAndGet()
+        captureBusy.set(false)
+        lastRequestedFen=null
         val density = resources.displayMetrics.densityDpi.coerceAtLeast(120)
         var replacement: ImageReader? = null
         try {
@@ -583,7 +597,9 @@ class ScreenCaptureService : Service() {
             // starve the capture callback before the state recovers.
             val acquired = reader.acquireLatestImage() ?: return
             image = acquired
-            if (!serviceAlive || !webViewReady || !capturedContentVisible) return
+            if (reader !== imageReader) { SessionDiagnostics.count("discarded_old_surface"); return }
+            SessionDiagnostics.frame(acquired.width, acquired.height)
+            if (!serviceAlive || !webViewReady || !capturedContentVisible) { SessionDiagnostics.count(if(!webViewReady) "discarded_recognizer_not_ready" else if(!capturedContentVisible) "discarded_hidden" else "discarded_stopped"); return }
             if (!Settings.canDrawOverlays(this)) {
                 mainHandler.post {
                     broadcastUpdate(JSONObject().put("state", "capture-error").put("details", "Se revocó el permiso de superposición."))
@@ -594,7 +610,8 @@ class ScreenCaptureService : Service() {
                 return
             }
             val now = SystemClock.elapsedRealtime()
-            if (now - lastCaptureAt < CAPTURE_INTERVAL_MS || !captureBusy.compareAndSet(false, true)) return
+            if (now - lastCaptureAt < CAPTURE_INTERVAL_MS) { SessionDiagnostics.count("discarded_throttle"); return }
+            if (!captureBusy.compareAndSet(false,true)) { SessionDiagnostics.count("discarded_busy"); return }
             lastCaptureAt = now
             val bitmap = imageToBitmap(acquired)
             val scaled = try {
@@ -605,6 +622,7 @@ class ScreenCaptureService : Service() {
                 throw error
             }
             if (scaled !== bitmap) bitmap.recycle()
+            SessionDiagnostics.submitted(scaled.width,scaled.height)
             val out = ByteArrayOutputStream()
             val jpegBytes = try {
                 check(scaled.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)) { "JPEG encoding failed" }
@@ -618,7 +636,7 @@ class ScreenCaptureService : Service() {
             val frameId = frameSequence.incrementAndGet()
             mainHandler.post {
                 val currentWebView = webView
-                if (currentWebView == null || !webViewAttached || !webViewReady) {
+                if (!serviceAlive || frameSequence.get()!=frameId || !capturedContentVisible || currentWebView == null || !webViewAttached || !webViewReady) {
                     captureBusy.set(false)
                     broadcastUpdate(
                         JSONObject().put("state", "capture-error")
@@ -635,6 +653,7 @@ class ScreenCaptureService : Service() {
                     // Do not keep a foreground capture session silently doing zero useful work.
                     mainHandler.postDelayed({
                         if (frameSequence.get() == frameId && captureBusy.compareAndSet(true, false)) {
+                            SessionDiagnostics.count("recognizer_timeout")
                             android.util.Log.w(TAG, "Recognizer frame timed out after ${RECOGNIZER_FRAME_TIMEOUT_MS} ms; rebuilding WebView.")
                             restartRecognizer(
                                 "El reconocedor no terminó el fotograma en ${RECOGNIZER_FRAME_TIMEOUT_MS / 1000} segundos. Se reiniciará el módulo; no se revoca el permiso de captura."
@@ -673,7 +692,18 @@ class ScreenCaptureService : Service() {
         val full = Bitmap.createBitmap(paddedWidth, image.height, Bitmap.Config.ARGB_8888)
         try {
             buffer.rewind()
-            full.copyPixelsFromBuffer(buffer)
+            if (buffer.remaining().toLong() >= paddedWidth.toLong()*image.height*4L) {
+                full.copyPixelsFromBuffer(buffer)
+            } else {
+                // Some producers omit padding after the final row.
+                val pixels=IntArray(image.width*image.height)
+                for(y in 0 until image.height) for(x in 0 until image.width) {
+                    val p=y*rowStride+x*4
+                    require(p+2 < buffer.limit()) { "Frame RGBA truncado" }
+                    pixels[y*image.width+x]=android.graphics.Color.rgb(buffer.get(p).toInt() and 255,buffer.get(p+1).toInt() and 255,buffer.get(p+2).toInt() and 255)
+                }
+                full.setPixels(pixels,0,image.width,0,0,image.width,image.height)
+            }
             // Bitmap.createBitmap may return the source bitmap unchanged when there is no row padding.
             // Never recycle that object through the temporary `full` reference.
             val cropped = if (paddedWidth == image.width) full else Bitmap.createBitmap(full, 0, 0, image.width, image.height)
@@ -698,10 +728,12 @@ class ScreenCaptureService : Service() {
         @JavascriptInterface
         fun onScan(json: String) {
             mainHandler.post {
-                if (generation != recognizerGeneration) return@post
-                val payload = try { JSONObject(json) } catch (_: Exception) { JSONObject() }
+                if (generation != recognizerGeneration || !serviceAlive) return@post
+                val payload = try { JSONObject(json) } catch (_: Exception) { SessionDiagnostics.count("invalid_bridge_json"); return@post }
+                val reportedFrame=payload.optLong("frameId",-1L)
+                if(reportedFrame>0L && (reportedFrame!=frameSequence.get() || !capturedContentVisible)){ SessionDiagnostics.count("discarded_stale_scan"); return@post }
                 val state = payload.optString("state")
-                val fen = payload.optString("fen")
+                val fen = payload.optString("fen").takeUnless { it == "null" } ?: ""
                 val reportedSelection = payload.optString("playerColorSelection", "auto")
                 playerColorSelection = when (reportedSelection) {
                     "w" -> "w"
@@ -823,6 +855,7 @@ class ScreenCaptureService : Service() {
                 if (generation != recognizerGeneration) return@post
                 if (frameSequence.get() == frameId) {
                     frameSequence.incrementAndGet()
+                    SessionDiagnostics.finished()
                     captureBusy.set(false)
                 }
             }
@@ -832,6 +865,7 @@ class ScreenCaptureService : Service() {
         fun onRecognizerLog(message: String) {
             if (generation != recognizerGeneration) return
             android.util.Log.d(TAG, message.take(500))
+            SessionDiagnostics.event(JSONObject().put("state","recognizer-log").put("details",message.take(1200)))
         }
     }
 
@@ -842,8 +876,7 @@ class ScreenCaptureService : Service() {
             var engineReady = false
             for (request in analysisRequests) {
                 try {
-                    val engine = getStockfish()
-                    stockfishEngine = engine
+                    val engine = stockfishEngine ?: getStockfish().also { stockfishEngine=it }
                     if (!serviceAlive) break
                     if (!engineReady) {
                         engine.setOption("Threads", "1")
@@ -851,6 +884,8 @@ class ScreenCaptureService : Service() {
                         engine.setOption("MultiPV", "1")
                         engineReady = true
                     }
+                    val engineStart=SystemClock.elapsedRealtime()
+                    SessionDiagnostics.event(JSONObject().put("state","engine-start").put("fen",request.fen).put("request_id",request.id))
                     engine.setPosition(fen = request.fen)
                     searchInProgress.set(true)
                     val result = try { engine.search(moveTime = SEARCH_TIME_MS) } finally { searchInProgress.set(false) }
@@ -877,6 +912,8 @@ class ScreenCaptureService : Service() {
                                 .put("fen", request.fen)
                                 .put("turn", request.turn)
                                 .put("bestMove", result.bestMove)
+                                .put("engine_ms",SystemClock.elapsedRealtime()-engineStart)
+                                .put("request_id",request.id)
                                 .put("evaluation", scoreText)
                                 .put("pv", pv)
                                 .put("depth", bestInfo?.depth ?: 0)
@@ -905,6 +942,8 @@ class ScreenCaptureService : Service() {
 
     private fun broadcastUpdate(payload: JSONObject) {
         if (!serviceAlive && payload.optString("state") != "capture-stopped") return
+        SessionDiagnostics.event(payload)
+        SessionDiagnostics.persist(this)
         try {
             sendBroadcast(
                 Intent(ACTION_LIVE_UPDATE)
@@ -1071,8 +1110,8 @@ class ScreenCaptureService : Service() {
         private const val CHANNEL_ID = "chess_vision_capture"
         private const val NOTIFICATION_ID = 4108
         private const val CAPTURE_INTERVAL_MS = 700L
-        private const val MAX_FRAME_DIMENSION = 1_600
-        private const val JPEG_QUALITY = 65
+        private const val MAX_FRAME_DIMENSION = 1_280
+        private const val JPEG_QUALITY = 85
         private const val SEARCH_TIME_MS = 1_500L
         private const val RECOGNIZER_FRAME_TIMEOUT_MS = 20_000L
         private const val MAX_AUTOMATIC_RECOGNIZER_RESTARTS = 3
