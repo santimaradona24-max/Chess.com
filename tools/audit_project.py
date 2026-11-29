@@ -216,12 +216,18 @@ require("compactMove = null" in overlay and "isNewUnanalyzedPosition" in overlay
         "Compact advice must be invalidated when the position is no longer reliable")
 require("lastUiUpdate?.let { renderLiveUpdate(it) }" in overlay,
         "Opening details must restore the current state")
-require("val advanced = LinearLayout" in activity and "visibility = View.GONE" in activity and "advanced.addView(turnCard" in activity,
+require("val advanced=LinearLayout" in activity and "visibility = View.GONE" in activity and "advanced.addView(turnCard" in activity,
         "Advanced controls must be collapsed by default")
-require("versionCode = 5" in app_gradle and "CV_SIGNING_STORE" in app_gradle,
-        "V4 must increase versionCode and support a persistent signing key")
-require('engine.setOption("Hash", "64")' in capture and "SEARCH_TIME_MS = 2_400L" in capture and "Respuesta UCI inválida" in capture,
-        "V4 engine configuration and UCI result validation must be present")
+require("versionCode = 6" in app_gradle and "CV_SIGNING_STORE" in app_gradle,
+        "V5 must increase versionCode and support a persistent signing key")
+require('engine.setOption("Hash", "64")' in capture and "SEARCH_TIME_MS = 1_500L" in capture and "Respuesta UCI inválida" in capture,
+        "V5 engine configuration and UCI result validation must be present")
+require("pendingFramePump" in capture and "pendingImage = acquired" in capture and "processCapturedImage" in capture,
+        "A busy recognizer must retain the newest screen image for deferred processing")
+require("PixelFormat.RGBA_8888, 3" in capture and "discardPendingFrame()" in capture,
+        "Pending image lifetime must be bounded and invalidated on capture changes")
+require("R.drawable.vision_studio_art" in activity and "@drawable/vision_studio_icon" in manifest_text,
+        "Atelier must include original artwork and a new Android launcher icon")
 if errors:
     print(f"STATIC AUDIT FAILED — {len(errors)} issue(s), {checks} checks executed")
     for item in errors:
