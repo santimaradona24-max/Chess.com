@@ -228,6 +228,8 @@ require("PixelFormat.RGBA_8888, 3" in capture and "discardPendingFrame()" in cap
         "Pending image lifetime must be bounded and invalidated on capture changes")
 require("R.drawable.vision_studio_art" in activity and "@drawable/vision_studio_icon" in manifest_text,
         "Atelier must include original artwork and a new Android launcher icon")
+require("canConfirmSinglePly(placement)" in bridge and "result.minConfidence >= 0.85" in bridge and "canConfirmSinglePly(placement)" in tracker,
+        "Only high-confidence legally validated single moves may bypass duplicate frame wait")
 if errors:
     print(f"STATIC AUDIT FAILED — {len(errors)} issue(s), {checks} checks executed")
     for item in errors:
