@@ -283,7 +283,13 @@ async function scan(dataUrl, nativeFrameId) {
       candidateCount = 1;
     }
 
-    if (candidateCount < scanQuality.requiredStableReads) {
+    const strongSinglePly = scanQuality.mode === "strict" &&
+      result.minConfidence >= 0.85 && !forceResyncOnNextStableRead &&
+      tracker.canConfirmSinglePly(placement);
+    // Static compositor output may not deliver another frame until the user taps.
+    // A strong scan that exactly matches a legal single move is sufficient;
+    // moderate-confidence scans and unknown positions still need consensus.
+    if (candidateCount < scanQuality.requiredStableReads && !strongSinglePly) {
       lastStatus = "stabilizing";
       emit({
         state: "stabilizing",
