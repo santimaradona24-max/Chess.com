@@ -72,6 +72,35 @@ class ScreenCaptureService : Service() {
     private val searchInProgress = AtomicBoolean(false)
     private var turnReceiverRegistered = false
     private var lastCaptureAt = 0L
+    // Capture-thread owned, one replaceable pending image. Never drop the final
+    // frame of an animation merely because the recognizer was busy or throttled.
+    private var pendingImage: Image? = null
+    private var pendingReader: ImageReader? = null
+    private val pendingFramePump = object : Runnable {
+        override fun run() {
+            val reader = pendingReader
+            val image = pendingImage ?: return
+            if (!serviceAlive || !capturedContentVisible || reader !== imageReader) {
+                pendingImage = null; pendingReader = null
+                try { image.close() } catch (_: Exception) {}
+                return
+            }
+            val delay = CAPTURE_INTERVAL_MS - (SystemClock.elapsedRealtime() - lastCaptureAt)
+            if (!webViewReady || captureBusy.get() || delay > 0) {
+                captureHandler?.postDelayed(this, if (delay > 0) delay.coerceIn(50L, 200L) else 120L)
+                return
+            }
+            pendingImage = null; pendingReader = null
+            processCapturedImage(reader ?: run { image.close(); return }, image)
+        }
+    }
+    private fun discardPendingFrame() {
+        captureHandler?.post {
+            captureHandler?.removeCallbacks(pendingFramePump)
+            try { pendingImage?.close() } catch (_: Exception) {}
+            pendingImage = null; pendingReader = null
+        }
+    }
     private var currentTurn = "w"
     private var playerColorSelection = "auto"
     private var boardOrientationSelection = "auto"
@@ -131,6 +160,7 @@ class ScreenCaptureService : Service() {
             // no longer the visible captured content. Keep draining ImageReader frames,
             // but do not analyze an old/blank frame while the captured app is hidden.
             capturedContentVisible = isVisible
+            if (!isVisible) discardPendingFrame()
             SessionDiagnostics.visibility(isVisible)
             mainHandler.post {
                 if (!serviceAlive) return@post
@@ -515,7 +545,7 @@ class ScreenCaptureService : Service() {
         screenProjection.registerCallback(projectionCallback, mainHandler)
         projectionCallbackRegistered = true
         val (width, height, density) = screenMetrics()
-        val reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
+        val reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 3)
         imageReader = reader
         reader.setOnImageAvailableListener({ source -> onImageAvailable(source) }, captureHandler)
         virtualDisplay = requireNotNull(
@@ -549,6 +579,7 @@ class ScreenCaptureService : Service() {
         val display = virtualDisplay ?: return
         val oldReader = imageReader ?: return
         if (oldReader.width == width && oldReader.height == height) return
+        discardPendingFrame()
         SessionDiagnostics.event(JSONObject().put("state","capture-resize").put("width",width).put("height",height))
         analysisIds.incrementAndGet()
         frameSequence.incrementAndGet()
@@ -557,7 +588,7 @@ class ScreenCaptureService : Service() {
         val density = resources.displayMetrics.densityDpi.coerceAtLeast(120)
         var replacement: ImageReader? = null
         try {
-            replacement = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
+            replacement = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 3)
             replacement.setOnImageAvailableListener({ source -> onImageAvailable(source) }, captureHandler)
             display.resize(width, height, density)
             display.setSurface(replacement.surface)
@@ -590,16 +621,28 @@ class ScreenCaptureService : Service() {
     }
 
     private fun onImageAvailable(reader: ImageReader) {
-        var image: Image? = null
         try {
-            // Always drain the reader first, even before the WebView is ready or while
-            // Android marks a selected app as hidden; otherwise maxImages can fill and
-            // starve the capture callback before the state recovers.
             val acquired = reader.acquireLatestImage() ?: return
-            image = acquired
-            if (reader !== imageReader) { SessionDiagnostics.count("discarded_old_surface"); return }
+            if (reader !== imageReader || !serviceAlive || !capturedContentVisible) {
+                acquired.close()
+                return
+            }
             SessionDiagnostics.frame(acquired.width, acquired.height)
-            if (!serviceAlive || !webViewReady || !capturedContentVisible) { SessionDiagnostics.count(if(!webViewReady) "discarded_recognizer_not_ready" else if(!capturedContentVisible) "discarded_hidden" else "discarded_stopped"); return }
+            try { pendingImage?.close() } catch (_: Exception) {}
+            pendingImage = acquired
+            pendingReader = reader
+            captureHandler?.removeCallbacks(pendingFramePump)
+            pendingFramePump.run()
+        } catch (error: Exception) {
+            SessionDiagnostics.count("capture_acquire_error")
+        }
+    }
+
+    private fun processCapturedImage(reader: ImageReader, acquired: Image) {
+        var image: Image? = acquired
+        try {
+            if (reader !== imageReader) { SessionDiagnostics.count("discarded_old_surface"); return }
+            if (!serviceAlive || !webViewReady || !capturedContentVisible) { SessionDiagnostics.count("discarded_unavailable"); return }
             if (!Settings.canDrawOverlays(this)) {
                 mainHandler.post {
                     broadcastUpdate(JSONObject().put("state", "capture-error").put("details", "Se revocó el permiso de superposición."))
@@ -610,8 +653,7 @@ class ScreenCaptureService : Service() {
                 return
             }
             val now = SystemClock.elapsedRealtime()
-            if (now - lastCaptureAt < CAPTURE_INTERVAL_MS) { SessionDiagnostics.count("discarded_throttle"); return }
-            if (!captureBusy.compareAndSet(false,true)) { SessionDiagnostics.count("discarded_busy"); return }
+            if (!captureBusy.compareAndSet(false,true)) return
             lastCaptureAt = now
             val bitmap = imageToBitmap(acquired)
             val scaled = try {
@@ -857,6 +899,7 @@ class ScreenCaptureService : Service() {
                     frameSequence.incrementAndGet()
                     SessionDiagnostics.finished()
                     captureBusy.set(false)
+                    captureHandler?.post { captureHandler?.removeCallbacks(pendingFramePump); pendingFramePump.run() }
                 }
             }
         }
@@ -1034,6 +1077,7 @@ class ScreenCaptureService : Service() {
     }
 
     private fun stopCaptureResources() {
+        discardPendingFrame()
         analysisIds.incrementAndGet()
         lastRequestedFen = null
         frameSequence.incrementAndGet()
@@ -1113,10 +1157,10 @@ class ScreenCaptureService : Service() {
         private const val ASSET_HOST = "appassets.androidplatform.net"
         private const val CHANNEL_ID = "chess_vision_capture"
         private const val NOTIFICATION_ID = 4108
-        private const val CAPTURE_INTERVAL_MS = 700L
+        private const val CAPTURE_INTERVAL_MS = 450L
         private const val MAX_FRAME_DIMENSION = 1_280
         private const val JPEG_QUALITY = 85
-        private const val SEARCH_TIME_MS = 2_400L
+        private const val SEARCH_TIME_MS = 1_500L
         private const val RECOGNIZER_FRAME_TIMEOUT_MS = 20_000L
         private const val MAX_AUTOMATIC_RECOGNIZER_RESTARTS = 3
         private val ANALYZABLE_STATES = setOf("position", "turn-updated")
