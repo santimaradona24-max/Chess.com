@@ -209,6 +209,19 @@ require("COPIAR INFORME COMPLETO" in activity and "SessionDiagnostics.read" in a
 require("events.size>=120" in diagnostic and "process_pss_mb" in diagnostic and "source_width" in diagnostic, "Telemetry must be bounded and include memory and capture geometry")
 require("assessBoardScan(result, CONFIDENCE_MIN, CONSENSUS_CONFIDENCE_MIN).accepted" in bridge, "Repeated low-confidence frames must not bypass quality validation")
 require('applicationId = "org.chessvision.diagnostics"' in app_gradle, "Maintain previous Android package ID")
+# Compact v4 regression guards. These are source contracts, not device tests.
+require("compactOrigin" in overlay and "compactTarget" in overlay and "refreshCompactMove()" in overlay,
+        "The collapsed overlay must display both move coordinates")
+require("compactMove = null" in overlay and "isNewUnanalyzedPosition" in overlay and '"engine-error", "turn-confirmation"' in overlay,
+        "Compact advice must be invalidated when the position is no longer reliable")
+require("lastUiUpdate?.let { renderLiveUpdate(it) }" in overlay,
+        "Opening details must restore the current state")
+require("val advanced = LinearLayout" in activity and "visibility = View.GONE" in activity and "advanced.addView(turnCard" in activity,
+        "Advanced controls must be collapsed by default")
+require("versionCode = 5" in app_gradle and "CV_SIGNING_STORE" in app_gradle,
+        "V4 must increase versionCode and support a persistent signing key")
+require('engine.setOption("Hash", "64")' in capture and "SEARCH_TIME_MS = 2_400L" in capture and "Respuesta UCI inválida" in capture,
+        "V4 engine configuration and UCI result validation must be present")
 if errors:
     print(f"STATIC AUDIT FAILED — {len(errors)} issue(s), {checks} checks executed")
     for item in errors:
