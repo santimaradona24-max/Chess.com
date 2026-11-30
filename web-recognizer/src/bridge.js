@@ -10,6 +10,7 @@ import { assessBoardScan, hasExactlyOneKingEach } from "../scan-quality.mjs";
 import { planRecognizerRecovery } from "../recognizer-recovery.mjs";
 import { BoardCalibration } from "../board-calibration.mjs";
 import { turnCandidates, calibrateTransition } from "../midgame-calibration.mjs";
+import { inspectBitmap, stageForState } from "../frame-audit.mjs";
 
 const ASSET_BASE = "https://appassets.androidplatform.net/assets/";
 const CONFIDENCE_MIN = 0.70;
@@ -64,6 +65,7 @@ function emit(payload) {
       ...(frameMeta || {}),
       ...(frameMeta ? {scanMs: Date.now()-frameMeta.scanStart} : {}),
       ...payload,
+      pipelineStage: payload.pipelineStage || stageForState(payload.state),
     });
     if (window.NativeBridge && typeof window.NativeBridge.onScan === "function") {
       window.NativeBridge.onScan(json);
@@ -223,6 +225,7 @@ async function scan(dataUrl, nativeFrameId) {
     let result;
     try {
       frameMeta.imageWidth=bitmap.width;frameMeta.imageHeight=bitmap.height;
+      frameMeta.frameHealth=inspectBitmap(bitmap);
       const read = await calibration.read(bitmap, image => instance.recognize(image),
         (image, r) => createImageBitmap(image, r.x, r.y, r.w, r.h),
         !tracker.snapshot().fen || lastStatus === "stabilizing" || lastStatus === "resync-required");
@@ -237,7 +240,9 @@ async function scan(dataUrl, nativeFrameId) {
     }
 
     if (!result) {
-      emit({ state: "no-board", details: "No se detecta un tablero completo en la pantalla." });
+      const health=frameMeta.frameHealth?.kind;
+      const uniform=["dark","bright","uniform","transparent"].includes(health);
+      emit({ state: "no-board", pipelineStage: uniform?"capture":"geometry", details: uniform?"El fotograma recibido es casi uniforme; no hay evidencia visual suficiente. Esto no confirma un bloqueo de Android.":"Se reciben píxeles variados, pero no se detectó un tablero completo." });
       lastStatus = "no-board";
       resetStability();
       return;
