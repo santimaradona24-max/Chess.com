@@ -23,6 +23,8 @@ let candidateCount = 0;
 let lastStablePlacement = null;
 let pendingBaseline = null;
 let pendingTurns = [];
+let resyncStableCount = 0;
+let resyncPlacement = null;
 let lockedOrientation = null;
 let calibration = new BoardCalibration();
 let currentTurn = "w";
@@ -377,7 +379,23 @@ async function scan(dataUrl, nativeFrameId) {
     }
 
     let tracked;
-    if(placement!==START_PLACEMENT && !tracker.snapshot().fen && (!tracker.recoveryGame || pendingBaseline)) {
+    // Prefer the last trusted history after a missed scan, but do not trap the
+    // session forever when the user switches games or several plies were missed.
+    if(placement!==START_PLACEMENT && tracker.recoveryGame && !pendingBaseline){
+      const recovered=tracker.observe(placement);
+      if(recovered.fen){tracked=recovered;resyncStableCount=0;resyncPlacement=null;}
+      else {
+        if(resyncPlacement===placement)resyncStableCount++;
+        else {resyncPlacement=placement;resyncStableCount=1;}
+        if(resyncStableCount>=2){
+          pendingBaseline=placement;
+          pendingTurns=turnCandidates(Chess,buildConservativeFen,placement);
+          tracker.requireTurnConfirmation(placement);
+          resyncStableCount=0;resyncPlacement=null;
+        }else tracked=recovered;
+      }
+    }
+    if(!tracked && placement!==START_PLACEMENT && !tracker.snapshot().fen && (!tracker.recoveryGame || pendingBaseline)) {
       if(pendingBaseline && pendingBaseline!==placement){
         const recovered=calibrateTransition(createTracker,pendingBaseline,placement,pendingTurns);
         if(recovered){tracker=recovered.tracker;tracked=recovered.tracked;pendingBaseline=null;pendingTurns=[];}
@@ -395,6 +413,7 @@ async function scan(dataUrl, nativeFrameId) {
     }
     lastStablePlacement = placement;
     tracked = tracked || tracker.observe(placement);
+    if(tracked.fen){resyncStableCount=0;resyncPlacement=null;}
     lastStatus = tracked.kind === "resync-required" ? "resync-required" : "position";
     emit({
       state: tracked.kind === "resync-required" ? "resync-required" : tracked.kind === "invalid-position" ? "invalid-position" : "position",
@@ -403,7 +422,7 @@ async function scan(dataUrl, nativeFrameId) {
         : tracked.kind === "move"
           ? `Movimiento validado: ${tracked.move} (${tracked.plies} ply).`
           : tracked.kind === "resync-required"
-            ? "No se pudo validar el cambio con las últimas dos jugadas legales; seleccioná quién mueve."
+            ? "Cambio de tablero detectado; se intenta recuperar la posición y el turno automáticamente."
             : tracked.kind === "invalid-position"
               ? "La posición detectada no es válida. Esperando nueva lectura."
               : "Posición estable.",
