@@ -1,4 +1,5 @@
 import { assessBoardScan } from "./scan-quality.mjs";
+import { gridRegion } from "./grid-detector.mjs";
 
 // Fenshot (recognize.ts, MAX_DETECT_DIM) downscales any input whose longest side exceeds
 // 1600 px before detecting, and reports `corners` in that downscaled space. Mirror its
@@ -63,7 +64,7 @@ const sameRegion=(a,b)=>a&&b&&Math.abs(a.x0-b.x0)+Math.abs(a.y0-b.y0)+Math.abs(a
 const quality=r=>assessBoardScan(r);
 export class BoardCalibration {
   constructor(){this.lock=null;this.cursor=0;this.misses=0;this.width=0;this.height=0;this.frames=0;}
-  async read(bitmap, recognize, makeCrop, needsConfirmation=false) {
+  async read(bitmap, recognize, makeCrop, needsConfirmation=false, locateGrid=gridRegion) {
     const w=bitmap.width,h=bitmap.height;
     if(w!==this.width||h!==this.height){this.lock=null;this.cursor=0;this.misses=0;this.width=w;this.height=h;}
     let best=null, source=null, corroborated=false, attempted=0;
@@ -95,6 +96,15 @@ export class BoardCalibration {
     if(best&&quality(best).accepted&&needsConfirmation&&!corroborated&&allowed()) {
       const crop=paddedCrop(best.corners,w,h,0.19);
       if(crop&&(crop.w<w*0.96||crop.h<h*0.96))await visit(crop,"geometry-confirmation");
+    }
+    // Independently locate a visible checkerboard before spending inference time on blind crops.
+    // Geometry alone never supplies a FEN; the existing recognizer and legal-state checks remain mandatory.
+    if(!quality(best).accepted && allowed()) {
+      const grid=locateGrid(bitmap);
+      if(grid && allowed()) {
+        const crop=paddedCrop(grid,w,h,0.12);
+        if(crop && crop.w>=64 && crop.h>=64) await visit(crop,"independent-grid");
+      }
     }
     if(!quality(best).accepted){
       const regions=searchRegions(w,h);
