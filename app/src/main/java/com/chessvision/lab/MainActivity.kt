@@ -80,8 +80,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(11, 18, 24)
-        window.navigationBarColor = Color.rgb(11, 18, 24)
+        window.statusBarColor = Color.rgb(13, 27, 39)
+        window.navigationBarColor = Color.rgb(13, 27, 39)
         window.decorView.systemUiVisibility = 0
 
         selectedTurn = prefs.getString(KEY_SIDE_TO_MOVE, "w") ?: "w"
@@ -136,33 +136,77 @@ class MainActivity : Activity() {
     private fun buildScreen(): View {
         val scroll = ScrollView(this).apply {
             isFillViewport = true
-            setBackgroundColor(color("#0B1218"))
+            setBackgroundColor(color("#0D1B27"))
             isVerticalScrollBarEnabled = false
         }
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(22), dp(28), dp(22), dp(28))
+            setPadding(dp(18), dp(18), dp(18), dp(22))
         }
         scroll.addView(content, FrameLayout.LayoutParams(-1, -2))
 
-        content.addView(label("CHESS VISION", 29f, color("#F1F6F7"), true),
-            marginParams(-1, -2, 0, 0, 0, 5))
-        content.addView(label("ANÁLISIS LOCAL PARA CHESS.COM MÓVIL", 10f, color("#8CE6C4"), true).apply {
-            letterSpacing = 0.06f
-        }, marginParams(-1, -2, 0, 0, 0, 26))
+        val masthead = LinearLayout(this).apply {
+            orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL
+        }
+        masthead.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.vision_studio_icon)
+            scaleType=android.widget.ImageView.ScaleType.FIT_CENTER
+        }, LinearLayout.LayoutParams(dp(54),dp(54)))
+        val brand=LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL
+            setPadding(dp(12),0,0,0)
+        }
+        brand.addView(label("VISION",25f,color("#EAF2E9"),true).apply {
+            typeface=Typeface.create("sans-serif-black",Typeface.NORMAL); letterSpacing=0.16f
+        })
+        brand.addView(label("CHESS ATELIER  /  05",10f,color("#74B8AC"),true).apply { letterSpacing=0.10f })
+        masthead.addView(brand,LinearLayout.LayoutParams(0,-2,1f))
+        content.addView(masthead,marginParams(-1,-2,0,0,0,dp(22)))
 
-        val statusCard = card()
-        statusCard.addView(label("SESIÓN", 10f, color("#91A4AD"), true),
-            marginParams(-1, -2, 0, 0, 0, 8))
-        statusValue = label("Listo para iniciar", 18f, color("#F1F6F7"), true)
-        statusCard.addView(statusValue, marginParams(-1, -2, 0, 0, 0, 6))
-        statusDetail = label("Prepará la sesión antes de empezar la partida. La captura solo se activa con tu permiso de Android.", 13f, color("#A7B8C0"), false)
-        statusCard.addView(statusDetail, marginParams(-1, -2, 0, 0, 0, 0))
-        content.addView(statusCard, marginParams(-1, -2, 0, 0, 0, 16))
+        val hero = LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL
+            background=rounded("#142B38",dp(25),"#315A63",dp(1))
+            clipToOutline=true
+        }
+        hero.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.vision_studio_art)
+            scaleType=android.widget.ImageView.ScaleType.CENTER_CROP
+            contentDescription="Ilustración de un caballo dorado sobre un tablero isométrico"
+        },LinearLayout.LayoutParams(-1,dp(208)))
+        val heroBody=LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL; setPadding(dp(20),dp(17),dp(20),dp(20))
+        }
+        heroBody.addView(label("01  /  ENTRENAMIENTO",10f,color("#74B8AC"),true).apply { letterSpacing=0.12f })
+        heroBody.addView(label("Entrá al tablero.",30f,color("#EAF2E9"),true).apply {
+            typeface=Typeface.create("serif",Typeface.BOLD)
+        },marginParams(-1,-2,0,dp(4),0,dp(7)))
+        heroBody.addView(label("Practicá con bots. Una jugada a la vez.",13f,color("#B7CBCD"),false),marginParams(-1,-2,0,0,0,dp(17)))
+        primaryButton=actionButton("INICIAR PARA JUGAR",true) { onPrimaryAction() }
+        heroBody.addView(primaryButton,marginParams(-1,dp(60),0,0,0,0))
+        hero.addView(heroBody)
+        content.addView(hero,marginParams(-1,-2,0,0,0,dp(17)))
 
+        val statusCard=card()
+        statusCard.addView(label("02  /  ESTADO",10f,color("#74B8AC"),true))
+        statusValue=label("Listo para iniciar",18f,color("#EAF2E9"),true)
+        statusCard.addView(statusValue,marginParams(-1,-2,0,dp(6),0,dp(4)))
+        statusDetail=label("Activá una sesión para comenzar.",12f,color("#B7CBCD"),false)
+        statusCard.addView(statusDetail)
+        content.addView(statusCard,marginParams(-1,-2,0,0,0,dp(12)))
+
+        content.addView(actionButton("PROBAR ACCESIBILIDAD",false) {
+            startActivity(Intent(this, AccessibilityProbeActivity::class.java))
+        },marginParams(-1,dp(48),0,0,0,dp(12)))
+
+        val advanced=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; visibility=View.GONE }
+        val advancedButton=actionButton("03  /  Ajustes y diagnóstico  +",false) {
+            advanced.visibility=if(advanced.visibility==View.VISIBLE) View.GONE else View.VISIBLE
+        }
+        content.addView(advancedButton,marginParams(-1,dp(48),0,0,0,dp(10)))
+        content.addView(advanced,marginParams(-1,-2,0,0,0,0))
         val turnCard = card()
-        turnCard.addView(label("TURNO ACTUAL (si entrás a mitad de partida)", 10f, color("#91A4AD"), true),
+        turnCard.addView(label("TURNO ACTUAL (si entrás a mitad de partida)", 10f, color("#9FB9C0"), true),
             marginParams(-1, -2, 0, 0, 0, 7))
         sideButton = actionButton(turnDescription(), primary = false) {
             selectedTurn = if (selectedTurn == "w") "b" else "w"
@@ -173,12 +217,12 @@ class MainActivity : Activity() {
         turnCard.addView(sideButton, marginParams(-1, dp(44), 0, 0, 0, 7))
         turnCard.addView(label(
             "Este selector no indica tu color. En la posición inicial empiezan blancas automáticamente; el color que jugás se infiere por la orientación del tablero.",
-            11f, color("#91A4AD"), false
+            11f, color("#9FB9C0"), false
         ), marginParams(-1, -2, 0, 0, 0, 0))
-        content.addView(turnCard, marginParams(-1, -2, 0, 0, 0, 12))
+        advanced.addView(turnCard, marginParams(-1, -2, 0, 0, 0, 12))
 
         val colorCard = card()
-        colorCard.addView(label("TU COLOR EN LA PARTIDA", 10f, color("#91A4AD"), true),
+        colorCard.addView(label("TU COLOR EN LA PARTIDA", 10f, color("#9FB9C0"), true),
             marginParams(-1, -2, 0, 0, 0, 7))
         playerColorButton = actionButton(playerColorDescription(), primary = false) {
             selectedPlayerColor = when (selectedPlayerColor) {
@@ -193,12 +237,12 @@ class MainActivity : Activity() {
         colorCard.addView(playerColorButton, marginParams(-1, dp(44), 0, 0, 0, 7))
         colorCard.addView(label(
             "Automático usa la orientación cuando hay señales suficientes. Si el color no puede inferirse, el análisis espera tu confirmación en vez de mostrar jugadas del rival.",
-            11f, color("#91A4AD"), false
+            11f, color("#9FB9C0"), false
         ), marginParams(-1, -2, 0, 0, 0, 0))
-        content.addView(colorCard, marginParams(-1, -2, 0, 0, 0, 12))
+        advanced.addView(colorCard, marginParams(-1, -2, 0, 0, 0, 12))
 
         val orientationCard = card()
-        orientationCard.addView(label("ORIENTACIÓN DEL TABLERO", 10f, color("#91A4AD"), true),
+        orientationCard.addView(label("ORIENTACIÓN DEL TABLERO", 10f, color("#9FB9C0"), true),
             marginParams(-1, -2, 0, 0, 0, 7))
         boardOrientationButton = actionButton(boardOrientationDescription(), primary = false) {
             selectedBoardOrientation = when (selectedBoardOrientation) {
@@ -213,21 +257,28 @@ class MainActivity : Activity() {
         orientationCard.addView(boardOrientationButton, marginParams(-1, dp(44), 0, 0, 0, 7))
         orientationCard.addView(label(
             "Automático estima la orientación por los peones. Si jugás con el tablero girado o quedan pocos peones, fijá “blancas abajo” o “negras abajo”. Cambiarlo durante la partida obliga a resincronizar el turno.",
-            11f, color("#91A4AD"), false
+            11f, color("#9FB9C0"), false
         ), marginParams(-1, -2, 0, 0, 0, 0))
-        content.addView(orientationCard, marginParams(-1, -2, 0, 0, 0, 18))
+        advanced.addView(orientationCard, marginParams(-1, -2, 0, 0, 0, 18))
 
-        primaryButton = actionButton("INICIAR PARA JUGAR", primary = true) {
-            onPrimaryAction()
-        }
-        content.addView(primaryButton, marginParams(-1, dp(56), 0, 0, 0, 12))
-
-        content.addView(label(
+        advanced.addView(label(
             "En el selector de Android elegí Chess.com si aparece como aplicación individual. Android puede abrirla automáticamente; si solo ofrece pantalla completa, cambiá a Chess.com sin detener la sesión.",
-            12f, color("#91A4AD"), false
+            12f, color("#9FB9C0"), false
         ), marginParams(-1, -2, 0, 0, 0, 15))
 
-        content.addView(label("La lectura se procesa en el dispositivo; no se guardan capturas.", 11f, color("#627780"), false).apply {
+        advanced.addView(actionButton("COPIAR INFORME COMPLETO", primary=false) {
+            val report=SessionDiagnostics.read(this)
+            val clipboard=getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Chess Vision diagnóstico",report))
+            android.widget.Toast.makeText(this,"Informe copiado",android.widget.Toast.LENGTH_SHORT).show()
+        },marginParams(-1,dp(48),0,0,0,10))
+        advanced.addView(actionButton("VER DIAGNÓSTICO", primary=false) {
+            val report=SessionDiagnostics.read(this)
+            val tv=TextView(this).apply { text=report;setTextIsSelectable(true);textSize=12f;setPadding(dp(16),dp(12),dp(16),dp(12)) }
+            val view=ScrollView(this).apply {addView(tv)}
+            android.app.AlertDialog.Builder(this).setTitle("Informe de sesión").setView(view).setPositiveButton("Cerrar",null).show()
+        },marginParams(-1,dp(48),0,0,0,10))
+        advanced.addView(label("La lectura se procesa en el dispositivo; no se guardan capturas.", 11f, color("#9FB9C0"), false).apply {
             gravity = Gravity.CENTER
         }, marginParams(-1, -2, 0, 0, 0, 0))
 
@@ -240,6 +291,16 @@ class MainActivity : Activity() {
             stopSession()
             return
         }
+        if (prefs.getBoolean("bot_use_confirmed", false)) preparePermissions() else confirmSession()
+    }
+
+    private fun confirmSession() {
+        android.app.AlertDialog.Builder(this).setTitle("Asistencia en partidas permitidas")
+            .setMessage("Usá el análisis en partidas contra bots o modalidades que permitan motores externos.")
+            .setNegativeButton("Cancelar",null).setPositiveButton("Continuar"){_,_->prefs.edit().putBoolean("bot_use_confirmed",true).apply();preparePermissions()}.show()
+    }
+
+    private fun preparePermissions() {
         if (!Settings.canDrawOverlays(this)) {
             prefs.edit().putBoolean(KEY_PENDING_START, true).apply()
             try {
@@ -409,9 +470,9 @@ class MainActivity : Activity() {
         }
         statusValue.text = title
         statusValue.setTextColor(
-            if (state in setOf("capture-active", "recognizer-ready", "position", "analysis-ready")) color("#8CE6C4")
-            else if (state.contains("error") || state == "recognizer-recovering" || state in setOf("uncertain", "no-board", "resync-required", "invalid-position", "waiting-player-color", "orientation-updated")) color("#FFD28A")
-            else color("#F1F6F7")
+            if (state in setOf("capture-active", "recognizer-ready", "position", "analysis-ready")) color("#74B8AC")
+            else if (state.contains("error") || state == "recognizer-recovering" || state in setOf("uncertain", "no-board", "resync-required", "invalid-position", "waiting-player-color", "orientation-updated")) color("#F0BB83")
+            else color("#EAF2E9")
         )
         val moveDetail = if (bestMove.isNotBlank()) "Mejor jugada: $bestMove" + if (evaluation.isNotBlank()) " · $evaluation" else "" else ""
         statusDetail.text = moveDetail.ifBlank {
@@ -423,7 +484,7 @@ class MainActivity : Activity() {
     private fun setStatus(title: String, detail: String) {
         if (!::statusValue.isInitialized) return
         statusValue.text = title
-        statusValue.setTextColor(color("#F1F6F7"))
+        statusValue.setTextColor(color("#EAF2E9"))
         statusDetail.text = detail
     }
 
@@ -450,7 +511,7 @@ class MainActivity : Activity() {
     private fun card(): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(16), dp(16), dp(16), dp(16))
-        background = rounded("#142029", dp(18), "#263943", dp(1))
+        background = rounded("#142B38", dp(23), "#315A63", dp(1))
     }
 
     private fun actionButton(text: String, primary: Boolean, action: () -> Unit): TextView = TextView(this).apply {
@@ -458,8 +519,8 @@ class MainActivity : Activity() {
         textSize = if (primary) 15f else 13f
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         gravity = Gravity.CENTER
-        setTextColor(if (primary) color("#0B1218") else color("#EAF2F3"))
-        background = rounded(if (primary) "#8CE6C4" else "#1A2932", dp(16), if (primary) "#8CE6C4" else "#344954", dp(1))
+        setTextColor(if (primary) color("#0D1B27") else color("#EAF2E9"))
+        background = rounded(if (primary) "#74B8AC" else "#193644", dp(16), if (primary) "#74B8AC" else "#426D75", dp(1))
         isClickable = true
         isFocusable = true
         setOnClickListener { action() }

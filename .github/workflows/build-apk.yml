@@ -2,7 +2,7 @@ name: Build Chess Vision Lab APK
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, integrated-vision-v3, vision-v4-interface, vision-v5-rebuild]
   pull_request:
     branches: [main, master]
   workflow_dispatch:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   test-and-build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - name: Checkout source
@@ -59,6 +59,18 @@ jobs:
           test -s app/src/main/assets/ort/ort-wasm-simd-threaded.wasm
           echo "Recognizer bundle, model, and WASM files are present."
 
+      - name: Test real screenshot recognition in Chromium
+        working-directory: web-recognizer
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock playwright@1.57.0 --no-audit --no-fund
+          npx playwright install chromium
+          mkdir -p .visual-fixtures
+          for name in testset-manifest.json chesscom-italian-white.png lichess-italian-black.png lichess-queens-only-board-marble.png whole-screen-two-boards.png; do
+            curl --fail --retry 3 --silent --show-error -o ".visual-fixtures/$name" "https://raw.githubusercontent.com/scoriiu/fenshot/e7a0e288728307db8e43994f734b38eb899ac072/packages/fenshot/tests/fixtures/$name"
+          done
+          node visual-regression.mjs
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -83,14 +95,62 @@ jobs:
           yes | sdkmanager --licenses || true
           sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
+      - name: Provision persistent signing key for trusted builds
+        id: signing
+        if: github.event_name != 'pull_request'
+        env:
+          CV_KEY_B64: ${{ secrets.CV_SIGNING_KEYSTORE_B64 }}
+          CV_STORE_PASSWORD: ${{ secrets.CV_SIGNING_STORE_PASSWORD }}
+          CV_ALIAS: ${{ secrets.CV_SIGNING_ALIAS }}
+          CV_KEY_PASSWORD: ${{ secrets.CV_SIGNING_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -n "$CV_KEY_B64" ]; then
+            test -n "$CV_STORE_PASSWORD"
+            test -n "$CV_ALIAS"
+            test -n "$CV_KEY_PASSWORD"
+            umask 077
+            printf '%s' "$CV_KEY_B64" | base64 -d > "$RUNNER_TEMP/cv-signing.jks"
+            printf 'CV_SIGNING_STORE=%s\n' "$RUNNER_TEMP/cv-signing.jks" >> "$GITHUB_ENV"
+            printf 'configured=true\n' >> "$GITHUB_OUTPUT"
+          else
+            printf 'configured=false\n' >> "$GITHUB_OUTPUT"
+            echo "::warning::No persistent signing key configured; this build is for testing only, not an upgrade."
+          fi
+
       - name: Build debug APK
+        env:
+          CV_SIGNING_STORE_PASSWORD: ${{ secrets.CV_SIGNING_STORE_PASSWORD }}
+          CV_SIGNING_ALIAS: ${{ secrets.CV_SIGNING_ALIAS }}
+          CV_SIGNING_KEY_PASSWORD: ${{ secrets.CV_SIGNING_KEY_PASSWORD }}
         run: gradle --no-daemon clean assembleDebug --stacktrace
 
-      - name: Upload debug APK
+      - name: Verify APK signing certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk | tee apk-signature.txt
+
+      - name: Upload signed update APK
+        if: steps.signing.outputs.configured == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: chess-vision-lab-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: chess-vision-atelier-signed-update
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            apk-signature.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload test-only APK (not an update)
+        if: steps.signing.outputs.configured != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-vision-test-only-not-upgrade
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            apk-signature.txt
           if-no-files-found: error
           retention-days: 14
 

@@ -8,6 +8,9 @@ import { PositionTracker } from "../position-tracker.mjs";
 import { inferPlayerColor, resolveInitialTurn } from "../player-context.mjs";
 import { assessBoardScan, hasExactlyOneKingEach } from "../scan-quality.mjs";
 import { planRecognizerRecovery } from "../recognizer-recovery.mjs";
+import { BoardCalibration } from "../board-calibration.mjs";
+import { turnCandidates, calibrateTransition } from "../midgame-calibration.mjs";
+import { inspectBitmap, stageForState } from "../frame-audit.mjs";
 
 const ASSET_BASE = "https://appassets.androidplatform.net/assets/";
 const CONFIDENCE_MIN = 0.70;
@@ -15,9 +18,16 @@ const CONSENSUS_CONFIDENCE_MIN = 0.55;
 let recognizer = null;
 let recognizerPromise = null;
 let scanRunning = false;
+let frameMeta = null;
 let candidatePlacement = null;
 let candidateCount = 0;
 let lastStablePlacement = null;
+let pendingBaseline = null;
+let pendingTurns = [];
+let resyncStableCount = 0;
+let resyncPlacement = null;
+let lockedOrientation = null;
+let calibration = new BoardCalibration();
 let currentTurn = "w";
 let playerColor = null;
 let playerColorOverride = null;
@@ -52,7 +62,10 @@ function emit(payload) {
     const json = JSON.stringify({
       timestamp: Date.now(),
       playerColorSelection: playerColorOverride || "auto",
+      ...(frameMeta || {}),
+      ...(frameMeta ? {scanMs: Date.now()-frameMeta.scanStart} : {}),
       ...payload,
+      pipelineStage: payload.pipelineStage || stageForState(payload.state),
     });
     if (window.NativeBridge && typeof window.NativeBridge.onScan === "function") {
       window.NativeBridge.onScan(json);
@@ -129,6 +142,7 @@ function setBoardOrientation(selection) {
   // Keep an explicitly selected player color, but never reuse a stale automatic guess.
   if (playerColorOverride === null) playerColor = null;
   forceResyncOnNextStableRead = true;
+  pendingBaseline = null; pendingTurns = []; lockedOrientation = null;
   emit({
     state: "orientation-updated",
     details: normalized === "auto"
@@ -146,12 +160,24 @@ function resolveBoardOrientation(rawPlacement) {
   if (boardOrientationOverride === "black") {
     return { placement: flipPlacement180(rawPlacement), orientation: "black" };
   }
-  return resolveOrientation(rawPlacement);
+  const automatic = resolveOrientation(rawPlacement);
+  // A legal transition is stronger orientation evidence than pawn distribution.
+  const flipped = flipPlacement180(rawPlacement);
+  if(rawPlacement === START_PLACEMENT) return {placement:rawPlacement,orientation:"white"};
+  if(flipped === START_PLACEMENT) return {placement:flipped,orientation:"black"};
+  if(lockedOrientation) {
+    const normal = lockedOrientation === "black" ? flipped : rawPlacement;
+    const other = lockedOrientation === "black" ? rawPlacement : flipped;
+    if(tracker.canConfirmSinglePly(other) && !tracker.canConfirmSinglePly(normal))return {placement:other,orientation:lockedOrientation==="white"?"black":"white"};
+    return {placement:normal,orientation:lockedOrientation};
+  }
+  return automatic;
 }
 
 function setTurn(side) {
   currentTurn = resolveInitialTurn(tracker.latestPlacement || "", side);
   const result = tracker.setTurn(currentTurn);
+  if(result.kind === "rebased"){pendingBaseline=null;pendingTurns=[];}
   resetStability();
   lastStablePlacement = tracker.latestPlacement;
   emit({
@@ -190,6 +216,7 @@ async function scan(dataUrl, nativeFrameId) {
     return;
   }
   scanRunning = true;
+  frameMeta={frameId:Number(nativeFrameId)||-1,scanStart:Date.now()};
   try {
     const instance = await ensureRecognizer();
     const response = await fetch(dataUrl);
@@ -197,7 +224,15 @@ async function scan(dataUrl, nativeFrameId) {
     const bitmap = await createImageBitmap(blob);
     let result;
     try {
-      result = await instance.recognize(bitmap);
+      frameMeta.imageWidth=bitmap.width;frameMeta.imageHeight=bitmap.height;
+      frameMeta.frameHealth=inspectBitmap(bitmap);
+      const read = await calibration.read(bitmap, image => instance.recognize(image),
+        (image, r) => createImageBitmap(image, r.x, r.y, r.w, r.h),
+        !tracker.snapshot().fen || lastStatus === "stabilizing" || lastStatus === "resync-required");
+      result = read.result;
+      frameMeta.calibrationSource=read.source;frameMeta.calibrationAttempts=read.attempted;frameMeta.geometryCorroborated=read.corroborated;
+      frameMeta.calibrationMisses=read.misses;
+      if(result){ frameMeta.rawPlacement=result.placement;frameMeta.corners=result.corners;frameMeta.meanConfidence=result.meanConfidence;frameMeta.minConfidence=result.minConfidence;frameMeta.reliable=result.reliable; }
       consecutiveRecognizerErrors = 0;
       retryNotBefore = 0;
     } finally {
@@ -205,7 +240,9 @@ async function scan(dataUrl, nativeFrameId) {
     }
 
     if (!result) {
-      if (lastStatus !== "no-board") emit({ state: "no-board", details: "No se detecta un tablero completo en la pantalla." });
+      const health=frameMeta.frameHealth?.kind;
+      const uniform=["dark","bright","uniform","transparent"].includes(health);
+      emit({ state: "no-board", pipelineStage: uniform?"capture":"geometry", details: uniform?"El fotograma recibido es casi uniforme; no hay evidencia visual suficiente. Esto no confirma un bloqueo de Android.":"Se reciben píxeles variados, pero no se detectó un tablero completo." });
       lastStatus = "no-board";
       resetStability();
       return;
@@ -234,7 +271,7 @@ async function scan(dataUrl, nativeFrameId) {
 
     // Preserve an already validated position when a single frame is less clear.
     // A changed board must still pass confidence and temporal-consensus checks.
-    if (placement === lastStablePlacement && tracker.snapshot().fen) {
+    if (placement === lastStablePlacement && tracker.snapshot().fen && assessBoardScan(result, CONFIDENCE_MIN, CONSENSUS_CONFIDENCE_MIN).accepted) {
       const snapshot = tracker.snapshot();
       resetStability();
       lastStatus = "position";
@@ -263,7 +300,9 @@ async function scan(dataUrl, nativeFrameId) {
         state: "uncertain",
         details: scanQuality.reason === "kings"
           ? "La posición no contiene exactamente un rey de cada color."
-          : `Confianza visual baja (mínima: ${Math.round((result.minConfidence || 0) * 100)}%); se espera una lectura más clara.`,
+          : scanQuality.reason === "promotion-pending"
+            ? "Coronación en curso; se conserva el historial hasta que aparezca la pieza definitiva."
+            : `Confianza visual baja (mínima: ${Math.round((result.minConfidence || 0) * 100)}%); se espera una lectura más clara.`,
         meanConfidence: result.meanConfidence,
         minConfidence: result.minConfidence,
       });
@@ -277,7 +316,14 @@ async function scan(dataUrl, nativeFrameId) {
       candidateCount = 1;
     }
 
-    if (candidateCount < scanQuality.requiredStableReads) {
+    const strongSinglePly = scanQuality.mode === "strict" &&
+      result.minConfidence >= 0.85 && !forceResyncOnNextStableRead &&
+      tracker.canConfirmSinglePly(placement);
+    // Static compositor output may not deliver another frame until the user taps.
+    // A strong scan that exactly matches a legal single move is sufficient;
+    // moderate-confidence scans and unknown positions still need consensus.
+    const corroboratedStatic = frameMeta.geometryCorroborated && scanQuality.mode === "strict" && result.minConfidence >= 0.85;
+    if (candidateCount < scanQuality.requiredStableReads && !strongSinglePly && !corroboratedStatic) {
       lastStatus = "stabilizing";
       emit({
         state: "stabilizing",
@@ -314,6 +360,7 @@ async function scan(dataUrl, nativeFrameId) {
       return;
     }
     forceResyncOnNextStableRead = false;
+    if(orientationResult.orientation==="white"||orientationResult.orientation==="black")lockedOrientation=orientationResult.orientation;
 
     // Apply game-start and player-color decisions only after the same placement
     // has passed the required consecutive-read threshold.
@@ -325,6 +372,7 @@ async function scan(dataUrl, nativeFrameId) {
         if (playerColorOverride === null) playerColor = inferredAtNewGame;
         currentTurn = resolveInitialTurn(placement, currentTurn);
         tracker = createTracker(currentTurn);
+        pendingBaseline=null;pendingTurns=[];
         lastStablePlacement = null;
         initialPositionHandled = true;
       }
@@ -335,8 +383,42 @@ async function scan(dataUrl, nativeFrameId) {
       playerColor = inferPlayerColor(result.placement, orientationResult.orientation);
     }
 
+    let tracked;
+    // Prefer the last trusted history after a missed scan, but do not trap the
+    // session forever when the user switches games or several plies were missed.
+    if(placement!==START_PLACEMENT && tracker.recoveryGame && !pendingBaseline){
+      const recovered=tracker.observe(placement);
+      if(recovered.fen){tracked=recovered;resyncStableCount=0;resyncPlacement=null;}
+      else {
+        if(resyncPlacement===placement)resyncStableCount++;
+        else {resyncPlacement=placement;resyncStableCount=1;}
+        if(resyncStableCount>=2){
+          pendingBaseline=placement;
+          pendingTurns=turnCandidates(Chess,buildConservativeFen,placement);
+          tracker.requireTurnConfirmation(placement);
+          resyncStableCount=0;resyncPlacement=null;
+        }else tracked=recovered;
+      }
+    }
+    if(!tracked && placement!==START_PLACEMENT && !tracker.snapshot().fen && (!tracker.recoveryGame || pendingBaseline)) {
+      if(pendingBaseline && pendingBaseline!==placement){
+        const recovered=calibrateTransition(createTracker,pendingBaseline,placement,pendingTurns);
+        if(recovered){tracker=recovered.tracker;tracked=recovered.tracked;pendingBaseline=null;pendingTurns=[];}
+      }
+      if(!tracked){
+        const turns=turnCandidates(Chess,buildConservativeFen,placement);
+        if(turns.length===1){tracker=createTracker(turns[0]);tracked=tracker.observe(placement);pendingBaseline=null;pendingTurns=[];}
+        else {
+          pendingBaseline=placement;pendingTurns=turns.length?turns:["w","b"];
+          tracker.requireTurnConfirmation(placement);
+          emit({state:"resync-required",details:"Tablero detectado. Esperando una jugada para identificar automáticamente el turno, o confirmalo manualmente.",fen:null,playerColor:effectivePlayerColor()||"",orientation:orientationResult.orientation,corners:result.corners});
+          lastStatus="resync-required";return;
+        }
+      }
+    }
     lastStablePlacement = placement;
-    const tracked = tracker.observe(placement);
+    tracked = tracked || tracker.observe(placement);
+    if(tracked.fen){resyncStableCount=0;resyncPlacement=null;}
     lastStatus = tracked.kind === "resync-required" ? "resync-required" : "position";
     emit({
       state: tracked.kind === "resync-required" ? "resync-required" : tracked.kind === "invalid-position" ? "invalid-position" : "position",
@@ -345,7 +427,7 @@ async function scan(dataUrl, nativeFrameId) {
         : tracked.kind === "move"
           ? `Movimiento validado: ${tracked.move} (${tracked.plies} ply).`
           : tracked.kind === "resync-required"
-            ? "No se pudo validar el cambio con las últimas dos jugadas legales; seleccioná quién mueve."
+            ? "Cambio de tablero detectado; se intenta recuperar la posición y el turno automáticamente."
             : tracked.kind === "invalid-position"
               ? "La posición detectada no es válida. Esperando nueva lectura."
               : "Posición estable.",
@@ -396,6 +478,7 @@ async function scan(dataUrl, nativeFrameId) {
     });
   } finally {
     scanRunning = false;
+    frameMeta = null;
     try {
       if (window.NativeBridge && typeof window.NativeBridge.onScanFinished === "function") {
         window.NativeBridge.onScanFinished(Number(nativeFrameId) || -1);

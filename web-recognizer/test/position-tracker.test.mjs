@@ -248,3 +248,50 @@ test("rejects very low confidence, impossible king counts, and explicit implausi
   }).accepted, false);
   assert.equal(assessBoardScan(null).accepted, false);
 });
+
+test("static-frame single-ply validation is nonmutating and rejects illegal or multiple plies", () => {
+  const game = new Chess();
+  const tracker = makeTracker("w");
+  assert.equal(tracker.canConfirmSinglePly(placement(game)), false);
+  tracker.observe(placement(game));
+  const original = tracker.snapshot().fen;
+  game.move("e4");
+  const afterOne = placement(game);
+  assert.equal(tracker.canConfirmSinglePly(afterOne), true);
+  assert.equal(tracker.snapshot().fen, original);
+  game.move("e5");
+  assert.equal(tracker.canConfirmSinglePly(placement(game)), false);
+  assert.equal(tracker.canConfirmSinglePly("8/8/8/8/8/8/8/8"), false);
+  assert.equal(tracker.observe(afterOne).plies, 1);
+  assert.equal(tracker.canConfirmSinglePly(afterOne), false);
+  tracker.requireTurnConfirmation(afterOne);
+  assert.equal(tracker.canConfirmSinglePly(placement(game)), false);
+});
+
+test("recovers from a transient unrecognized position without losing the promotion history", () => {
+  for (const piece of ["q", "r", "b", "n"]) {
+    const source = new Chess("7k/1P6/8/8/8/8/8/7K w - - 0 1");
+    const tracker = new PositionTracker({ ChessClass: Chess, buildFen: (p,t) => `${p} ${t} - - 0 1`, sideToMove: "w" });
+    tracker.observe(placement(source));
+    const transient = "1P5k/8/8/8/8/8/8/7K";
+    assert.equal(assessBoardScan({placement:transient, plausible:true, reliable:true, minConfidence:0.99}).reason,"promotion-pending");
+    assert.equal(tracker.observe(transient).kind, "resync-required");
+    assert.equal(tracker.snapshot().fen, null);
+    source.move({from:"b7",to:"b8",promotion:piece});
+    assert.equal(tracker.canConfirmSinglePly(placement(source)),true);
+    const result = tracker.observe(placement(source));
+    assert.equal(result.kind,"move");
+    assert.equal(result.fen,source.fen());
+    assert.equal(result.turn,"b");
+  }
+});
+
+test("explicit orientation reset never restores the previous orientation history", () => {
+  const source = new Chess();
+  const tracker = makeTracker("w");
+  tracker.observe(placement(source));
+  tracker.requireTurnConfirmation(placement(source));
+  source.move("e4");
+  assert.equal(tracker.canConfirmSinglePly(placement(source)),false);
+  assert.equal(tracker.observe(placement(source)).kind,"resync-required");
+});
