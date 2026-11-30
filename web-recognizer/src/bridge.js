@@ -8,6 +8,8 @@ import { PositionTracker } from "../position-tracker.mjs";
 import { inferPlayerColor, resolveInitialTurn } from "../player-context.mjs";
 import { assessBoardScan, hasExactlyOneKingEach } from "../scan-quality.mjs";
 import { planRecognizerRecovery } from "../recognizer-recovery.mjs";
+import { BoardCalibration } from "../board-calibration.mjs";
+import { turnCandidates, calibrateTransition } from "../midgame-calibration.mjs";
 
 const ASSET_BASE = "https://appassets.androidplatform.net/assets/";
 const CONFIDENCE_MIN = 0.70;
@@ -19,6 +21,10 @@ let frameMeta = null;
 let candidatePlacement = null;
 let candidateCount = 0;
 let lastStablePlacement = null;
+let pendingBaseline = null;
+let pendingTurns = [];
+let lockedOrientation = null;
+let calibration = new BoardCalibration();
 let currentTurn = "w";
 let playerColor = null;
 let playerColorOverride = null;
@@ -132,6 +138,7 @@ function setBoardOrientation(selection) {
   // Keep an explicitly selected player color, but never reuse a stale automatic guess.
   if (playerColorOverride === null) playerColor = null;
   forceResyncOnNextStableRead = true;
+  pendingBaseline = null; pendingTurns = []; lockedOrientation = null;
   emit({
     state: "orientation-updated",
     details: normalized === "auto"
@@ -149,12 +156,24 @@ function resolveBoardOrientation(rawPlacement) {
   if (boardOrientationOverride === "black") {
     return { placement: flipPlacement180(rawPlacement), orientation: "black" };
   }
-  return resolveOrientation(rawPlacement);
+  const automatic = resolveOrientation(rawPlacement);
+  // A legal transition is stronger orientation evidence than pawn distribution.
+  const flipped = flipPlacement180(rawPlacement);
+  if(rawPlacement === START_PLACEMENT) return {placement:rawPlacement,orientation:"white"};
+  if(flipped === START_PLACEMENT) return {placement:flipped,orientation:"black"};
+  if(lockedOrientation) {
+    const normal = lockedOrientation === "black" ? flipped : rawPlacement;
+    const other = lockedOrientation === "black" ? rawPlacement : flipped;
+    if(tracker.canConfirmSinglePly(other) && !tracker.canConfirmSinglePly(normal))return {placement:other,orientation:lockedOrientation==="white"?"black":"white"};
+    return {placement:normal,orientation:lockedOrientation};
+  }
+  return automatic;
 }
 
 function setTurn(side) {
   currentTurn = resolveInitialTurn(tracker.latestPlacement || "", side);
   const result = tracker.setTurn(currentTurn);
+  if(result.kind === "rebased"){pendingBaseline=null;pendingTurns=[];}
   resetStability();
   lastStablePlacement = tracker.latestPlacement;
   emit({
@@ -202,7 +221,12 @@ async function scan(dataUrl, nativeFrameId) {
     let result;
     try {
       frameMeta.imageWidth=bitmap.width;frameMeta.imageHeight=bitmap.height;
-      result = await instance.recognize(bitmap);
+      const read = await calibration.read(bitmap, image => instance.recognize(image),
+        (image, r) => createImageBitmap(image, r.x, r.y, r.w, r.h),
+        !tracker.snapshot().fen || lastStatus === "stabilizing" || lastStatus === "resync-required");
+      result = read.result;
+      frameMeta.calibrationSource=read.source;frameMeta.calibrationAttempts=read.attempted;frameMeta.geometryCorroborated=read.corroborated;
+      frameMeta.calibrationMisses=read.misses;
       if(result){ frameMeta.rawPlacement=result.placement;frameMeta.corners=result.corners;frameMeta.meanConfidence=result.meanConfidence;frameMeta.minConfidence=result.minConfidence;frameMeta.reliable=result.reliable; }
       consecutiveRecognizerErrors = 0;
       retryNotBefore = 0;
@@ -291,7 +315,8 @@ async function scan(dataUrl, nativeFrameId) {
     // Static compositor output may not deliver another frame until the user taps.
     // A strong scan that exactly matches a legal single move is sufficient;
     // moderate-confidence scans and unknown positions still need consensus.
-    if (candidateCount < scanQuality.requiredStableReads && !strongSinglePly) {
+    const corroboratedStatic = frameMeta.geometryCorroborated && scanQuality.mode === "strict" && result.minConfidence >= 0.85;
+    if (candidateCount < scanQuality.requiredStableReads && !strongSinglePly && !corroboratedStatic) {
       lastStatus = "stabilizing";
       emit({
         state: "stabilizing",
@@ -328,6 +353,7 @@ async function scan(dataUrl, nativeFrameId) {
       return;
     }
     forceResyncOnNextStableRead = false;
+    if(orientationResult.orientation==="white"||orientationResult.orientation==="black")lockedOrientation=orientationResult.orientation;
 
     // Apply game-start and player-color decisions only after the same placement
     // has passed the required consecutive-read threshold.
@@ -339,6 +365,7 @@ async function scan(dataUrl, nativeFrameId) {
         if (playerColorOverride === null) playerColor = inferredAtNewGame;
         currentTurn = resolveInitialTurn(placement, currentTurn);
         tracker = createTracker(currentTurn);
+        pendingBaseline=null;pendingTurns=[];
         lastStablePlacement = null;
         initialPositionHandled = true;
       }
@@ -349,8 +376,25 @@ async function scan(dataUrl, nativeFrameId) {
       playerColor = inferPlayerColor(result.placement, orientationResult.orientation);
     }
 
+    let tracked;
+    if(placement!==START_PLACEMENT && !tracker.snapshot().fen && (!tracker.recoveryGame || pendingBaseline)) {
+      if(pendingBaseline && pendingBaseline!==placement){
+        const recovered=calibrateTransition(createTracker,pendingBaseline,placement,pendingTurns);
+        if(recovered){tracker=recovered.tracker;tracked=recovered.tracked;pendingBaseline=null;pendingTurns=[];}
+      }
+      if(!tracked){
+        const turns=turnCandidates(Chess,buildConservativeFen,placement);
+        if(turns.length===1){tracker=createTracker(turns[0]);tracked=tracker.observe(placement);pendingBaseline=null;pendingTurns=[];}
+        else {
+          pendingBaseline=placement;pendingTurns=turns.length?turns:["w","b"];
+          tracker.requireTurnConfirmation(placement);
+          emit({state:"resync-required",details:"Tablero detectado. Esperando una jugada para identificar automáticamente el turno, o confirmalo manualmente.",fen:null,playerColor:effectivePlayerColor()||"",orientation:orientationResult.orientation,corners:result.corners});
+          lastStatus="resync-required";return;
+        }
+      }
+    }
     lastStablePlacement = placement;
-    const tracked = tracker.observe(placement);
+    tracked = tracked || tracker.observe(placement);
     lastStatus = tracked.kind === "resync-required" ? "resync-required" : "position";
     emit({
       state: tracked.kind === "resync-required" ? "resync-required" : tracked.kind === "invalid-position" ? "invalid-position" : "position",
