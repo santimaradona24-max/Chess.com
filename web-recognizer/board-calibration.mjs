@@ -36,11 +36,13 @@ export function searchRegions(w,h) {
 const sameRegion=(a,b)=>a&&b&&Math.abs(a.x0-b.x0)+Math.abs(a.y0-b.y0)+Math.abs(a.x1-b.x1)+Math.abs(a.y1-b.y1)<Math.max(a.x1-a.x0,a.y1-a.y0)*0.18;
 const quality=r=>assessBoardScan(r);
 export class BoardCalibration {
-  constructor(){this.lock=null;this.cursor=0;this.misses=0;this.width=0;this.height=0;}
+  constructor(){this.lock=null;this.cursor=0;this.misses=0;this.width=0;this.height=0;this.frames=0;}
   async read(bitmap, recognize, makeCrop, needsConfirmation=false) {
     const w=bitmap.width,h=bitmap.height;
     if(w!==this.width||h!==this.height){this.lock=null;this.cursor=0;this.misses=0;this.width=w;this.height=h;}
     let best=null, source=null, corroborated=false, attempted=0;
+    this.frames++;
+    const readings=[];
     const visit=async(region,label)=>{
       let input=bitmap;
       try {
@@ -51,8 +53,7 @@ export class BoardCalibration {
         const corners=normalizeCorners(r,w,h,region||undefined);
         const candidate={...r,corners,frame:{width:w,height:h}};
         if(!corners)return;
-        if(best&&quality(best).accepted&&quality(candidate).accepted&&
-          best.placement===candidate.placement&&sameRegion(best.corners,candidate.corners))corroborated=true;
+        readings.push({candidate,label});
         const rank=x=>quality(x).accepted?2+(x.reliable?1:0)+(Number(x.meanConfidence)||0):Number(x.meanConfidence)||0;
         if(!best||rank(candidate)>rank(best)){best=candidate;source=label;}
       } finally {if(input!==bitmap)input.close?.();}
@@ -62,7 +63,7 @@ export class BoardCalibration {
     // First examine the last validated board region. A full-frame pass automatically
     // replaces it after a layout change or failed crop; it is never a permanent ROI.
     if(this.lock)await visit(paddedCrop(this.lock,w,h),"cached-region");
-    if(!quality(best).accepted || (needsConfirmation&&!corroborated)) {
+    if(!quality(best).accepted || needsConfirmation || this.frames%12===0) {
       if(allowed())await visit(null,"full-frame");
     }
     if(best&&quality(best).accepted&&needsConfirmation&&!corroborated&&allowed()) {
@@ -71,12 +72,18 @@ export class BoardCalibration {
     }
     if(!quality(best).accepted){
       const regions=searchRegions(w,h);
-      for(let n=0;n<Math.min(2,regions.length)&&allowed();n++){
+      for(let n=0;n<regions.length&&allowed();n++){
         await visit(regions[this.cursor++%regions.length],"adaptive-window");
         if(quality(best).accepted)break;
       }
     }
-    if(quality(best).accepted){this.lock=best.corners;this.misses=0;}
+    if(quality(best).accepted){
+      const agree=readings.filter(({candidate})=>quality(candidate).accepted&&candidate.placement===best.placement&&sameRegion(candidate.corners,best.corners));
+      const conflict=readings.some(({candidate})=>quality(candidate).accepted&&sameRegion(candidate.corners,best.corners)&&candidate.placement!==best.placement&&candidate.meanConfidence>=best.meanConfidence-0.03);
+      corroborated=agree.length>=2&&!conflict;
+      if(conflict){best={...best,reliable:false};}
+      this.lock=best.corners;this.misses=0;
+    }
     else if(++this.misses>=2){this.lock=null;}
     return {result:best,corroborated,attempted,source,misses:this.misses};
   }
