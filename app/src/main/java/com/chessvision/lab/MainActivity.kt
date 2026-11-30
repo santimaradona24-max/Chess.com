@@ -195,6 +195,10 @@ class MainActivity : Activity() {
         statusCard.addView(statusDetail)
         content.addView(statusCard,marginParams(-1,-2,0,0,0,dp(12)))
 
+        content.addView(actionButton("PROBAR ACCESIBILIDAD",false) {
+            startActivity(Intent(this, AccessibilityProbeActivity::class.java))
+        },marginParams(-1,dp(48),0,0,0,dp(12)))
+
         val advanced=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; visibility=View.GONE }
         val advancedButton=actionButton("03  /  Ajustes y diagnóstico  +",false) {
             advanced.visibility=if(advanced.visibility==View.VISIBLE) View.GONE else View.VISIBLE
