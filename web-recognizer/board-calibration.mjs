@@ -1,16 +1,42 @@
 import { assessBoardScan } from "./scan-quality.mjs";
 
+// Fenshot (recognize.ts, MAX_DETECT_DIM) downscales any input whose longest side exceeds
+// 1600 px before detecting, and reports `corners` in that downscaled space. Mirror its
+// rounding so detector coordinates can be mapped back onto the pixels we actually passed in.
+export const FENSHOT_MAX_DETECT_DIM = 1600;
+export function detectorFrameSize(w, h) {
+  const scale = Math.min(1, FENSHOT_MAX_DETECT_DIM / Math.max(w, h));
+  return { width: Math.round(w * scale), height: Math.round(h * scale) };
+}
+// Bring one axis of a board box back inside [0, extent]. A box that fits is translated
+// (keeps its size and the square aspect); a box wider than the frame is clamped.
+function fitAxis(a0, a1, extent) {
+  if (a1 - a0 > extent) return [Math.max(0, a0), Math.min(extent, a1)];
+  if (a0 < 0) return [0, a1 - a0];
+  if (a1 > extent) return [extent - (a1 - a0), extent];
+  return [a0, a1];
+}
 // All returned rectangles use original screenshot coordinates, not dp or percentages.
 export function normalizeCorners(result, width, height, crop={x:0,y:0,w:width,h:height}) {
   const c=result?.corners;
   if(!c || ![c.x0,c.y0,c.x1,c.y1].every(Number.isFinite)) return null;
-  const fw=result.frame?.width || crop.w, fh=result.frame?.height || crop.h;
+  const detector=detectorFrameSize(crop.w,crop.h);
+  const fw=result.frame?.width || detector.width, fh=result.frame?.height || detector.height;
   if(!(fw>0&&fh>0&&c.x1>c.x0&&c.y1>c.y0)) return null;
-  const x0=crop.x+c.x0*crop.w/fw, y0=crop.y+c.y0*crop.h/fh;
-  const x1=crop.x+c.x1*crop.w/fw, y1=crop.y+c.y1*crop.h/fh;
-  if(x0< -2||y0< -2||x1>width+2||y1>height+2)return null;
+  let x0=crop.x+c.x0*crop.w/fw, y0=crop.y+c.y0*crop.h/fh;
+  let x1=crop.x+c.x1*crop.w/fw, y1=crop.y+c.y1*crop.h/fh;
   const ratio=(x1-x0)/(y1-y0);
   if(ratio<0.78||ratio>1.28||Math.min(x1-x0,y1-y0)<64)return null;
+  // Boards that run edge to edge (typical on phones) routinely come back a few pixels past
+  // the frame: Fenshot's grid snap searches up to a third of a tile in every direction and
+  // its detector rounds on a downscaled image. That is alignment jitter, not a missing board.
+  // Tolerate up to ~40% of a tile, then move the box back inside the frame; beyond that the
+  // box really does not describe a board in this image.
+  const tile=Math.max(x1-x0,y1-y0)/8, tolerance=Math.max(2,tile*0.4);
+  if(Math.max(-x0,-y0,x1-width,y1-height)>tolerance)return null;
+  [x0,x1]=fitAxis(x0,x1,width);
+  [y0,y1]=fitAxis(y0,y1,height);
+  if(!(x1>x0&&y1>y0)||Math.min(x1-x0,y1-y0)<64)return null;
   return {x0,y0,x1,y1};
 }
 export function paddedCrop(c,w,h,pad=0.12) {
