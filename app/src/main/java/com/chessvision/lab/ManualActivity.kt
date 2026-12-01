@@ -1,0 +1,256 @@
+package com.chessvision.lab
+
+import android.app.*
+import android.content.*
+import android.graphics.*
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.*
+import android.provider.Settings
+import android.view.*
+import android.widget.*
+import com.github.bhlangonijr.chesslib.Board
+import com.github.bhlangonijr.chesslib.Side
+import com.github.bhlangonijr.chesslib.Square
+import com.github.bhlangonijr.chesslib.move.Move
+import fr.axl_lvy.stockfish_multiplatform.StockfishEngine
+import fr.axl_lvy.stockfish_multiplatform.getStockfish
+import kotlinx.coroutines.*
+import kotlin.math.abs
+
+class ManualActivity : Activity() {
+    private var requested=false
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        val root=LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER
+            setPadding(32,32,32,32);setBackgroundColor(Color.rgb(17,25,32))
+        }
+        root.addView(TextView(this).apply { text="CHESS VISION";textSize=30f;setTextColor(Color.WHITE);gravity=Gravity.CENTER })
+        root.addView(TextView(this).apply { text="Tablero manual · motor local";textSize=16f;setTextColor(0xffb8c9c6.toInt());gravity=Gravity.CENTER })
+        root.addView(Button(this).apply { text="Abrir minitablero";setOnClickListener { open() } })
+        root.addView(Button(this).apply { text="Cerrar minitablero";setOnClickListener { stopService(Intent(this@ManualActivity,ManualBoardService::class.java)) } })
+        setContentView(root)
+    }
+    private fun open(){
+        if(!Settings.canDrawOverlays(this)){
+            requested=true
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+packageName)))
+        } else launch()
+    }
+    override fun onResume(){super.onResume();if(requested){requested=false;if(Settings.canDrawOverlays(this))launch()}}
+    private fun launch(){startForegroundService(Intent(this,ManualBoardService::class.java));moveTaskToBack(true)}
+}
+
+class ManualBoardService : Service() {
+    private lateinit var wm:WindowManager
+    private lateinit var params:WindowManager.LayoutParams
+    private var root:LinearLayout?=null
+    private var boardView:MiniBoard?=null
+    private var status:TextView?=null
+    private var strip:LinearLayout?=null
+    private var board=Board()
+    private var selected:Square?=null
+    private var last:Move?=null
+    private var promotions:List<Move> = emptyList()
+    private var engineSide=Side.WHITE
+    private var auto=false
+    private var flipped=false
+    private var collapsed=false
+    private var epoch=0L
+    private var busy=false
+    private var error:String?=null
+    private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main)
+    private val engineLock=kotlinx.coroutines.sync.Mutex()
+    private var engine:StockfishEngine?=null
+    private var sizeDp=248
+    private val prefs by lazy { getSharedPreferences("manual_board",MODE_PRIVATE) }
+    private val moves=mutableListOf<String>()
+    private var initialFen=Board().fen
+    private fun dp(v:Int)=(v*resources.displayMetrics.density+0.5f).toInt()
+    override fun onBind(i:Intent?):IBinder?=null
+    override fun onCreate(){
+        super.onCreate();wm=getSystemService(WINDOW_SERVICE) as WindowManager
+        restore()
+        sizeDp=prefs.getInt("size",248).coerceIn(208,320)
+        val nm=getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        nm.createNotificationChannel(NotificationChannel("manual","Tablero manual",NotificationManager.IMPORTANCE_LOW))
+    }
+    override fun onStartCommand(i:Intent?,flags:Int,id:Int):Int {
+        if(i?.action=="close"){stopSelf();return START_NOT_STICKY}
+        val close=PendingIntent.getService(this,1,Intent(this,ManualBoardService::class.java).setAction("close"),PendingIntent.FLAG_IMMUTABLE)
+        val n=Notification.Builder(this,"manual").setSmallIcon(android.R.drawable.ic_menu_view).setContentTitle("Chess Vision · tablero manual").addAction(Notification.Action.Builder(null,"Cerrar",close).build()).setOngoing(true).build()
+        if(Build.VERSION.SDK_INT>=34)startForeground(301,n,android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(301,n)
+        if(!Settings.canDrawOverlays(this)){stopSelf();return START_NOT_STICKY}
+        if(root==null){
+            params=WindowManager.LayoutParams(dp(sizeDp),-2,WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,PixelFormat.TRANSLUCENT).apply {
+                gravity=Gravity.TOP or Gravity.START;x=prefs.getInt("x",dp(8));y=prefs.getInt("y",dp(60))
+            }
+            render()
+        }
+        return START_NOT_STICKY
+    }
+    private fun rounded(c:Int)=GradientDrawable().apply {setColor(c);cornerRadius=dp(12).toFloat();setStroke(dp(1),0xff40565c.toInt())}
+    private fun label(t:String,size:Float=12f)=TextView(this).apply{ text=t;textSize=size;setTextColor(0xffeee9d9.toInt());gravity=Gravity.CENTER;includeFontPadding=false }
+    private fun button(t:String,desc:String,action:()->Unit)=label(t,18f).apply{
+        contentDescription=desc;isClickable=true;setOnClickListener{action()};background=rounded(0xff30424b.toInt())
+    }
+    private fun row()=LinearLayout(this).apply {orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
+    private fun add(r:LinearLayout,v:View,w:Int=0,h:Int=36){
+        r.addView(v,LinearLayout.LayoutParams(if(w==0)0 else dp(w),dp(h),if(w==0)1f else 0f).apply{setMargins(dp(2),dp(2),dp(2),dp(2))})
+    }
+    private fun render(){
+        root?.let{runCatching{wm.removeView(it)}}
+        val r=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(4),dp(4),dp(4),dp(4));background=rounded(0xff18272e.toInt())}
+        val header=row()
+        val title=label(if(collapsed)"♞" else "TABLERO",11f)
+        add(header,title,0,36)
+        var sx=0;var sy=0;var dx=0f;var dy=0f;var dragged=false
+        title.setOnTouchListener{_,ev->
+            when(ev.actionMasked){
+                MotionEvent.ACTION_DOWN->{sx=params.x;sy=params.y;dx=ev.rawX;dy=ev.rawY;dragged=false;true}
+                MotionEvent.ACTION_MOVE->{val a=ev.rawX-dx;val b=ev.rawY-dy;if(abs(a)+abs(b)>dp(5))dragged=true
+                    if(dragged){params.x=sx+a.toInt();params.y=sy+b.toInt();clamp();runCatching{wm.updateViewLayout(r,params)}};true}
+                MotionEvent.ACTION_UP->{prefs.edit().putInt("x",params.x).putInt("y",params.y).apply();if(!dragged&&collapsed){collapsed=false;render()};true}
+                else->true
+            }
+        }
+        if(!collapsed){
+            add(header,button("−","Minimizar"){collapsed=true;render()},36)
+            add(header,button("×","Cerrar"){stopSelf()},36)
+        }
+        r.addView(header)
+        if(!collapsed){
+            val bv=MiniBoard();boardView=bv;r.addView(bv,LinearLayout.LayoutParams(-1,dp(sizeDp-8)))
+            val st=label("",11f);status=st;r.addView(st,LinearLayout.LayoutParams(-1,dp(27)))
+            val promo=row();strip=promo;r.addView(promo)
+            val controls=row()
+            add(controls,button("↶","Deshacer jugada"){undo()})
+            add(controls,button("⇅","Girar tablero"){flipped=!flipped;boardView?.invalidate()})
+            add(controls,button("↔","Cambiar tamaño"){sizeDp=when(sizeDp){208->248;248->288;288->320;else->208};prefs.edit().putInt("size",sizeDp).apply();render()})
+            add(controls,button("⚙","Opciones"){options()})
+            r.addView(controls)
+            val play=row()
+            add(play,button(if(auto)"Ⅱ" else "▶","Activar o pausar motor"){auto=!auto;epoch++;error=null;save();render();maybeEngine()})
+            add(play,button(if(engineSide==Side.WHITE)"♔" else "♚","Cambiar color del motor"){auto=false;epoch++;engineSide=if(engineSide==Side.WHITE)Side.BLACK else Side.WHITE;flipped=engineSide==Side.BLACK;save();render()})
+            r.addView(play)
+        }else{boardView=null;status=null;strip=null}
+        root=r
+        params.width=dp(if(collapsed)54 else sizeDp)
+        try{wm.addView(r,params);r.post{clamp();runCatching{wm.updateViewLayout(r,params)}}}catch(e:Exception){stopSelf();return}
+        refresh()
+    }
+    private fun clamp(){
+        val bounds=resources.displayMetrics
+        params.x=params.x.coerceIn(0,(bounds.widthPixels-params.width).coerceAtLeast(0))
+        params.y=params.y.coerceIn(0,(bounds.heightPixels-(root?.height?:dp(54))-dp(24)).coerceAtLeast(0))
+    }
+    private fun options(){
+        // Inline actions avoid focus theft from other applications.
+        val s=strip?:return;s.removeAllViews();s.visibility=View.VISIBLE
+        add(s,button("Nueva","Nueva posición"){board=Board();initialFen=board.fen;moves.clear();last=null;selected=null;promotions=emptyList();auto=false;epoch++;error=null;save();refresh()})
+        add(s,button("Cerrar","Cerrar opciones"){refresh()})
+    }
+    private fun tap(s:Square){
+        if(promotions.isNotEmpty()||busy&&auto&&board.sideToMove==engineSide)return
+        val origin=selected
+        if(origin==null){if(board.legalMoves().any{it.from==s})selected=s;refresh();return}
+        if(origin==s){selected=null;refresh();return}
+        val legal=board.legalMoves().filter{it.from==origin&&it.to==s}
+        if(legal.size>1){promotions=legal;refresh();return}
+        if(legal.size==1){commit(legal.first());maybeEngine();return}
+        selected=if(board.legalMoves().any{it.from==s})s else null;refresh()
+    }
+    private fun commit(m:Move){
+        if(!board.legalMoves().contains(m))return
+        board.doMove(m);moves.add(m.toString().lowercase());last=m;selected=null;promotions=emptyList();error=null;epoch++;save();refresh()
+    }
+    private fun undo(){
+        epoch++;auto=false;error=null;selected=null;promotions=emptyList()
+        if(moves.isNotEmpty()){board.undoMove();moves.removeAt(moves.lastIndex);last=board.backup.lastOrNull()?.move}
+        save();render()
+    }
+    private fun refresh(){
+        val terminal=when{board.isMated->"Jaque mate";board.isDraw->"Tablas";else->null}
+        val side=if(board.sideToMove==Side.WHITE)"Blancas" else "Negras"
+        status?.text=terminal?:error?:if(promotions.isNotEmpty())"Elegí promoción" else if(busy&&auto&&board.sideToMove==engineSide)"Calculando…" else if(last!=null)side+" · "+last.toString().uppercase() else "Turno: "+side
+        strip?.let{s->
+            s.removeAllViews();s.visibility=if(promotions.isEmpty())View.GONE else View.VISIBLE
+            for(m in promotions){val u=m.toString().last().lowercaseChar();val symbol=mapOf('q' to "♛",'r' to "♜",'b' to "♝",'n' to "♞")[u]?:u.toString()
+                add(s,button(symbol,"Promover a "+u){commit(m);maybeEngine()})}
+            if(promotions.isNotEmpty())add(s,button("×","Cancelar promoción"){promotions=emptyList();selected=null;refresh()})
+        }
+        boardView?.invalidate()
+    }
+    private fun maybeEngine(){
+        if(!auto||busy||board.sideToMove!=engineSide||board.isMated||board.isDraw||promotions.isNotEmpty())return
+        val token=epoch;val fen=board.fen;busy=true;refresh()
+        scope.launch{
+            val outcome=withContext(Dispatchers.IO){
+                runCatching{
+                    engineLock.lock()
+                    try{
+                        val e=engine?:getStockfish().also{engine=it;it.setOption("Threads","1");it.setOption("Hash","32");it.setOption("MultiPV","1")}
+                        e.setPosition(fen=fen);e.search(moveTime=650).bestMove.toString().trim().lowercase()
+                    }finally{engineLock.unlock()}
+                }
+            }
+            busy=false
+            if(token==epoch&&auto&&board.fen==fen){
+                val move=outcome.getOrNull()?.let{uci->board.legalMoves().firstOrNull{it.toString().lowercase()==uci}}
+                if(move!=null)commit(move) else {auto=false;error="Motor: reintentá ▶";save();render()}
+            }
+            refresh();if(token!=epoch)maybeEngine()
+        }
+    }
+    private fun save(){prefs.edit().putString("base",initialFen).putString("moves",moves.joinToString(" ")).putBoolean("black",engineSide==Side.BLACK).apply()}
+    private fun restore(){
+        try{
+            initialFen=prefs.getString("base",Board().fen)!!;board.loadFromFen(initialFen)
+            for(u in prefs.getString("moves","")!!.split(" ").filter{it.isNotBlank()}){
+                val m=board.legalMoves().first{it.toString().lowercase()==u};board.doMove(m);moves.add(u);last=m
+            }
+        }catch(e:Exception){board=Board();initialFen=board.fen;moves.clear();last=null}
+        engineSide=if(prefs.getBoolean("black",false))Side.BLACK else Side.WHITE;flipped=engineSide==Side.BLACK
+    }
+    override fun onDestroy(){
+        epoch++;auto=false;root?.let{runCatching{wm.removeView(it)}};root=null
+        scope.cancel()
+        val e=engine
+        CoroutineScope(Dispatchers.IO).launch{engineLock.lock();try{runCatching{e?.close()}}finally{engineLock.unlock()}}
+        stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy()
+    }
+    inner class MiniBoard:View(this@ManualBoardService){
+        private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
+        private val symbols=mapOf('K' to "♚",'Q' to "♛",'R' to "♜",'B' to "♝",'N' to "♞",'P' to "♟",'k' to "♚",'q' to "♛",'r' to "♜",'b' to "♝",'n' to "♞",'p' to "♟")
+        private fun square(c:Int,r:Int):Square{val f=if(flipped)7-c else c;val rank=if(flipped)r+1 else 8-r;return Square.valueOf(('A'+f).toString()+rank)}
+        override fun onDraw(canvas:Canvas){
+            super.onDraw(canvas);val cell=minOf(width,height)/8f
+            val pieces=HashMap<Square,Char>()
+            board.fen.substringBefore(" ").split("/").forEachIndexed{ri,line->var fi=0;for(ch in line){if(ch.isDigit())fi+=ch.digitToInt() else {pieces[Square.valueOf(('A'+fi).toString()+(8-ri))]=ch;fi++}}}
+            val legal=selected?.let{origin->board.legalMoves().filter{it.from==origin}.map{it.to}.toSet()}?:emptySet()
+            for(r in 0..7)for(c in 0..7){
+                val sq=square(c,r);val x=c*cell;val y=r*cell
+                paint.color=when{sq==selected->0xffd3a75b.toInt();sq==last?.from||sq==last?.to->0xffa0a861.toInt();(r+c)%2==0->0xffeee3c8.toInt();else->0xff647c70.toInt()}
+                paint.style=Paint.Style.FILL;canvas.drawRect(x,y,x+cell,y+cell,paint)
+                pieces[sq]?.let{ch->
+                    paint.textSize=cell*.82f;paint.textAlign=Paint.Align.CENTER;paint.typeface=Typeface.create("serif",Typeface.NORMAL)
+                    val cy=y+cell/2-(paint.ascent()+paint.descent())/2
+                    paint.style=Paint.Style.STROKE;paint.strokeWidth=cell*.035f;paint.color=if(ch.isUpperCase())0xff273334.toInt() else 0xffd4d8c9.toInt()
+                    canvas.drawText(symbols[ch]!!,x+cell/2,cy,paint)
+                    paint.style=Paint.Style.FILL;paint.color=if(ch.isUpperCase())0xfffff8e8.toInt() else 0xff202b30.toInt()
+                    canvas.drawText(symbols[ch]!!,x+cell/2,cy,paint)
+                }
+                if(sq in legal){paint.color=0xaa314b43.toInt();canvas.drawCircle(x+cell*.5f,y+cell*.5f,cell*.11f,paint)}
+                paint.textSize=cell*.19f;paint.textAlign=Paint.Align.LEFT;paint.color=0xff243d35.toInt()
+                if(c==0)canvas.drawText(sq.name.last().toString(),x+2,y+paint.textSize,paint)
+                if(r==7)canvas.drawText(sq.name.first().lowercase(),x+cell-paint.textSize,y+cell-2,paint)
+            }
+        }
+        override fun onTouchEvent(e:android.view.MotionEvent):Boolean{
+            if(e.actionMasked==MotionEvent.ACTION_UP){val cell=minOf(width,height)/8f;val c=(e.x/cell).toInt();val r=(e.y/cell).toInt();if(c in 0..7&&r in 0..7)tap(square(c,r));performClick();return true}
+            return true
+        }
+        override fun performClick():Boolean{super.performClick();return true}
+    }
+}
