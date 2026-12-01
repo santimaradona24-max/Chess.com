@@ -21,8 +21,10 @@ import kotlin.math.abs
 class ManualActivity : Activity() {
     private var requested=false
     private var requestedSide:String?=null
+    override fun onSaveInstanceState(out:Bundle){super.onSaveInstanceState(out);out.putBoolean("requested",requested);out.putString("side",requestedSide)}
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        requested=state?.getBoolean("requested")?:false;requestedSide=state?.getString("side")
         val root=LinearLayout(this).apply {
             orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER
             setPadding(32,32,32,32);setBackgroundColor(Color.rgb(17,25,32))
@@ -182,7 +184,7 @@ class ManualBoardService : Service() {
     private fun refresh(){
         val terminal=when{board.isMated->"Jaque mate";board.isDraw->"Tablas";else->null}
         val side=if(board.sideToMove==Side.WHITE)"Blancas" else "Negras"
-        status?.text=if(choosingSide||!colorChosen)"¿Con qué color jugás?" else terminal?:error?:when{
+        status?.text=if(choosingSide||!colorChosen)"Elegí color · nueva partida" else terminal?:error?:when{
             promotions.isNotEmpty()->"Elegí promoción"
             !auto->"Pausado · turno: "+side
             board.sideToMove==engineSide->"Calculando…"
@@ -193,6 +195,7 @@ class ManualBoardService : Service() {
             if(choosingSide||!colorChosen){
                 add(s,button("♔ Blancas","Juego con blancas"){choose(Side.WHITE)})
                 add(s,button("♚ Negras","Juego con negras"){choose(Side.BLACK)})
+                if(colorChosen)add(s,button("×","Cancelar nueva partida"){choosingSide=false;auto=true;epoch++;render();maybeEngine()},30)
                 return@let
             }
             for(m in promotions){val u=m.toString().last().lowercaseChar();val symbol=mapOf('q' to "♛",'r' to "♜",'b' to "♝",'n' to "♞")[u]?:u.toString()
