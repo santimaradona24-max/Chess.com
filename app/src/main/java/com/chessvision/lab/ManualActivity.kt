@@ -20,6 +20,7 @@ import kotlin.math.abs
 
 class ManualActivity : Activity() {
     private var requested=false
+    private var requestedSide:String?=null
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         val root=LinearLayout(this).apply {
@@ -28,18 +29,22 @@ class ManualActivity : Activity() {
         }
         root.addView(TextView(this).apply { text="CHESS VISION";textSize=30f;setTextColor(Color.WHITE);gravity=Gravity.CENTER })
         root.addView(TextView(this).apply { text="Tablero manual · motor local";textSize=16f;setTextColor(0xffb8c9c6.toInt());gravity=Gravity.CENTER })
-        root.addView(Button(this).apply { text="Abrir minitablero";setOnClickListener { open() } })
+        root.addView(TextView(this).apply { text="¿Con qué color jugás?";textSize=17f;setTextColor(Color.WHITE);gravity=Gravity.CENTER;setPadding(0,24,0,8) })
+        root.addView(Button(this).apply { text="♔  Juego con blancas";setOnClickListener { open("w") } })
+        root.addView(Button(this).apply { text="♚  Juego con negras";setOnClickListener { open("b") } })
+        root.addView(Button(this).apply { text="Continuar partida";setOnClickListener { open(null) } })
         root.addView(Button(this).apply { text="Cerrar minitablero";setOnClickListener { stopService(Intent(this@ManualActivity,ManualBoardService::class.java)) } })
         setContentView(root)
     }
-    private fun open(){
+    private fun open(side:String?){
+        requestedSide=side
         if(!Settings.canDrawOverlays(this)){
             requested=true
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+packageName)))
         } else launch()
     }
     override fun onResume(){super.onResume();if(requested){requested=false;if(Settings.canDrawOverlays(this))launch()}}
-    private fun launch(){startForegroundService(Intent(this,ManualBoardService::class.java));moveTaskToBack(true)}
+    private fun launch(){startForegroundService(Intent(this,ManualBoardService::class.java).apply { requestedSide?.let { putExtra("side",it) } });requestedSide=null;moveTaskToBack(true)}
 }
 
 class ManualBoardService : Service() {
@@ -55,6 +60,8 @@ class ManualBoardService : Service() {
     private var promotions:List<Move> = emptyList()
     private var engineSide=Side.WHITE
     private var auto=false
+    private var choosingSide=false
+    private var colorChosen=false
     private var flipped=false
     private var collapsed=false
     private var epoch=0L
@@ -82,12 +89,17 @@ class ManualBoardService : Service() {
         val n=Notification.Builder(this,"manual").setSmallIcon(android.R.drawable.ic_menu_view).setContentTitle("Chess Vision · tablero manual").addAction(Notification.Action.Builder(null,"Cerrar",close).build()).setOngoing(true).build()
         if(Build.VERSION.SDK_INT>=34)startForeground(301,n,android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(301,n)
         if(!Settings.canDrawOverlays(this)){stopSelf();return START_NOT_STICKY}
+        val side=i?.getStringExtra("side")
+        if(side=="w"||side=="b"){startNew(if(side=="b") Side.BLACK else Side.WHITE)}
+        else if(!colorChosen){choosingSide=true;auto=false}
+        else {auto=true;error=null;epoch++}
         if(root==null){
             params=WindowManager.LayoutParams(dp(sizeDp),-2,WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,PixelFormat.TRANSLUCENT).apply {
                 gravity=Gravity.TOP or Gravity.START;x=prefs.getInt("x",dp(8));y=prefs.getInt("y",dp(60))
             }
             render()
-        }
+        }else { collapsed=false;render() }
+        maybeEngine()
         return START_NOT_STICKY
     }
     private fun rounded(c:Int)=GradientDrawable().apply {setColor(c);cornerRadius=dp(12).toFloat();setStroke(dp(1),0xff40565c.toInt())}
@@ -103,7 +115,7 @@ class ManualBoardService : Service() {
         root?.let{runCatching{wm.removeView(it)}}
         val r=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(4),dp(4),dp(4),dp(4));background=rounded(0xff18272e.toInt())}
         val header=row()
-        val title=label(if(collapsed)"♞" else "TABLERO",11f)
+        val title=label(if(collapsed)"♞" else if(!colorChosen)"ELEGÍ TU COLOR" else if(engineSide==Side.WHITE)"TÚ: BLANCAS" else "TÚ: NEGRAS",11f)
         add(header,title,0,36)
         var sx=0;var sy=0;var dx=0f;var dy=0f;var dragged=false
         title.setOnTouchListener{_,ev->
@@ -126,11 +138,9 @@ class ManualBoardService : Service() {
             val promo=row();strip=promo;r.addView(promo)
             val controls=row()
             add(controls,button("↶","Deshacer jugada"){undo()})
-            add(controls,button("⇅","Girar tablero"){flipped=!flipped;boardView?.invalidate()})
+            add(controls,button("♙","Nueva partida / elegir color"){choosingSide=true;auto=false;epoch++;selected=null;promotions=emptyList();refresh()})
             add(controls,button("↔","Cambiar tamaño"){sizeDp=when(sizeDp){208->248;248->288;288->320;else->208};prefs.edit().putInt("size",sizeDp).apply();render()})
-            add(controls,button("⚙","Opciones"){options()})
-            add(controls,button(if(auto)"Ⅱ" else "▶","Activar o pausar motor"){auto=!auto;epoch++;error=null;save();render();maybeEngine()})
-            add(controls,button(if(engineSide==Side.WHITE)"♔" else "♚","Cambiar color del motor"){auto=false;epoch++;engineSide=if(engineSide==Side.WHITE)Side.BLACK else Side.WHITE;flipped=engineSide==Side.BLACK;selected=null;promotions=emptyList();save();render()})
+            add(controls,button(if(auto)"Ⅱ" else "▶","Activar o pausar motor"){if(!colorChosen){choosingSide=true;refresh()}else{choosingSide=false;auto=!auto;epoch++;error=null;save();render();maybeEngine()}})
             r.addView(controls)
         }else{boardView=null;status=null;strip=null}
         root=r
@@ -143,14 +153,15 @@ class ManualBoardService : Service() {
         params.x=params.x.coerceIn(0,(bounds.widthPixels-params.width).coerceAtLeast(0))
         params.y=params.y.coerceIn(0,(bounds.heightPixels-(root?.height?:dp(54))-dp(24)).coerceAtLeast(0))
     }
-    private fun options(){
-        // Inline actions avoid focus theft from other applications.
-        val s=strip?:return;s.removeAllViews();s.visibility=View.VISIBLE
-        add(s,button("Nueva","Nueva posición"){board=Board();initialFen=board.fen;moves.clear();last=null;selected=null;promotions=emptyList();auto=false;epoch++;error=null;save();refresh()})
-        add(s,button("Cerrar","Cerrar opciones"){refresh()})
+    private fun startNew(side:Side){
+        epoch++;board=Board();initialFen=board.fen;moves.clear();last=null
+        selected=null;promotions=emptyList();error=null;engineSide=side
+        flipped=side==Side.BLACK;colorChosen=true;choosingSide=false;auto=true
+        save()
     }
+    private fun choose(side:Side){startNew(side);render();maybeEngine()}
     private fun tap(s:Square){
-        if(promotions.isNotEmpty()||busy&&auto&&board.sideToMove==engineSide)return
+        if(!colorChosen||choosingSide||promotions.isNotEmpty()||(auto&&board.sideToMove==engineSide))return
         val origin=selected
         if(origin==null){if(board.legalMoves().any{it.from==s})selected=s;refresh();return}
         if(origin==s){selected=null;refresh();return}
@@ -171,9 +182,19 @@ class ManualBoardService : Service() {
     private fun refresh(){
         val terminal=when{board.isMated->"Jaque mate";board.isDraw->"Tablas";else->null}
         val side=if(board.sideToMove==Side.WHITE)"Blancas" else "Negras"
-        status?.text=terminal?:error?:if(promotions.isNotEmpty())"Elegí promoción" else if(busy&&auto&&board.sideToMove==engineSide)"Calculando…" else if(last!=null)side+" · "+last.toString().uppercase() else "Turno: "+side
+        status?.text=if(choosingSide||!colorChosen)"¿Con qué color jugás?" else terminal?:error?:when{
+            promotions.isNotEmpty()->"Elegí promoción"
+            !auto->"Pausado · turno: "+side
+            board.sideToMove==engineSide->"Calculando…"
+            else->if(last!=null)"Rival · "+last.toString().uppercase() else "Mové la pieza del rival"
+        }
         strip?.let{s->
-            s.removeAllViews();s.visibility=if(promotions.isEmpty())View.GONE else View.VISIBLE
+            s.removeAllViews();s.visibility=if(promotions.isEmpty()&&!choosingSide&&colorChosen)View.GONE else View.VISIBLE
+            if(choosingSide||!colorChosen){
+                add(s,button("♔ Blancas","Juego con blancas"){choose(Side.WHITE)})
+                add(s,button("♚ Negras","Juego con negras"){choose(Side.BLACK)})
+                return@let
+            }
             for(m in promotions){val u=m.toString().last().lowercaseChar();val symbol=mapOf('q' to "♛",'r' to "♜",'b' to "♝",'n' to "♞")[u]?:u.toString()
                 add(s,button(symbol,"Promover a "+u){commit(m);maybeEngine()})}
             if(promotions.isNotEmpty())add(s,button("×","Cancelar promoción"){promotions=emptyList();selected=null;refresh()})
@@ -181,7 +202,7 @@ class ManualBoardService : Service() {
         boardView?.invalidate()
     }
     private fun maybeEngine(){
-        if(!auto||busy||board.sideToMove!=engineSide||board.isMated||board.isDraw||promotions.isNotEmpty())return
+        if(!colorChosen||choosingSide||!auto||busy||board.sideToMove!=engineSide||board.isMated||board.isDraw||promotions.isNotEmpty())return
         val token=epoch;val fen=board.fen;busy=true;refresh()
         scope.launch{
             val outcome=withContext(Dispatchers.IO){
@@ -201,7 +222,7 @@ class ManualBoardService : Service() {
             refresh();if(token!=epoch)maybeEngine()
         }
     }
-    private fun save(){prefs.edit().putString("base",initialFen).putString("moves",moves.joinToString(" ")).putBoolean("black",engineSide==Side.BLACK).apply()}
+    private fun save(){prefs.edit().putString("base",initialFen).putString("moves",moves.joinToString(" ")).putBoolean("black",engineSide==Side.BLACK).putBoolean("colorChosen",colorChosen).apply()}
     private fun restore(){
         try{
             initialFen=prefs.getString("base",Board().fen)!!;board.loadFromFen(initialFen)
@@ -210,6 +231,7 @@ class ManualBoardService : Service() {
             }
         }catch(e:Exception){board=Board();initialFen=board.fen;moves.clear();last=null}
         engineSide=if(prefs.getBoolean("black",false))Side.BLACK else Side.WHITE;flipped=engineSide==Side.BLACK
+        colorChosen=prefs.getBoolean("colorChosen",false);choosingSide=!colorChosen;auto=colorChosen
     }
     override fun onDestroy(){
         epoch++;auto=false;root?.let{runCatching{wm.removeView(it)}};root=null
@@ -252,7 +274,7 @@ class ManualBoardService : Service() {
             when(e.actionMasked){
                 MotionEvent.ACTION_DOWN -> down=sq
                 MotionEvent.ACTION_CANCEL -> down=null
-                MotionEvent.ACTION_UP -> {val from=down;down=null;if(sq!=null){if(from!=null&&from!=sq&&promotions.isEmpty()&&board.legalMoves().any{it.from==from}){selected=from;tap(sq)}else tap(sq)};performClick()}
+                MotionEvent.ACTION_UP -> {val from=down;down=null;if(sq!=null){if(colorChosen&&!choosingSide&&!(auto&&board.sideToMove==engineSide)&&from!=null&&from!=sq&&promotions.isEmpty()&&board.legalMoves().any{it.from==from}){selected=from;tap(sq)}else tap(sq)};performClick()}
             }
             return true
         }
