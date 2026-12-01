@@ -14,6 +14,10 @@ import com.github.bhlangonijr.chesslib.Side
 import com.github.bhlangonijr.chesslib.Square
 import com.github.bhlangonijr.chesslib.move.Move
 import fr.axl_lvy.stockfish_multiplatform.StockfishEngine
+import fr.axl_lvy.stockfish_multiplatform.Score
+import com.caverock.androidsvg.SVG
+import org.json.JSONArray
+import org.json.JSONObject
 import fr.axl_lvy.stockfish_multiplatform.getStockfish
 import kotlinx.coroutines.*
 import kotlin.math.abs
@@ -55,6 +59,16 @@ class ManualBoardService : Service() {
     private var root:LinearLayout?=null
     private var boardView:MiniBoard?=null
     private var status:TextView?=null
+    private var rivalRating:TextView?=null
+    private var playerRating:TextView?=null
+    private var toolbarPlay:TextView?=null
+    private val artwork=HashMap<Char,Picture>()
+    private var gameId=0L
+    private var ratingJob:Job?=null
+    private val reviewQueue=ArrayDeque<ReviewMove>()
+    private val reviewed=mutableMapOf<Int,MoveQuality>()
+    private val evalCache=object:LinkedHashMap<String,Int>(128,.75f,true){override fun removeEldestEntry(eldest:MutableMap.MutableEntry<String,Int>?):Boolean=size>128}
+    private var analysisUnavailable=false
     private var strip:LinearLayout?=null
     private var board=Board()
     private var selected:Square?=null
@@ -72,7 +86,7 @@ class ManualBoardService : Service() {
     private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main)
     private val engineLock=kotlinx.coroutines.sync.Mutex()
     private var engine:StockfishEngine?=null
-    private var sizeDp=208
+    private var sizeDp=184
     private val prefs by lazy { getSharedPreferences("manual_board",MODE_PRIVATE) }
     private val moves=mutableListOf<String>()
     private var initialFen=Board().fen
@@ -81,7 +95,12 @@ class ManualBoardService : Service() {
     override fun onCreate(){
         super.onCreate();wm=getSystemService(WINDOW_SERVICE) as WindowManager
         restore()
-        sizeDp=prefs.getInt("size",208).coerceIn(208,320)
+        sizeDp=prefs.getInt("size_v2",184).coerceIn(160,288)
+        for(ch in "KQRBNPkqrbnp"){
+            val file=(if(ch.isUpperCase())"w" else "b")+ch.uppercaseChar()+".svg"
+            runCatching { assets.open("pieces/"+file).use { artwork[ch]=SVG.getFromInputStream(it).renderToPicture() } }
+        }
+        enqueueHistory()
         val nm=getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         nm.createNotificationChannel(NotificationChannel("manual","Tablero manual",NotificationManager.IMPORTANCE_LOW))
     }
@@ -101,24 +120,24 @@ class ManualBoardService : Service() {
             }
             render()
         }else { collapsed=false;render() }
-        maybeEngine()
+        maybeEngine();startReview()
         return START_NOT_STICKY
     }
-    private fun rounded(c:Int)=GradientDrawable().apply {setColor(c);cornerRadius=dp(12).toFloat();setStroke(dp(1),0xff40565c.toInt())}
+    private fun rounded(c:Int)=GradientDrawable().apply {setColor(c);cornerRadius=dp(8).toFloat();setStroke(dp(1),0xff3d4947.toInt())}
     private fun label(t:String,size:Float=12f)=TextView(this).apply{ text=t;textSize=size;setTextColor(0xffeee9d9.toInt());gravity=Gravity.CENTER;includeFontPadding=false }
-    private fun button(t:String,desc:String,action:()->Unit)=label(t,18f).apply{
-        contentDescription=desc;isClickable=true;setOnClickListener{action()};background=rounded(0xff30424b.toInt())
+    private fun button(t:String,desc:String,action:()->Unit)=label(t,15f).apply{
+        contentDescription=desc;isClickable=true;setOnClickListener{action()};background=rounded(0xff2b3535.toInt())
     }
     private fun row()=LinearLayout(this).apply {orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
-    private fun add(r:LinearLayout,v:View,w:Int=0,h:Int=36){
+    private fun add(r:LinearLayout,v:View,w:Int=0,h:Int=30){
         r.addView(v,LinearLayout.LayoutParams(if(w==0)0 else dp(w),dp(h),if(w==0)1f else 0f).apply{setMargins(dp(2),dp(2),dp(2),dp(2))})
     }
     private fun render(){
         root?.let{runCatching{wm.removeView(it)}}
-        val r=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(4),dp(4),dp(4),dp(4));background=rounded(0xff18272e.toInt())}
+        val r=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(3),dp(3),dp(3),dp(3));background=rounded(0xff202827.toInt())}
         val header=row()
         val title=label(if(collapsed)"♞" else if(!colorChosen)"ELEGÍ TU COLOR" else if(engineSide==Side.WHITE)"TÚ: BLANCAS" else "TÚ: NEGRAS",11f)
-        add(header,title,0,36)
+        add(header,title,0,26)
         var sx=0;var sy=0;var dx=0f;var dy=0f;var dragged=false
         title.setOnTouchListener{_,ev->
             when(ev.actionMasked){
@@ -130,23 +149,27 @@ class ManualBoardService : Service() {
             }
         }
         if(!collapsed){
-            add(header,button("−","Minimizar"){collapsed=true;render()},36)
-            add(header,button("×","Cerrar"){stopSelf()},36)
+            add(header,button("−","Minimizar"){collapsed=true;render()},26,26)
+            add(header,button("×","Cerrar"){stopSelf()},26,26)
         }
         r.addView(header)
         if(!collapsed){
-            val bv=MiniBoard();boardView=bv;r.addView(bv,LinearLayout.LayoutParams(-1,dp(sizeDp-8)))
-            val st=label("",11f);status=st;r.addView(st,LinearLayout.LayoutParams(-1,dp(27)))
+            val top=label("",10f).apply {gravity=Gravity.CENTER_VERTICAL or Gravity.START;setPadding(dp(4),0,dp(4),0);setTextColor(0xffc5cec4.toInt())}
+            rivalRating=top;r.addView(top,LinearLayout.LayoutParams(-1,dp(20)))
+            val bv=MiniBoard();boardView=bv;r.addView(bv,LinearLayout.LayoutParams(-1,dp(sizeDp-6)))
+            val bottom=label("",10f).apply {gravity=Gravity.CENTER_VERTICAL or Gravity.START;setPadding(dp(4),0,dp(4),0);setTextColor(0xffe4c69b.toInt())}
+            playerRating=bottom;r.addView(bottom,LinearLayout.LayoutParams(-1,dp(20)))
+            val st=label("",10f);status=st;r.addView(st,LinearLayout.LayoutParams(-1,dp(18)))
             val promo=row();strip=promo;r.addView(promo)
             val controls=row()
             add(controls,button("↶","Deshacer jugada"){undo()})
             add(controls,button("♙","Nueva partida / elegir color"){choosingSide=true;auto=false;epoch++;selected=null;promotions=emptyList();refresh()})
-            add(controls,button("↔","Cambiar tamaño"){sizeDp=when(sizeDp){208->248;248->288;288->320;else->208};prefs.edit().putInt("size",sizeDp).apply();render()})
-            add(controls,button(if(auto)"Ⅱ" else "▶","Activar o pausar motor"){if(!colorChosen){choosingSide=true;refresh()}else{choosingSide=false;auto=!auto;epoch++;error=null;save();render();maybeEngine()}})
+            add(controls,button("↔","Cambiar tamaño"){sizeDp=when(sizeDp){160->184;184->216;216->248;248->288;else->160};prefs.edit().putInt("size_v2",sizeDp).apply();render()})
+            val play=button(if(auto)"Ⅱ" else "▶","Activar o pausar motor"){if(!colorChosen){choosingSide=true;refresh()}else{choosingSide=false;auto=!auto;epoch++;error=null;save();render();maybeEngine()}};toolbarPlay=play;add(controls,play)
             r.addView(controls)
-        }else{boardView=null;status=null;strip=null}
+        }else{boardView=null;status=null;strip=null;rivalRating=null;playerRating=null;toolbarPlay=null}
         root=r
-        params.width=dp(if(collapsed)54 else sizeDp)
+        params.width=dp(if(collapsed)44 else sizeDp)
         try{wm.addView(r,params);r.post{clamp();runCatching{wm.updateViewLayout(r,params)}}}catch(e:Exception){stopSelf();return}
         refresh()
     }
@@ -156,7 +179,7 @@ class ManualBoardService : Service() {
         params.y=params.y.coerceIn(0,(bounds.heightPixels-(root?.height?:dp(54))-dp(24)).coerceAtLeast(0))
     }
     private fun startNew(side:Side){
-        epoch++;board=Board();initialFen=board.fen;moves.clear();last=null
+        epoch++;gameId++;reviewQueue.clear();reviewed.clear();analysisUnavailable=false;board=Board();initialFen=board.fen;moves.clear();last=null
         selected=null;promotions=emptyList();error=null;engineSide=side
         flipped=side==Side.BLACK;colorChosen=true;choosingSide=false;auto=true
         save()
@@ -174,14 +197,21 @@ class ManualBoardService : Service() {
     }
     private fun commit(m:Move){
         if(!board.legalMoves().contains(m))return
-        if(!board.doMove(m)){error="Movimiento inválido";refresh();return};moves.add(m.toString().lowercase());last=m;selected=null;promotions=emptyList();error=null;epoch++;save();refresh()
+        val before=board.fen;val mover=board.sideToMove;val alternatives=board.legalMoves().size
+        if(!board.doMove(m)){error="Movimiento inválido";refresh();return}
+        moves.add(m.toString().lowercase());last=m;selected=null;promotions=emptyList();error=null;epoch++
+        val idx=moves.lastIndex
+        if(idx>=8&&alternatives>1)reviewQueue.addLast(ReviewMove(gameId,idx,mover,before,board.fen,moves.joinToString(" "),if(board.isMated)10000 else if(board.isDraw)0 else null))
+        save();refresh();startReview()
     }
     private fun undo(){
         epoch++;auto=false;error=null;selected=null;promotions=emptyList()
-        if(moves.isNotEmpty()){board.undoMove();moves.removeAt(moves.lastIndex);last=board.backup.lastOrNull()?.move}
+        if(moves.isNotEmpty()){board.undoMove();moves.removeAt(moves.lastIndex);last=board.backup.lastOrNull()?.move;reviewed.keys.removeAll{it>=moves.size};reviewQueue.removeAll{it.index>=moves.size}}
         save();render()
     }
     private fun refresh(){
+        updateRatings()
+        toolbarPlay?.text=if(auto)"Ⅱ" else "▶"
         val terminal=when{board.isMated->"Jaque mate";board.isDraw->"Tablas";else->null}
         val side=if(board.sideToMove==Side.WHITE)"Blancas" else "Negras"
         status?.text=if(choosingSide||!colorChosen)"Elegí color · nueva partida" else terminal?:error?:when{
@@ -212,7 +242,7 @@ class ManualBoardService : Service() {
                 runCatching{
                     engineLock.lock()
                     try{
-                        val e=engine?:getStockfish().also{it.setOption("Threads","1");it.setOption("Hash","32");it.setOption("MultiPV","1");engine=it}
+                        val e=localEngine()
                         e.setPosition(fen=fen);e.search(moveTime=650).bestMove.toString().trim().lowercase()
                     }finally{engineLock.unlock()}
                 }
@@ -222,10 +252,83 @@ class ManualBoardService : Service() {
                 val move=outcome.getOrNull()?.let{uci->board.legalMoves().firstOrNull{it.toString().lowercase()==uci}}
                 if(move!=null)commit(move) else {auto=false;error="Motor: reintentá ▶";save();render()}
             }
-            refresh();if(token!=epoch)maybeEngine()
+            refresh();if(token!=epoch)maybeEngine();startReview()
         }
     }
-    private fun save(){prefs.edit().putString("base",initialFen).putString("moves",moves.joinToString(" ")).putBoolean("black",engineSide==Side.BLACK).putBoolean("colorChosen",colorChosen).apply()}
+    private data class ReviewMove(val game:Long,val index:Int,val side:Side,val before:String,val after:String,val prefix:String,val terminal:Int?)
+    private data class MoveQuality(val side:Side,val loss:Int)
+    private fun updateRatings(){
+        fun describe(side:Side):String{
+            val values=reviewed.values.filter{it.side==side}.map{it.loss}
+            val est=PerformanceEstimate.of(values)
+            return if(est==null) {
+                if(analysisUnavailable && values.isEmpty()) "Análisis no disponible" else "Elo — ("+values.size+"/6)"
+            }else "Elo ~"+est.elo+" · "+est.accuracy+"%"
+        }
+        val rival=if(engineSide==Side.WHITE)Side.BLACK else Side.WHITE
+        rivalRating?.text=if(colorChosen)"Rival  ·  "+describe(rival) else "Rival"
+        playerRating?.text=if(colorChosen)"Tu lado  ·  "+describe(engineSide) else "Tu lado"
+        rivalRating?.contentDescription="Estimación orientativa no calibrada del rival. "+rivalRating?.text
+        playerRating?.contentDescription="Estimación orientativa no calibrada de tu lado. "+playerRating?.text
+    }
+    private fun enqueueHistory(){
+        val b=Board()
+        runCatching{
+            b.loadFromFen(initialFen)
+            val prefix=mutableListOf<String>()
+            for((idx,uci) in moves.withIndex()){
+                val legal=b.legalMoves();val m=legal.first{it.toString().lowercase()==uci}
+                val side=b.sideToMove;val before=b.fen;b.doMove(m);prefix.add(uci)
+                if(idx>=8&&legal.size>1&&idx !in reviewed)reviewQueue.addLast(ReviewMove(gameId,idx,side,before,b.fen,prefix.joinToString(" "),if(b.isMated)10000 else if(b.isDraw)0 else null))
+            }
+        }
+    }
+    private fun localEngine():StockfishEngine=engine?:getStockfish().also{
+        it.setOption("Threads","1");it.setOption("Hash","32");it.setOption("MultiPV","1");engine=it
+    }
+    private suspend fun evaluate(fen:String):Int?=withContext(Dispatchers.IO){
+        engineLock.lock()
+        try{
+            if(evalCache.containsKey(fen))return@withContext evalCache[fen]
+            val e=localEngine();e.setPosition(fen=fen)
+            val result=e.search(moveTime=350)
+            val best=result.bestMove.toString().lowercase()
+            val info=result.info.lastOrNull{it.score!=null&&it.pv?.firstOrNull()?.toString()?.lowercase()==best}
+            val cp=when(val score=info?.score){
+                is Score.Cp->score.centipawns.coerceIn(-10000,10000)
+                is Score.Mate->if(score.moves>0)10000 else -10000
+                null->null
+            }
+            if(cp!=null)evalCache[fen]=cp
+            cp
+        }finally{engineLock.unlock()}
+    }
+    private fun startReview(){
+        if(ratingJob?.isActive==true||reviewQueue.isEmpty())return
+        ratingJob=scope.launch{
+            while(reviewQueue.isNotEmpty()){
+                if(busy){delay(100);continue}
+                val task=reviewQueue.removeFirst()
+                if(task.game!=gameId||task.index>=moves.size||moves.take(task.index+1).joinToString(" ")!=task.prefix)continue
+                try{
+                    val before=evaluate(task.before)
+                    while(busy)delay(100)
+                    val after=task.terminal?:evaluate(task.after)?.let{-it}
+                    if(before!=null&&after!=null&&task.game==gameId&&task.index<moves.size&&moves.take(task.index+1).joinToString(" ")==task.prefix){
+                        reviewed[task.index]=MoveQuality(task.side,PerformanceEstimate.loss(before,after))
+                        analysisUnavailable=false;save();updateRatings()
+                    }
+                }catch(e:CancellationException){throw e}
+                catch(e:Exception){analysisUnavailable=true;updateRatings()}
+                yield()
+            }
+        }
+    }
+    private fun save(){
+        val scores=JSONArray()
+        for((i,q) in reviewed){scores.put(JSONObject().put("i",i).put("side",q.side.name).put("loss",q.loss))}
+        prefs.edit().putString("base",initialFen).putString("moves",moves.joinToString(" ")).putBoolean("black",engineSide==Side.BLACK).putBoolean("colorChosen",colorChosen).putString("quality",scores.toString()).apply()
+    }
     private fun restore(){
         try{
             initialFen=prefs.getString("base",Board().fen)!!;board.loadFromFen(initialFen)
@@ -235,12 +338,12 @@ class ManualBoardService : Service() {
         }catch(e:Exception){board=Board();initialFen=board.fen;moves.clear();last=null}
         engineSide=if(prefs.getBoolean("black",false))Side.BLACK else Side.WHITE;flipped=engineSide==Side.BLACK
         colorChosen=prefs.getBoolean("colorChosen",false);choosingSide=!colorChosen;auto=colorChosen
+        runCatching{val arr=JSONArray(prefs.getString("quality","[]"));for(i in 0 until arr.length()){val o=arr.getJSONObject(i);val idx=o.getInt("i");if(idx in 8 until moves.size)reviewed[idx]=MoveQuality(Side.valueOf(o.getString("side")),o.getInt("loss").coerceIn(0,1000))}}
     }
     override fun onDestroy(){
-        epoch++;auto=false;root?.let{runCatching{wm.removeView(it)}};root=null
+        epoch++;gameId++;auto=false;root?.let{runCatching{wm.removeView(it)}};root=null
         scope.cancel()
-        val e=engine
-        CoroutineScope(Dispatchers.IO).launch{engineLock.lock();try{runCatching{e?.close()}}finally{engineLock.unlock()}}
+        CoroutineScope(Dispatchers.IO).launch{engineLock.lock();try{runCatching{engine?.close()};engine=null}finally{engineLock.unlock()}}
         stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy()
     }
     inner class MiniBoard:View(this@ManualBoardService){
@@ -254,15 +357,19 @@ class ManualBoardService : Service() {
             val legal=selected?.let{origin->board.legalMoves().filter{it.from==origin}.map{it.to}.toSet()}?:emptySet()
             for(r in 0..7)for(c in 0..7){
                 val sq=square(c,r);val x=c*cell;val y=r*cell
-                paint.color=when{sq==selected->0xffd3a75b.toInt();sq==last?.from||sq==last?.to->0xffa0a861.toInt();(r+c)%2==0->0xffeee3c8.toInt();else->0xff647c70.toInt()}
+                paint.color=when{sq==selected->0xffd9b86b.toInt();sq==last?.from||sq==last?.to->0xffb9c477.toInt();(r+c)%2==0->0xfff0e9d9.toInt();else->0xff779180.toInt()}
                 paint.style=Paint.Style.FILL;canvas.drawRect(x,y,x+cell,y+cell,paint)
                 pieces[sq]?.let{ch->
+                    val picture=artwork[ch]
+                    if(picture!=null){val inset=cell*.025f;canvas.drawPicture(picture,RectF(x+inset,y+inset,x+cell-inset,y+cell-inset))}
+                    else {
                     paint.textSize=cell*.82f;paint.textAlign=Paint.Align.CENTER;paint.typeface=Typeface.create("serif",Typeface.NORMAL)
                     val cy=y+cell/2-(paint.ascent()+paint.descent())/2
                     paint.style=Paint.Style.STROKE;paint.strokeWidth=cell*.035f;paint.color=if(ch.isUpperCase())0xff273334.toInt() else 0xffd4d8c9.toInt()
                     canvas.drawText(symbols[ch]!!,x+cell/2,cy,paint)
                     paint.style=Paint.Style.FILL;paint.color=if(ch.isUpperCase())0xfffff8e8.toInt() else 0xff202b30.toInt()
                     canvas.drawText(symbols[ch]!!,x+cell/2,cy,paint)
+                    }
                 }
                 if(sq in legal){paint.color=0xaa314b43.toInt();canvas.drawCircle(x+cell*.5f,y+cell*.5f,cell*.11f,paint)}
                 paint.textSize=cell*.19f;paint.textAlign=Paint.Align.LEFT;paint.color=0xff243d35.toInt()
