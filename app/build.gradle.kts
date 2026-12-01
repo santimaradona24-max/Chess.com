@@ -12,8 +12,8 @@ android {
         applicationId = "org.chessvision.diagnostics"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "0.7.0-manual"
+        versionCode = 16
+        versionName = "0.8.0-emerald"
     }
 
     // An externally provisioned keystore keeps future APK updates compatible.

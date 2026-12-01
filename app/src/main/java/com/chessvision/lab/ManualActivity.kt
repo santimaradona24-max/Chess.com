@@ -61,7 +61,7 @@ class ManualBoardService : Service() {
     private var status:TextView?=null
     private var rivalRating:TextView?=null
     private var playerRating:TextView?=null
-    private var toolbarPlay:TextView?=null
+    private var toolbarPlay:View?=null
     private val artwork=HashMap<Char,Picture>()
     private var gameId=0L
     private var ratingJob:Job?=null
@@ -123,10 +123,45 @@ class ManualBoardService : Service() {
         maybeEngine();startReview()
         return START_NOT_STICKY
     }
-    private fun rounded(c:Int)=GradientDrawable().apply {setColor(c);cornerRadius=dp(8).toFloat();setStroke(dp(1),0xff3d4947.toInt())}
-    private fun label(t:String,size:Float=12f)=TextView(this).apply{ text=t;textSize=size;setTextColor(0xffeee9d9.toInt());gravity=Gravity.CENTER;includeFontPadding=false }
+    private val gold=0xffd3b675.toInt()
+    private val ivory=0xfff3e5c6.toInt()
+    private val forest=0xff13271b.toInt()
+    private fun panel(a:Int,b:Int,radius:Int=8,stroke:Int=0xff74643e.toInt())=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(a,b)).apply {
+        cornerRadius=dp(radius).toFloat();setStroke(dp(1),stroke)
+    }
+    private fun rounded(c:Int)=panel(c,0xff17291c.toInt(),7)
+    private fun pill()=panel(0xff2a4028.toInt(),0xff14251a.toInt(),12,0xff46543a.toInt())
+    private fun primaryPill()=panel(0xffffefd0.toInt(),0xffcfad6d.toInt(),12,gold)
+    private fun styledRating()=label("",10f).apply {
+        gravity=Gravity.CENTER_VERTICAL or Gravity.START;setPadding(dp(6),0,dp(4),0)
+        background=pill();maxLines=1;setTextColor(ivory);typeface=Typeface.create("sans-serif-medium",Typeface.NORMAL)
+    }
+    private fun toolbarIcon(name:String,desc:String,action:()->Unit):LinearLayout=LinearLayout(this).apply{
+        orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;contentDescription=desc
+        isClickable=true;setOnClickListener{action()}
+        addView(Emblem(name),LinearLayout.LayoutParams(dp(30),dp(23)))
+        addView(label(desc,8f).apply{setTextColor(ivory);maxLines=1},LinearLayout.LayoutParams(-1,dp(11)))
+    }
+    private inner class Emblem(var kind:String):View(this@ManualBoardService){
+        private val p=Paint(Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(canvas:Canvas){
+            val d=minOf(width,height)/24f
+            canvas.save();canvas.translate(width/2f-12*d,height/2f-12*d);canvas.scale(d,d)
+            p.style=Paint.Style.STROKE;p.strokeWidth=1.6f;p.strokeCap=Paint.Cap.ROUND;p.strokeJoin=Paint.Join.ROUND;p.color=gold
+            when(kind){
+                "undo"->{canvas.drawArc(5f,5f,20f,20f,-145f,285f,false,p);canvas.drawLine(5f,8f,5f,3f,p);canvas.drawLine(5f,8f,11f,8f,p)}
+                "new"->{canvas.drawLine(5f,12f,19f,12f,p);canvas.drawLine(12f,5f,12f,19f,p)}
+                "resize"->{canvas.drawLine(5f,19f,19f,5f,p);canvas.drawLine(5f,19f,5f,13f,p);canvas.drawLine(5f,19f,11f,19f,p);canvas.drawLine(19f,5f,13f,5f,p);canvas.drawLine(19f,5f,19f,11f,p)}
+                "pause"->{canvas.drawLine(9f,5f,9f,19f,p);canvas.drawLine(15f,5f,15f,19f,p)}
+                "play"->{val t=Path().apply{moveTo(8f,5f);lineTo(19f,12f);lineTo(8f,19f);close()};p.style=Paint.Style.FILL;canvas.drawPath(t,p)}
+                else->{artwork['N']?.let{canvas.drawPicture(it,RectF(1f,1f,23f,23f))}}
+            }
+            canvas.restore()
+        }
+    }
+    private fun label(t:String,size:Float=12f)=TextView(this).apply{ text=t;textSize=size;setTextColor(ivory);gravity=Gravity.CENTER;includeFontPadding=false }
     private fun button(t:String,desc:String,action:()->Unit)=label(t,15f).apply{
-        contentDescription=desc;isClickable=true;setOnClickListener{action()};background=rounded(0xff2b3535.toInt())
+        contentDescription=desc;isClickable=true;setOnClickListener{action()};background=rounded(0xff2b3d26.toInt());setTextColor(gold)
     }
     private fun row()=LinearLayout(this).apply {orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
     private fun add(r:LinearLayout,v:View,w:Int=0,h:Int=30){
@@ -134,9 +169,9 @@ class ManualBoardService : Service() {
     }
     private fun render(){
         root?.let{runCatching{wm.removeView(it)}}
-        val r=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(3),dp(3),dp(3),dp(3));background=rounded(0xff202827.toInt())}
+        val r=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(5),dp(4),dp(5),dp(5));background=panel(0xff29422b.toInt(),0xff101d14.toInt(),14,gold);elevation=dp(8).toFloat()}
         val header=row()
-        val title=label(if(collapsed)"♞" else if(!colorChosen)"ELEGÍ TU COLOR" else if(engineSide==Side.WHITE)"TÚ: BLANCAS" else "TÚ: NEGRAS",11f)
+        val title=label(if(collapsed)"♞" else "♞  Chess Vision",if(collapsed)23f else 13f).apply{typeface=Typeface.create("serif",Typeface.BOLD);setTextColor(gold);maxLines=1;gravity=if(collapsed)Gravity.CENTER else Gravity.CENTER_VERTICAL or Gravity.START;setPadding(dp(3),0,0,0);contentDescription=if(engineSide==Side.WHITE)"Chess Vision, blancas abajo" else "Chess Vision, negras abajo"}
         add(header,title,0,26)
         var sx=0;var sy=0;var dx=0f;var dy=0f;var dragged=false
         title.setOnTouchListener{_,ev->
@@ -154,19 +189,19 @@ class ManualBoardService : Service() {
         }
         r.addView(header)
         if(!collapsed){
-            val top=label("",10f).apply {gravity=Gravity.CENTER_VERTICAL or Gravity.START;setPadding(dp(4),0,dp(4),0);setTextColor(0xffc5cec4.toInt())}
-            rivalRating=top;r.addView(top,LinearLayout.LayoutParams(-1,dp(20)))
-            val bv=MiniBoard();boardView=bv;r.addView(bv,LinearLayout.LayoutParams(-1,dp(sizeDp-6)))
-            val bottom=label("",10f).apply {gravity=Gravity.CENTER_VERTICAL or Gravity.START;setPadding(dp(4),0,dp(4),0);setTextColor(0xffe4c69b.toInt())}
-            playerRating=bottom;r.addView(bottom,LinearLayout.LayoutParams(-1,dp(20)))
-            val st=label("",10f);status=st;r.addView(st,LinearLayout.LayoutParams(-1,dp(18)))
-            val promo=row();strip=promo;r.addView(promo)
+            val top=styledRating()
+            rivalRating=top;r.addView(top,LinearLayout.LayoutParams(-1,dp(21)).apply{bottomMargin=dp(3)})
+            val bv=MiniBoard();boardView=bv;r.addView(bv,LinearLayout.LayoutParams(-1,dp(sizeDp-10)))
+            val bottom=styledRating()
+            playerRating=bottom;r.addView(bottom,LinearLayout.LayoutParams(-1,dp(21)).apply{topMargin=dp(3)})
+            val st=label("",9f).apply{background=pill();setTextColor(gold);maxLines=1};status=st;r.addView(st,LinearLayout.LayoutParams(-1,dp(20)).apply{topMargin=dp(3);bottomMargin=dp(2)})
             val controls=row()
-            add(controls,button("↶","Deshacer jugada"){undo()})
-            add(controls,button("♙","Nueva partida / elegir color"){choosingSide=true;auto=false;epoch++;selected=null;promotions=emptyList();refresh()})
-            add(controls,button("↔","Cambiar tamaño"){sizeDp=when(sizeDp){160->184;184->216;216->248;248->288;else->160};prefs.edit().putInt("size_v2",sizeDp).apply();render()})
-            val play=button(if(auto)"Ⅱ" else "▶","Activar o pausar motor"){if(!colorChosen){choosingSide=true;refresh()}else{choosingSide=false;auto=!auto;epoch++;error=null;save();render();maybeEngine()}};toolbarPlay=play;add(controls,play)
+            add(controls,toolbarIcon("undo","Deshacer"){undo()},h=36)
+            add(controls,toolbarIcon("new","Nueva"){choosingSide=true;auto=false;epoch++;selected=null;promotions=emptyList();refresh()},h=36)
+            add(controls,toolbarIcon("resize","Tamaño"){sizeDp=when(sizeDp){160->184;184->216;216->248;248->288;else->160};prefs.edit().putInt("size_v2",sizeDp).apply();render()},h=36)
+            val play=toolbarIcon(if(auto)"pause" else "play",if(auto)"Pausa" else "Iniciar"){if(!colorChosen){choosingSide=true;refresh()}else{choosingSide=false;auto=!auto;epoch++;error=null;save();render();maybeEngine()}};toolbarPlay=play;add(controls,play,h=36)
             r.addView(controls)
+            val promo=row().apply{background=pill()};strip=promo;r.addView(promo)
         }else{boardView=null;status=null;strip=null;rivalRating=null;playerRating=null;toolbarPlay=null}
         root=r
         params.width=dp(if(collapsed)44 else sizeDp)
@@ -211,7 +246,7 @@ class ManualBoardService : Service() {
     }
     private fun refresh(){
         updateRatings()
-        toolbarPlay?.text=if(auto)"Ⅱ" else "▶"
+        (toolbarPlay as? LinearLayout)?.let{v->(v.getChildAt(0) as? Emblem)?.apply{kind=if(auto)"pause" else "play";invalidate()};(v.getChildAt(1) as? TextView)?.text=if(auto)"Pausa" else "Iniciar"}
         val terminal=when{board.isMated->"Jaque mate";board.isDraw->"Tablas";else->null}
         val side=if(board.sideToMove==Side.WHITE)"Blancas" else "Negras"
         status?.text=if(choosingSide||!colorChosen)"Elegí color · nueva partida" else terminal?:error?:when{
@@ -223,8 +258,8 @@ class ManualBoardService : Service() {
         strip?.let{s->
             s.removeAllViews();s.visibility=if(promotions.isEmpty()&&!choosingSide&&colorChosen)View.GONE else View.VISIBLE
             if(choosingSide||!colorChosen){
-                add(s,button("♔ Blancas","Juego con blancas"){choose(Side.WHITE)})
-                add(s,button("♚ Negras","Juego con negras"){choose(Side.BLACK)})
+                add(s,button("♔ Blancas","Juego con blancas"){choose(Side.WHITE)}.apply{if(engineSide==Side.WHITE){background=primaryPill();setTextColor(forest)};textSize=11f},h=28)
+                add(s,button("♚ Negras","Juego con negras"){choose(Side.BLACK)}.apply{if(engineSide==Side.BLACK){background=primaryPill();setTextColor(forest)};textSize=11f},h=28)
                 if(colorChosen)add(s,button("×","Cancelar nueva partida"){choosingSide=false;auto=true;epoch++;render();maybeEngine()},30)
                 return@let
             }
@@ -266,8 +301,8 @@ class ManualBoardService : Service() {
             }else "Elo ~"+est.elo+" · "+est.accuracy+"%"
         }
         val rival=if(engineSide==Side.WHITE)Side.BLACK else Side.WHITE
-        rivalRating?.text=if(colorChosen)"Rival  ·  "+describe(rival) else "Rival"
-        playerRating?.text=if(colorChosen)"Tu lado  ·  "+describe(engineSide) else "Tu lado"
+        rivalRating?.text=if(colorChosen)"Rival · "+describe(rival) else "Rival"
+        playerRating?.text=if(colorChosen)"Tu lado · "+describe(engineSide) else "Tu lado"
         rivalRating?.contentDescription="Estimación orientativa no calibrada del rival. "+rivalRating?.text
         playerRating?.contentDescription="Estimación orientativa no calibrada de tu lado. "+playerRating?.text
     }
@@ -352,17 +387,24 @@ class ManualBoardService : Service() {
         private val symbols=mapOf('K' to "♚",'Q' to "♛",'R' to "♜",'B' to "♝",'N' to "♞",'P' to "♟",'k' to "♚",'q' to "♛",'r' to "♜",'b' to "♝",'n' to "♞",'p' to "♟")
         private fun square(c:Int,r:Int):Square{val f=if(flipped)7-c else c;val rank=if(flipped)r+1 else 8-r;return Square.valueOf(('A'+f).toString()+rank)}
         override fun onDraw(canvas:Canvas){
-            super.onDraw(canvas);val cell=minOf(width,height)/8f
+            super.onDraw(canvas);val side=minOf(width,height).toFloat();val gutter=dp(10).toFloat();val edge=dp(1).toFloat();val cell=(side-gutter-edge*2)/8f
+            val bx=gutter+edge;val by=edge;val span=cell*8
+            if(cell<=0)return
+            paint.style=Paint.Style.FILL;paint.color=gold;canvas.drawRoundRect(RectF(bx-edge,by-edge,bx+span+edge,by+span+edge),dp(3).toFloat(),dp(3).toFloat(),paint)
+            canvas.save();val clip=Path().apply{addRoundRect(RectF(bx,by,bx+span,by+span),dp(3).toFloat(),dp(3).toFloat(),Path.Direction.CW)};canvas.clipPath(clip)
             val pieces=HashMap<Square,Char>()
             board.fen.substringBefore(" ").split("/").forEachIndexed{ri,line->var fi=0;for(ch in line){if(ch.isDigit())fi+=ch.digitToInt() else {pieces[Square.valueOf(('A'+fi).toString()+(8-ri))]=ch;fi++}}}
             val legal=selected?.let{origin->board.legalMoves().filter{it.from==origin}.map{it.to}.toSet()}?:emptySet()
             for(r in 0..7)for(c in 0..7){
-                val sq=square(c,r);val x=c*cell;val y=r*cell
-                paint.color=when{sq==selected->0xffd9b86b.toInt();sq==last?.from||sq==last?.to->0xffb9c477.toInt();(r+c)%2==0->0xfff0e9d9.toInt();else->0xff779180.toInt()}
-                paint.style=Paint.Style.FILL;canvas.drawRect(x,y,x+cell,y+cell,paint)
+                val sq=square(c,r);val x=bx+c*cell;val y=by+r*cell
+                paint.color=when{sq==selected->0xffd8b767.toInt();sq==last?.from||sq==last?.to->0xffaab55b.toInt();(r+c)%2==0->0xfff1e6c6.toInt();else->0xff617d43.toInt()}
+                paint.style=Paint.Style.FILL;val base=paint.color
+                val dark=(r+c)%2!=0;val highlighted=sq==selected||sq==last?.from||sq==last?.to
+                paint.shader=if(highlighted)null else LinearGradient(x,y,x+cell,y+cell,if(dark)0xff718c50.toInt() else 0xfffff1d3.toInt(),base,Shader.TileMode.CLAMP)
+                canvas.drawRect(x,y,x+cell,y+cell,paint);paint.shader=null
                 pieces[sq]?.let{ch->
                     val picture=artwork[ch]
-                    if(picture!=null){val inset=cell*.025f;canvas.drawPicture(picture,RectF(x+inset,y+inset,x+cell-inset,y+cell-inset))}
+                    if(picture!=null){val inset=cell*.015f;paint.color=0x44000000;canvas.drawOval(RectF(x+cell*.24f,y+cell*.78f,x+cell*.80f,y+cell*.91f),paint);canvas.drawPicture(picture,RectF(x+inset,y+inset,x+cell-inset,y+cell-inset))}
                     else {
                     paint.textSize=cell*.82f;paint.textAlign=Paint.Align.CENTER;paint.typeface=Typeface.create("serif",Typeface.NORMAL)
                     val cy=y+cell/2-(paint.ascent()+paint.descent())/2
@@ -373,15 +415,16 @@ class ManualBoardService : Service() {
                     }
                 }
                 if(sq in legal){paint.color=0xaa314b43.toInt();canvas.drawCircle(x+cell*.5f,y+cell*.5f,cell*.11f,paint)}
-                paint.textSize=cell*.19f;paint.textAlign=Paint.Align.LEFT;paint.color=0xff243d35.toInt()
-                if(c==0)canvas.drawText(sq.name.last().toString(),x+2,y+paint.textSize,paint)
-                if(r==7)canvas.drawText(sq.name.first().lowercase(),x+cell-paint.textSize,y+cell-2,paint)
-            }
+                }
+            canvas.restore()
+            paint.color=gold;paint.textAlign=Paint.Align.CENTER;paint.textSize=dp(8).toFloat();paint.typeface=Typeface.create("serif",Typeface.BOLD)
+            for(i in 0..7){canvas.drawText(square(0,i).name.last().toString(),gutter*.48f,by+(i+.5f)*cell-(paint.ascent()+paint.descent())*.5f,paint);canvas.drawText(square(i,7).name.first().lowercase(),bx+(i+.5f)*cell,by+span+gutter*.78f,paint)}
         }
         private var down:Square?=null
         override fun onTouchEvent(e:android.view.MotionEvent):Boolean{
-            val cell=minOf(width,height)/8f
-            val sq=if(cell>0&&e.x>=0&&e.y>=0&&e.x<cell*8&&e.y<cell*8)square((e.x/cell).toInt(),(e.y/cell).toInt()) else null
+            val gutter=dp(10).toFloat();val edge=dp(1).toFloat();val cell=(minOf(width,height)-gutter-edge*2)/8f
+            val x=e.x-gutter-edge;val y=e.y-edge
+            val sq=if(cell>0&&x>=0&&y>=0&&x<cell*8&&y<cell*8)square((x/cell).toInt(),(y/cell).toInt()) else null
             when(e.actionMasked){
                 MotionEvent.ACTION_DOWN -> down=sq
                 MotionEvent.ACTION_CANCEL -> down=null
