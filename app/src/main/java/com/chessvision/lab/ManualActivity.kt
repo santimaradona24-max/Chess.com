@@ -283,7 +283,7 @@ class ManualBoardService : Service() {
             }
         }
     }
-    private fun localEngine():StockfishEngine=engine?:getStockfish().also{
+    private suspend fun localEngine():StockfishEngine=engine?:getStockfish().also{
         it.setOption("Threads","1");it.setOption("Hash","32");it.setOption("MultiPV","1");engine=it
     }
     private suspend fun evaluate(fen:String):Int?=withContext(Dispatchers.IO){
@@ -313,13 +313,14 @@ class ManualBoardService : Service() {
                 try{
                     val before=evaluate(task.before)
                     while(busy)delay(100)
+                    if(task.game!=gameId||task.index>=moves.size||moves.take(task.index+1).joinToString(" ")!=task.prefix)continue
                     val after=task.terminal?:evaluate(task.after)?.let{-it}
                     if(before!=null&&after!=null&&task.game==gameId&&task.index<moves.size&&moves.take(task.index+1).joinToString(" ")==task.prefix){
                         reviewed[task.index]=MoveQuality(task.side,PerformanceEstimate.loss(before,after))
                         analysisUnavailable=false;save();updateRatings()
                     }
                 }catch(e:CancellationException){throw e}
-                catch(e:Exception){analysisUnavailable=true;updateRatings()}
+                catch(e:Exception){if(task.game==gameId){analysisUnavailable=true;updateRatings()}}
                 yield()
             }
         }
