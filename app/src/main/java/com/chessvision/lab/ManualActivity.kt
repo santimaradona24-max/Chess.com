@@ -63,7 +63,7 @@ class ManualBoardService : Service() {
     private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main)
     private val engineLock=kotlinx.coroutines.sync.Mutex()
     private var engine:StockfishEngine?=null
-    private var sizeDp=248
+    private var sizeDp=208
     private val prefs by lazy { getSharedPreferences("manual_board",MODE_PRIVATE) }
     private val moves=mutableListOf<String>()
     private var initialFen=Board().fen
@@ -72,7 +72,7 @@ class ManualBoardService : Service() {
     override fun onCreate(){
         super.onCreate();wm=getSystemService(WINDOW_SERVICE) as WindowManager
         restore()
-        sizeDp=prefs.getInt("size",248).coerceIn(208,320)
+        sizeDp=prefs.getInt("size",208).coerceIn(208,320)
         val nm=getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         nm.createNotificationChannel(NotificationChannel("manual","Tablero manual",NotificationManager.IMPORTANCE_LOW))
     }
@@ -129,11 +129,9 @@ class ManualBoardService : Service() {
             add(controls,button("⇅","Girar tablero"){flipped=!flipped;boardView?.invalidate()})
             add(controls,button("↔","Cambiar tamaño"){sizeDp=when(sizeDp){208->248;248->288;288->320;else->208};prefs.edit().putInt("size",sizeDp).apply();render()})
             add(controls,button("⚙","Opciones"){options()})
+            add(controls,button(if(auto)"Ⅱ" else "▶","Activar o pausar motor"){auto=!auto;epoch++;error=null;save();render();maybeEngine()})
+            add(controls,button(if(engineSide==Side.WHITE)"♔" else "♚","Cambiar color del motor"){auto=false;epoch++;engineSide=if(engineSide==Side.WHITE)Side.BLACK else Side.WHITE;flipped=engineSide==Side.BLACK;selected=null;promotions=emptyList();save();render()})
             r.addView(controls)
-            val play=row()
-            add(play,button(if(auto)"Ⅱ" else "▶","Activar o pausar motor"){auto=!auto;epoch++;error=null;save();render();maybeEngine()})
-            add(play,button(if(engineSide==Side.WHITE)"♔" else "♚","Cambiar color del motor"){auto=false;epoch++;engineSide=if(engineSide==Side.WHITE)Side.BLACK else Side.WHITE;flipped=engineSide==Side.BLACK;save();render()})
-            r.addView(play)
         }else{boardView=null;status=null;strip=null}
         root=r
         params.width=dp(if(collapsed)54 else sizeDp)
@@ -163,7 +161,7 @@ class ManualBoardService : Service() {
     }
     private fun commit(m:Move){
         if(!board.legalMoves().contains(m))return
-        board.doMove(m);moves.add(m.toString().lowercase());last=m;selected=null;promotions=emptyList();error=null;epoch++;save();refresh()
+        if(!board.doMove(m)){error="Movimiento inválido";refresh();return};moves.add(m.toString().lowercase());last=m;selected=null;promotions=emptyList();error=null;epoch++;save();refresh()
     }
     private fun undo(){
         epoch++;auto=false;error=null;selected=null;promotions=emptyList()
@@ -190,7 +188,7 @@ class ManualBoardService : Service() {
                 runCatching{
                     engineLock.lock()
                     try{
-                        val e=engine?:getStockfish().also{engine=it;it.setOption("Threads","1");it.setOption("Hash","32");it.setOption("MultiPV","1")}
+                        val e=engine?:getStockfish().also{it.setOption("Threads","1");it.setOption("Hash","32");it.setOption("MultiPV","1");engine=it}
                         e.setPosition(fen=fen);e.search(moveTime=650).bestMove.toString().trim().lowercase()
                     }finally{engineLock.unlock()}
                 }
@@ -247,8 +245,15 @@ class ManualBoardService : Service() {
                 if(r==7)canvas.drawText(sq.name.first().lowercase(),x+cell-paint.textSize,y+cell-2,paint)
             }
         }
+        private var down:Square?=null
         override fun onTouchEvent(e:android.view.MotionEvent):Boolean{
-            if(e.actionMasked==MotionEvent.ACTION_UP){val cell=minOf(width,height)/8f;val c=(e.x/cell).toInt();val r=(e.y/cell).toInt();if(c in 0..7&&r in 0..7)tap(square(c,r));performClick();return true}
+            val cell=minOf(width,height)/8f
+            val sq=if(cell>0&&e.x>=0&&e.y>=0&&e.x<cell*8&&e.y<cell*8)square((e.x/cell).toInt(),(e.y/cell).toInt()) else null
+            when(e.actionMasked){
+                MotionEvent.ACTION_DOWN -> down=sq
+                MotionEvent.ACTION_CANCEL -> down=null
+                MotionEvent.ACTION_UP -> {val from=down;down=null;if(sq!=null){if(from!=null&&from!=sq&&promotions.isEmpty()&&board.legalMoves().any{it.from==from}){selected=from;tap(sq)}else tap(sq)};performClick()}
+            }
             return true
         }
         override fun performClick():Boolean{super.performClick();return true}
