@@ -12,8 +12,8 @@ android {
         applicationId = "org.chessvision.diagnostics"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.5.6-grid-fusion"
+        versionCode = 13
+        versionName = "0.6.0-manual"
     }
 
     // An externally provisioned keystore keeps future APK updates compatible.
@@ -47,6 +47,8 @@ kotlin {
 }
 
 dependencies {
+    implementation("io.github.cvb941:kchesslib:1.0.5")
+    testImplementation("junit:junit:4.13.2")
     implementation("androidx.webkit:webkit:1.17.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("fr.axl-lvy:stockfish-multiplatform-lite:0.1.0")
