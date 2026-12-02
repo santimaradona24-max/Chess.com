@@ -1,0 +1,116 @@
+name: Chess Vision Studio private beta
+on:
+  push:
+    branches: [studio-practice-beta]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: studio-practice-beta
+  cancel-in-progress: true
+jobs:
+  android-beta:
+    if: github.event.repository.private == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 27
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Prepare Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "emulator" "system-images;android-35;default;x86_64"
+      - name: Verify source and build private model
+        shell: bash
+        run: |
+          set -euo pipefail
+          python ci/check-studio.py
+          python -m pip install torch==2.7.1+cpu --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r ci/requirements-maia-export.txt
+          export PYTHON="$(command -v python)"
+          model=app/src/main/assets/maia3-5m.onnx
+          bash ci/prepare_maia3.sh "$model"
+          sha256sum "$model" | cut -d' ' -f1 > "$model.sha256"
+      - name: Build Emerald fixture and sign Studio separately
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ci-out
+          git worktree add --detach "$RUNNER_TEMP/emerald" 810f3ec932c39c0ad3976f7c052a19c7713a4370
+          (cd "$RUNNER_TEMP/emerald" && gradle --no-daemon :app:assembleDebug)
+          cp "$RUNNER_TEMP/emerald/app/build/outputs/apk/debug/app-debug.apk" "$RUNNER_TEMP/emerald.apk"
+          export CV_SIGNING_STORE="$RUNNER_TEMP/studio-beta.p12"
+          export CV_SIGNING_STORE_PASSWORD=android CV_SIGNING_KEY_PASSWORD=android CV_SIGNING_ALIAS=studio_beta
+          keytool -genkeypair -storetype PKCS12 -alias studio_beta -keystore "$CV_SIGNING_STORE" -storepass android -keypass android -dname "CN=Chess Vision Studio Beta" -keyalg RSA -keysize 2048 -validity 3650
+          gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+          apk=ci-out/Chess-Vision-Studio-0.9.0-beta.apk
+          cp app/build/outputs/apk/debug/app-debug.apk "$apk"
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          "$BT/apksigner" verify --print-certs "$apk" | tee ci-out/studio-signature.txt
+          "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/emerald.apk" > ci-out/emerald-fixture-signature.txt
+          cert() { sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$1"; }
+          test -n "$(cert ci-out/studio-signature.txt)"
+          test "$(cert ci-out/emerald-fixture-signature.txt)" != "$(cert ci-out/studio-signature.txt)"
+          "$BT/aapt2" dump badging "$apk" > ci-out/studio-manifest.txt
+          grep -q "package: name='org.chessvision.studio.beta'" ci-out/studio-manifest.txt
+          grep -q "application-label:'Chess Vision Studio'" ci-out/studio-manifest.txt
+          if "$BT/aapt2" dump permissions "$apk" | grep -q 'android.permission.INTERNET'; then exit 1; fi
+          asset_hash="$(unzip -p "$apk" assets/maia3-5m.onnx | sha256sum | cut -d' ' -f1)"
+          test "$asset_hash" = "$(cat app/src/main/assets/maia3-5m.onnx.sha256)"
+          sha256sum "$apk" > ci-out/APK.sha256
+      - name: Verify both installs and a real offline hybrid turn
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          sudo chmod a+rw /dev/kvm
+          echo no | avdmanager create avd --name studio35 --package "system-images;android-35;default;x86_64" --force
+          emulator -avd studio35 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >ci-out/emulator.log 2>&1 &
+          epid=$!
+          trap 'kill "$epid" 2>/dev/null || true' EXIT
+          timeout 140 adb wait-for-device
+          end=$((SECONDS+230))
+          until adb shell getprop sys.boot_completed | grep -q 1; do
+            [ "$SECONDS" -lt "$end" ]; kill -0 "$epid"; sleep 3
+          done
+          for scale in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global "$scale" 0; done
+          adb shell input keyevent 82
+          python ci/android-smoke.py "$RUNNER_TEMP/emerald.apk" ci-out/Chess-Vision-Studio-0.9.0-beta.apk
+      - name: Save verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Chess-Vision-Studio-QA
+          path: |
+            ci-out/*.png
+            ci-out/*.log
+            ci-out/*.txt
+            ci-out/APK.sha256
+            app/build/test-results/testDebugUnitTest
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Save verified private APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Chess-Vision-Studio-APK
+          path: ci-out/Chess-Vision-Studio-0.9.0-beta.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

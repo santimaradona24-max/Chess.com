@@ -29,18 +29,82 @@ class ManualActivity : Activity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         requested=state?.getBoolean("requested")?:false;requestedSide=state?.getString("side")
-        val root=LinearLayout(this).apply {
-            orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER
-            setPadding(32,32,32,32);setBackgroundColor(Color.rgb(17,25,32))
+        if(Build.VERSION.SDK_INT>=30) window.setDecorFitsSystemWindows(false)
+        window.statusBarColor=ink;window.navigationBarColor=ink
+        val page=LinearLayout(this).apply {orientation=LinearLayout.VERTICAL;setPadding(d(22),d(20),d(22),d(24));setBackgroundColor(ink)}
+        val scroll=ScrollView(this).apply {
+            isFillViewport=true;setBackgroundColor(ink);clipToPadding=false
+            addView(page, ViewGroup.LayoutParams(-1,-2))
+            setOnApplyWindowInsetsListener { v,insets ->
+                if(Build.VERSION.SDK_INT>=30) {
+                    val bars=insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                    v.setPadding(bars.left,bars.top,bars.right,bars.bottom)
+                }
+                insets
+            }
         }
-        root.addView(TextView(this).apply { text="CHESS VISION";textSize=30f;setTextColor(Color.WHITE);gravity=Gravity.CENTER })
-        root.addView(TextView(this).apply { text="Tablero manual · motor local";textSize=16f;setTextColor(0xffb8c9c6.toInt());gravity=Gravity.CENTER })
-        root.addView(TextView(this).apply { text="¿Con qué color jugás?";textSize=17f;setTextColor(Color.WHITE);gravity=Gravity.CENTER;setPadding(0,24,0,8) })
-        root.addView(Button(this).apply { text="♔  Juego con blancas";setOnClickListener { open("w") } })
-        root.addView(Button(this).apply { text="♚  Juego con negras";setOnClickListener { open("b") } })
-        root.addView(Button(this).apply { text="Continuar partida";setOnClickListener { open(null) } })
-        root.addView(Button(this).apply { text="Cerrar minitablero";setOnClickListener { stopService(Intent(this@ManualActivity,ManualBoardService::class.java)) } })
-        setContentView(root)
+        fun gap(top:Int)=LinearLayout.LayoutParams(-1,-2).apply{topMargin=d(top)}
+        val header=LinearLayout(this).apply {
+            orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL
+            addView(ImageView(this@ManualActivity).apply {
+                setImageResource(R.drawable.vision_studio_icon);importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            },LinearLayout.LayoutParams(d(44),d(44)))
+            addView(copy("CHESS VISION STUDIO",11f,paper,"sans-serif-medium").apply{letterSpacing=.14f},
+                LinearLayout.LayoutParams(0,-2,1f).apply{marginStart=d(11)})
+            addView(copy("MOTOR LOCAL",9f,brass,"sans-serif-medium").apply{
+                letterSpacing=.13f;setPadding(d(9),d(6),d(9),d(6));background=surface(0xff20251d.toInt(),0xff383e2c.toInt(),20)
+            })
+        }
+        page.addView(header,gap(0))
+        val hero=LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL;setPadding(d(17),d(18),d(17),d(18))
+            background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(0xff333a2c.toInt(),0xff1e241d.toInt())).apply {
+                cornerRadius=d(22).toFloat();setStroke(d(1),0xff434a36.toInt())
+            }
+            addView(copy("01   /   TABLERO MANUAL",10f,brass,"sans-serif-medium").apply{letterSpacing=.14f})
+            addView(copy("Tu sala de\npráctica",39f,paper,"serif").apply{
+                setLineSpacing(0f,.91f);includeFontPadding=false
+            },gap(12))
+            addView(copy("Elegí tu lado o retomá tu última partida.",14f,muted),gap(11))
+        }
+        page.addView(hero,gap(23))
+        page.addView(copy("NUEVA PARTIDA",10f,brass,"sans-serif-medium").apply{letterSpacing=.20f},gap(21))
+        val stack=resources.configuration.fontScale>=1.35f || resources.configuration.screenWidthDp<340
+        val sides=LinearLayout(this).apply{orientation=if(stack)LinearLayout.VERTICAL else LinearLayout.HORIZONTAL;setBaselineAligned(false)}
+        val white=action("Blancas","♔",true){open("w")}.apply{minimumHeight=d(63)}
+        val black=action("Negras","♚",false){open("b")}.apply{minimumHeight=d(63)}
+        if(stack){sides.addView(white,gap(0));sides.addView(black,gap(7))}
+        else {
+            sides.addView(white,LinearLayout.LayoutParams(0,-2,1f).apply{marginEnd=d(5)})
+            sides.addView(black,LinearLayout.LayoutParams(0,-2,1f).apply{marginStart=d(5)})
+        }
+        page.addView(sides,gap(8))
+        page.addView(copy("SESIÓN",10f,brass,"sans-serif-medium").apply{letterSpacing=.20f},gap(19))
+        page.addView(action("Continuar partida","↗",false){open(null)},gap(8))
+        page.addView(action("Cerrar minitablero","×",false){stopService(Intent(this@ManualActivity,ManualBoardService::class.java))},gap(7))
+        page.addView(action("Práctica híbrida","✦",false){startActivity(Intent(this@ManualActivity,HybridPracticeActivity::class.java))},gap(10))
+        page.addView(copy("STUDIO   /   BETA PRIVADA",9f,muted,"sans-serif-medium").apply{letterSpacing=.15f},gap(19))
+        setContentView(scroll);scroll.requestApplyInsets()
+    }
+    private val ink=0xff151a15.toInt()
+    private val paper=0xfff5efdd.toInt()
+    private val muted=0xffc2c5b7.toInt()
+    private val brass=0xffdfc88b.toInt()
+    private fun d(v:Int)=(resources.displayMetrics.density*v+.5f).toInt()
+    private fun copy(value:String,size:Float,color:Int,family:String="sans-serif")=TextView(this).apply{
+        text=value;textSize=size;setTextColor(color);typeface=Typeface.create(family,Typeface.NORMAL)
+    }
+    private fun surface(fill:Int,line:Int,round:Int)=GradientDrawable().apply{
+        setColor(fill);setStroke(d(1),line);cornerRadius=d(round).toFloat()
+    }
+    private fun action(title:String,symbol:String,primary:Boolean,run:()->Unit)=Button(this).apply{
+        text="$symbol   $title";contentDescription=title;isAllCaps=false;minimumHeight=d(54)
+        gravity=Gravity.START or Gravity.CENTER_VERTICAL;setPadding(d(12),d(8),d(9),d(8))
+        textSize=14f;setTextColor(if(primary)ink else paper);typeface=Typeface.create("sans-serif-medium",Typeface.NORMAL)
+        backgroundTintList=null;stateListAnimator=null
+        background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33dfc88b),
+            surface(if(primary)brass else 0xff252b23.toInt(),if(primary)brass else 0xff59624c.toInt(),15),null)
+        setOnClickListener{run()}
     }
     private fun open(side:String?){
         requestedSide=side

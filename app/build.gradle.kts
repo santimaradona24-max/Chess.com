@@ -9,11 +9,11 @@ android {
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "org.chessvision.diagnostics"
+        applicationId = "org.chessvision.studio.beta"
         minSdk = 26
         targetSdk = 36
-        versionCode = 16
-        versionName = "0.8.0-emerald"
+        versionCode = 1
+        versionName = "0.9.0-studio-beta"
     }
 
     // An externally provisioned keystore keeps future APK updates compatible.
@@ -47,6 +47,7 @@ kotlin {
 }
 
 dependencies {
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
     implementation("com.caverock:androidsvg-aar:1.4")
     implementation("io.github.cvb941:kchesslib:1.0.5")
     testImplementation("junit:junit:4.13.2")
