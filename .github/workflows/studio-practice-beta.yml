@@ -82,10 +82,18 @@ jobs:
           test -e /dev/kvm
           sudo chmod a+rw /dev/kvm
           echo no | avdmanager create avd --name studio35 --package "system-images;android-35;default;x86_64" --force
-          emulator -avd studio35 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >ci-out/emulator.log 2>&1 &
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          test -x "$ANDROID_HOME/emulator/emulator"
+          "$ANDROID_HOME/emulator/emulator" -avd studio35 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >ci-out/emulator.log 2>&1 &
           epid=$!
           trap 'kill "$epid" 2>/dev/null || true' EXIT
-          timeout 140 adb wait-for-device
+          end=$((SECONDS+150))
+          until adb get-state 2>/dev/null | grep -q '^device$'; do
+            if ! kill -0 "$epid" 2>/dev/null || [ "$SECONDS" -ge "$end" ]; then
+              tail -80 ci-out/emulator.log; exit 1
+            fi
+            sleep 3
+          done
           end=$((SECONDS+230))
           until adb shell getprop sys.boot_completed | grep -q 1; do
             [ "$SECONDS" -lt "$end" ]; kill -0 "$epid"; sleep 3
@@ -107,10 +115,14 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - name: Save verified private APK
-        uses: actions/upload-artifact@v4
+        id: direct_apk
+        uses: actions/upload-artifact@v7
         with:
-          name: Chess-Vision-Studio-APK
           path: ci-out/Chess-Vision-Studio-0.9.0-beta.apk
           if-no-files-found: error
-          compression-level: 0
+          archive: false
           retention-days: 7
+      - name: Record direct download
+        env:
+          APK_URL: ${{ steps.direct_apk.outputs.artifact-url }}
+        run: printf '[Download Chess Vision Studio APK](%s)\n' "$APK_URL" >> "$GITHUB_STEP_SUMMARY"
