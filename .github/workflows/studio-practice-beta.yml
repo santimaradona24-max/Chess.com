@@ -79,6 +79,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Android 35 requires 7.2 GiB free for its initial userdata image.
+          # This disposable GitHub runner has unused SDKs that this Android job does not use.
+          df -h "$RUNNER_TEMP"
+          for unused in /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost; do
+            if [ -d "$unused" ]; then sudo rm -rf -- "$unused"; fi
+            if [ "$(df -kP "$RUNNER_TEMP" | awk 'NR == 2 {print $4}')" -ge 10485760 ]; then break; fi
+          done
+          df -h "$RUNNER_TEMP"
+          test "$(df -kP "$RUNNER_TEMP" | awk 'NR == 2 {print $4}')" -ge 9437184
           test -e /dev/kvm
           sudo chmod a+rw /dev/kvm
           export ANDROID_AVD_HOME="$RUNNER_TEMP/studio-avd"
