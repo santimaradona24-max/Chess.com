@@ -81,10 +81,29 @@ jobs:
           set -euo pipefail
           test -e /dev/kvm
           sudo chmod a+rw /dev/kvm
-          echo no | avdmanager create avd --name studio35 --package "system-images;android-35;default;x86_64" --force
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/studio-avd"
+          avd="$ANDROID_AVD_HOME/studio35.avd"
+          mkdir -p "$avd"
+          printf 'encoding=UTF-8\npath=%s\ntarget=android-35\n' "$avd" > "$ANDROID_AVD_HOME/studio35.ini"
+          cat > "$avd/config.ini" <<'EOF'
+          AvdId=studio35
+          avd.ini.displayname=studio35
+          abi.type=x86_64
+          hw.cpu.arch=x86_64
+          hw.cpu.ncore=2
+          hw.ramSize=2048
+          hw.lcd.width=720
+          hw.lcd.height=1600
+          hw.lcd.density=320
+          disk.dataPartition.size=2500M
+          image.sysdir.1=system-images/android-35/default/x86_64/
+          tag.id=default
+          tag.display=Default
+          EOF
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           test -x "$ANDROID_HOME/emulator/emulator"
-          "$ANDROID_HOME/emulator/emulator" -avd studio35 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >ci-out/emulator.log 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx studio35
+          "$ANDROID_HOME/emulator/emulator" -avd studio35 -accel on -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >ci-out/emulator.log 2>&1 &
           epid=$!
           trap 'kill "$epid" 2>/dev/null || true' EXIT
           end=$((SECONDS+150))
@@ -114,6 +133,17 @@ jobs:
             app/build/test-results/testDebugUnitTest
           if-no-files-found: ignore
           retention-days: 7
+      - name: Retain compiled inputs for private QA retry only
+        if: failure() && hashFiles('ci-out/Chess-Vision-Studio-0.9.0-beta.apk') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: unverified-qa-inputs-not-for-install
+          path: |
+            ci-out/Chess-Vision-Studio-0.9.0-beta.apk
+            ${{ runner.temp }}/emerald.apk
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 2
       - name: Save verified private APK
         id: direct_apk
         uses: actions/upload-artifact@v7
