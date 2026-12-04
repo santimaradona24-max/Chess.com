@@ -1,0 +1,4 @@
+# Human Sala Índigo
+App Android separada, para jugar ajedrez de práctica contra un motor local, indicado explícitamente en el tablero. No funciona sobre partidas externas. El modo de apertura permite una sola decisión entre alternativas comparables. El backend de Android es la variante Lite, no el binario de escritorio usado en la batería de fuerza; no se extrapolan al teléfono sus puntuaciones.
+El historial opta por iniciar sesión y guarda partidas terminadas con conexión. La base impone permisos de propietario. Las partidas sin conexión o sin cuenta no se suben.
+Las piezas están licenciadas según app/src/main/assets/pieces/NOTICE.txt. El motor cruza la interfaz UCI a través de Stockfish Multiplatform (código correspondiente: https://github.com/axl-lvy/stockfish-multiplatform, licencia GPL-3.0).

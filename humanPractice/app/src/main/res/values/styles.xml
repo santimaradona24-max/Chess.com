@@ -1,0 +1,7 @@
+<resources><style name="HumanTheme" parent="android:style/Theme.Material.NoActionBar">
+    <item name="android:fontFamily">sans</item>
+    <item name="android:colorAccent">#E5A382</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:navigationBarColor">#111526</item>
+    <item name="android:windowBackground">#111526</item>
+</style></resources>
