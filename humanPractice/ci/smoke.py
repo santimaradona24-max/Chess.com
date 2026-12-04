@@ -27,6 +27,8 @@ def img(name):
 try:
     adb('install','--no-incremental',sys.argv[1],timeout=120)
     assert adb('shell','pm','path',pkg).startswith(b'package:')
+    adb('shell','cmd','connectivity','airplane-mode','enable')
+    assert adb('shell','settings','get','global','airplane_mode_on').strip()==b'1'
     adb('shell','svc','wifi','disable',check=False)
     adb('shell','svc','data','disable',check=False)
     adb('shell','am','start','-W','-n',pkg+'/com.chessvision.lab.HumanPracticeActivity')

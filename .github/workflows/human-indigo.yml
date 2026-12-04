@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: human-indigo
+  cancel-in-progress: true
 jobs:
   android:
     if: github.event.repository.private == true
@@ -49,23 +52,52 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          test -e /dev/kvm
           sudo chmod a+rw /dev/kvm
-          echo no | avdmanager create avd --name human35 --package "system-images;android-35;default;x86_64" --force
-          "$ANDROID_HOME/emulator/emulator" -avd human35 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >ci-out/emulator.log 2>&1 &
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk /usr/local/share/boost /usr/local/.ghcup /usr/local/lib/android/sdk/system-images/android-34
+          df -h "$RUNNER_TEMP"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/human-avd"
+          avd="$ANDROID_AVD_HOME/human35.avd"
+          mkdir -p "$avd"
+          printf 'encoding=UTF-8\npath=%s\ntarget=android-35\n' "$avd" > "$ANDROID_AVD_HOME/human35.ini"
+          cat > "$avd/config.ini" <<'CFG'
+          AvdId=human35
+          avd.ini.displayname=human35
+          abi.type=x86_64
+          hw.cpu.arch=x86_64
+          hw.cpu.ncore=2
+          hw.ramSize=2048
+          hw.lcd.width=720
+          hw.lcd.height=1600
+          hw.lcd.density=320
+          disk.dataPartition.size=2500M
+          image.sysdir.1=system-images/android-35/default/x86_64/
+          tag.id=default
+          tag.display=Default
+          CFG
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx human35
+          "$ANDROID_HOME/emulator/emulator" -avd human35 -accel on -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >ci-out/emulator.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           end=$((SECONDS+230))
           until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do
             [ "$SECONDS" -lt "$end" ]; kill -0 "$pid"; sleep 3
           done
+          for scale in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global "$scale" 0; done
           adb shell input keyevent 82
           python3 humanPractice/ci/smoke.py ci-out/Human-Sala-Indigo-0.1.apk ci-out
       - name: Verified APK
-        uses: actions/upload-artifact@v4
+        id: apk
+        uses: actions/upload-artifact@v7
         with:
-          name: Human-Sala-Indigo-APK
           path: ci-out/Human-Sala-Indigo-0.1.apk
           if-no-files-found: error
+          archive: false
+          retention-days: 14
+      - name: Record direct download
+        env:
+          APK_URL: ${{ steps.apk.outputs.artifact-url }}
+        run: printf "[Download APK](%s)\n" "$APK_URL" >> "$GITHUB_STEP_SUMMARY"
       - name: Verification evidence
         if: always()
         uses: actions/upload-artifact@v4
