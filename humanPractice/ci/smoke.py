@@ -45,8 +45,13 @@ try:
     # Swipe toward the bottom so the account and resignation controls are visible.
     adb('shell','input','swipe','130','600','130','250','390',check=False)
     tap(wait('^Rendirse$'))
-    # The dialog includes another button with the same text. Choose the dialog control.
-    n=[n for n in tree().iter('node') if n.get('text')=='Rendirse'][-1];tap(n)
+    wait('¿Dar por terminada la partida')
+    # Native AlertDialog can draw the positive label in caps.
+    n=wait(r'(?i)^rendirse$')
+    for candidate in tree().iter('node'):
+        if candidate.get('resource-id','').endswith(':id/button1'):
+            n=candidate;break
+    tap(n)
     wait('^Partida terminada por rendición')
     outcome=wait('Partida terminada sin conexión|iniciá sesión|No se pudo conectar')
     (dst/'qa-android.txt').write_text('Motor local: '+uci+'\nRendición sin conexión: '+outcome.get('text','')+'\n')
