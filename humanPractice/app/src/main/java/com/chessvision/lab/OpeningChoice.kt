@@ -3,8 +3,8 @@ package com.chessvision.lab
 import kotlin.math.abs
 internal enum class Profile(val display:String) { CENTER("Iniciativa central"), DEVELOPMENT("Desarrollo") }
 internal data class Line(val move:String,val cp:Int)
-internal class OpeningChoice(private val profile:Profile) {
-    var spent=false
+internal class OpeningChoice(private val profile:Profile, initiallySpent:Boolean=false) {
+    var spent=initiallySpent
         private set
     fun choose(best:String,lines:List<Line>,ply:Int,inCheck:Boolean,motifs:Map<String,Profile>):String {
         if(spent || ply>16 || inCheck || motifs[best]==profile)return best

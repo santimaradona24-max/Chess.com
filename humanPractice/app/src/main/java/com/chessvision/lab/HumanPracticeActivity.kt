@@ -198,51 +198,15 @@ class HumanPracticeActivity:Activity() {
         planner=OpeningChoice(profile)
         active=true;finished=false;selected=null;last=null;notice=null;refresh();play()
     }
-    private fun motif(fen:String,uci:String):Profile? {
-        val field=fen.substringBefore(' ').split('/')
-        val pieces=HashMap<String,Char>()
-        field.forEachIndexed{r,t->var f=0;t.forEach{c->
-            if(c.isDigit()) f+=c.digitToInt()
-            else {pieces[('a'+f).toString()+(8-r)]=c;f++}
-        }}
-        val from=uci.substring(0,2);val to=uci.substring(2,4)
-        return when(pieces[from]?.lowercaseChar()){
-            'p'->if(to in center || (from in center && from[0]!=to[0]))Profile.CENTER else null
-            'n'->if(from in knights)Profile.DEVELOPMENT else null
-            'b'->if(from in bishops)Profile.DEVELOPMENT else null
-            'k'->if(kotlin.math.abs(from[0]-to[0])==2)Profile.DEVELOPMENT else null
-            else->null
-        }
-    }
     private fun play(){
         if(!ready||!active||finished||thinking||board.sideToMove==human||board.isDraw||board.isMated)return
         val epoch=generation;val fen=board.fen;val moves=uciHistory.toList();val startFen=initial;val pick=planner
-        val legal=board.legalMoves();val ucis=legal.map{it.toString().lowercase()}
+        val legal=board.legalMoves()
         val check=board.isKingAttacked
         thinking=true;refresh()
         scope.launch {
             val result=withContext(Dispatchers.IO){runCatching{guarded.withLock{
-                if(ucis.size==1)return@withLock ucis.single()
-                val mate=legal.firstOrNull { m-> Board().apply{loadFromFen(fen);doMove(m)}.isMated }
-                if(mate!=null)return@withLock mate.toString().lowercase()
-                val e=getStockfish()
-                e.setOption("Threads","1");e.setOption("Hash","16");e.setOption("MultiPV","4")
-                e.setPosition(fen=startFen,moves=moves)
-                val result=e.search(nodes=60000L,moveTime=750L)
-                val best=result.bestMove.takeIf{it in ucis}?:error("No legal result")
-                val depth=result.info.filter{it.pv.firstOrNull()==best&&it.bound==null}.maxOfOrNull{it.depth?:0}
-                if(depth==null||depth==0)return@withLock best
-                val info=result.info.filter{it.depth==depth&&it.bound==null&&it.pv.firstOrNull() in ucis}
-                if(info.any{it.score is Score.Mate})return@withLock best
-                val ranked=info.mapNotNull{line->
-                    (line.score as? Score.Cp)?.let{Line(line.pv.first(),it.centipawns)}
-                }.distinctBy{it.move}
-                val chosen=pick.choose(best,ranked,moves.size+1,check,ucis.mapNotNull {u->motif(fen,u)?.let{u to it}}.toMap())
-                if(chosen!=best && legal.firstOrNull{it.toString().equals(chosen,true)}?.let{candidate->
-                    val after=Board().apply{loadFromFen(fen);doMove(candidate)}
-                    val replyFen=after.fen
-                    after.legalMoves().any{r->Board().apply{loadFromFen(replyFen);doMove(r)}.isMated}
-                }==true)best else chosen
+                selectHumanMove(getStockfish(),fen,startFen,moves,legal,check,pick)
             }}}
             if(epoch!=generation||isFinishing)return@launch
             thinking=false
@@ -324,9 +288,7 @@ class HumanPracticeActivity:Activity() {
     }
     companion object {
         private val guarded=Mutex()
-        private val center=setOf("d4","e4","d5","e5")
-        private val knights=setOf("b1","g1","b8","g8")
-        private val bishops=setOf("c1","f1","c8","f8")
+
     }
     override fun onDestroy(){
         generation++;scope.cancel();historySync.close()

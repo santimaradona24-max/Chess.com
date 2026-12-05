@@ -38,14 +38,15 @@ jobs:
           export HUMAN_SIGNING_STORE_PASSWORD=android HUMAN_SIGNING_KEY_PASSWORD=android
           keytool -genkeypair -alias human_practice -storetype PKCS12 -keystore "$HUMAN_SIGNING_STORE" -storepass android -keypass android -dname "CN=Human Sala Indigo" -keyalg RSA -keysize 2048 -validity 3650
           gradle -p humanPractice --no-daemon :app:testDebugUnitTest :app:assembleDebug
-          apk=ci-out/Human-Sala-Indigo-0.1.apk
+          apk=ci-out/Human-Sala-Indigo-0.2.apk
           cp humanPractice/app/build/outputs/apk/debug/app-debug.apk "$apk"
           BT="$ANDROID_HOME/build-tools/36.0.0"
           "$BT/apksigner" verify --print-certs "$apk" > ci-out/signature.txt
           "$BT/aapt2" dump badging "$apk" > ci-out/manifest.txt
           "$BT/aapt2" dump permissions "$apk" > ci-out/permissions.txt
-          grep -q "package: name='org.chessvision.human.practice'" ci-out/manifest.txt
-          ! grep -E 'SYSTEM_ALERT_WINDOW|BIND_ACCESSIBILITY_SERVICE' ci-out/permissions.txt
+          grep -q "package: name='org.chessvision.human.indigo'" ci-out/manifest.txt
+          grep -q 'SYSTEM_ALERT_WINDOW' ci-out/permissions.txt
+          ! grep -q 'BIND_ACCESSIBILITY_SERVICE' ci-out/permissions.txt
           unzip -l "$apk" | grep lib/arm64-v8a/libstockfishjni.so
           sha256sum "$apk" > ci-out/APK.sha256
       - name: Exercise the real Android UI offline
@@ -85,12 +86,12 @@ jobs:
           done
           for scale in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global "$scale" 0; done
           adb shell input keyevent 82
-          python3 humanPractice/ci/smoke.py ci-out/Human-Sala-Indigo-0.1.apk ci-out
+          python3 humanPractice/ci/smoke.py ci-out/Human-Sala-Indigo-0.2.apk ci-out
       - name: Verified APK
         id: apk
         uses: actions/upload-artifact@v7
         with:
-          path: ci-out/Human-Sala-Indigo-0.1.apk
+          path: ci-out/Human-Sala-Indigo-0.2.apk
           if-no-files-found: error
           archive: false
           retention-days: 14

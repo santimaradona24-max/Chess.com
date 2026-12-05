@@ -4,11 +4,11 @@ android {
     compileSdk = 36
     buildToolsVersion = "36.0.0"
     defaultConfig {
-        applicationId = "org.chessvision.human.practice"
+        applicationId = "org.chessvision.human.indigo"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0-practice"
+        versionCode = 2
+        versionName = "0.2.0"
         val key = providers.gradleProperty("historyPublishableKey").orElse("").get()
         require(key.matches(Regex("[A-Za-z0-9_.-]*")))
         buildConfigField("String", "HISTORY_PUBLISHABLE_KEY", "\"$key\"")
@@ -33,5 +33,4 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("fr.axl-lvy:stockfish-multiplatform-lite:0.1.0")
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20240303")
 }
