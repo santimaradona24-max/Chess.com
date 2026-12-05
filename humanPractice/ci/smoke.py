@@ -6,14 +6,14 @@ def adb(*args,timeout=45,check=True):
 def tree():
     adb('shell','uiautomator','dump','/sdcard/human.xml')
     return ET.fromstring(adb('shell','cat','/sdcard/human.xml'))
-def wait(regex,timeout=75):
+def wait(regex,timeout=75,field='text'):
     end=time.monotonic()+timeout
     while time.monotonic()<end:
         try:
             for n in tree().iter('node'):
                 t=n.get('text','')
                 if t.startswith('No pude preparar') or t.startswith('No pude calcular'):raise AssertionError(t)
-                if re.search(regex,t):return n
+                if re.search(regex,n.get(field,'')):return n
         except(subprocess.SubprocessError,ET.ParseError):pass
         time.sleep(1)
     raise RuntimeError(f'No apareció {regex}')
@@ -53,9 +53,11 @@ def first_uci():
     raise AssertionError('The floating board never recorded its engine move')
 def overlay_test(legal):
     adb('shell','cmd','appops','set',pkg,'SYSTEM_ALERT_WINDOW','allow')
+    adb('shell','am','force-stop',pkg)
     adb('shell','am','start','-W','-n',pkg+'/com.chessvision.lab.ManualActivity')
+    button=wait('^Blancas$',timeout=30,field='content-desc')
     img('indigo-portada.png')
-    tap(next(n for n in tree().iter('node') if n.get('content-desc')=='Blancas'))
+    tap(button)
     first=first_uci()
     assert first in legal,first
     l,t,r,b=window('open')
@@ -68,8 +70,9 @@ def overlay_test(legal):
     xx,yy,_,_=window('closed')
     assert xx>x and yy>y,((x,y),(xx,yy))
     press(xx+43,yy+35)
-    _,_,right,top_bottom=window('open')
+    window('open')
     assert first==first_uci()
+    img('indigo-restaurado.png')
     # Close via the visible top-right control.
     l,t,r,b=window('open')
     press(r-40,t+35)
