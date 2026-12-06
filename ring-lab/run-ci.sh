@@ -8,6 +8,11 @@ export RING_ADB="$ANDROID_HOME/platform-tools/adb" RING_SERIAL=emulator-5558
 mkdir -p ring-evidence "$ANDROID_AVD_HOME"
 bash ring-lab/build.sh
 sha256sum "$RING_OUT"/{lab,target}.apk > ring-evidence/apk-digests.txt
+# The default emulator enforces a minimum free-space floor independent of this AVD size.
+# On GitHub's disposable runner, reclaim only the unused preinstalled .NET toolchain.
+if [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]; then
+  sudo rm -rf -- /usr/share/dotnet
+fi
 sdkmanager emulator "system-images;android-$RING_API;default;x86_64"
 echo no | avdmanager create avd -f -n SeparateRing -k "system-images;android-$RING_API;default;x86_64"
 sed -i -E '/^(hw\.(lcd\.(width|height|density)|cpu\.ncore)|disk\.dataPartition\.size)\s*=/d' "$ANDROID_AVD_HOME/SeparateRing.avd/config.ini"
