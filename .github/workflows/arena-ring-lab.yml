@@ -1,0 +1,52 @@
+name: Aro externo Android QA
+on:
+  push:
+    branches: [arena-ring-lab]
+    paths: ['ring-lab/**', '.github/workflows/arena-ring-lab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  overlay:
+    if: github.event.repository.private == true && github.ref == 'refs/heads/arena-ring-lab'
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [31, 34]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Instalar SDK
+        run: |
+          sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+          python -m pip install --disable-pip-version-check Pillow
+      - name: Compilar y probar el aro externo
+        env:
+          RING_API: ${{ matrix.api }}
+        run: bash ring-lab/run-ci.sh
+      - name: Conservar evidencia privada
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ring-evidence-api${{ matrix.api }}
+          path: ring-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Conservar el APK del laboratorio
+        if: success() && matrix.api == 31
+        uses: actions/upload-artifact@v4
+        with:
+          name: ring-lab-only
+          path: ${{ runner.temp }}/ring-apks/lab.apk
+          if-no-files-found: error
+          retention-days: 7
