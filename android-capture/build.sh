@@ -111,8 +111,7 @@ PYKEY
     cp "$ARENA_STARTER_BANK_DIR/starter.bin" "$d/assets/scene-starter.bin"
     cp "$ARENA_STARTER_BANK_DIR/starter-tactics.bin.gz" "$d/assets/starter-tactics.bin.gz"
     cp "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin" "$d/assets/diagnostic-spend.bin"
-  fi
-  if [[ "$mode" == capture && -n "${ARENA_SPEND_BANK:-}" ]]; then
+  elif [[ "$mode" == capture && -n "${ARENA_SPEND_BANK:-}" ]]; then
     cp "$ARENA_SPEND_BANK" "$d/assets/diagnostic-spend.bin"
   fi
   if [[ "$mode" == fixture && -n "${ARENA_REPLAY_FRAME:-}" ]]; then

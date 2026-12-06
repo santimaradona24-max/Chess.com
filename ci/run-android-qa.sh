@@ -17,6 +17,7 @@ export ARENA_METAL_TACTICS_BANK="$assets/metal-tactics.bin.gz" ARENA_METAL_REPLA
 export ARENA_STARTER_BANK_DIR="$assets/starter/bank" ARENA_STARTER_REPLAY_DIR="$assets/starter/frames"
 export ARENA_SPEND_BANK="$assets/spend-three.bin"
 ARENA_UPDATE_MANIFEST=https://arena-qa.invalid/channel.json bash android-capture/build.sh
+unzip -p "$ARENA_OUT/capture.apk" assets/diagnostic-spend.bin | cmp - "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin"
 python -m unittest discover -s android-update/test -q
 python - <<'PY'
 import unittest
