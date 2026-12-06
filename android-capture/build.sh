@@ -88,6 +88,9 @@ MANIFEST
   if [[ "$mode" == capture && -n "${ARENA_CASTLE_GIANT_BANK:-}" ]]; then
     cp "$ARENA_CASTLE_GIANT_BANK" "$d/assets/castle-giant.bin"
   fi
+  if [[ "$mode" == capture && -n "${ARENA_METAL_TACTICS_BANK:-}" ]]; then
+    cp "$ARENA_METAL_TACTICS_BANK" "$d/assets/metal-tactics.bin.gz"
+  fi
   if [[ "$mode" == capture && -n "${ARENA_SPEND_BANK:-}" ]]; then
     cp "$ARENA_SPEND_BANK" "$d/assets/diagnostic-spend.bin"
   fi
@@ -100,6 +103,11 @@ MANIFEST
   if [[ "$mode" == fixture && -n "${ARENA_COACH_REPLAY_DIR:-}" ]]; then
     cp "$ARENA_COACH_REPLAY_DIR/0062.png" "$d/assets/coach-ready.png"
     cp "$ARENA_COACH_REPLAY_DIR/0063.png" "$d/assets/coach-drag.png"
+  fi
+  if [[ "$mode" == fixture && -n "${ARENA_METAL_REPLAY_DIR:-}" ]]; then
+    for frame in attack-30 attack-31 attack-32 attack-33 attack-34 attack-exit defense defense-exit; do
+      cp "$ARENA_METAL_REPLAY_DIR/$frame.webp" "$d/assets/coach-metal-$frame.webp"
+    done
   fi
   extra=()
   if [[ "$mode" == capture ]]; then

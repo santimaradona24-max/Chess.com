@@ -10,7 +10,11 @@ final class CastleCoach {
         final int slot;
         final float x,y;
         final String label;
-        Advice(int slot,float x,float y){this.slot=slot;this.x=x;this.y=y;label="Mago eléctrico";}
+        final boolean offense;
+        Advice(int slot,float x,float y){this(slot,x,y,"Mago eléctrico",false);}
+        Advice(int slot,float x,float y,String label,boolean offense){
+            this.slot=slot;this.x=x;this.y=y;this.label=label;this.offense=offense;
+        }
     }
     private CastleCoach(){}
     static boolean castleHand(String[] cards){

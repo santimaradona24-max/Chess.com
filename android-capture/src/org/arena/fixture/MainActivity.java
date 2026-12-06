@@ -2,6 +2,7 @@ package org.arena.fixture;
 import android.app.Activity;
 import android.graphics.*;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.*;
 import java.io.IOException;
@@ -13,6 +14,24 @@ public final class MainActivity extends Activity{
         getWindow().getDecorView().setSystemUiVisibility(5894);
         Bitmap sample=null,other=null;
         boolean coach=getIntent().getBooleanExtra("coach_scene",false);
+        String metalMode=getIntent().getStringExtra("metal_scene");
+        Bitmap[] moving=null;
+        if("attack".equals(metalMode)||"defense".equals(metalMode)){
+            try{
+                if("attack".equals(metalMode)){
+                    moving=new Bitmap[5];
+                    for(int n=0;n<5;n++)try(InputStream f=getAssets().open("coach-metal-attack-"+(30+n)+".webp")){
+                        moving[n]=BitmapFactory.decodeStream(f);
+                    }
+                    sample=moving[0];
+                }else try(InputStream f=getAssets().open("coach-metal-defense.webp")){
+                    sample=BitmapFactory.decodeStream(f);
+                }
+                try(InputStream f=getAssets().open("coach-metal-"+metalMode+"-exit.webp")){
+                    other=BitmapFactory.decodeStream(f);
+                }
+            }catch(IOException ignored){moving=null;}
+        }
         if(coach){
             try(InputStream ready=getAssets().open("coach-ready.png");
                 InputStream drag=getAssets().open("coach-drag.png")){
@@ -27,6 +46,8 @@ public final class MainActivity extends Activity{
             }catch(IOException ignored){}
         }
         final Bitmap frame=sample,alternate=other;
+        final Bitmap[] animation=moving;
+        final long started=SystemClock.uptimeMillis();
         View guide=new View(this){
             final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
             boolean visible=true,pulse=false;
@@ -37,10 +58,17 @@ public final class MainActivity extends Activity{
             @Override protected void onDraw(Canvas c){
                 if(frame!=null){
                     paint.setFilterBitmap(true);
-                    c.drawBitmap(visible||alternate==null?frame:alternate,null,new Rect(0,0,getWidth(),getHeight()),paint);
+                    Bitmap current=visible||alternate==null?frame:alternate;
+                    if(visible&&animation!=null){
+                        long phase=(SystemClock.uptimeMillis()-started)%6800L;
+                        int n=phase<1900?0:(int)Math.min(animation.length-1,1+(phase-1900)/470);
+                        if(phase>=4200&&alternate!=null)current=alternate;
+                        else if(animation[n]!=null)current=animation[n];
+                    }
+                    c.drawBitmap(current,null,new Rect(0,0,getWidth(),getHeight()),paint);
                     paint.setColor(pulse?0xff2e3a47:0xff354553);pulse=!pulse;
                     c.drawRect(4,4,12,12,paint);
-                    postInvalidateDelayed(coach?280:330);
+                    postInvalidateDelayed(animation!=null?65:coach?280:330);
                     return;
                 }
                 c.drawColor(0xff172530);

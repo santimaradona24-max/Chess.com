@@ -12,7 +12,8 @@ final class AdviceLatch {
         CastleCoach.Advice before=previous;
         long gap=at-last;
         previous=current;last=at;
-        if(current==null||before==null||gap>700||current.slot!=before.slot
+        if(current==null||before==null||gap>700||current.slot!=before.slot||!current.label.equals(before.label)
+                ||current.offense!=before.offense
                 ||Math.abs(current.x-before.x)>2.1||Math.abs(current.y-before.y)>2.1)return null;
         return current;
     }

@@ -47,9 +47,11 @@ public final class CaptureService extends Service {
     private ArenaAtlas atlas;
     private CastleGiant giant;
     private CastleQuickHand castleHand;
+    private MetalTactics metalTactics;
     private byte[] rawFrameCopy;
     private java.nio.ByteBuffer heapFrame;
     private volatile boolean coachingScene;
+    private volatile boolean metalInView;
     private final AdviceLatch adviceLatch=new AdviceLatch();
     private final ArenaAtlas.Tracker atlasTracker=new ArenaAtlas.Tracker();
     private final ExecutorService vision=Executors.newSingleThreadExecutor();
@@ -168,6 +170,9 @@ public final class CaptureService extends Service {
         try(InputStream bank=getAssets().open("castle-quick-hand.bin")){
             castleHand=new CastleQuickHand(bank);
         }catch(IOException ignored){castleHand=null;}
+        try(InputStream bank=getAssets().open("metal-tactics.bin.gz")){
+            metalTactics=new MetalTactics(bank);
+        }catch(IOException ignored){metalTactics=null;}
     }
     private void offerPattern(boolean seen,int snapshotEpoch,long now){
         if(patterns.offer(new Pattern(seen,snapshotEpoch,now)))ui.post(this::applyLatestPattern);
@@ -218,8 +223,10 @@ public final class CaptureService extends Service {
                 raw=heapFrame;
             }
             PlayerHud.Viewport viewport=PlayerHud.viewport(raw,w,h,row,px);
+            boolean wideMetal=metalInView&&metalTactics!=null;
             boolean hasMap=viewport==null?FrameStamp.unpack(raw,w,h,row,px,scanPixels):
-                fieldSampler.sample(raw,w,h,row,px,viewport,scanPixels,castleHand==null?0:315,castleHand==null?806:665);
+                fieldSampler.sample(raw,w,h,row,px,viewport,scanPixels,castleHand==null?0:(wideMetal?150:315),
+                    castleHand==null?806:665);
             if(!sampleStageLogged){
                 sampleStageLogged=true;
                 Log.i(TAG,hasMap?"FIRST_ANALYSIS_BUFFER":"ANALYSIS_BUFFER_REJECTED");
@@ -227,14 +234,14 @@ public final class CaptureService extends Service {
             if(hasMap){
                 if((hand!=null||castleHand!=null)&&hudPixels==null)hudPixels=new int[PlayerHud.WIDTH*PlayerHud.HEIGHT];
                 boolean hasHud=hudPixels!=null&&PlayerHud.crop(raw,row,px,hudPixels,true,viewport);
-                analyze(now,hasHud,snapshotEpoch,viewport,w,h);
+                analyze(now,hasHud,snapshotEpoch,viewport,w,h,wideMetal);
             }
         }catch(IllegalStateException|IndexOutOfBoundsException e){
             offerPattern(false,epoch,SystemClock.elapsedRealtime());
         }
     }
     private void analyze(long frameTime,boolean hasHud,int currentEpoch,
-                         PlayerHud.Viewport viewport,int frameW,int frameH){
+                         PlayerHud.Viewport viewport,int frameW,int frameH,boolean wideMetal){
         final int[] pixels=scanPixels;
         final int[] hud=hasHud?hudPixels:null;
         scanning=true;
@@ -250,7 +257,8 @@ public final class CaptureService extends Service {
             final int elixir=hud!=null&&spend!=null?spend.elixir(hud):-1;
             final int affordable=spend==null||!complete||deckResolver.match(cards)==null?0:spend.affordable(hud,cards,elixir);
             final boolean supported=giant!=null&&vote!=null&&"castle".equals(vote.arena);
-            coachingScene=supported;
+            metalInView=metalTactics!=null&&vote!=null&&"metal".equals(vote.arena);
+            coachingScene=supported||metalInView;
             CastleCoach.Advice candidate=null;
             if(supported&&CastleCoach.castleHand(cards)&&elixir>=4&&CastleGiant.rightTowerStanding(pixels,vote.dx,vote.dy)){
                 CastleGiant.Seen threat=giant.read(pixels,vote.dx,vote.dy);
@@ -262,6 +270,10 @@ public final class CaptureService extends Service {
                         candidate=CastleCoach.decide(vote,threat,place.x,place.y,cards,elixir,prices);
                     }
                 }
+            }
+            if(metalTactics!=null){
+                CastleCoach.Advice metal=metalTactics.evaluate(vote,pixels,hud,spend,elixir,currentEpoch,frameTime,wideMetal);
+                if(metal!=null)candidate=metal;
             }
             final CastleCoach.Advice advice=adviceLatch.observe(candidate,currentEpoch,frameTime);
             final AdviceScreenPoint point=advice==null?null:AdviceScreenPoint.of(advice.x,advice.y,
@@ -311,7 +323,7 @@ public final class CaptureService extends Service {
                         &&Freshness.accept(frameTime,now,currentEpoch,epoch,contentVisible,CastleCoach.MAX_AGE_MS)
                         &&getSystemService(PowerManager.class).isInteractive()
                         &&showAdviceRing(point,advice.label)){
-                    status="Defensa verificada · "+advice.label;
+                    status=(advice.offense?"Ataque sugerido · ":"Defensa sugerida · ")+advice.label;
                     ui.removeCallbacks(hideStale);
                     ui.postDelayed(hideStale,CastleCoach.MAX_AGE_MS-(now-frameTime));
                 }
@@ -403,7 +415,7 @@ public final class CaptureService extends Service {
                     drew=true;
                     int[] where=new int[2];
                     getLocationOnScreen(where);
-                    Log.i(TAG,"COACH_RING_DRAW "+Math.round(where[0]+x)+","+Math.round(where[1]+y));
+                    Log.i(TAG,"COACH_RING_DRAW "+Math.round(where[0]+x)+","+Math.round(where[1]+y)+" "+label);
                 }
             }
         };

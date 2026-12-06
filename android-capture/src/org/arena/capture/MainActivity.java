@@ -41,6 +41,7 @@ public final class MainActivity extends Activity {
         getWindow().setStatusBarColor(0xff0d1924);
         getWindow().setNavigationBarColor(0xff0d1924);
         final boolean coach=hasCoach();
+        final boolean additionalTactics=hasAsset("metal-tactics.bin.gz");
         ScrollView scroll=new ScrollView(this);
         scroll.setFillViewport(true);scroll.setBackgroundColor(0xff0d1924);
         LinearLayout box=new LinearLayout(this);
@@ -54,7 +55,9 @@ public final class MainActivity extends Activity {
         box.addView(text("Arena",38,Color.WHITE,true),titleMargin);
         LinearLayout.LayoutParams explainMargin=new LinearLayout.LayoutParams(-1,-2);
         explainMargin.topMargin=dp(10);explainMargin.bottomMargin=dp(18);
-        box.addView(text(coach?"Defensa asistida contra el Gigante noble en el castillo con Mago eléctrico. Arena no toca cartas ni graba la pantalla."
+        box.addView(text(coach?(additionalTactics
+                ?"Sugerencias de ataque y defensa en arenas compatibles. Arena marca una casilla sin tocar cartas ni guardar video."
+                :"Defensa asistida contra el Gigante noble en el castillo con Mago eléctrico. Arena no toca cartas ni graba la pantalla.")
             :"Captura local, sin recomendaciones en esta compilación. No guarda video.",15,0xffd9e5ef,false),explainMargin);
         LinearLayout visible=new LinearLayout(this);
         visible.setOrientation(LinearLayout.VERTICAL);
@@ -67,7 +70,10 @@ public final class MainActivity extends Activity {
         cardMargin.bottomMargin=dp(18);
         box.addView(visible,cardMargin);
         addButton(box,"Compartir pantalla",true,v->requestCapture());
-        addButton(box,"Detener captura",false,v->stopService(new Intent(this,CaptureService.class)));
+        addButton(box,"Detener captura",false,v->{
+            android.util.Log.i("ArenaCapture","USER_STOP");
+            if(CaptureService.active)startService(new Intent(this,CaptureService.class).setAction("stop"));
+        });
         addButton(box,"Dar permiso al aro",false,v->startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
             Uri.parse("package:"+getPackageName()))));
         if(!ReleaseChannel.URL.isEmpty()){
@@ -85,6 +91,10 @@ public final class MainActivity extends Activity {
     }
     private boolean hasCoach(){
         try(InputStream file=getAssets().open("castle-giant.bin")){return file.read()=='C';}
+        catch(IOException ignored){return false;}
+    }
+    private boolean hasAsset(String name){
+        try(InputStream file=getAssets().open(name)){return file.read()>=0;}
         catch(IOException ignored){return false;}
     }
     private String version(){

@@ -143,41 +143,53 @@ def pixels_near(image,x,y):
     return sum(1 for ix in range(max(0,x-22),min(x+23,image.width))
                   for iy in range(max(0,y-22),min(y+23,image.height))
                   if (lambda p:p[1]-p[0]>48 and p[1]-p[2]>32)(image.getpixel((ix,iy))))
-def coach_smoke():
-    result=sh('am','start','-W','-n','org.arena.fixture/.MainActivity','--ez','coach_scene','true')
+def coach_smoke(mode='castle'):
+    if mode=='castle':
+        args=('--ez','coach_scene','true')
+        target=(283.5,418.5,'Mago eléctrico')
+    else:
+        args=('--es','metal_scene',mode)
+        target=(77,244,'Minero') if mode=='attack' else (57,383,'Murciélagos')
+        sh('am','force-stop','org.arena.fixture')
+        adb('logcat','-c')
+    stem='coach' if mode=='castle' else 'metal-'+mode
+    result=sh('am','start','-W','-n','org.arena.fixture/.MainActivity',*args)
     assert 'Status: ok' in result,result
-    clear_systemui_anr(shot('coach-player-reel'))
+    clear_systemui_anr(shot(stem+'-player-reel'))
     def visible_ring():
         info=logs()
-        seen=re.findall(r'COACH_RING_DRAW (\d+),(\d+)',info)
+        seen=re.findall(r'COACH_RING_DRAW (\d+),(\d+) ([^\n]+)',info)
         if not seen:
             return None
-        x,y=map(int,seen[-1])
-        screenshot=shot('coach-marker-pending')
-        expected_x=283.5/384*screenshot.width
-        expected_y=418.5/806*screenshot.height
+        a,b,label=seen[-1]; x,y=int(a),int(b)
+        if label.strip()!=target[2]:
+            raise AssertionError(('wrong card',label,target[2]))
+        screenshot=shot(stem+'-marker-pending')
+        expected_x=target[0]/384*screenshot.width
+        expected_y=target[1]/806*screenshot.height
         # addView returns before a pixel is drawn. Require Android's actual draw
         # location and a subsequent composited screenshot, both at the tile.
         if abs(x-expected_x)>6 or abs(y-expected_y)>7:
             raise AssertionError(('actual marker is displaced',x,y,expected_x,expected_y))
         if pixels_near(screenshot,x,y)>20:
-            screenshot.save(root/'coach-marker.png')
+            screenshot.save(root/(stem+'-marker.png'))
             return x,y
         return None
     try:
         x,y=poll(visible_ring,seconds=70)
     except AssertionError:
-        shot('coach-marker-failed')
-        (root/'coach-window.txt').write_text(sh('dumpsys','window','windows'))
-        (root/'coach-surfaces.txt').write_text(sh('dumpsys','SurfaceFlinger','--list'))
+        shot(stem+'-marker-failed')
+        (root/(stem+'-window.txt')).write_text(sh('dumpsys','window','windows'))
+        (root/(stem+'-surfaces.txt')).write_text(sh('dumpsys','SurfaceFlinger','--list'))
         raise
     sh('input','tap',str(x+12),str(y))
     poll(lambda:'TOUCH ' in logs() and 'COACH_RING_OFF' in logs(),seconds=35)
-    blocked=shot('coach-missing-card')
+    blocked=shot(stem+'-missing-card')
     assert pixels_near(blocked,x,y)<20,'recommendation still on screen after entering an incompatible state'
     tail=logs().rsplit('TOUCH ',1)[-1]
     assert 'COACH_RING_ON ' not in tail,'unexpected advisory after the incompatible frame'
-    print('Verified Android screen → live capture → Electro Wizard marker at measured tile → drag removes it',flush=True)
+    (root/(stem+'-logcat.txt')).write_text(logs())
+    print(f'Verified Android screen → live capture → {target[2]} marker at measured tile → touch passes and marker clears',flush=True)
 capture='org.arena.capture'
 fixture='org.arena.fixture'
 coach=os.environ.get('ARENA_COACH_SMOKE')=='1'
@@ -211,12 +223,15 @@ try:
     print('Real MediaProjection frame acquired',flush=True)
     if coach:
         coach_smoke()
+        if os.environ.get('ARENA_METAL_SMOKE')=='1':
+            coach_smoke('defense')
+            coach_smoke('attack')
         # The capture service is private. Exercise the caller's real button
         # instead of asking the shell to call a non-exported component.
         start('capture')
         clear_systemui_anr(shot('capture-before-stop'))
         tap('Detener captura',capture)
-        poll(lambda:'STOP destroy' in logs(),seconds=35)
+        poll(lambda:'USER_STOP' in logs() and 'STOP stop' in logs(),seconds=35)
         shot('capture-stopped')
         raise SystemExit(0)
     errors=[]
@@ -275,7 +290,7 @@ try:
     start('capture')
     clear_systemui_anr(shot('capture-before-stop'))
     tap('Detener captura',capture)
-    poll(lambda:'STOP destroy' in logs())
+    poll(lambda:'USER_STOP' in logs() and 'STOP stop' in logs())
     assert 'FIRST_FRAME' in logs()
     shot('capture-stopped')
     print('Screen capture and overlay removed on stop',flush=True)
