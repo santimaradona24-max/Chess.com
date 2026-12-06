@@ -198,6 +198,35 @@ def coach_smoke(mode='castle'):
     assert 'COACH_RING_ON ' not in tail,'unexpected advisory after the incompatible frame'
     (root/(stem+'-logcat.txt')).write_text(logs())
     print(f'Verified Android screen → live capture → {target[2]} marker at measured tile → touch passes and marker clears',flush=True)
+def consent_ui():
+    current=focus()
+    resumed=[line for line in sh('dumpsys','activity','activities').splitlines()
+             if 'topResumedActivity' in line or 'mResumedActivity' in line]
+    if 'MediaProjection' in current or any('MediaProjection' in line for line in resumed):
+        return True
+    if 'com.android.systemui' not in current:
+        return False
+    nodes=[e for e in ui() if e.get('package')=='com.android.systemui']
+    phrases=' '.join(e.get('text','') for e in nodes).casefold()
+    return ('share' in phrases or 'record' in phrases or 'cast' in phrases) and any(
+        e.get('text','').casefold() in ('start now','start','share','share screen')
+        for e in nodes)
+
+def confirm_consent():
+    def positive():
+        for e in ui():
+            if e.get('package')=='com.android.systemui' and (
+                e.get('resource-id')=='android:id/button1' or e.get('text','').casefold() in
+                    ('start now','start','share','share screen')):
+                return e.get('bounds')
+        return None
+    bounds=positive()
+    if bounds:
+        x0,y0,x1,y1=map(int,re.findall(r'\d+',bounds))
+        sh('input','tap',str((x0+x1)//2),str((y0+y1)//2))
+    else:
+        tap('Start now','com.android.systemui')
+
 def float_smoke():
     def button(label, color):
         def looks_like():
@@ -227,14 +256,24 @@ def float_smoke():
         return any('org.arena.fixture/' in line for line in result.splitlines()
                    if 'topResumedActivity' in line or 'mResumedActivity' in line)
     tap('Activar botón flotante',capture)
-    poll(lambda:'MediaProjection' in focus(),seconds=65)
+    try:
+        poll(consent_ui,seconds=65)
+    except AssertionError:
+        shot('float-consent-unconfirmed')
+        (root/'float-activity.txt').write_text(sh('dumpsys','activity','activities'))
+        raise
     shot('float-consent-before-fixture')
     sh('input','keyevent','KEYCODE_BACK')
-    poll(lambda:capture in focus())
+    poll(lambda:capture in focus() and not consent_ui())
     assert 'PREPARED ' not in logs() and 'FLOAT_READY' not in logs(), 'cancel still armed capture'
     tap('Activar botón flotante',capture)
-    poll(lambda:'MediaProjection' in focus(),seconds=65)
-    tap('Start now','com.android.systemui')
+    try:
+        poll(consent_ui,seconds=65)
+    except AssertionError:
+        shot('float-consent-unconfirmed')
+        (root/'float-activity.txt').write_text(sh('dumpsys','activity','activities'))
+        raise
+    confirm_consent()
     poll(lambda:'FLOAT_READY' in logs() and 'PREPARED ' in logs())
     sh('am','start','-W','-n','org.arena.fixture/.MainActivity','--ez','coach_scene','true')
     poll(foreground)
