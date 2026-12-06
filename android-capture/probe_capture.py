@@ -325,7 +325,14 @@ def float_smoke():
     assert logs().count('PREPARED ')==1, 'restart must reuse original consent and display'
     x,y=button('restarted-in-fixture','active')
     sh('input','swipe',str(x),str(y),str(x),str(y),'900')
-    poll(lambda:'FLOAT_HIDDEN' in logs() and 'STOP destroy' in logs())
+    def float_released():
+        log=logs()
+        if 'FLOAT_HIDDEN' not in log:return False
+        # Android can notify projection revocation while stopService is
+        # being processed. Require it after the actual overlay removal.
+        after=log.rsplit('FLOAT_HIDDEN',1)[1]
+        return 'STOP destroy ' in after or 'STOP revoked ' in after
+    poll(float_released)
     assert foreground()
     shot('float-closed-in-fixture')
     (root/'float-verified.txt').write_text(logs())
