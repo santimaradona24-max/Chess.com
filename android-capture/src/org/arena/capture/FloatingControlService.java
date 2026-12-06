@@ -1,0 +1,134 @@
+package org.arena.capture;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.graphics.PixelFormat;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.provider.Settings;
+import android.util.Log;
+import android.view.Gravity;
+import android.view.WindowManager;
+import android.widget.TextView;
+import android.widget.Toast;
+
+/** Visible, opt-in controls. This service holds no capture token, images or model state. */
+public final class FloatingControlService extends Service {
+    static boolean enabled;
+    private static final String HIDE="hide-float", CHANNEL="arena_controls";
+    private static final int NOTIFICATION=22;
+    private final Handler handler=new Handler(Looper.getMainLooper());
+    private WindowManager windows;
+    private TextView button;
+    private final Runnable refresh=new Runnable(){
+        @Override public void run(){
+            if(!Settings.canDrawOverlays(FloatingControlService.this)){stopSelf();return;}
+            paint();
+            handler.postDelayed(this,450);
+        }
+    };
+    @Override public IBinder onBind(Intent intent){return null;}
+    @Override public int onStartCommand(Intent intent,int flags,int id){
+        if(intent==null||HIDE.equals(intent.getAction())||!Settings.canDrawOverlays(this)){
+            stopSelf();return START_NOT_STICKY;
+        }
+        if(button!=null)return START_NOT_STICKY;
+        try{
+            Intent open=consentIntent();
+            Intent hide=new Intent(this,FloatingControlService.class).setAction(HIDE);
+            NotificationManager manager=getSystemService(NotificationManager.class);
+            manager.createNotificationChannel(new NotificationChannel(CHANNEL,"Botón de Arena",NotificationManager.IMPORTANCE_LOW));
+            Notification notice=new Notification.Builder(this,CHANNEL)
+                .setSmallIcon(android.R.drawable.ic_menu_view).setContentTitle("Botón de Arena")
+                .setContentText("El botón flotante inicia o detiene la captura.")
+                .setOngoing(true)
+                .addAction(new Notification.Action.Builder(null,"Iniciar captura",
+                    PendingIntent.getActivity(this,8,open,PendingIntent.FLAG_IMMUTABLE)).build())
+                .addAction(new Notification.Action.Builder(null,"Ocultar botón",
+                    PendingIntent.getService(this,9,hide,PendingIntent.FLAG_IMMUTABLE)).build()).build();
+            if(Build.VERSION.SDK_INT>=34)startForeground(NOTIFICATION,notice,ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+            else if(Build.VERSION.SDK_INT>=29)startForeground(NOTIFICATION,notice,ServiceInfo.FOREGROUND_SERVICE_TYPE_NONE);
+            else startForeground(NOTIFICATION,notice);
+            windows=getSystemService(WindowManager.class);
+            TextView candidate=new TextView(this);
+            candidate.setTextSize(13);
+            candidate.setGravity(Gravity.CENTER);
+            candidate.setPadding(dp(10),0,dp(10),0);
+            candidate.setOnClickListener(view->toggle());
+            candidate.setOnLongClickListener(view->{stopSelf();return true;});
+            WindowManager.LayoutParams position=new WindowManager.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT,dp(44),
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                    |WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+                PixelFormat.TRANSLUCENT);
+            position.gravity=Gravity.TOP|Gravity.RIGHT;
+            position.x=dp(8);position.y=dp(92);
+            position.setTitle("Arena: diagnóstico");
+            windows.addView(candidate,position);
+            button=candidate;
+            enabled=true;
+            handler.post(refresh);
+            Log.i("ArenaCapture","FLOAT_READY");
+        }catch(RuntimeException e){
+            Log.e("ArenaCapture","FLOAT_FAILED "+e.getClass().getSimpleName());
+            CaptureService.status="No se pudo mostrar el botón flotante";
+            stopSelf();
+        }
+        return START_NOT_STICKY;
+    }
+    private Intent consentIntent(){
+        return new Intent(this,CaptureConsentActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_SINGLE_TOP);
+    }
+    private void toggle(){
+        try{
+            if(CaptureService.active){
+                Log.i("ArenaCapture","FLOAT_STOP_TAP");
+                startService(new Intent(this,CaptureService.class).setAction("stop"));
+            }else if(!CaptureConsentActivity.showing){
+                Log.i("ArenaCapture","FLOAT_START_TAP");
+                startActivity(consentIntent());
+            }
+        }catch(RuntimeException e){
+            Log.w("ArenaCapture","FLOAT_TAP_FAILED "+e.getClass().getSimpleName());
+            Toast.makeText(this,"No se pudo cambiar la captura de Arena",Toast.LENGTH_SHORT).show();
+        }
+    }
+    private void paint(){
+        if(button==null)return;
+        boolean running=CaptureService.active;
+        String label=running?"■ Detener":"▶ Iniciar";
+        if(label.contentEquals(button.getText()))return;
+        button.setText(label);
+        button.setContentDescription(running?"Detener diagnóstico de Arena":"Iniciar diagnóstico de Arena");
+        button.setTextColor(running?0xffffe0d4:0xffd5ffe9);
+        GradientDrawable face=new GradientDrawable();
+        face.setColor(running?0xf5302427:0xf510302a);
+        face.setStroke(dp(1),running?0xffff966e:0xff85eab7);
+        face.setCornerRadius(dp(14));
+        button.setBackground(face);
+    }
+    private int dp(int px){return Math.round(px*getResources().getDisplayMetrics().density);}
+    @Override public void onDestroy(){
+        enabled=false;
+        handler.removeCallbacks(refresh);
+        if(button!=null){
+            if(button.isAttachedToWindow())windows.removeViewImmediate(button);
+            button=null;
+        }
+        // Hiding the control also releases any active capture.
+        if(CaptureService.active)stopService(new Intent(this,CaptureService.class));
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        Log.i("ArenaCapture","FLOAT_HIDDEN");
+        super.onDestroy();
+    }
+}

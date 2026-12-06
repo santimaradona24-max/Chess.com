@@ -70,7 +70,17 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams cardMargin=new LinearLayout.LayoutParams(-1,-2);
         cardMargin.bottomMargin=dp(18);
         box.addView(visible,cardMargin);
-        addButton(box,"Compartir pantalla",true,v->requestCapture());
+        addButton(box,"Activar botón flotante",true,v->{
+            if(!Settings.canDrawOverlays(this)){
+                startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:"+getPackageName())));
+                return;
+            }
+            startForegroundService(new Intent(this,FloatingControlService.class));
+        });
+        addButton(box,"Ocultar botón flotante",false,v->stopService(
+            new Intent(this,FloatingControlService.class)));
+        addButton(box,"Compartir pantalla",false,v->requestCapture());
         addButton(box,"Detener captura",false,v->{
             android.util.Log.i("ArenaCapture","USER_STOP");
             if(CaptureService.active)startService(new Intent(this,CaptureService.class).setAction("stop"));
@@ -88,7 +98,7 @@ public final class MainActivity extends Activity {
         }
         LinearLayout.LayoutParams footer=new LinearLayout.LayoutParams(-1,-2);
         footer.topMargin=dp(11);
-        box.addView(text("Versión "+version()+"  ·  Compartí toda la pantalla en vertical.",12,0xffa8bbc9,false),footer);
+        box.addView(text("Versión "+version()+"  ·  Activá el botón y abrí Clash. Podés iniciar y detener desde ahí.",12,0xffa8bbc9,false),footer);
         setContentView(scroll);
     }
     private boolean hasCoach(){

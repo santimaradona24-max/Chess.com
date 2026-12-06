@@ -74,7 +74,11 @@ starter=0
 mkdir -p ci-out/starter
 ARENA_COACH_SMOKE=1 ARENA_STARTER_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/starter" python android-capture/probe_capture.py || starter=$?
 "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm size reset
-[[ "$update" == 0 && "$capture" == 0 && "$starter" == 0 ]]
+float=0
+mkdir -p ci-out/float
+ARENA_FLOAT_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/float" python android-capture/probe_capture.py || float=$?
+[[ "$update" == 0 && "$capture" == 0 && "$starter" == 0 && "$float" == 0 ]]
+test -s ci-out/float/float-verified.txt
 test -s ci-out/updates/verified.json
 test -s ci-out/capture/coach-marker.png
 test -s ci-out/capture/metal-attack-marker.png

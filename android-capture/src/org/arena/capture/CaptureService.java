@@ -91,7 +91,10 @@ public final class CaptureService extends Service {
         @Override public void onStop(){finish("revoked");}
         @Override public void onCapturedContentResize(int w,int h){
             // No transformation is trusted after the capture geometry changes.
-            if(inputWidth>0&&(w!=inputWidth||h!=inputHeight))finish("viewport-change");
+            if(inputWidth>0&&(w!=inputWidth||h!=inputHeight)){
+                Log.i(TAG,"VIEWPORT_CHANGE "+inputWidth+"x"+inputHeight+" -> "+w+"x"+h);
+                finish("viewport-change");
+            }
         }
         @Override public void onCapturedContentVisibilityChanged(boolean visible){
             contentVisible=visible;
@@ -121,6 +124,9 @@ public final class CaptureService extends Service {
                 .addAction(new Notification.Action.Builder(null,"Detener",command).build()).build();
             if(Build.VERSION.SDK_INT>=29)startForeground(21,notification,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
             else startForeground(21,notification);
+            if(request.getBooleanExtra("require-floating-control",false)&&!FloatingControlService.enabled){
+                finish("control-hidden");return START_NOT_STICKY;
+            }
             projection=getSystemService(MediaProjectionManager.class).getMediaProjection(Activity.RESULT_OK,token);
             if(projection==null){finish("missing-projection");return START_NOT_STICKY;}
             projection.registerCallback(consent,ui);

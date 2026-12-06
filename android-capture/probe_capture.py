@@ -193,6 +193,70 @@ def coach_smoke(mode='castle'):
     assert 'COACH_RING_ON ' not in tail,'unexpected advisory after the incompatible frame'
     (root/(stem+'-logcat.txt')).write_text(logs())
     print(f'Verified Android screen → live capture → {target[2]} marker at measured tile → touch passes and marker clears',flush=True)
+def float_smoke():
+    def button(label, color):
+        def looks_like():
+            frame=shot('float-'+label)
+            expected=(133,234,183) if color=='idle' else (255,150,110)
+            from collections import Counter
+            rows=Counter()
+            matches=[]
+            for y in range(56,min(270, frame.height//3)):
+                for x in range(frame.width*3//5,frame.width):
+                    rgb=frame.getpixel((x,y))
+                    if max(abs(a-b) for a,b in zip(rgb,expected))<=11:
+                        rows[y]+=1
+                        matches.append((x,y))
+            ys=sorted(y for y,n in rows.items() if n>=36)
+            if len(ys)<2 or not (36<=ys[-1]-ys[0]<=120):
+                return None
+            mid=(ys[-1]+ys[0])//2
+            left=min(x for x,y in matches if y in ys)
+            right=max(x for x,y in matches if y in ys)
+            return (left+right)//2, mid
+        return poll(looks_like,seconds=45)
+    def press(point):
+        sh('input','tap',*[str(n) for n in point])
+    def foreground():
+        result=sh('dumpsys','activity','activities')
+        return any('org.arena.fixture/' in line for line in result.splitlines()
+                   if 'topResumedActivity' in line or 'mResumedActivity' in line)
+    tap('Activar botón flotante',capture)
+    poll(lambda:'FLOAT_READY' in logs())
+    sh('am','start','-W','-n','org.arena.fixture/.MainActivity','--ez','coach_scene','true')
+    poll(foreground)
+    off=button('idle-in-fixture','idle')
+    assert 'FIRST_FRAME' not in logs(), 'capture started before consent'
+    press(off)
+    poll(lambda:'MediaProjection' in focus(),seconds=65)
+    shot('float-consent')
+    sh('input','keyevent','KEYCODE_BACK')
+    poll(foreground)
+    poll(lambda:'FLOAT_CONSENT_CANCELLED' in logs())
+    assert 'FIRST_FRAME' not in logs(), 'cancelled consent started capture'
+    press(button('cancelled','idle'))
+    poll(lambda:'MediaProjection' in focus(),seconds=65)
+    tap('Start now','com.android.systemui')
+    poll(foreground)
+    poll(lambda:'FIRST_FRAME' in logs(),seconds=70)
+    on=button('active-in-fixture','active')
+    poll(lambda:'COACH_RING_DRAW ' in logs(),seconds=55)
+    assert foreground()
+    press(on)
+    poll(lambda:'FLOAT_STOP_TAP' in logs() and 'STOP stop' in logs(),seconds=35)
+    poll(foreground)
+    press(button('stopped-in-fixture','idle'))
+    poll(lambda:'MediaProjection' in focus(),seconds=65)
+    tap('Start now','com.android.systemui')
+    poll(foreground)
+    poll(lambda:logs().count('FIRST_FRAME')>=2,seconds=70)
+    x,y=button('restarted-in-fixture','active')
+    sh('input','swipe',str(x),str(y),str(x),str(y),'900')
+    poll(lambda:'FLOAT_HIDDEN' in logs() and 'STOP destroy' in logs())
+    assert foreground()
+    shot('float-closed-in-fixture')
+    (root/'float-verified.txt').write_text(logs())
+    print('Verified overlay on another foreground app: cancel, start, coaching, stop, restart and hide.',flush=True)
 capture='org.arena.capture'
 fixture='org.arena.fixture'
 coach=os.environ.get('ARENA_COACH_SMOKE')=='1'
@@ -210,6 +274,9 @@ try:
         tap('Wait')
         poll(lambda:capture in focus())
     clear_systemui_anr(shot('capture-home'))
+    if os.environ.get('ARENA_FLOAT_SMOKE')=='1':
+        float_smoke()
+        raise SystemExit(0)
     if not coach:
         tap('Compartir pantalla',capture)
         poll(lambda:'MediaProjection' in focus(),seconds=65)
