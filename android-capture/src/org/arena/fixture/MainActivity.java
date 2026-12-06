@@ -21,6 +21,13 @@ public final class MainActivity extends Activity{
                 other=BitmapFactory.decodeStream(exit);
             }catch(IOException ignored){}
         }
+        if(getIntent().getBooleanExtra("starter_giant_scene",false)){
+            try(InputStream ready=getAssets().open("giant-ready.webp");
+                InputStream exit=getAssets().open("giant-exit.webp")){
+                sample=BitmapFactory.decodeStream(ready);
+                other=BitmapFactory.decodeStream(exit);
+            }catch(IOException ignored){}
+        }
         String metalMode=getIntent().getStringExtra("metal_scene");
         Bitmap[] moving=null;
         if("attack".equals(metalMode)||"defense".equals(metalMode)){

@@ -110,9 +110,15 @@ PYKEY
   if [[ "$mode" == capture && -n "${ARENA_STARTER_BANK_DIR:-}" ]]; then
     cp "$ARENA_STARTER_BANK_DIR/starter.bin" "$d/assets/scene-starter.bin"
     cp "$ARENA_STARTER_BANK_DIR/starter-tactics.bin.gz" "$d/assets/starter-tactics.bin.gz"
+    test -s "$ARENA_STARTER_BANK_DIR/starter-giant-opening.bin.gz"
+    cp "$ARENA_STARTER_BANK_DIR/starter-giant-opening.bin.gz" "$d/assets/starter-giant-opening.bin.gz"
     cp "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin" "$d/assets/diagnostic-spend.bin"
   elif [[ "$mode" == capture && -n "${ARENA_SPEND_BANK:-}" ]]; then
     cp "$ARENA_SPEND_BANK" "$d/assets/diagnostic-spend.bin"
+  fi
+  if [[ "$mode" == fixture && -n "${ARENA_STARTER_GIANT_REPLAY_DIR:-}" ]]; then
+    cp "$ARENA_STARTER_GIANT_REPLAY_DIR/giant-ready.webp" "$d/assets/giant-ready.webp"
+    cp "$ARENA_STARTER_GIANT_REPLAY_DIR/giant-exit.webp" "$d/assets/giant-exit.webp"
   fi
   if [[ "$mode" == fixture && -n "${ARENA_REPLAY_FRAME:-}" ]]; then
     cp "$ARENA_REPLAY_FRAME" "$d/assets/diagnostic-replay.png"

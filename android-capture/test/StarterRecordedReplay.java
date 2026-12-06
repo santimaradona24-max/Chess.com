@@ -16,8 +16,10 @@ final class StarterRecordedReplay {
         AtlasState a=new AtlasState(new ArenaAtlas(models));
         StarterTactics coach=new StarterTactics(new FileInputStream(args[3]));
         SpendEvidence spend=SpendEvidence.open(new FileInputStream(args[4]));
+        boolean giant=args.length>5&&"giant".equals(args[5]);
+        if(giant)coach=new StarterTactics(new FileInputStream(args[3]),true);
         boolean controls=args.length>5&&"controls".equals(args[5]);
-        int lo=99,hi=102,matched=0,count=0,bad=0;
+        int lo=giant?29:99,hi=giant?33:102,matched=0,count=0,bad=0;
         int[] pitch=new int[384*806],cards=new int[480*175];
         byte[] raw=new byte[w*h*3];
         ByteBuffer frame=ByteBuffer.wrap(raw);
@@ -43,9 +45,9 @@ final class StarterRecordedReplay {
             if(pick!=null){
                 // 96–98 made the calibration bank. They supply the preceding
                 // temporal context but do not count as successful predictions.
-                if(!controls&&n<99)continue;
+                if(!controls&&!giant&&n<99)continue;
                 count++;
-                if(controls||n<lo||n>hi||!"Caballero".equals(pick.label)||e<8)bad++;
+                if(controls||n<lo||n>hi||!(giant?"Gigante":"Caballero").equals(pick.label)||e<(giant?10:8))bad++;
             }
         }
         System.out.println("starter_atlas="+matched+"/"+frames+" shown="+count+" bad="+bad);

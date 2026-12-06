@@ -150,12 +150,17 @@ def coach_smoke(mode='castle'):
     elif mode=='starter':
         args=('--ez','starter_scene','true')
         target=(157,445,'Caballero')
+    elif mode=='starter-giant':
+        args=('--ez','starter_giant_scene','true')
+        target=(245,549,'Gigante')
+        sh('am','force-stop','org.arena.fixture')
+        adb('logcat','-c')
     else:
         args=('--es','metal_scene',mode)
         target=(77,244,'Minero') if mode=='attack' else (57,383,'Murciélagos')
         sh('am','force-stop','org.arena.fixture')
         adb('logcat','-c')
-    stem='coach' if mode=='castle' else 'starter' if mode=='starter' else 'metal-'+mode
+    stem='coach' if mode=='castle' else mode if mode in ('starter','starter-giant') else 'metal-'+mode
     result=sh('am','start','-W','-n','org.arena.fixture/.MainActivity',*args)
     assert 'Status: ok' in result,result
     clear_systemui_anr(shot(stem+'-player-reel'))
@@ -294,6 +299,8 @@ try:
     if coach:
         starter=os.environ.get('ARENA_STARTER_SMOKE')=='1'
         coach_smoke('starter' if starter else 'castle')
+        if starter and os.environ.get('ARENA_STARTER_GIANT_SMOKE')=='1':
+            coach_smoke('starter-giant')
         if os.environ.get('ARENA_METAL_SMOKE')=='1':
             coach_smoke('defense')
             coach_smoke('attack')

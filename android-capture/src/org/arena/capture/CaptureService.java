@@ -48,7 +48,7 @@ public final class CaptureService extends Service {
     private CastleGiant giant;
     private CastleQuickHand castleHand;
     private MetalTactics metalTactics;
-    private StarterTactics starterTactics;
+    private StarterTactics starterTactics,starterGiant;
     private byte[] rawFrameCopy;
     private java.nio.ByteBuffer heapFrame;
     private volatile boolean coachingScene;
@@ -225,6 +225,9 @@ public final class CaptureService extends Service {
         try(InputStream bank=getAssets().open("starter-tactics.bin.gz")){
             starterTactics=new StarterTactics(bank);
         }catch(IOException ignored){starterTactics=null;}
+        try(InputStream bank=getAssets().open("starter-giant-opening.bin.gz")){
+            starterGiant=new StarterTactics(bank,true);
+        }catch(IOException ignored){starterGiant=null;}
     }
     private void offerPattern(boolean seen,int snapshotEpoch,long now){
         if(patterns.offer(new Pattern(seen,snapshotEpoch,now)))ui.post(this::applyLatestPattern);
@@ -303,12 +306,12 @@ public final class CaptureService extends Service {
             final long entered=SystemClock.elapsedRealtime();
             final ArenaAtlas.Vote vote=atlas==null?null:atlas.read(pixels);
             final int[] local=atlas==null&&localAnchor!=null?localAnchor.register(pixels):null;
-            final String[] cards=hud==null?null:castleHand!=null
-                ?castleHand.observe(hud):hand!=null?hand.observe(hud):null;
+            final boolean supported=giant!=null&&vote!=null&&"castle".equals(vote.arena);
+            final String[] cards=hud==null||(!supported&&!ReleaseChannel.ENABLE_FIXTURE)?null:
+                castleHand!=null?castleHand.observe(hud):hand!=null?hand.observe(hud):null;
             final boolean complete=HudEvidence.complete(cards);
             final int elixir=hud!=null&&spend!=null?spend.elixir(hud):-1;
             final int affordable=spend==null||!complete||deckResolver.match(cards)==null?0:spend.affordable(hud,cards,elixir);
-            final boolean supported=giant!=null&&vote!=null&&"castle".equals(vote.arena);
             metalInView=metalTactics!=null&&vote!=null&&"metal".equals(vote.arena);
             starterInView=starterTactics!=null&&vote!=null&&"starter".equals(vote.arena);
             coachingScene=supported||metalInView||starterInView;
@@ -329,7 +332,8 @@ public final class CaptureService extends Service {
                 if(metal!=null)candidate=metal;
             }
             if(starterTactics!=null&&starterInView){
-                CastleCoach.Advice opening=starterTactics.evaluate(vote,pixels,hud,spend,elixir,wideStarter);
+                CastleCoach.Advice opening=starterGiant==null?null:starterGiant.evaluate(vote,pixels,hud,spend,elixir,wideStarter);
+                if(opening==null)opening=starterTactics.evaluate(vote,pixels,hud,spend,elixir,wideStarter);
                 if(opening!=null)candidate=opening;
             }
             final CastleCoach.Advice advice=adviceLatch.observe(candidate,currentEpoch,frameTime);
