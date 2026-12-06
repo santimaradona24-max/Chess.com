@@ -31,12 +31,12 @@ import java.io.InputStream;
 
 public final class CaptureService extends Service {
     static volatile String status="Captura detenida";
-    static volatile boolean active;
+    static volatile boolean active,prepared;
     private final Handler ui=new Handler(Looper.getMainLooper());
     private static final String TAG="ArenaCapture";
     private MediaProjection projection;
     private VirtualDisplay display;
-    private ImageReader reader;
+    private volatile ImageReader reader;
     private HandlerThread cameraThread;
     private Handler camera;
     private WindowManager wm;
@@ -56,12 +56,16 @@ public final class CaptureService extends Service {
     private volatile boolean starterInView;
     private final AdviceLatch adviceLatch=new AdviceLatch();
     private final ArenaAtlas.Tracker atlasTracker=new ArenaAtlas.Tracker();
-    private final ExecutorService vision=Executors.newSingleThreadExecutor();
+    private final ExecutorService vision=Executors.newSingleThreadExecutor(job->new Thread(()->{
+        android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+        job.run();
+    },"Arena análisis"));
     private volatile boolean scanning,modelsReady;
     private final DeckResolver deckResolver=DeckResolver.diagnostics();
     private final DeckResolver.Tracker profiles=new DeckResolver.Tracker(deckResolver,1400);
     private String lastProfile;
     private boolean sampleStageLogged;
+    private int loggedRound;
     private volatile int epoch;
     private boolean showingFixture;
     private boolean localWasMatched;
@@ -74,7 +78,7 @@ public final class CaptureService extends Service {
     private int lastStaleMask=-1;
     private boolean hudWasMatched;
     private int inputWidth,inputHeight,inputRotation;
-    private volatile int frames;
+    private volatile int frames,captureRound;
     private volatile boolean finished,contentVisible=true;
     private final LatestSample<Pattern> patterns=new LatestSample<>();
     private final LatestSample<Runnable> analysisUpdates=new LatestSample<>();
@@ -109,8 +113,11 @@ public final class CaptureService extends Service {
     };
     @Override public IBinder onBind(Intent i){return null;}
     @Override public int onStartCommand(Intent request,int flags,int id){
-        if(request!=null&&"stop".equals(request.getAction())){finish("stop");return START_NOT_STICKY;}
-        if(active)return START_NOT_STICKY;
+        String action=request==null?null:request.getAction();
+        if("stop".equals(action)){finish("stop");return START_NOT_STICKY;}
+        if("pause".equals(action)){if(prepared&&active)pauseCapture();return START_NOT_STICKY;}
+        if("resume".equals(action)){if(prepared&&!active)resumeCapture();return START_NOT_STICKY;}
+        if(prepared)return START_NOT_STICKY;
         Intent token=request==null?null:request.getParcelableExtra("consent");
         if(token==null){finish("missing-consent");return START_NOT_STICKY;}
         try{
@@ -124,9 +131,8 @@ public final class CaptureService extends Service {
                 .addAction(new Notification.Action.Builder(null,"Detener",command).build()).build();
             if(Build.VERSION.SDK_INT>=29)startForeground(21,notification,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
             else startForeground(21,notification);
-            if(request.getBooleanExtra("require-floating-control",false)&&!FloatingControlService.enabled){
-                finish("control-hidden");return START_NOT_STICKY;
-            }
+            boolean prepareControl=request.getBooleanExtra("prepare-control",false);
+            if(prepareControl&&!FloatingControlService.requested){finish("control-hidden");return START_NOT_STICKY;}
             projection=getSystemService(MediaProjectionManager.class).getMediaProjection(Activity.RESULT_OK,token);
             if(projection==null){finish("missing-projection");return START_NOT_STICKY;}
             projection.registerCallback(consent,ui);
@@ -138,23 +144,57 @@ public final class CaptureService extends Service {
             // The HUD cost/elixir glyphs lose decisive strokes when reduced to 384px.
             // Keep 480 device pixels if available; the field still normalizes to 384.
             int width=Math.min(PlayerHud.WIDTH,inputWidth),height=Math.round(inputHeight*(width/(float)inputWidth));
-            cameraThread=new HandlerThread("Arena image reader");
+            cameraThread=new HandlerThread("Arena image reader",android.os.Process.THREAD_PRIORITY_BACKGROUND);
             cameraThread.start();
             camera=new Handler(cameraThread.getLooper());
             reader=ImageReader.newInstance(width,height,PixelFormat.RGBA_8888,3);
-            reader.setOnImageAvailableListener(this::onFrame,camera);
             display=projection.createVirtualDisplay("Arena diagnóstico",width,height,
                 getResources().getDisplayMetrics().densityDpi,DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
-                reader.getSurface(),null,ui);
+                null,null,ui);
             if(display==null){finish("missing-display");return START_NOT_STICKY;}
             vision.execute(()->{
                 loadModels();
                 if(!finished)modelsReady=true;
             });
-            active=true;status="Captura iniciada";
-            Log.i(TAG,"START "+width+"x"+height);
+            prepared=true;status="Permiso listo. Iniciá desde el botón.";
+            Log.i(TAG,"PREPARED "+width+"x"+height+" without surface");
+            if(!prepareControl)resumeCapture();
         }catch(RuntimeException e){Log.e(TAG,"START_FAILED "+e.getClass().getSimpleName());finish("error");}
         return START_NOT_STICKY;
+    }
+    private void resumeCapture(){
+        if(!prepared||finished||reader==null)return;
+        try{
+            active=true;epoch++;
+            int round=++captureRound;
+            status="Captura iniciada";
+            display.setSurface(reader.getSurface());
+            Log.i(TAG,"START "+reader.getWidth()+"x"+reader.getHeight());
+            scheduleRead(round,0,true);
+        }catch(RuntimeException e){Log.e(TAG,"RESUME_FAILED "+e.getClass().getSimpleName());finish("error");}
+    }
+    private void pauseCapture(){
+        active=false;captureRound++;epoch++;
+        status="Captura pausada";
+        hideRing();ui.removeCallbacks(hideStale);
+        try{display.setSurface(null);}
+        catch(RuntimeException e){finish("error");return;}
+        Log.i(TAG,"PAUSED without surface frames="+frames);
+    }
+    private void scheduleRead(int round,long delay,boolean first){
+        if(camera==null)return;
+        camera.postDelayed(()->{
+            ImageReader source=reader;
+            if(!active||finished||round!=captureRound||source==null)return;
+            // Never run an image callback at display refresh rate. Drop the first
+            // queued frame on reconnect so a pre-pause image cannot drive advice.
+            if(first&&frames>0){
+                try(Image old=source.acquireLatestImage()){}
+                catch(IllegalStateException ignored){}
+            }else onFrame(source,round);
+            if(active&&!finished&&round==captureRound)
+                scheduleRead(round,ReleaseChannel.ENABLE_FIXTURE?150:170,false);
+        },delay);
     }
     private void loadModels(){
         try(InputStream bank=getAssets().open("diagnostic-anchors.bin")){
@@ -191,7 +231,7 @@ public final class CaptureService extends Service {
     }
     private void applyLatestPattern(){
         Pattern p=patterns.take();
-        if(p==null||finished||!contentVisible||p.token!=epoch)return;
+        if(p==null||finished||!active||!contentVisible||p.token!=epoch)return;
         long now=SystemClock.elapsedRealtime();
         boolean fresh=p.recognized&&Freshness.accept(p.at,now,p.token,epoch,contentVisible,700)
             &&getSystemService(PowerManager.class).isInteractive();
@@ -206,14 +246,14 @@ public final class CaptureService extends Service {
         ui.removeCallbacks(hideStale);
         ui.postDelayed(hideStale,700-(now-p.at));
     }
-    private void onFrame(ImageReader source){
+    private void onFrame(ImageReader source,int round){
         try(Image image=source.acquireLatestImage()){
-            if(image==null||finished||!active||!modelsReady)return;
+            if(image==null||finished||!active||round!=captureRound||!modelsReady)return;
             long now=SystemClock.elapsedRealtime();
             if(now-lastSample<75)return;
             lastSample=now;
             frames++;
-            if(frames==1)Log.i(TAG,"FIRST_FRAME");
+            if(loggedRound!=round){loggedRound=round;Log.i(TAG,"FIRST_FRAME");}
             int snapshotEpoch=epoch;
             if(!contentVisible)return;
             boolean pattern=ReleaseChannel.ENABLE_FIXTURE&&matchesFixture(image);
@@ -300,7 +340,7 @@ public final class CaptureService extends Service {
             final boolean hudRegistered=hud!=null;
             if(analysisUpdates.offer(()->{
                 long now=SystemClock.elapsedRealtime();
-                if(finished||epoch!=currentEpoch||!contentVisible)return;
+                if(finished||!active||epoch!=currentEpoch||!contentVisible)return;
                 if(ringIsAdvice&&(point==null||!Freshness.accept(frameTime,now,currentEpoch,epoch,contentVisible,CastleCoach.MAX_AGE_MS)))
                     hideRing();
                 if(!Freshness.accept(frameTime,now,currentEpoch,epoch,contentVisible,1500)){
@@ -480,7 +520,7 @@ public final class CaptureService extends Service {
     }
     private void release(String reason){
         if(finished)return;
-        finished=true;active=false;
+        finished=true;active=false;prepared=false;captureRound++;epoch++;
         status="viewport-change".equals(reason)||"configuration-geometry-change".equals(reason)
             ?"Cambió el tamaño de la pantalla. Volvé a compartirla completa y en vertical."
             :"portrait-required".equals(reason)?"Volvé a compartir la pantalla en vertical.":"Captura detenida";

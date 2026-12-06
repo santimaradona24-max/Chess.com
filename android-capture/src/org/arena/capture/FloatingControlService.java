@@ -22,7 +22,7 @@ import android.widget.Toast;
 
 /** Visible, opt-in controls. This service holds no capture token, images or model state. */
 public final class FloatingControlService extends Service {
-    static boolean enabled;
+    static boolean enabled,requested;
     private static final String HIDE="hide-float", CHANNEL="arena_controls";
     private static final int NOTIFICATION=22;
     private final Handler handler=new Handler(Looper.getMainLooper());
@@ -42,7 +42,7 @@ public final class FloatingControlService extends Service {
         }
         if(button!=null)return START_NOT_STICKY;
         try{
-            Intent open=consentIntent();
+            Intent open=new Intent(this,MainActivity.class);
             Intent hide=new Intent(this,FloatingControlService.class).setAction(HIDE);
             NotificationManager manager=getSystemService(NotificationManager.class);
             manager.createNotificationChannel(new NotificationChannel(CHANNEL,"Botón de Arena",NotificationManager.IMPORTANCE_LOW));
@@ -50,7 +50,7 @@ public final class FloatingControlService extends Service {
                 .setSmallIcon(android.R.drawable.ic_menu_view).setContentTitle("Botón de Arena")
                 .setContentText("El botón flotante inicia o detiene la captura.")
                 .setOngoing(true)
-                .addAction(new Notification.Action.Builder(null,"Iniciar captura",
+                .addAction(new Notification.Action.Builder(null,"Abrir Arena",
                     PendingIntent.getActivity(this,8,open,PendingIntent.FLAG_IMMUTABLE)).build())
                 .addAction(new Notification.Action.Builder(null,"Ocultar botón",
                     PendingIntent.getService(this,9,hide,PendingIntent.FLAG_IMMUTABLE)).build()).build();
@@ -85,18 +85,16 @@ public final class FloatingControlService extends Service {
         }
         return START_NOT_STICKY;
     }
-    private Intent consentIntent(){
-        return new Intent(this,CaptureConsentActivity.class)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_SINGLE_TOP);
-    }
     private void toggle(){
         try{
             if(CaptureService.active){
                 Log.i("ArenaCapture","FLOAT_STOP_TAP");
-                startService(new Intent(this,CaptureService.class).setAction("stop"));
-            }else if(!CaptureConsentActivity.showing){
+                startService(new Intent(this,CaptureService.class).setAction("pause"));
+            }else if(CaptureService.prepared){
                 Log.i("ArenaCapture","FLOAT_START_TAP");
-                startActivity(consentIntent());
+                startService(new Intent(this,CaptureService.class).setAction("resume"));
+            }else{
+                Toast.makeText(this,"Arena no tiene permiso activo. Preparalo antes de jugar.",Toast.LENGTH_SHORT).show();
             }
         }catch(RuntimeException e){
             Log.w("ArenaCapture","FLOAT_TAP_FAILED "+e.getClass().getSimpleName());
@@ -106,7 +104,7 @@ public final class FloatingControlService extends Service {
     private void paint(){
         if(button==null)return;
         boolean running=CaptureService.active;
-        String label=running?"■ Detener":"▶ Iniciar";
+        String label=running?"■ Detener":CaptureService.prepared?"▶ Iniciar":"Sin captura";
         if(label.contentEquals(button.getText()))return;
         button.setText(label);
         button.setContentDescription(running?"Detener diagnóstico de Arena":"Iniciar diagnóstico de Arena");
@@ -119,14 +117,14 @@ public final class FloatingControlService extends Service {
     }
     private int dp(int px){return Math.round(px*getResources().getDisplayMetrics().density);}
     @Override public void onDestroy(){
-        enabled=false;
+        enabled=false;requested=false;
         handler.removeCallbacks(refresh);
         if(button!=null){
             if(button.isAttachedToWindow())windows.removeViewImmediate(button);
             button=null;
         }
         // Hiding the control also releases any active capture.
-        if(CaptureService.active)stopService(new Intent(this,CaptureService.class));
+        if(CaptureService.prepared)stopService(new Intent(this,CaptureService.class));
         stopForeground(STOP_FOREGROUND_REMOVE);
         Log.i("ArenaCapture","FLOAT_HIDDEN");
         super.onDestroy();

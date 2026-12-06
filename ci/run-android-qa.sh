@@ -32,7 +32,9 @@ sha256sum "$ARENA_OUT"/{capture,fixture}.apk > ci-out/compiled-apk-sha256.txt
 
 bash android-update/lab/build_pair.sh
 [[ "${ARENA_QA_BUILD_ONLY:-0}" != 1 ]] || exit 0
-image='system-images;android-31;default;x86_64'
+api="${ARENA_CI_API:-31}"
+[[ "$api" == 31 || "$api" == 34 ]]
+image="system-images;android-$api;default;x86_64"
 sdkmanager emulator "$image"
 echo no | avdmanager create avd -f -n ArenaCi -k "$image"
 sed -i -E '/^(hw\.(lcd\.(width|height|density)|cpu\.ncore)|disk\.dataPartition\.size)\s*=/d' "$ANDROID_AVD_HOME/ArenaCi.avd/config.ini"
@@ -61,7 +63,16 @@ for i in $(seq 1 100); do
   sleep 2
 done
 [[ $(timeout 10 "$ARENA_ADB" -s "$ARENA_SERIAL" shell getprop sys.boot_completed | tr -d '\r') == 1 ]]
-# Run both gates even if one fails. Do not attach diagnostics as a beta.
+if [[ "$api" == 34 ]]; then
+  for mode in capture fixture; do
+    "$ARENA_ADB" -s "$ARENA_SERIAL" install --no-incremental -r "$ARENA_OUT/$mode.apk"
+  done
+  mkdir -p ci-out/float
+  ARENA_FLOAT_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/float" python android-capture/probe_capture.py
+  test -s ci-out/float/float-verified.txt
+  exit 0
+fi
+# Run all older-Android gates even if one fails. Do not attach diagnostics as a beta.
 update=0 capture=0
 ARENA_QA_NATIVE=1 ARENA_UPDATE_EVIDENCE="$C/ci-out/updates" bash android-update/run_update_lab.sh || update=$?
 for mode in capture fixture; do

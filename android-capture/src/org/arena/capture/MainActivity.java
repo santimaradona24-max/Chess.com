@@ -27,7 +27,7 @@ public final class MainActivity extends Activity {
     static final int REQUEST_CAPTURE=21;
     private final Handler ui=new Handler(Looper.getMainLooper());
     private TextView status,overlayState;
-    private boolean requesting;
+    private boolean requesting,prepareControl;
     private final Runnable refresh=new Runnable(){
         @Override public void run(){
             setIfChanged(status,CaptureService.status);
@@ -39,6 +39,7 @@ public final class MainActivity extends Activity {
     @Override protected void onCreate(Bundle save){
         super.onCreate(save);
         requesting=save!=null&&save.getBoolean("requesting");
+        prepareControl=save!=null&&save.getBoolean("prepareControl");
         getWindow().setStatusBarColor(0xff0d1924);
         getWindow().setNavigationBarColor(0xff0d1924);
         final boolean coach=hasCoach();
@@ -76,14 +77,21 @@ public final class MainActivity extends Activity {
                     Uri.parse("package:"+getPackageName())));
                 return;
             }
-            startForegroundService(new Intent(this,FloatingControlService.class));
+            if(CaptureService.prepared){
+                if(!FloatingControlService.enabled){
+                    FloatingControlService.requested=true;
+                    startForegroundService(new Intent(this,FloatingControlService.class));
+                }
+                return;
+            }
+            requestCapture(true);
         });
         addButton(box,"Ocultar botón flotante",false,v->stopService(
             new Intent(this,FloatingControlService.class)));
-        addButton(box,"Compartir pantalla",false,v->requestCapture());
+        addButton(box,"Compartir pantalla",false,v->requestCapture(false));
         addButton(box,"Detener captura",false,v->{
             android.util.Log.i("ArenaCapture","USER_STOP");
-            if(CaptureService.active)startService(new Intent(this,CaptureService.class).setAction("stop"));
+            if(CaptureService.prepared)startService(new Intent(this,CaptureService.class).setAction("stop"));
         });
         addButton(box,"Dar permiso al aro",false,v->startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
             Uri.parse("package:"+getPackageName()))));
@@ -98,7 +106,7 @@ public final class MainActivity extends Activity {
         }
         LinearLayout.LayoutParams footer=new LinearLayout.LayoutParams(-1,-2);
         footer.topMargin=dp(11);
-        box.addView(text("Versión "+version()+"  ·  Activá el botón y abrí Clash. Podés iniciar y detener desde ahí.",12,0xffa8bbc9,false),footer);
+        box.addView(text("Versión "+version()+"  ·  Autorizá el botón antes de abrir Clash. Iniciar y Detener no abren ventanas.",12,0xffa8bbc9,false),footer);
         setContentView(scroll);
     }
     private boolean hasCoach(){
@@ -141,11 +149,16 @@ public final class MainActivity extends Activity {
     private static void setIfChanged(TextView label,String value){
         if(!value.contentEquals(label.getText()))label.setText(value);
     }
-    private void requestCapture(){
-        if(requesting||CaptureService.active)return;
+    private void requestCapture(boolean forControl){
+        if(requesting)return;
+        if(CaptureService.prepared){
+            if(!forControl&&!CaptureService.active)startService(
+                new Intent(this,CaptureService.class).setAction("resume"));
+            return;
+        }
         MediaProjectionManager manager=getSystemService(MediaProjectionManager.class);
         if(manager==null)return;
-        requesting=true;
+        requesting=true;prepareControl=forControl;
         Intent permission=Build.VERSION.SDK_INT>=34
             ?manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
             :manager.createScreenCaptureIntent();
@@ -158,10 +171,16 @@ public final class MainActivity extends Activity {
         if(result!=RESULT_OK||payload==null){CaptureService.status="Permiso no concedido";return;}
         Intent work=new Intent(this,CaptureService.class);
         work.putExtra("consent",payload);
+        if(prepareControl){
+            if(!Settings.canDrawOverlays(this))return;
+            FloatingControlService.requested=true;
+            startForegroundService(new Intent(this,FloatingControlService.class));
+            work.putExtra("prepare-control",true);
+        }
         startForegroundService(work);
     }
     @Override protected void onSaveInstanceState(Bundle result){
-        super.onSaveInstanceState(result); result.putBoolean("requesting",requesting);
+        super.onSaveInstanceState(result); result.putBoolean("requesting",requesting);result.putBoolean("prepareControl",prepareControl);
     }
     @Override protected void onStart(){super.onStart();ui.post(refresh);}
     @Override protected void onStop(){ui.removeCallbacks(refresh);super.onStop();}

@@ -12,6 +12,10 @@ concurrency:
 jobs:
   qa:
     if: github.event.repository.private == true
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [31, 34]
     runs-on: ubuntu-24.04
     timeout-minutes: 22
     steps:
@@ -41,9 +45,10 @@ jobs:
       - name: Compilar y verificar en Android
         env:
           ARENA_ECJ: ${{ runner.temp }}/ecj.jar
+          ARENA_CI_API: ${{ matrix.api }}
         run: bash ci/run-android-qa.sh
       - name: Compilar candidato de beta sin credenciales ni firma
-        if: success()
+        if: success() && matrix.api == 31
         shell: bash
         env:
           ARENA_UPDATE_MANIFEST: https://arena-coach-beta.vercel.app/channel.json
@@ -52,7 +57,7 @@ jobs:
           set -euo pipefail
           assets="$PWD/ci/fixtures"
           (cd "$assets"; sha256sum -c SHA256SUMS)
-          export ARENA_SDK="$ANDROID_HOME" ARENA_DISTRIBUTION=1 ARENA_STAGE_UNSIGNED=1 ARENA_QA_VERSION=3
+          export ARENA_SDK="$ANDROID_HOME" ARENA_DISTRIBUTION=1 ARENA_STAGE_UNSIGNED=1 ARENA_QA_VERSION=4
           export ARENA_OUT="$RUNNER_TEMP/arena-beta-stage"
           export ARENA_ATLAS_DIR="$assets/atlas" ARENA_SPEND_BANK="$assets/spend-three.bin"
           export ARENA_CASTLE_GIANT_BANK="$assets/castle-giant.bin" ARENA_CASTLE_QUICK_BANK="$assets/castle-quick-hand.bin"
@@ -60,12 +65,12 @@ jobs:
           export ARENA_STARTER_BANK_DIR="$assets/starter/bank"
           bash android-capture/build.sh
           mkdir arena-stage
-          cp "$ARENA_OUT/Arena-3-UNSIGNED-DO-NOT-INSTALL.apk" arena-stage/
-          unzip -p arena-stage/Arena-3-UNSIGNED-DO-NOT-INSTALL.apk assets/diagnostic-spend.bin | cmp - "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin"
-          (cd arena-stage; sha256sum Arena-3-UNSIGNED-DO-NOT-INSTALL.apk > SHA256SUMS)
+          cp "$ARENA_OUT/Arena-4-UNSIGNED-DO-NOT-INSTALL.apk" arena-stage/
+          unzip -p arena-stage/Arena-4-UNSIGNED-DO-NOT-INSTALL.apk assets/diagnostic-spend.bin | cmp - "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin"
+          (cd arena-stage; sha256sum Arena-4-UNSIGNED-DO-NOT-INSTALL.apk > SHA256SUMS)
       - name: Guardar candidato privado para firma local
         uses: actions/upload-artifact@v4
-        if: success()
+        if: success() && matrix.api == 31
         with:
           name: Arena-unsigned-stage
           path: arena-stage/
@@ -75,7 +80,7 @@ jobs:
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Arena-internal-QA
+          name: Arena-internal-QA-api${{ matrix.api }}
           path: ci-out/
           if-no-files-found: warn
           retention-days: 7

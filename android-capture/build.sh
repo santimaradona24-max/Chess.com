@@ -57,7 +57,7 @@ for mode in "${modes[@]}"; do
   d="$(mktemp -d "$ARENA_OUT/build-$mode.XXXXXX")"
   if [[ "$mode" == capture ]]; then
     permission='<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>' 
-    service='<service android:name="org.arena.capture.CaptureService" android:exported="false" android:foregroundServiceType="mediaProjection"/><service android:name="org.arena.capture.FloatingControlService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled visible capture start/stop overlay, including when projection is off"/></service><activity android:name="org.arena.capture.CaptureConsentActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="org.arena.capture.consent" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>'
+    service='<service android:name="org.arena.capture.CaptureService" android:exported="false" android:foregroundServiceType="mediaProjection"/><service android:name="org.arena.capture.FloatingControlService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled visible capture start/stop overlay, including when projection is off"/></service>'
   else
     permission=''
     service=''
