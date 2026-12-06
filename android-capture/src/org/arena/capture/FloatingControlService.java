@@ -13,6 +13,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.hardware.input.InputManager;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
@@ -71,7 +72,8 @@ public final class FloatingControlService extends Service {
             TextView candidate=new TextView(this);
             candidate.setTextSize(13);
             candidate.setGravity(Gravity.CENTER);
-            candidate.setPadding(dp(10),0,dp(10),0);
+            candidate.setPadding(dp(8),0,dp(8),0);
+            candidate.setMaxLines(1);
             candidate.setOnClickListener(view->toggle());
             candidate.setOnLongClickListener(view->{stopSelf();return true;});
             caption=new TextView(this);
@@ -88,7 +90,6 @@ public final class FloatingControlService extends Service {
             panel=new LinearLayout(this);
             panel.setOrientation(LinearLayout.VERTICAL);
             panel.setGravity(Gravity.RIGHT);
-            panel.addView(candidate,new LinearLayout.LayoutParams(-2,dp(44)));
             LinearLayout.LayoutParams note=new LinearLayout.LayoutParams(-2,dp(19));
             note.topMargin=dp(2);
             panel.addView(caption,note);
@@ -104,17 +105,33 @@ public final class FloatingControlService extends Service {
             locationFace.setCornerRadius(dp(6));
             placement.setBackground(locationFace);
             panel.addView(placement,new LinearLayout.LayoutParams(-2,dp(22)));
-            WindowManager.LayoutParams position=new WindowManager.LayoutParams(
+            // A variable-width or disappearing hint must never relocate the
+            // control or change the target of a tap already in flight.
+            WindowManager.LayoutParams control=new WindowManager.LayoutParams(
+                dp(90),dp(44),WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                    |WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,PixelFormat.TRANSLUCENT);
+            control.gravity=Gravity.TOP|Gravity.RIGHT;
+            control.x=dp(8);control.y=dp(92);
+            control.setTitle("Arena: diagnóstico");
+            windows.addView(candidate,control);
+            button=candidate;
+            WindowManager.LayoutParams details=new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                    |WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
-                PixelFormat.TRANSLUCENT);
-            position.gravity=Gravity.TOP|Gravity.RIGHT;
-            position.x=dp(8);position.y=dp(92);
-            position.setTitle("Arena: diagnóstico");
-            windows.addView(panel,position);
-            button=candidate;
+                    |WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,PixelFormat.TRANSLUCENT);
+            details.gravity=Gravity.TOP|Gravity.RIGHT;
+            details.x=dp(8);details.y=dp(137);
+            details.setTitle("Arena: indicación");
+            float opacity=.71f;
+            if(Build.VERSION.SDK_INT>=31){
+                InputManager input=getSystemService(InputManager.class);
+                opacity=input==null?0f:Math.max(0f,Math.min(opacity,input.getMaximumObscuringOpacityForTouch()-.05f));
+            }
+            details.alpha=opacity;
+            panel.setVisibility(android.view.View.GONE);
+            windows.addView(panel,details);
             attachedControls=this;
             enabled=true;
             handler.post(refresh);
@@ -159,6 +176,7 @@ public final class FloatingControlService extends Service {
             if(ReleaseChannel.ENABLE_FIXTURE&&!details.isEmpty())Log.i("ArenaCapture","FLOAT_HINT "+details);
         }
         caption.setVisibility(details.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
+        panel.setVisibility(details.isEmpty()&&where.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
         if(label.contentEquals(button.getText())&&Boolean.valueOf(running).equals(paintedRunning))return;
         paintedRunning=running;
         button.setText(label);
@@ -175,10 +193,9 @@ public final class FloatingControlService extends Service {
         enabled=false;requested=false;
         if(attachedControls==this)attachedControls=null;
         handler.removeCallbacks(refresh);
-        if(button!=null){
-            if(panel!=null&&panel.isAttachedToWindow())windows.removeViewImmediate(panel);
-            button=null;
-        }
+        if(panel!=null&&panel.isAttachedToWindow())windows.removeViewImmediate(panel);
+        if(button!=null&&button.isAttachedToWindow())windows.removeViewImmediate(button);
+        button=null;panel=null;
         // Hiding the control also releases any active capture.
         if(CaptureService.prepared)stopService(new Intent(this,CaptureService.class));
         stopForeground(STOP_FOREGROUND_REMOVE);

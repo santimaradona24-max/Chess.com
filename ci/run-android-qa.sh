@@ -77,11 +77,12 @@ if [[ "$api" == 34 ]]; then
   for mode in capture fixture; do
     "$ARENA_ADB" -s "$ARENA_SERIAL" install --no-incremental -r "$ARENA_OUT/$mode.apk"
   done
-  mkdir -p ci-out/float
-  ARENA_FLOAT_SMOKE=1 ARENA_FLOAT_REDMI=1 ARENA_EVIDENCE="$C/ci-out/float" python android-capture/probe_capture.py
+  float=0 motion=0
+  mkdir -p ci-out/float ci-out/motion
+  ARENA_FLOAT_SMOKE=1 ARENA_FLOAT_REDMI=1 ARENA_EVIDENCE="$C/ci-out/float" python android-capture/probe_capture.py || float=$?
+  ARENA_MOTION_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/motion" python android-capture/probe_capture.py || motion=$?
+  [[ "$float" == 0 && "$motion" == 0 ]]
   test -s ci-out/float/float-verified.txt
-  mkdir -p ci-out/motion
-  ARENA_MOTION_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/motion" python android-capture/probe_capture.py
   test -s ci-out/motion/motion-verified.txt
   exit 0
 fi
