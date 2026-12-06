@@ -1,0 +1,19 @@
+package org.arena.capture;
+
+/** One matching consecutive prediction, on two increasing frames of the same geometry. */
+final class AdviceLatch {
+    private CastleCoach.Advice previous;
+    private long last=-1;
+    private int epoch=Integer.MIN_VALUE;
+    CastleCoach.Advice observe(CastleCoach.Advice current,int frameEpoch,long at){
+        if(at<0)return null;
+        if(frameEpoch!=epoch){previous=null;last=-1;epoch=frameEpoch;}
+        if(at<=last){previous=null;return null;}
+        CastleCoach.Advice before=previous;
+        long gap=at-last;
+        previous=current;last=at;
+        if(current==null||before==null||gap>700||current.slot!=before.slot
+                ||Math.abs(current.x-before.x)>2.1||Math.abs(current.y-before.y)>2.1)return null;
+        return current;
+    }
+}

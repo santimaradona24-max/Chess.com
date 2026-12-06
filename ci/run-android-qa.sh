@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+C="$PWD"
+: "${ANDROID_HOME:?Android SDK}" "${ARENA_ECJ:?Eclipse Java compiler}" "${RUNNER_TEMP:?Temporary CI workspace}"
+export ARENA_SDK="$ANDROID_HOME" ARENA_OUT="$RUNNER_TEMP/arena-capture"
+export ARENA_ADB="$ANDROID_HOME/platform-tools/adb" ARENA_SERIAL=emulator-5558
+export ARENA_UPDATE_PAIR="$RUNNER_TEMP/arena-update"
+export ARENA_UPDATER_QA_KEY="$ARENA_OUT/qa-only.p12"
+export ANDROID_AVD_HOME="$RUNNER_TEMP/arena-avds"
+mkdir -p ci-out "$ANDROID_AVD_HOME"
+assets="$C/ci/fixtures"
+(cd "$assets"; sha256sum -c SHA256SUMS)
+export ARENA_ATLAS_DIR="$assets/atlas" ARENA_CASTLE_GIANT_BANK="$assets/castle-giant.bin"
+export ARENA_CASTLE_QUICK_BANK="$assets/castle-quick-hand.bin" ARENA_COACH_REPLAY_DIR="$assets/frames"
+export ARENA_SPEND_BANK="$assets/spend-three.bin"
+ARENA_UPDATE_MANIFEST=https://arena-qa.invalid/channel.json bash android-capture/build.sh
+python -m unittest discover -s android-update/test -q
+python - <<'PY'
+import unittest
+# The checkout deliberately excludes the externally sourced store screenshots.
+loader=unittest.TestLoader()
+suite=unittest.TestSuite(loader.loadTestsFromName(p.stem)
+                         for p in sorted(__import__('pathlib').Path('.').glob('test_*.py'))
+                         if p.name!='test_river.py')
+raise SystemExit(not unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful())
+PY
+sha256sum "$ARENA_OUT"/{capture,fixture}.apk > ci-out/compiled-apk-sha256.txt
+
+bash android-update/lab/build_pair.sh
+[[ "${ARENA_QA_BUILD_ONLY:-0}" != 1 ]] || exit 0
+image='system-images;android-31;default;x86_64'
+echo no | avdmanager create avd -f -n ArenaCi -k "$image"
+cat >>"$ANDROID_AVD_HOME/ArenaCi.avd/config.ini" <<'AVD'
+hw.lcd.width = 480
+hw.lcd.height = 960
+hw.lcd.density = 240
+hw.cpu.ncore = 2
+AVD
+test -e /dev/kvm
+sudo chmod a+rw /dev/kvm
+"$ARENA_ADB" start-server
+"$ANDROID_HOME/emulator/emulator" -avd ArenaCi -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -memory 2048 -port 5558 > ci-out/boot.log 2>&1 &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true' EXIT
+for i in $(seq 1 100); do
+  [[ $(timeout 4 "$ARENA_ADB" -s "$ARENA_SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]] && break
+  kill -0 "$pid"
+  sleep 2
+done
+[[ $(timeout 10 "$ARENA_ADB" -s "$ARENA_SERIAL" shell getprop sys.boot_completed | tr -d '\r') == 1 ]]
+# Run both gates even if one fails. Do not attach diagnostics as a beta.
+update=0 capture=0
+ARENA_QA_NATIVE=1 ARENA_UPDATE_EVIDENCE="$C/ci-out/updates" bash android-update/run_update_lab.sh || update=$?
+for mode in capture fixture; do
+  "$ARENA_ADB" -s "$ARENA_SERIAL" install --no-incremental -r "$ARENA_OUT/$mode.apk"
+done
+ARENA_COACH_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/capture" python android-capture/probe_capture.py || capture=$?
+[[ "$update" == 0 && "$capture" == 0 ]]
+test -s ci-out/updates/verified.json
+test -s ci-out/capture/coach-marker.png

@@ -1,0 +1,469 @@
+package org.arena.capture;
+
+import android.app.*;
+import android.content.Intent;
+import android.content.res.Configuration;
+import android.content.pm.ServiceInfo;
+import android.graphics.*;
+import android.hardware.display.DisplayManager;
+import android.hardware.display.VirtualDisplay;
+import android.hardware.input.InputManager;
+import android.media.Image;
+import android.media.ImageReader;
+import android.media.projection.MediaProjection;
+import android.media.projection.MediaProjectionManager;
+import android.os.*;
+import android.provider.Settings;
+import android.util.Log;
+import android.view.*;
+import org.arena.hand.DeckResolver;
+import org.arena.vision.FieldCheck;
+import org.arena.vision.LocalAnchor;
+import org.arena.vision.ArenaAtlas;
+import org.arena.vision.CastleGiant;
+import org.arena.vision.MeasuredPlacement;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.io.IOException;
+import java.io.InputStream;
+
+public final class CaptureService extends Service {
+    static volatile String status="Captura detenida";
+    static volatile boolean active;
+    private final Handler ui=new Handler(Looper.getMainLooper());
+    private static final String TAG="ArenaCapture";
+    private MediaProjection projection;
+    private VirtualDisplay display;
+    private ImageReader reader;
+    private HandlerThread cameraThread;
+    private Handler camera;
+    private WindowManager wm;
+    private View ring;
+    private boolean ringIsAdvice;
+    private WindowManager.LayoutParams adviceParams;
+    private LocalAnchor localAnchor;
+    private ArenaAtlas atlas;
+    private CastleGiant giant;
+    private CastleQuickHand castleHand;
+    private byte[] rawFrameCopy;
+    private java.nio.ByteBuffer heapFrame;
+    private volatile boolean coachingScene;
+    private final AdviceLatch adviceLatch=new AdviceLatch();
+    private final ArenaAtlas.Tracker atlasTracker=new ArenaAtlas.Tracker();
+    private final ExecutorService vision=Executors.newSingleThreadExecutor();
+    private volatile boolean scanning,modelsReady;
+    private final DeckResolver deckResolver=DeckResolver.diagnostics();
+    private final DeckResolver.Tracker profiles=new DeckResolver.Tracker(deckResolver,1400);
+    private String lastProfile;
+    private boolean sampleStageLogged;
+    private volatile int epoch;
+    private boolean showingFixture;
+    private boolean localWasMatched;
+    private long lastSample,lastFieldScan;
+    private int[] scanPixels,hudPixels;
+    private final FieldSampler fieldSampler=new FieldSampler();
+    private HudEvidence hand;
+    private SpendEvidence spend;
+    private int lastSpendMask,diagnosticRead=-1;
+    private int lastStaleMask=-1;
+    private boolean hudWasMatched;
+    private int inputWidth,inputHeight,inputRotation;
+    private volatile int frames;
+    private volatile boolean finished,contentVisible=true;
+    private final LatestSample<Pattern> patterns=new LatestSample<>();
+    private final LatestSample<Runnable> analysisUpdates=new LatestSample<>();
+    private static final class Pattern {
+        final boolean recognized;final int token;final long at;
+        Pattern(boolean recognized,int token,long at){this.recognized=recognized;this.token=token;this.at=at;}
+    }
+    private final Runnable hideStale=()->{
+        boolean wasAdvice=ringIsAdvice;
+        hideRing();
+        if(wasAdvice&&active&&!finished)status="Captura activa · esperando una jugada verificada";
+    };
+    private final MediaProjection.Callback consent=new MediaProjection.Callback(){
+        @Override public void onStop(){finish("revoked");}
+        @Override public void onCapturedContentResize(int w,int h){
+            // No transformation is trusted after the capture geometry changes.
+            if(inputWidth>0&&(w!=inputWidth||h!=inputHeight))finish("viewport-change");
+        }
+        @Override public void onCapturedContentVisibilityChanged(boolean visible){
+            contentVisible=visible;
+            if(!visible){
+                epoch++;
+                profiles.invalidate();lastProfile=null;
+                atlasTracker.observe(null,SystemClock.elapsedRealtime());
+                hideRing();
+            }
+        }
+    };
+    @Override public IBinder onBind(Intent i){return null;}
+    @Override public int onStartCommand(Intent request,int flags,int id){
+        if(request!=null&&"stop".equals(request.getAction())){finish("stop");return START_NOT_STICKY;}
+        if(active)return START_NOT_STICKY;
+        Intent token=request==null?null:request.getParcelableExtra("consent");
+        if(token==null){finish("missing-consent");return START_NOT_STICKY;}
+        try{
+            NotificationManager nm=getSystemService(NotificationManager.class);
+            nm.createNotificationChannel(new NotificationChannel("arena_capture","Captura de Arena",NotificationManager.IMPORTANCE_LOW));
+            Intent stop=new Intent(this,CaptureService.class).setAction("stop");
+            PendingIntent command=PendingIntent.getService(this,4,stop,PendingIntent.FLAG_IMMUTABLE);
+            Notification notification=new Notification.Builder(this,"arena_capture")
+                .setSmallIcon(android.R.drawable.ic_menu_view).setContentTitle("Arena: pantalla compartida")
+                .setContentText("Diagnóstico local, no guarda video").setOngoing(true)
+                .addAction(new Notification.Action.Builder(null,"Detener",command).build()).build();
+            if(Build.VERSION.SDK_INT>=29)startForeground(21,notification,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
+            else startForeground(21,notification);
+            projection=getSystemService(MediaProjectionManager.class).getMediaProjection(Activity.RESULT_OK,token);
+            if(projection==null){finish("missing-projection");return START_NOT_STICKY;}
+            projection.registerCallback(consent,ui);
+            wm=getSystemService(WindowManager.class);
+            Rect size=physicalBounds();
+            inputWidth=size.width();inputHeight=size.height();
+            inputRotation=wm.getDefaultDisplay().getRotation();
+            if(inputWidth<220||inputHeight<=inputWidth){finish("portrait-required");return START_NOT_STICKY;}
+            // The HUD cost/elixir glyphs lose decisive strokes when reduced to 384px.
+            // Keep 480 device pixels if available; the field still normalizes to 384.
+            int width=Math.min(PlayerHud.WIDTH,inputWidth),height=Math.round(inputHeight*(width/(float)inputWidth));
+            cameraThread=new HandlerThread("Arena image reader");
+            cameraThread.start();
+            camera=new Handler(cameraThread.getLooper());
+            reader=ImageReader.newInstance(width,height,PixelFormat.RGBA_8888,3);
+            reader.setOnImageAvailableListener(this::onFrame,camera);
+            display=projection.createVirtualDisplay("Arena diagnóstico",width,height,
+                getResources().getDisplayMetrics().densityDpi,DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+                reader.getSurface(),null,ui);
+            if(display==null){finish("missing-display");return START_NOT_STICKY;}
+            vision.execute(()->{
+                loadModels();
+                if(!finished)modelsReady=true;
+            });
+            active=true;status="Captura iniciada";
+            Log.i(TAG,"START "+width+"x"+height);
+        }catch(RuntimeException e){Log.e(TAG,"START_FAILED "+e.getClass().getSimpleName());finish("error");}
+        return START_NOT_STICKY;
+    }
+    private void loadModels(){
+        try(InputStream bank=getAssets().open("diagnostic-anchors.bin")){
+            localAnchor=new LocalAnchor(bank);
+        }catch(IOException ignored){localAnchor=null;}
+        Map<String,LocalAnchor> profiles=new LinkedHashMap<>();
+        for(String sceneId:new String[]{"castle","dungeon","metal"}){
+            try(InputStream bank=getAssets().open("scene-"+sceneId+".bin")){
+                profiles.put(sceneId,new LocalAnchor(bank));
+            }catch(IOException ignored){}
+        }
+        if(!profiles.isEmpty())atlas=new ArenaAtlas(profiles);
+        try(InputStream bank=getAssets().open("diagnostic-hud.bin.gz")){
+            hand=HudEvidence.open(bank);
+        }catch(IOException ignored){hand=null;}
+        try(InputStream bank=getAssets().open("diagnostic-spend.bin")){
+            spend=SpendEvidence.open(bank);
+        }catch(IOException ignored){spend=null;}
+        try(InputStream bank=getAssets().open("castle-giant.bin")){
+            giant=new CastleGiant(bank);
+        }catch(IOException ignored){giant=null;}
+        try(InputStream bank=getAssets().open("castle-quick-hand.bin")){
+            castleHand=new CastleQuickHand(bank);
+        }catch(IOException ignored){castleHand=null;}
+    }
+    private void offerPattern(boolean seen,int snapshotEpoch,long now){
+        if(patterns.offer(new Pattern(seen,snapshotEpoch,now)))ui.post(this::applyLatestPattern);
+    }
+    private void applyLatestPattern(){
+        Pattern p=patterns.take();
+        if(p==null||finished||!contentVisible||p.token!=epoch)return;
+        long now=SystemClock.elapsedRealtime();
+        boolean fresh=p.recognized&&Freshness.accept(p.at,now,p.token,epoch,contentVisible,700)
+            &&getSystemService(PowerManager.class).isInteractive();
+        if(fresh!=showingFixture){
+            showingFixture=fresh;epoch++;
+            profiles.invalidate();lastProfile=null;
+            atlasTracker.observe(null,now);
+        }
+        if(!fresh){if(!ringIsAdvice)hideRing();return;}
+        status="Patrón de prueba reconocido · "+frames+" cuadros";
+        showFixtureRing();
+        ui.removeCallbacks(hideStale);
+        ui.postDelayed(hideStale,700-(now-p.at));
+    }
+    private void onFrame(ImageReader source){
+        try(Image image=source.acquireLatestImage()){
+            if(image==null||finished||!active||!modelsReady)return;
+            long now=SystemClock.elapsedRealtime();
+            if(now-lastSample<75)return;
+            lastSample=now;
+            frames++;
+            if(frames==1)Log.i(TAG,"FIRST_FRAME");
+            int snapshotEpoch=epoch;
+            if(!contentVisible)return;
+            boolean pattern=ReleaseChannel.ENABLE_FIXTURE&&matchesFixture(image);
+            if(ReleaseChannel.ENABLE_FIXTURE)offerPattern(pattern,snapshotEpoch,now);
+            if(pattern||scanning||now-lastFieldScan<(coachingScene?300:900))return;
+            lastFieldScan=now;
+            if(scanPixels==null)scanPixels=new int[384*806];
+            Image.Plane plane=image.getPlanes()[0];
+            int w=image.getWidth(),h=image.getHeight();
+            int row=plane.getRowStride(),px=plane.getPixelStride();
+            java.nio.ByteBuffer raw=plane.getBuffer();
+            if(castleHand!=null){
+                int size=raw.remaining();
+                if(size<=0||size>4*1024*1024)return;
+                if(rawFrameCopy==null||rawFrameCopy.length!=size){
+                    rawFrameCopy=new byte[size];heapFrame=java.nio.ByteBuffer.wrap(rawFrameCopy);
+                }
+                raw.duplicate().get(rawFrameCopy);
+                raw=heapFrame;
+            }
+            PlayerHud.Viewport viewport=PlayerHud.viewport(raw,w,h,row,px);
+            boolean hasMap=viewport==null?FrameStamp.unpack(raw,w,h,row,px,scanPixels):
+                fieldSampler.sample(raw,w,h,row,px,viewport,scanPixels,castleHand==null?0:315,castleHand==null?806:665);
+            if(!sampleStageLogged){
+                sampleStageLogged=true;
+                Log.i(TAG,hasMap?"FIRST_ANALYSIS_BUFFER":"ANALYSIS_BUFFER_REJECTED");
+            }
+            if(hasMap){
+                if((hand!=null||castleHand!=null)&&hudPixels==null)hudPixels=new int[PlayerHud.WIDTH*PlayerHud.HEIGHT];
+                boolean hasHud=hudPixels!=null&&PlayerHud.crop(raw,row,px,hudPixels,true,viewport);
+                analyze(now,hasHud,snapshotEpoch,viewport,w,h);
+            }
+        }catch(IllegalStateException|IndexOutOfBoundsException e){
+            offerPattern(false,epoch,SystemClock.elapsedRealtime());
+        }
+    }
+    private void analyze(long frameTime,boolean hasHud,int currentEpoch,
+                         PlayerHud.Viewport viewport,int frameW,int frameH){
+        final int[] pixels=scanPixels;
+        final int[] hud=hasHud?hudPixels:null;
+        scanning=true;
+        try{vision.execute(()->{
+            try{
+            final long entered=SystemClock.elapsedRealtime();
+            final ArenaAtlas.Vote vote=atlas==null?null:atlas.read(pixels);
+            final int[] local=atlas==null&&localAnchor!=null?localAnchor.register(pixels):null;
+            final boolean partial=castleHand==null&&vote==null&&local==null&&FieldCheck.landmarks(pixels)!=null;
+            final String[] cards=hud==null?null:castleHand!=null
+                ?castleHand.observe(hud):hand!=null?hand.observe(hud):null;
+            final boolean complete=HudEvidence.complete(cards);
+            final int elixir=hud!=null&&spend!=null?spend.elixir(hud):-1;
+            final int affordable=spend==null||!complete||deckResolver.match(cards)==null?0:spend.affordable(hud,cards,elixir);
+            final boolean supported=giant!=null&&vote!=null&&"castle".equals(vote.arena);
+            coachingScene=supported;
+            CastleCoach.Advice candidate=null;
+            if(supported&&CastleCoach.castleHand(cards)&&elixir>=4&&CastleGiant.rightTowerStanding(pixels,vote.dx,vote.dy)){
+                CastleGiant.Seen threat=giant.read(pixels,vote.dx,vote.dy);
+                if(threat!=null){
+                    MeasuredPlacement.Target place=MeasuredPlacement.locate(pixels,vote);
+                    if(place!=null){
+                        int[] prices={-1,-1,-1,-1};
+                        for(int slot=0;slot<4;slot++)if("E".equals(cards[slot+1]))prices[slot]=spend.cost(hud,slot);
+                        candidate=CastleCoach.decide(vote,threat,place.x,place.y,cards,elixir,prices);
+                    }
+                }
+            }
+            final CastleCoach.Advice advice=adviceLatch.observe(candidate,currentEpoch,frameTime);
+            final AdviceScreenPoint point=advice==null?null:AdviceScreenPoint.of(advice.x,advice.y,
+                viewport,frameW,frameH,inputWidth,inputHeight);
+            final long computed=SystemClock.elapsedRealtime();
+            final boolean hudRegistered=hud!=null;
+            if(analysisUpdates.offer(()->{
+                long now=SystemClock.elapsedRealtime();
+                if(finished||epoch!=currentEpoch||!contentVisible)return;
+                if(ringIsAdvice&&(point==null||!Freshness.accept(frameTime,now,currentEpoch,epoch,contentVisible,CastleCoach.MAX_AGE_MS)))
+                    hideRing();
+                if(!Freshness.accept(frameTime,now,currentEpoch,epoch,contentVisible,1500)){
+                    int mask=(complete?1:0)|((vote!=null||local!=null)?2:0);
+                    if(lastStaleMask!=mask){
+                        lastStaleMask=mask;
+                        Log.i(TAG,"STALE_DIAGNOSTIC_RESULT ageMs="+(now-frameTime)
+                            +" sampleMs="+(entered-frameTime)+" workerMs="+(computed-entered)
+                            +" uiMs="+(now-computed)+" hudRead="+complete+" fieldRead="+(vote!=null||local!=null));
+                    }
+                    return;
+                }
+                lastStaleMask=-1;
+                status="Captura activa · "+frames+" cuadros · sin casilla verificada";
+                ArenaAtlas.Vote stable=atlasTracker.observe(vote,frameTime);
+                if(ringIsAdvice&&stable==null)hideRing();
+                if(stable!=null||local!=null){
+                    status="Encuadre de prueba reconocido · sin casilla verificada";
+                    if(!localWasMatched)Log.i(TAG,"RECORDED_FIELD "+(stable==null?"castle":stable.arena));
+                }else if(partial)status="Campo parcial detectado · sin casilla verificada";
+                localWasMatched=stable!=null||local!=null;
+                int readState=!hudRegistered?0:!complete?1:elixir<0?2:affordable==0?3:4;
+                if(readState!=diagnosticRead){
+                    diagnosticRead=readState;
+                    // State only: do not log the raw frame, decoded identities or user information.
+                    Log.i(TAG,"HUD_DIAGNOSTIC_STAGE "+readState);
+                }
+                if(complete&&!hudWasMatched)Log.i(TAG,"RECORDED_HUD_COMPLETE");
+                hudWasMatched=complete;
+                if(complete)status+=" · mano reconocida";
+                String profile=profiles.observe(cards,frameTime);
+                if(profile!=null&&!profile.equals(lastProfile))Log.i(TAG,"DECK_PROFILE_RECOGNIZED");
+                lastProfile=profile;
+                if(affordable!=0&&affordable!=lastSpendMask)
+                    Log.i(TAG,"RECORDED_SPEND_PROOF "+Integer.bitCount(affordable));
+                lastSpendMask=affordable;
+                if(!showingFixture&&stable!=null&&point!=null
+                        &&Freshness.accept(frameTime,now,currentEpoch,epoch,contentVisible,CastleCoach.MAX_AGE_MS)
+                        &&getSystemService(PowerManager.class).isInteractive()
+                        &&showAdviceRing(point,advice.label)){
+                    status="Defensa verificada · "+advice.label;
+                    ui.removeCallbacks(hideStale);
+                    ui.postDelayed(hideStale,CastleCoach.MAX_AGE_MS-(now-frameTime));
+                }
+            }))ui.post(this::applyLatestAnalysis);
+            }finally{scanning=false;}
+        });}catch(java.util.concurrent.RejectedExecutionException e){scanning=false;}
+    }
+    private void applyLatestAnalysis(){
+        Runnable newest=analysisUpdates.take();
+        if(newest!=null&&!finished)newest.run();
+    }
+    private boolean matchesFixture(Image im){
+        Image.Plane plane=im.getPlanes()[0];
+        return FrameStamp.fixture(plane.getBuffer(),im.getWidth(),im.getHeight(),
+                                  plane.getRowStride(),plane.getPixelStride());
+    }
+    private float ringOpacity(){
+        if(!Settings.canDrawOverlays(this))return 0;
+        float limit=1;
+        if(Build.VERSION.SDK_INT>=31){
+            InputManager input=getSystemService(InputManager.class);
+            if(input==null)return 0;
+            limit=input.getMaximumObscuringOpacityForTouch();
+        }
+        return Math.min(.70f,limit-.05f);
+    }
+    private void showFixtureRing(){
+        if(ringIsAdvice)hideRing();
+        if(ring!=null)return;
+        float opacity=ringOpacity();
+        if(!Float.isFinite(opacity)||opacity<=0)return;
+        int size=Math.round(44*getResources().getDisplayMetrics().density);
+        WindowManager.LayoutParams lp=new WindowManager.LayoutParams(size,size,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE|WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            PixelFormat.TRANSLUCENT);
+        lp.alpha=opacity;
+        lp.gravity=Gravity.CENTER;
+        View v=new View(this){
+            private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(Canvas c){
+                p.setColor(0xff67ff86);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(4);
+                c.drawCircle(getWidth()/2f,getHeight()/2f,getWidth()*.32f,p);
+            }
+        };
+        try{wm.addView(v,lp);ring=v;Log.i(TAG,"FIXTURE_RING_ON");}
+        catch(SecurityException|WindowManager.BadTokenException e){Log.w(TAG,"RING_UNAVAILABLE");}
+    }
+    private boolean showAdviceRing(AdviceScreenPoint point,String label){
+        float opacity=ringOpacity();
+        if(!Float.isFinite(opacity)||opacity<=0){hideRing();return false;}
+        if(ring!=null&&!ringIsAdvice)hideRing();
+        if(ringIsAdvice&&adviceParams!=null){
+            int x=Math.round(point.x-adviceParams.width*.5f);
+            int y=Math.round(point.y-adviceParams.height*.72f);
+            if(x==adviceParams.x&&y==adviceParams.y)return true;
+            adviceParams.x=x;adviceParams.y=y;
+            try{wm.updateViewLayout(ring,adviceParams);return true;}
+            catch(IllegalArgumentException|SecurityException error){hideRing();return false;}
+        }
+        float density=getResources().getDisplayMetrics().density;
+        int width=Math.round(130*density),height=Math.round(58*density);
+        WindowManager.LayoutParams lp=new WindowManager.LayoutParams(width,height,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE|WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                |WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN|WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT);
+        if(Build.VERSION.SDK_INT>=30)lp.setFitInsetsTypes(0);
+        lp.alpha=opacity;lp.gravity=Gravity.TOP|Gravity.LEFT;
+        lp.x=Math.round(point.x-width*.5f);lp.y=Math.round(point.y-height*.72f);
+        View v=new View(this){
+            private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(Canvas canvas){
+                float x=getWidth()*.5f,y=getHeight()*.72f;
+                p.setStyle(Paint.Style.STROKE);p.setColor(0xff101522);p.setStrokeWidth(5*density);
+                // Avoid covering the off-center floor witnesses below/right of the tile
+                // when the capture includes our own marker.
+                float r=11*density;
+                canvas.drawArc(x-r,y-r,x+r,y+r,180,180,false,p);
+                p.setColor(0xff67ff86);p.setStrokeWidth(2*density);
+                canvas.drawArc(x-r,y-r,x+r,y+r,180,180,false,p);
+                p.setStyle(Paint.Style.FILL);p.setTextAlign(Paint.Align.CENTER);
+                p.setTextSize(12*density);
+                p.setColor(0xfff6fff9);p.setShadowLayer(2*density,0,1,Color.BLACK);
+                canvas.drawText(label,x,y-22*density,p);
+                p.clearShadowLayer();
+            }
+        };
+        try{
+            wm.addView(v,lp);ring=v;ringIsAdvice=true;adviceParams=lp;
+            Log.i(TAG,"COACH_RING_ON "+Math.round(point.x)+","+Math.round(point.y));return true;
+        }catch(SecurityException|WindowManager.BadTokenException error){return false;}
+    }
+    private void hideRing(){
+        if(ring==null)return;
+        if(ring.isAttachedToWindow())wm.removeViewImmediate(ring);
+        ring=null;adviceParams=null;
+        Log.i(TAG,ringIsAdvice?"COACH_RING_OFF":"FIXTURE_RING_OFF");
+        ringIsAdvice=false;
+    }
+    private Rect physicalBounds(){
+        if(Build.VERSION.SDK_INT>=30)return wm.getMaximumWindowMetrics().getBounds();
+        android.util.DisplayMetrics metrics=new android.util.DisplayMetrics();
+        wm.getDefaultDisplay().getRealMetrics(metrics);
+        return new Rect(0,0,metrics.widthPixels,metrics.heightPixels);
+    }
+    @Override public void onConfigurationChanged(Configuration cfg){
+        super.onConfigurationChanged(cfg);
+        if(finished||!active||wm==null)return;
+        Rect current=physicalBounds();
+        int rotation=wm.getDefaultDisplay().getRotation();
+        if(!FrameStamp.sameGeometry(inputWidth,inputHeight,inputRotation,
+                                    current.width(),current.height(),rotation)){
+            finish("configuration-geometry-change");
+            return;
+        }
+        // Android also dispatches configuration events for insets/immersive changes
+        // without resizing the capture. Clear prior reads, but keep the same consent.
+        epoch++;
+        status="Captura activa · volviendo a medir";
+        localWasMatched=false;hudWasMatched=false;diagnosticRead=-1;lastSpendMask=0;
+        profiles.invalidate();lastProfile=null;
+        atlasTracker.observe(null,SystemClock.elapsedRealtime());
+        hideRing();
+        Log.i(TAG,"CONFIGURATION_RESAMPLE");
+    }
+    private void finish(String reason){
+        release(reason);
+        stopSelf();
+    }
+    private void release(String reason){
+        if(finished)return;
+        finished=true;active=false;
+        status="viewport-change".equals(reason)||"configuration-geometry-change".equals(reason)
+            ?"Cambió el tamaño de la pantalla. Volvé a compartirla completa y en vertical."
+            :"portrait-required".equals(reason)?"Volvé a compartir la pantalla en vertical.":"Captura detenida";
+        ui.removeCallbacks(hideStale);
+        hideRing();
+        if(display!=null){display.release();display=null;}
+        final ImageReader toClose=reader;
+        final HandlerThread thread=cameraThread;
+        reader=null;
+        if(camera!=null&&thread!=null){
+            camera.post(()->{
+                if(toClose!=null)toClose.close();
+                thread.quitSafely();
+            });
+        }else if(toClose!=null)toClose.close();
+        vision.shutdownNow();
+        if(projection!=null){projection.unregisterCallback(consent);projection.stop();projection=null;}
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        Log.i(TAG,"STOP "+reason+" frames="+frames);
+    }
+    @Override public void onDestroy(){release("destroy");super.onDestroy();}
+}

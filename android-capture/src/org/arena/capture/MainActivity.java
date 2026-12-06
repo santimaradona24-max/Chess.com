@@ -1,0 +1,143 @@
+package org.arena.capture;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.content.pm.PackageInfo;
+import android.os.Build;
+import android.view.View;
+import android.widget.ScrollView;
+import java.io.IOException;
+import java.io.InputStream;
+import android.media.projection.MediaProjectionManager;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import org.arena.update.UpdateActivity;
+
+public final class MainActivity extends Activity {
+    static final int REQUEST_CAPTURE=21;
+    private final Handler ui=new Handler(Looper.getMainLooper());
+    private TextView status,overlayState;
+    private boolean requesting;
+    private final Runnable refresh=new Runnable(){
+        @Override public void run(){
+            setIfChanged(status,CaptureService.status);
+            setIfChanged(overlayState,Settings.canDrawOverlays(MainActivity.this)
+                ?"Aro permitido":"Falta el permiso para mostrar el aro");
+            ui.postDelayed(this,500);
+        }
+    };
+    @Override protected void onCreate(Bundle save){
+        super.onCreate(save);
+        requesting=save!=null&&save.getBoolean("requesting");
+        getWindow().setStatusBarColor(0xff0d1924);
+        getWindow().setNavigationBarColor(0xff0d1924);
+        final boolean coach=hasCoach();
+        ScrollView scroll=new ScrollView(this);
+        scroll.setFillViewport(true);scroll.setBackgroundColor(0xff0d1924);
+        LinearLayout box=new LinearLayout(this);
+        box.setPadding(dp(22),dp(24),dp(22),dp(24));
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        scroll.addView(box,new ScrollView.LayoutParams(-1,-2));
+        box.addView(text(coach?"ENTRENADOR · ACCESO DE PRUEBA":"DIAGNÓSTICO INTERNO",12,0xff7fe5bc,false));
+        LinearLayout.LayoutParams titleMargin=new LinearLayout.LayoutParams(-1,-2);
+        titleMargin.topMargin=dp(7);
+        box.addView(text("Arena",38,Color.WHITE,true),titleMargin);
+        LinearLayout.LayoutParams explainMargin=new LinearLayout.LayoutParams(-1,-2);
+        explainMargin.topMargin=dp(10);explainMargin.bottomMargin=dp(18);
+        box.addView(text(coach?"Defensa asistida contra el Gigante noble en el castillo con Mago eléctrico. Arena no toca cartas ni graba la pantalla."
+            :"Captura local, sin recomendaciones en esta compilación. No guarda video.",15,0xffd9e5ef,false),explainMargin);
+        LinearLayout visible=new LinearLayout(this);
+        visible.setOrientation(LinearLayout.VERTICAL);
+        visible.setPadding(dp(14),dp(13),dp(14),dp(13));
+        visible.setBackground(shape(0xff172e40,0xff2b4c5e,13));
+        status=text(CaptureService.status,15,0xff8cf0c1,true);
+        overlayState=text("Comprobando permiso del aro",13,0xffb5c7d5,false);
+        visible.addView(status);visible.addView(overlayState);
+        LinearLayout.LayoutParams cardMargin=new LinearLayout.LayoutParams(-1,-2);
+        cardMargin.bottomMargin=dp(18);
+        box.addView(visible,cardMargin);
+        addButton(box,"Compartir pantalla",true,v->requestCapture());
+        addButton(box,"Detener captura",false,v->stopService(new Intent(this,CaptureService.class)));
+        addButton(box,"Dar permiso al aro",false,v->startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+            Uri.parse("package:"+getPackageName()))));
+        if(!ReleaseChannel.URL.isEmpty()){
+            addButton(box,"Actualizaciones",false,v->{
+                Intent page=new Intent(this,UpdateActivity.class);
+                page.putExtra("release-manifest",ReleaseChannel.URL);
+                page.putExtra("release-host",ReleaseChannel.HOST);
+                startActivity(page);
+            });
+        }
+        LinearLayout.LayoutParams footer=new LinearLayout.LayoutParams(-1,-2);
+        footer.topMargin=dp(11);
+        box.addView(text("Versión "+version()+"  ·  Compartí toda la pantalla en vertical.",12,0xffa8bbc9,false),footer);
+        setContentView(scroll);
+    }
+    private boolean hasCoach(){
+        try(InputStream file=getAssets().open("castle-giant.bin")){return file.read()=='C';}
+        catch(IOException ignored){return false;}
+    }
+    private String version(){
+        try{
+            PackageInfo info=getPackageManager().getPackageInfo(getPackageName(),0);
+            return Build.VERSION.SDK_INT>=28?Long.toString(info.getLongVersionCode()):Integer.toString(info.versionCode);
+        }catch(android.content.pm.PackageManager.NameNotFoundException ignored){return "interna";}
+    }
+    private int dp(float value){return Math.round(value*getResources().getDisplayMetrics().density);}
+    private TextView text(String words,float size,int color,boolean accent){
+        TextView label=new TextView(this);
+        label.setText(words);label.setTextSize(size);label.setTextColor(color);
+        if(accent)label.setTypeface(android.graphics.Typeface.create("sans-serif-medium",0));
+        return label;
+    }
+    private GradientDrawable shape(int fill,int outline,int radius){
+        GradientDrawable box=new GradientDrawable();
+        box.setColor(fill);box.setStroke(dp(1),outline);box.setCornerRadius(dp(radius));return box;
+    }
+    private void addButton(LinearLayout box,String label,boolean primary,View.OnClickListener action){
+        Button b=new Button(this);
+        b.setAllCaps(false);b.setText(label);b.setTextSize(15);
+        b.setTextColor(primary?0xff072119:0xffe3f0f5);
+        GradientDrawable face=primary?shape(0xff8bf3bd,0xff8bf3bd,11):shape(0xff192c3b,0xff365267,11);
+        b.setBackground(new android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(primary?0x2941233a:0x39ffffff),face,null));
+        b.setOnClickListener(action);
+        LinearLayout.LayoutParams attrs=new LinearLayout.LayoutParams(-1,dp(50));
+        attrs.bottomMargin=dp(8);
+        box.addView(b,attrs);
+    }
+    private static void setIfChanged(TextView label,String value){
+        if(!value.contentEquals(label.getText()))label.setText(value);
+    }
+    private void requestCapture(){
+        if(requesting||CaptureService.active)return;
+        MediaProjectionManager manager=getSystemService(MediaProjectionManager.class);
+        if(manager==null)return;
+        requesting=true;
+        startActivityForResult(manager.createScreenCaptureIntent(),REQUEST_CAPTURE);
+    }
+    @Override protected void onActivityResult(int code,int result,Intent payload){
+        super.onActivityResult(code,result,payload);
+        if(code!=REQUEST_CAPTURE)return;
+        requesting=false;
+        if(result!=RESULT_OK||payload==null){CaptureService.status="Permiso no concedido";return;}
+        Intent work=new Intent(this,CaptureService.class);
+        work.putExtra("consent",payload);
+        startForegroundService(work);
+    }
+    @Override protected void onSaveInstanceState(Bundle result){
+        super.onSaveInstanceState(result); result.putBoolean("requesting",requesting);
+    }
+    @Override protected void onStart(){super.onStart();ui.post(refresh);}
+    @Override protected void onStop(){ui.removeCallbacks(refresh);super.onStop();}
+}

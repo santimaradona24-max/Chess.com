@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+: "${ARENA_SDK:?Ruta al SDK local de prueba}"
+: "${ARENA_ECJ:?Ruta al compilador ECJ}"
+: "${ARENA_OUT:?Ruta de salida privada para QA}"
+version="${ARENA_QA_VERSION:-1}"
+if [[ ! "$version" =~ ^[1-9][0-9]{0,8}$ ]]; then
+  echo "Versión interna inválida" >&2; exit 1
+fi
+JAR="$ARENA_SDK/platforms/android-34/android.jar"
+TOOLS="$ARENA_SDK/build-tools/34.0.0"
+mkdir -p "$ARENA_OUT"
+distribution="${ARENA_DISTRIBUTION:-0}"
+if [[ "$distribution" == 1 ]]; then
+  : "${ARENA_RELEASE_KEYSTORE:?Falta la clave durable de distribución}"
+  : "${ARENA_RELEASE_KEY_ALIAS:?Falta el alias de firma de distribución}"
+  : "${ARENA_RELEASE_STORE_PASS:?Falta desbloquear la clave de distribución}"
+  : "${ARENA_RELEASE_FINGERPRINT:?Falta fijar la huella del certificado de distribución}"
+  : "${ARENA_LAB_FINGERPRINT:?Falta fijar la huella a excluir de QA}"
+  : "${ARENA_UPDATE_MANIFEST:?Falta configurar el canal HTTPS de distribución}"
+  : "${ARENA_RELEASE_APK_URL:?Falta fijar la URL inmutable del APK de esta versión}"
+  : "${ARENA_PREVIOUS_VERSION:?Falta fijar la versión anterior del canal}"
+  : "${ARENA_ATLAS_DIR:?Falta incorporar el mapa}"
+  : "${ARENA_SPEND_BANK:?Falta incorporar el banco de elixir}"
+  : "${ARENA_CASTLE_GIANT_BANK:?Falta incorporar el escenario validado}"
+  : "${ARENA_CASTLE_QUICK_BANK:?Falta incorporar el lector rápido del escenario}"
+  [[ -s "$ARENA_RELEASE_KEYSTORE" ]]
+  if [[ "${ARENA_RELEASE_FINGERPRINT,,}" == "${ARENA_LAB_FINGERPRINT,,}" ]]; then
+    echo "No se permite firmar una entrega con QA" >&2; exit 2
+  fi
+  modes=(capture)
+  keyargs=(--ks "$ARENA_RELEASE_KEYSTORE" --ks-key-alias "$ARENA_RELEASE_KEY_ALIAS" --ks-pass env:ARENA_RELEASE_STORE_PASS)
+else
+  [[ "$distribution" == 0 ]]
+  if [[ ! -f "$ARENA_OUT/qa-only.p12" ]]; then
+    keytool -genkeypair -storetype PKCS12 -keystore "$ARENA_OUT/qa-only.p12" -storepass arena-test-only -keypass arena-test-only -alias qa -keyalg RSA -keysize 2048 -validity 30 -dname 'CN=Arena isolated QA' >/dev/null
+  fi
+  modes=(capture fixture)
+  keyargs=(--ks "$ARENA_OUT/qa-only.p12" --ks-key-alias qa --ks-pass pass:arena-test-only)
+fi
+for mode in "${modes[@]}"; do
+  app_id="org.arena.$mode"
+  label="Arena diagnóstico $mode"
+  rel_name="0.1-capture-test-$version"
+  if [[ "$distribution" == 1 ]];then
+    app_id=app.arenacoach
+    label=Arena
+    rel_name="0.1-beta.$version"
+  fi
+  d="$(mktemp -d "$ARENA_OUT/build-$mode.XXXXXX")"
+  if [[ "$mode" == capture ]]; then
+    permission='<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>' 
+    service='<service android:name="org.arena.capture.CaptureService" android:exported="false" android:foregroundServiceType="mediaProjection"/>'
+  else
+    permission=''
+    service=''
+  fi
+  if [[ "$mode" == capture && -n "${ARENA_UPDATE_MANIFEST:-}" ]]; then
+    permission+='<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>'
+    service+='<activity android:name="org.arena.update.UpdateActivity" android:exported="false"/><receiver android:name="org.arena.update.UpdateResult" android:exported="false"/>'
+  fi
+  cat > "$d/AndroidManifest.xml" <<MANIFEST
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="$app_id" android:versionCode="$version" android:versionName="$rel_name">
+ <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+ $permission
+ <application android:label="$label" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+  <activity android:name="org.arena.$mode.MainActivity" android:exported="true">
+    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+  </activity>
+  $service
+ </application>
+</manifest>
+MANIFEST
+  mkdir -p "$d/classes" "$d/dex" "$d/assets"
+  if [[ "$mode" == capture && "$distribution" == 0 && -n "${ARENA_ANCHOR_BANK:-}" ]]; then
+    cp "$ARENA_ANCHOR_BANK" "$d/assets/diagnostic-anchors.bin"
+  fi
+  if [[ "$mode" == capture && -n "${ARENA_ATLAS_DIR:-}" ]]; then
+    for id in castle dungeon metal; do cp "$ARENA_ATLAS_DIR/$id.bin" "$d/assets/scene-$id.bin"; done
+  fi
+  if [[ "$mode" == capture && -n "${ARENA_HUD_BANK:-}" ]]; then
+    cp "$ARENA_HUD_BANK" "$d/assets/diagnostic-hud.bin.gz"
+  fi
+  if [[ "$mode" == capture && -n "${ARENA_CASTLE_QUICK_BANK:-}" ]]; then
+    cp "$ARENA_CASTLE_QUICK_BANK" "$d/assets/castle-quick-hand.bin"
+  fi
+  if [[ "$mode" == capture && -n "${ARENA_CASTLE_GIANT_BANK:-}" ]]; then
+    cp "$ARENA_CASTLE_GIANT_BANK" "$d/assets/castle-giant.bin"
+  fi
+  if [[ "$mode" == capture && -n "${ARENA_SPEND_BANK:-}" ]]; then
+    cp "$ARENA_SPEND_BANK" "$d/assets/diagnostic-spend.bin"
+  fi
+  if [[ "$mode" == fixture && -n "${ARENA_REPLAY_FRAME:-}" ]]; then
+    cp "$ARENA_REPLAY_FRAME" "$d/assets/diagnostic-replay.png"
+  fi
+  if [[ "$mode" == fixture && -n "${ARENA_HUD_FRAME:-}" ]]; then
+    cp "$ARENA_HUD_FRAME" "$d/assets/diagnostic-hand.png"
+  fi
+  if [[ "$mode" == fixture && -n "${ARENA_COACH_REPLAY_DIR:-}" ]]; then
+    cp "$ARENA_COACH_REPLAY_DIR/0062.png" "$d/assets/coach-ready.png"
+    cp "$ARENA_COACH_REPLAY_DIR/0063.png" "$d/assets/coach-drag.png"
+  fi
+  extra=()
+  if [[ "$mode" == capture ]]; then
+    python3 ../android-update/channel_source.py "$d/ReleaseChannel.java" "$d/assets/arena-release.json"
+    extra=(../android-vision/src/org/arena/vision/{FieldCheck,LocalAnchor,ArenaAtlas,CastleGiant,MeasuredPlacement}.java
+      ../android-vision/src/org/arena/hand/{CardArt,DeckResolver}.java ../android-update/src/org/arena/update/*.java
+      "$d/ReleaseChannel.java")
+  fi
+  java -jar "$ARENA_ECJ" -source 8 -target 8 -proc:none -bootclasspath "$JAR:$TOOLS/core-lambda-stubs.jar" -d "$d/classes" src/org/arena/"$mode"/*.java "${extra[@]}"
+  mapfile -t classes < <(find "$d/classes" -name '*.class')
+  "$TOOLS/d8" --lib "$JAR" --min-api 26 --output "$d/dex" "${classes[@]}"
+  "$TOOLS/aapt2" link -I "$JAR" -A "$d/assets" --manifest "$d/AndroidManifest.xml" -o "$d/unsigned.apk"
+  (cd "$d/dex" && python3 - "$d/unsigned.apk" <<'PY'
+import sys,zipfile
+with zipfile.ZipFile(sys.argv[1],'a',zipfile.ZIP_DEFLATED) as archive:
+ archive.write('classes.dex')
+PY
+  )
+  "$TOOLS/zipalign" -f 4 "$d/unsigned.apk" "$d/aligned.apk"
+  "$TOOLS/apksigner" sign "${keyargs[@]}" --out "$d/signed.apk" "$d/aligned.apk"
+  "$TOOLS/apksigner" verify --verbose "$d/signed.apk"
+  if [[ "$distribution" == 1 ]]; then
+    host="$(python3 -c 'import os,urllib.parse; print(urllib.parse.urlsplit(os.environ["ARENA_UPDATE_MANIFEST"]).hostname)')"
+    python3 ../android-update/release_preflight.py "$d/signed.apk" --channel "$ARENA_UPDATE_MANIFEST"       --url "$ARENA_RELEASE_APK_URL" --host "$host" --package "$app_id" --certificate "$ARENA_RELEASE_FINGERPRINT"       --lab-certificate "$ARENA_LAB_FINGERPRINT" --previous "$ARENA_PREVIOUS_VERSION"       --aapt "$TOOLS/aapt2" --apksigner "$TOOLS/apksigner" > "$d/channel.json"
+    mv "$d/signed.apk" "$ARENA_OUT/Arena-beta-$version.apk"
+    mv "$d/channel.json" "$ARENA_OUT/channel.json"
+  else
+    mv "$d/signed.apk" "$ARENA_OUT/$mode.apk"
+  fi
+done

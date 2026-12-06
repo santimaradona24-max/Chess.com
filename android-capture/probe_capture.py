@@ -1,0 +1,266 @@
+"""Actual Android permission dialog, captured frames, and overlay lifecycle; emulator only."""
+import io
+import csv
+import os
+from pathlib import Path
+import re
+import time
+import subprocess
+import xml.etree.ElementTree as ET
+from PIL import Image
+
+root=Path(os.environ['ARENA_EVIDENCE'])
+serial=os.environ['ARENA_SERIAL']
+assert serial.startswith('emulator-')
+command=[os.environ['ARENA_ADB'],'-s',serial]
+def adb(*args,binary=False,timeout=40):
+    return subprocess.check_output(command+list(args),timeout=timeout,text=not binary)
+def sh(*args):
+    return adb('shell',*args).strip()
+def poll(fn, seconds=40):
+    end=time.monotonic()+seconds
+    while time.monotonic()<end:
+        if result:=fn():return result
+        time.sleep(.4)
+    raise AssertionError(f'Unconfirmed: {fn.__name__}')
+def logs():
+    return adb('logcat','-d','-s','ArenaCapture:I','ArenaFixture:I','AndroidRuntime:E')
+def shot(name):
+    raw=adb('exec-out','screencap','-p',binary=True)
+    (root/(name+'.png')).write_bytes(raw)
+    return Image.open(io.BytesIO(raw)).convert('RGB')
+def green(image):
+    w,h=image.size
+    return sum(1 for x in range(w//2-55,w//2+55) for y in range(h//2-75,h//2+75)
+               if (lambda rgb:rgb[1]-rgb[0]>60 and rgb[1]-rgb[2]>45)(image.getpixel((x,y))))
+def focus():
+    window=sh('dumpsys','window','displays')
+    focus=next((x.strip() for x in window.splitlines() if 'mCurrentFocus=' in x),'')
+    (root/'focus-latest.txt').write_text(focus)
+    return focus
+def ui():
+    try:
+        sh('uiautomator','dump','/data/local/tmp/arena-capture.xml')
+        data=sh('cat','/data/local/tmp/arena-capture.xml')
+        return list(ET.fromstring(data).iter('node'))
+    except (subprocess.SubprocessError,ET.ParseError):
+        return []
+def tap(label,package=None):
+    def find():
+        for element in ui():
+            if (element.get('text','').casefold()==label.casefold()
+                and (package is None or element.get('package')==package)):
+                return element.get('bounds')
+        return None
+    def visual():
+        current=focus()
+        if package and package not in current and package!="org.arena.capture":
+            return None
+        raw=adb('exec-out','screencap','-p',binary=True)
+        # The software compositor can report zero focus and reflow the buttons
+        # when status grows to two lines. Confirm the actual title and button.
+        if package=="org.arena.capture" and label in ("Compartir pantalla","Detener captura"):
+            im=Image.open(io.BytesIO(raw)).convert("RGB")
+            if im.size==(480,960):
+                def ocr(b,psm="7"):
+                    buf=io.BytesIO()
+                    im.crop(b).save(buf,format="PNG")
+                    return subprocess.check_output(["tesseract","stdin","stdout","--psm",psm],
+                                                     input=buf.getvalue(),timeout=8).decode().strip().casefold()
+                if package not in current and "arena" not in ocr((30,200,448,350),"6"):
+                    return None
+                positions=[]
+                for y in range(535,773):
+                    pixels=[im.getpixel((x,y)) for x in range(42,438,6)]
+                    if sum(1 for c in pixels if min(c)>120 and max(c)-min(c)<20)>.6*len(pixels):
+                        positions.append(y)
+                groups=[]
+                for y in positions:
+                    if groups and y-groups[-1][-1]<=2:groups[-1].append(y)
+                    else:groups.append([y])
+                for group in groups:
+                    if len(group)<30:continue
+                    section=(42,group[0],438,group[-1]+1)
+                    if ocr(section)==label.casefold():
+                        l,t,r,b=section
+                        return f"[{l},{t}][{r},{b}]"
+        def searchable():
+            yield raw,0,0,1,11
+            if package=="com.android.systemui":
+                im=Image.open(io.BytesIO(raw)).convert("RGB")
+                x,y=0,im.height*2//5
+                region=im.crop((x,y,im.width,im.height*4//5))
+                buf=io.BytesIO()
+                region.resize((region.width*2,region.height*2)).save(buf,format="PNG")
+                yield buf.getvalue(),x,y,2,6
+        for image,ox,oy,scale,mode in searchable():
+            data=subprocess.check_output(['tesseract','stdin','stdout','--psm',str(mode),'tsv'],
+                                         input=image,timeout=8).decode()
+            match=find_words(data,label)
+            if match:
+                l,t,r,b=match
+                return f'[{ox+l//scale},{oy+t//scale}][{ox+r//scale},{oy+b//scale}]'
+        return None
+    coords=poll(lambda:visual() or find())
+    x1,y1,x2,y2=map(int,re.findall(r'\d+',coords))
+    sh('input','tap',str((x1+x2)//2),str((y1+y2)//2))
+def find_words(data,label):
+        lines={}
+        for word in csv.DictReader(io.StringIO(data),delimiter='\t'):
+            if not word.get('text','').strip():continue
+            key=tuple(word[k] for k in ('block_num','par_num','line_num'))
+            lines.setdefault(key,[]).append(word)
+        target=label.casefold().split()
+        for words in lines.values():
+            for i in range(len(words)-len(target)+1):
+                part=words[i:i+len(target)]
+                if [w['text'].casefold() for w in part]!=target:continue
+                l=min(int(w['left']) for w in part)
+                t=min(int(w['top']) for w in part)
+                r=max(int(w['left'])+int(w['width']) for w in part)
+                b=max(int(w['top'])+int(w['height']) for w in part)
+                return l,t,r,b
+        return None
+def clear_systemui_anr(screen):
+    # System UI in the TCG lab can stall after switching immersive windows.
+    # Screenshot confirmation is independent of the unreliable focus field.
+    w,h=screen.size
+    region=screen.crop((int(w*.07),int(h*.37),int(w*.93),int(h*.55)))
+    data=io.BytesIO()
+    region.save(data,format="PNG")
+    title=subprocess.check_output(["tesseract","stdin","stdout","--psm","6"],
+                                  input=data.getvalue(),timeout=10).decode().casefold()
+    if "system ui" in title and "responding" in title:
+        tap("Wait")
+        print("Emulator System UI stalled; acknowledged Wait",flush=True)
+        return True
+    return False
+
+def start(pkg):
+    output=sh('am','start','-W','-n',f'org.arena.{pkg}/.MainActivity')
+    assert 'Status: ok' in output,output
+def pixels_near(image,x,y):
+    return sum(1 for ix in range(max(0,x-22),min(x+23,image.width))
+                  for iy in range(max(0,y-22),min(y+23,image.height))
+                  if (lambda p:p[1]-p[0]>48 and p[1]-p[2]>32)(image.getpixel((ix,iy))))
+def coach_smoke():
+    result=sh('am','start','-W','-n','org.arena.fixture/.MainActivity','--ez','coach_scene','true')
+    assert 'Status: ok' in result,result
+    clear_systemui_anr(shot('coach-player-reel'))
+    def ring_location():
+        seen=re.findall(r'COACH_RING_ON (\d+),(\d+)',logs())
+        return tuple(map(int,seen[-1])) if seen else None
+    x,y=poll(ring_location,seconds=70)
+    screenshot=shot('coach-marker')
+    expected_x=283.5/384*screenshot.width
+    expected_y=418.5/806*screenshot.height
+    # The screenshot and the log must agree with the directly observed target.
+    assert abs(x-expected_x)<=6 and abs(y-expected_y)<=7,(x,y,expected_x,expected_y)
+    assert pixels_near(screenshot,x,y)>20,'green recommendation not visible near its measured center'
+    sh('input','tap',str(x+12),str(y))
+    poll(lambda:'TOUCH ' in logs() and 'COACH_RING_OFF' in logs(),seconds=35)
+    blocked=shot('coach-missing-card')
+    assert pixels_near(blocked,x,y)<20,'recommendation still on screen after entering an incompatible state'
+    tail=logs().rsplit('TOUCH ',1)[-1]
+    assert 'COACH_RING_ON ' not in tail,'unexpected advisory after the incompatible frame'
+    print('Verified Android screen → live capture → Electro Wizard marker at measured tile → drag removes it',flush=True)
+capture='org.arena.capture'
+fixture='org.arena.fixture'
+coach=os.environ.get('ARENA_COACH_SMOKE')=='1'
+try:
+    sh('input','keyevent','KEYCODE_WAKEUP');sh('wm','dismiss-keyguard')
+    sh('am','force-stop',capture);sh('am','force-stop',fixture)
+    sh('setprop','log.tag.ArenaCapture','INFO');sh('setprop','log.tag.ArenaFixture','INFO')
+    adb('logcat','-c')
+    sh('cmd','appops','set',capture,'SYSTEM_ALERT_WINDOW','allow')
+    start('capture')
+    # Stock System UI has shown a boot ANR on this TCG machine. Only click Wait
+    # if the UI explicitly labels that button in an actual application ANR.
+    current=focus()
+    if 'Application Not Responding: com.android.systemui' in current:
+        tap('Wait')
+        poll(lambda:capture in focus())
+    clear_systemui_anr(shot('capture-home'))
+    if not coach:
+        tap('Compartir pantalla',capture)
+        poll(lambda:'MediaProjection' in focus(),seconds=65)
+        shot('permission-prompt')
+        sh('input','keyevent','KEYCODE_BACK')
+        poll(lambda:capture in focus())
+        assert 'FIRST_FRAME' not in logs()
+        print('Consent cancelled: no frame acquired',flush=True)
+    tap('Compartir pantalla',capture)
+    poll(lambda:'MediaProjection' in focus(),seconds=65)
+    shot('permission-prompt-allow')
+    tap('Start now','com.android.systemui')
+    poll(lambda:'FIRST_FRAME' in logs(),seconds=65)
+    print('Real MediaProjection frame acquired',flush=True)
+    if coach:
+        coach_smoke()
+        # Stop through the control's explicit service action.
+        sh('am','stopservice','-n',capture+'/.CaptureService')
+        poll(lambda:'STOP destroy' in logs(),seconds=35)
+        raise SystemExit(0)
+    errors=[]
+    try:
+        if os.environ.get('ARENA_EXPECT_HUD')=='1':
+            sh('am','force-stop',fixture)
+            result=sh('am','start','-W','-n','org.arena.fixture/.MainActivity','--ez','recorded_hand','true')
+            assert 'Status: ok' in result,result
+            clear_systemui_anr(shot('recorded-hud-start'))
+            poll(lambda:'RECORDED_HUD_COMPLETE' in logs(),seconds=70)
+            shot('recorded-hud')
+            print('Recognized a complete hand in a recorded frame shown in Android',flush=True)
+            if os.environ.get('ARENA_EXPECT_SPEND','1')=='1':
+                poll(lambda:'RECORDED_SPEND_PROOF ' in logs(),seconds=40)
+                shot('recorded-spend')
+                print('Capture service verified spendable cards from the recorded screen',flush=True)
+    except (AssertionError,subprocess.SubprocessError) as e:
+        errors.append("recorded HUD: "+str(e))
+        (root/"recorded-HUD-log.txt").write_text(logs())
+        print(errors[-1],flush=True)
+    try:
+        if os.environ.get('ARENA_EXPECT_REPLAY','1')=='1':
+            sh('am','force-stop',fixture)
+            result=sh('am','start','-W','-n','org.arena.fixture/.MainActivity','--ez','recorded_field','true')
+            assert 'Status: ok' in result,result
+            clear_systemui_anr(shot('recorded-field-start'))
+            poll(lambda:'RECORDED_FIELD' in logs(),seconds=70)
+            shot('recorded-field-no-ring')
+            assert 'FIXTURE_RING_ON' not in logs()
+            print('Real screen capture identified recorded arena; partial geometry did not show a ring',flush=True)
+    except (AssertionError,subprocess.SubprocessError) as e:
+        errors.append("recorded field: "+str(e))
+        (root/"recorded-field-log.txt").write_text(logs())
+        print(errors[-1],flush=True)
+    try:
+        sh('am','force-stop',fixture)
+        start('fixture')
+        clear_systemui_anr(shot('fixture-start'))
+        # Focus can momentarily report null in the software emulator. The
+        # independently rendered pattern, not the focus field, is the witness.
+        poll(lambda:'FIXTURE_RING_ON' in logs(),seconds=65)
+        current=shot('fixture-ring')
+        assert green(current)>20
+        x,y=current.width//2,current.height//2
+        sh('input','tap',str(x+18),str(y))
+        poll(lambda:'TOUCH ' in logs() and 'FIXTURE_RING_OFF' in logs())
+        assert green(shot('fixture-no-pattern'))==0
+        print('Fixture receives touch through overlay; altered pattern removes ring',flush=True)
+        sh('input','tap',str(x+18),str(y))
+        poll(lambda:logs().count('FIXTURE_RING_ON')>=2)
+    except (AssertionError,subprocess.SubprocessError) as e:
+        errors.append("touch overlay: "+str(e))
+        (root/"touch-overlay-log.txt").write_text(logs())
+        print(errors[-1],flush=True)
+    # Return to control screen to stop through the actual app UI.
+    start('capture')
+    clear_systemui_anr(shot('capture-before-stop'))
+    tap('Detener captura',capture)
+    poll(lambda:'STOP destroy' in logs())
+    assert 'FIRST_FRAME' in logs()
+    shot('capture-stopped')
+    print('Screen capture and overlay removed on stop',flush=True)
+    assert not errors,errors
+finally:
+    (root/'logcat.txt').write_text(logs())
