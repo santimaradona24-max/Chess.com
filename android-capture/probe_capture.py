@@ -295,14 +295,22 @@ def float_smoke():
             return (abs(x-frame.width*157/384)<=6 and abs(y-frame.height*445/806)<=7
                     and pixels_near(frame,x,y)>20)
         poll(visible_knight,seconds=55)
-        poll(lambda:'FLOAT_HINT Carta 2 · Caballero' in logs(),seconds=30)
+        poll(lambda:'FLOAT_HINT Apertura · Caballero' in logs(),seconds=30)
+        poll(lambda:'FLOAT_PLACE Centro, delante de tu rey' in logs(),seconds=30)
         # Independent stability check: if the marker affects its own capture,
         # a stationary verified field would cause OFF and DRAW to alternate.
         time.sleep(2.3)
         assert 'COACH_RING_OFF' not in logs().split('COACH_RING_DRAW ',1)[-1], 'marker invalidated its own view'
         assert visible_knight(), 'marker disappeared from stationary starter replay'
-        redmi_evidence=shot('float-redmi-steady')
-        redmi_evidence.save(root/'float-redmi-steady.png')
+        steady=shot('float-redmi-steady')
+        expected=(round(steady.width*157/384),round(steady.height*445/806))
+        press((expected[0]+8,expected[1]))
+        poll(lambda:'TOUCH ' in logs() and 'COACH_RING_OFF' in logs(),seconds=25)
+        invalid=shot('float-redmi-cleared')
+        assert pixels_near(invalid,*expected)<20, 'placement persisted on incompatible live board'
+        draws=logs().count('COACH_RING_DRAW ')
+        press((expected[0]+8,expected[1]))
+        poll(lambda:logs().count('COACH_RING_DRAW ')>draws and visible_knight(),seconds=35)
     else:
         poll(lambda:'COACH_RING_DRAW ' in logs(),seconds=55)
     assert foreground()

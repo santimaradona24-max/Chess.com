@@ -9,7 +9,21 @@ final class ReadinessTest {
         test("castle",true,-1,false,true,"elixir");
         test("metal",true,7,false,true,"jugada compatible");
         test("metal",true,7,true,true,"Confirmando la casilla");
-        System.out.println("Seven capture and recognition states distinctly worded");
+        Readiness.Stabilizer stable=new Readiness.Stabilizer();
+        equal(Readiness.READING,stable.observe("Buscando partida",1,0));
+        equal(Readiness.READING,stable.observe("Leyendo elixir",1,400));
+        equal(Readiness.READING,stable.observe("Buscando partida",1,750));
+        equal("Buscando partida",stable.observe("Buscando partida",1,1650));
+        equal("Buscando partida",stable.observe("Leyendo elixir",1,1850));
+        equal(Readiness.READING,stable.observe("Leyendo elixir",2,2000));
+        equal("Centro, delante de tu rey",Readiness.placement("starter",
+            new CastleCoach.Advice(1,157,445,"Caballero",true)));
+        equal("Atrás, a la derecha de tu rey",Readiness.placement("starter",
+            new CastleCoach.Advice(1,245,549,"Gigante",true)));
+        System.out.println("Brief recognition errors do not replace the on-screen state, and verified starter placements have text.");
+    }
+    private static void equal(String expected,String value){
+        if(!expected.equals(value))throw new AssertionError(expected+" != "+value);
     }
     private static void test(String arena,boolean hud,int elixir,boolean c,boolean perm,String word){
         if(!Readiness.caption(arena,hud,elixir,c,perm).contains(word))throw new AssertionError(word);

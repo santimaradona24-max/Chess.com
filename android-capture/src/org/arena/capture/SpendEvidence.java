@@ -46,7 +46,16 @@ final class SpendEvidence {
         if(a>=0&&b>=0&&a!=b)return -1;
         return a>=0?a:b;
     }
+    // Starter HUD interpolates the visible fill during recharge. The digit
+    // still names the spendable integer, so compare it against its own band.
+    int starterElixir(int[] hud){
+        int exact=elixir(hud);
+        return exact>=0?exact:elixirAt(hud,-10,true);
+    }
     int elixirAt(int[] hud,int shift){
+        return elixirAt(hud,shift,false);
+    }
+    private int elixirAt(int[] hud,int shift,boolean fractional){
         if(hud.length!=W*PlayerHud.HEIGHT||(shift!=0&&shift!=-10))return -1;
         int last=-1,pinkColumns=0;
         for(int x=150;x<465;x++){
@@ -58,10 +67,18 @@ final class SpendEvidence {
             if(count>=8){last=x;pinkColumns++;}
         }
         if(last<0||pinkColumns/(double)(last-149)<.93)return -1;
-        int n=(int)Math.round((last-131)/33.35);
-        if(n<1||n>10||Math.abs(last-(131+33.35*n))>7)return -1;
-        int label=best(hud,levels,130,142+shift,27,25,23,21,181,50,false,.65,.16);
-        return label==n?n:-1;
+        if(!fractional){
+            int n=(int)Math.round((last-131)/33.35);
+            if(n<1||n>10||Math.abs(last-(131+33.35*n))>7)return -1;
+        }
+        int label=best(hud,levels,130,142+shift,27,25,23,21,181,50,false,
+            fractional?.80:.65,fractional?.14:.16);
+        if(label<1||label>10)return -1;
+        double gap=last-(131+33.35*label);
+        // Do not borrow the next integer when the displayed digit is
+        // transitioning. A fully filled 10 has the same strict band.
+        if(fractional&&gap>=-24&&gap< -7&&label>1)return label-1;
+        return gap>=-7&&gap<=7?label:-1;
     }
     int cost(int[] hud,int slot){
         if(hud.length!=W*PlayerHud.HEIGHT||slot<0||slot>=4)return -1;

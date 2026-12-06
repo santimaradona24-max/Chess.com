@@ -3,6 +3,33 @@ package org.arena.capture;
 /** Keep observation state separate from whether a recommendation is verified. */
 final class Readiness {
     private Readiness(){}
+    static final String READING="Leyendo partida";
+    static final class Stabilizer {
+        private int epoch=Integer.MIN_VALUE;
+        private String shown=READING,pending="";
+        private long since;
+        String observe(String next,int frameEpoch,long now){
+            if(epoch!=frameEpoch){
+                epoch=frameEpoch;shown=READING;pending="";since=now;
+            }
+            if(!pending.equals(next)){pending=next;since=now;}
+            if(now-since>=900)shown=pending;
+            return shown;
+        }
+    }
+    static String placement(String arena,CastleCoach.Advice advice){
+        if("starter".equals(arena)){
+            if("Caballero".equals(advice.label))return "Centro, delante de tu rey";
+            if("Gigante".equals(advice.label))return "Atrás, a la derecha de tu rey";
+        }
+        if("metal".equals(arena)){
+            if("Minero".equals(advice.label))return "Carril izq., lado rival";
+            if("Murciélagos".equals(advice.label))return "Bajo el puente izquierdo";
+        }
+        if("castle".equals(arena)&&"Mago eléctrico".equals(advice.label))
+            return "Entre el río y tu torre derecha";
+        return "";
+    }
     static String shortCaption(String arena,boolean hud,int elixir,boolean candidate,boolean overlayPermitted){
         if(!overlayPermitted)return "Falta permiso del aro";
         if(arena==null)return "Buscando partida";

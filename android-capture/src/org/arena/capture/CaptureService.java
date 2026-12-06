@@ -44,8 +44,13 @@ public final class CaptureService extends Service {
     private boolean ringIsAdvice;
     private WindowManager.LayoutParams adviceParams;
     private String ringLabel;
-    private static volatile long startedAt,lastPixelsAt,lastCheckAt;
-    private static volatile String liveCaption="";
+    private static volatile long startedAt,lastPixelsAt,lastCheckAt,adviceUntil;
+    private static volatile String liveCaption="",livePlace="";
+    private final Readiness.Stabilizer captionState=new Readiness.Stabilizer();
+    private int lastSceneEpoch;
+    private long lastSceneAt;
+    private static final long SCENE_GAP_MS=1450;
+    static String livePlacement(long now){return active&&now<=adviceUntil?livePlace:"";}
     private LocalAnchor localAnchor;
     private ArenaAtlas atlas;
     private CastleGiant giant;
@@ -95,14 +100,15 @@ public final class CaptureService extends Service {
             return now-startedAt<2200?"Iniciando captura…":"No llegan imágenes";
         if(lastCheckAt<startedAt||lastCheckAt==0||now-lastCheckAt>2200)
             return "Llegan imágenes · leyendo";
-        return liveCaption;
+        return adviceUntil>0&&now>adviceUntil?Readiness.READING:liveCaption;
     }
     private final Runnable hideStale=()->{
         boolean wasAdvice=ringIsAdvice;
         hideRing();
-        if(wasAdvice&&active&&!finished){
+        if((wasAdvice||adviceUntil>0)&&active&&!finished){
             status="Captura activa · esperando una jugada verificada";
-            liveCaption="Leyendo · sin jugada";
+            liveCaption=Readiness.READING;
+            livePlace="";adviceUntil=0;
         }
     };
     private final MediaProjection.Callback consent=new MediaProjection.Callback(){
@@ -180,7 +186,7 @@ public final class CaptureService extends Service {
         if(!prepared||finished||reader==null)return;
         try{
             startedAt=SystemClock.elapsedRealtime();
-            lastPixelsAt=0;lastCheckAt=0;liveCaption="";epoch++;
+            lastPixelsAt=0;lastCheckAt=0;liveCaption="";livePlace="";adviceUntil=0;epoch++;
             atlasTracker.observe(null,startedAt);
             lastFieldScan=0;
             active=true;
@@ -330,11 +336,18 @@ public final class CaptureService extends Service {
             final String[] cards=hud==null||(!supported&&!ReleaseChannel.ENABLE_FIXTURE)?null:
                 castleHand!=null?castleHand.observe(hud):hand!=null?hand.observe(hud):null;
             final boolean complete=HudEvidence.complete(cards);
-            final int elixir=hud!=null&&spend!=null?spend.elixir(hud):-1;
+            final boolean starter=vote!=null&&"starter".equals(vote.arena);
+            final int elixir=hud==null||spend==null?-1:starter?spend.starterElixir(hud):spend.elixir(hud);
             final int affordable=spend==null||!complete||deckResolver.match(cards)==null?0:spend.affordable(hud,cards,elixir);
-            metalInView=metalTactics!=null&&vote!=null&&"metal".equals(vote.arena);
-            starterInView=starterTactics!=null&&vote!=null&&"starter".equals(vote.arena);
-            coachingScene=supported||metalInView||starterInView;
+            // Keep the wider sampler through a brief failed read. Every
+            // recommendation below still needs the current registered frame.
+            if(vote!=null||lastSceneEpoch!=currentEpoch||frameTime-lastSceneAt>SCENE_GAP_MS){
+                metalInView=metalTactics!=null&&vote!=null&&"metal".equals(vote.arena);
+                starterInView=starterTactics!=null&&starter;
+                coachingScene=supported||metalInView||starterInView;
+                lastSceneAt=frameTime;
+                lastSceneEpoch=currentEpoch;
+            }
             CastleCoach.Advice candidate=null;
             final int referenceWizard=CastleCoach.wizardFromReferenceHand(cards);
             if(supported&&referenceWizard>=0&&elixir>=4&&CastleGiant.rightTowerStanding(pixels,vote.dx,vote.dy)){
@@ -382,7 +395,9 @@ public final class CaptureService extends Service {
                 boolean overlayAllowed=android.provider.Settings.canDrawOverlays(this);
                 status=Readiness.caption(stable==null?null:stable.arena,hudRegistered,elixir,
                     candidateSeen,overlayAllowed);
-                liveCaption=Readiness.shortCaption(stable==null?null:stable.arena,hudRegistered,elixir,candidateSeen,overlayAllowed);
+                livePlace="";adviceUntil=0;
+                liveCaption=captionState.observe(Readiness.shortCaption(stable==null?null:stable.arena,hudRegistered,elixir,candidateSeen,overlayAllowed),
+                    currentEpoch,frameTime);
                 lastCheckAt=frameTime;
                 if(ringIsAdvice&&stable==null)hideRing();
                 if(stable!=null||local!=null){
@@ -408,14 +423,17 @@ public final class CaptureService extends Service {
                         &&getSystemService(PowerManager.class).isInteractive()){
                     boolean drawn=showAdviceRing(point,advice.label,
                         "starter".equals(stable.arena)&&FloatingControlService.enabled);
-                    liveCaption="Carta "+(advice.slot+1)+" · "+advice.label+(drawn?"":" · sin aro");
+                    adviceUntil=frameTime+CastleCoach.MAX_AGE_MS;
+                    livePlace=Readiness.placement(stable.arena,advice);
+                    liveCaption=("starter".equals(stable.arena)?"Apertura":"Carta "+(advice.slot+1))+" · "+advice.label;
+                    ui.removeCallbacks(hideStale);
+                    ui.postDelayed(hideStale,adviceUntil-now);
                     if(!drawn){
                         status="Jugada detectada, pero Android no mostró el aro.";
                         return;
                     }
                     status=(advice.offense?"Ataque sugerido · ":"Defensa sugerida · ")+advice.label;
-                    ui.removeCallbacks(hideStale);
-                    ui.postDelayed(hideStale,CastleCoach.MAX_AGE_MS-(now-frameTime));
+
                 }
             }))ui.post(this::applyLatestAnalysis);
             }finally{scanning=false;}
@@ -489,7 +507,7 @@ public final class CaptureService extends Service {
             private boolean drew;
             @Override protected void onDraw(Canvas canvas){
                 float x=getWidth()*.5f,y=getHeight()*.72f;
-                p.setStyle(Paint.Style.STROKE);p.setColor(0xff101522);p.setStrokeWidth((compact?2.3f:5f)*density);
+                p.setStyle(Paint.Style.STROKE);p.setColor(0xff101522);p.setStrokeWidth((compact?3.1f:5f)*density);
                 // Avoid covering the off-center floor witnesses below/right of the tile
                 // when the capture includes our own marker.
                 // The starter terrain guard compares even the deployment tile.
@@ -497,13 +515,13 @@ public final class CaptureService extends Service {
                 // by the floating control, not on the board we are reading.
                 float r=compact?Math.max(10*density,16.5f*inputWidth/384f):11*density;
                 if(compact){
-                    canvas.drawArc(x-r,y-r,x+r,y+r,192,46,false,p);
-                    canvas.drawArc(x-r,y-r,x+r,y+r,302,46,false,p);
+                    canvas.drawArc(x-r,y-r,x+r,y+r,198,38,false,p);
+                    canvas.drawArc(x-r,y-r,x+r,y+r,304,38,false,p);
                 }else canvas.drawArc(x-r,y-r,x+r,y+r,180,180,false,p);
-                p.setColor(0xff67ff86);p.setStrokeWidth((compact?1.25f:2f)*density);
+                p.setColor(compact?0xff4dff91:0xff67ff86);p.setStrokeWidth((compact?1.8f:2f)*density);
                 if(compact){
-                    canvas.drawArc(x-r,y-r,x+r,y+r,192,46,false,p);
-                    canvas.drawArc(x-r,y-r,x+r,y+r,302,46,false,p);
+                    canvas.drawArc(x-r,y-r,x+r,y+r,198,38,false,p);
+                    canvas.drawArc(x-r,y-r,x+r,y+r,304,38,false,p);
                 }else canvas.drawArc(x-r,y-r,x+r,y+r,180,180,false,p);
                 if(!compact){
                     p.setStyle(Paint.Style.FILL);p.setTextAlign(Paint.Align.CENTER);

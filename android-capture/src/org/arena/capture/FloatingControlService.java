@@ -29,7 +29,7 @@ public final class FloatingControlService extends Service {
     private static final int NOTIFICATION=22;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private WindowManager windows;
-    private TextView button,caption;
+    private TextView button,caption,placement;
     private LinearLayout panel;
     private Boolean paintedRunning;
     private final Runnable refresh=new Runnable(){
@@ -86,6 +86,18 @@ public final class FloatingControlService extends Service {
             LinearLayout.LayoutParams note=new LinearLayout.LayoutParams(-2,dp(19));
             note.topMargin=dp(2);
             panel.addView(caption,note);
+            placement=new TextView(this);
+            placement.setTextSize(12);
+            placement.setTextColor(0xffedfff2);
+            placement.setGravity(Gravity.CENTER);
+            placement.setPadding(dp(7),0,dp(7),0);
+            placement.setMaxLines(1);
+            placement.setVisibility(android.view.View.GONE);
+            GradientDrawable locationFace=new GradientDrawable();
+            locationFace.setColor(0xf513322b);
+            locationFace.setCornerRadius(dp(6));
+            placement.setBackground(locationFace);
+            panel.addView(placement,new LinearLayout.LayoutParams(-2,dp(22)));
             WindowManager.LayoutParams position=new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -127,7 +139,14 @@ public final class FloatingControlService extends Service {
         if(button==null)return;
         boolean running=CaptureService.active;
         String label=running?"■ Detener":CaptureService.prepared?"▶ Iniciar":"Sin captura";
-        String details=CaptureService.liveCaption(SystemClock.elapsedRealtime());
+        long now=SystemClock.elapsedRealtime();
+        String details=CaptureService.liveCaption(now);
+        String where=CaptureService.livePlacement(now);
+        if(!where.contentEquals(placement.getText())){
+            placement.setText(where);
+            if(ReleaseChannel.ENABLE_FIXTURE&&!where.isEmpty())Log.i("ArenaCapture","FLOAT_PLACE "+where);
+        }
+        placement.setVisibility(where.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
         if(!details.contentEquals(caption.getText())){
             caption.setText(details);
             if(ReleaseChannel.ENABLE_FIXTURE&&!details.isEmpty())Log.i("ArenaCapture","FLOAT_HINT "+details);
