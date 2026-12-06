@@ -16,12 +16,13 @@ hw.lcd.width = 480
 hw.lcd.height = 1093
 hw.lcd.density = 240
 hw.cpu.ncore = 2
-disk.dataPartition.size = 2500M
+disk.dataPartition.size = 2100M
 AVD
 test -e /dev/kvm
 sudo chmod a+rw /dev/kvm
+df -h "$ANDROID_AVD_HOME"
 "$RING_ADB" start-server
-"$ANDROID_HOME/emulator/emulator" -avd SeparateRing -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader -partition-size 3000 -memory 2048 -port 5558 > ring-evidence/boot.log 2>&1 &
+"$ANDROID_HOME/emulator/emulator" -avd SeparateRing -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader -partition-size 2100 -memory 2048 -port 5558 > ring-evidence/boot.log 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 for i in $(seq 1 100); do
