@@ -14,6 +14,13 @@ public final class MainActivity extends Activity{
         getWindow().getDecorView().setSystemUiVisibility(5894);
         Bitmap sample=null,other=null;
         boolean coach=getIntent().getBooleanExtra("coach_scene",false);
+        if(getIntent().getBooleanExtra("starter_scene",false)){
+            try(InputStream ready=getAssets().open("coach-starter-ready.webp");
+                InputStream exit=getAssets().open("coach-starter-exit.webp")){
+                sample=BitmapFactory.decodeStream(ready);
+                other=BitmapFactory.decodeStream(exit);
+            }catch(IOException ignored){}
+        }
         String metalMode=getIntent().getStringExtra("metal_scene");
         Bitmap[] moving=null;
         if("attack".equals(metalMode)||"defense".equals(metalMode)){

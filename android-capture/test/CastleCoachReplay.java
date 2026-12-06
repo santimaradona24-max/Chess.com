@@ -12,6 +12,7 @@ public final class CastleCoachReplay {
     public static void main(String[] args)throws Exception{
         String data=args[0], atlasFiles=args[1];
         boolean foreign=Arrays.asList(args).contains("foreign");
+        boolean expanded=Arrays.asList(args).contains("expanded");
         CastleQuickHand quick=Arrays.asList(args).contains("quick")
             ?new CastleQuickHand(new FileInputStream(data+"/castle-quick-hand.bin")):null;
         HudEvidence hand=HudEvidence.open(new FileInputStream(data+"/hud-three.bin.gz"));
@@ -28,7 +29,7 @@ public final class CastleCoachReplay {
         Set<Integer> expected=Set.of(62,75,81);
         int[] hud=new int[480*175];
         int[] rgb=new int[384*806];
-        int[] prices=new int[4];
+        int[] prices=new int[4], wizard={-1};
         byte[] raw=new byte[384*806*3];
         for(int n=0;n<count;n++){
             int id=in.readUnsignedShort();in.readFully(raw);
@@ -41,7 +42,8 @@ public final class CastleCoachReplay {
             if(!foreign&&a!=null&&"castle".equals(a.arena)&&(id<90||id>=99)){towerChecks++;if(standing!=(id<90))towerMiss++;}
             if(!foreign&&id>=99&&standing)throw new AssertionError("destroyed tower accepted at "+id);
             boolean got=PlayerHud.crop(ByteBuffer.wrap(raw),384,806,384*3,3,hud);
-            String[] h=got?(quick==null?hand.observe(hud):quick.observe(hud)):null;
+            if(!got)wizard[0]=-1;
+            String[] h=got?(quick==null?hand.observe(hud):quick.observe(hud,wizard)):null;
             int e=got?spend.elixir(hud):-1;
             Arrays.fill(prices,-1);
             if(got)for(int i=0;i<4;i++)prices[i]=spend.cost(hud,i);
@@ -50,7 +52,12 @@ public final class CastleCoachReplay {
             if(id<=83&&e==10)validatedSpend++;
             boolean green=g!=null&&CastleCoach.castleHand(h)&&e==10&&prices[2]==4;
             if(id<=83&&green)confirmed++;
-            CastleCoach.Advice rawAdvice=tile==null||!standing?null:CastleCoach.decide(a,g,tile.x,tile.y,h,e,prices);
+            int ref=CastleCoach.wizardFromReferenceHand(h);
+            int slot=ref>=0?ref:MetalTactics.selectedCard(hud)?-1:wizard[0];
+            CastleCoach.Advice rawAdvice=tile==null||!standing?null:expanded
+                ?(slot<0?null:
+                    CastleCoach.decideForWizardSlot(a,g,tile.x,tile.y,slot,e,prices[slot]))
+                :CastleCoach.decide(a,g,tile.x,tile.y,h,e,prices);
             CastleCoach.Advice show=latched.observe(rawAdvice,1,(id-1)*250L);
             if(show!=null){
                 ringCount++;

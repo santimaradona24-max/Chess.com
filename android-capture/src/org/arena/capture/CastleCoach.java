@@ -29,19 +29,28 @@ final class CastleCoach {
         }
         return seen==15;
     }
+    static int wizardFromReferenceHand(String[] cards){
+        if(!castleHand(cards))return -1;
+        for(int slot=0;slot<4;slot++)if("E".equals(cards[slot+1]))return slot;
+        return -1;
+    }
     static Advice decide(ArenaAtlas.Vote vote,CastleGiant.Seen threat,float tileX,float tileY,
                          String[] cards,int verifiedElixir,int[] verifiedPrices){
+        if(!castleHand(cards)||verifiedPrices==null||verifiedPrices.length!=4)return null;
+        for(int slot=0;slot<4;slot++)if("E".equals(cards[slot+1]))
+            return decideForWizardSlot(vote,threat,tileX,tileY,slot,verifiedElixir,verifiedPrices[slot]);
+        return null;
+    }
+    static Advice decideForWizardSlot(ArenaAtlas.Vote vote,CastleGiant.Seen threat,float tileX,float tileY,
+                                      int wizardSlot,int verifiedElixir,int verifiedPrice){
         if(vote==null||!"castle".equals(vote.arena)||threat==null
-                ||verifiedElixir<4||verifiedElixir>10||!castleHand(cards)
-                ||verifiedPrices==null||verifiedPrices.length!=4
+                ||verifiedElixir<4||verifiedElixir>10||verifiedPrice!=4||wizardSlot<0||wizardSlot>3
                 ||!Float.isFinite(tileX)||!Float.isFinite(tileY))return null;
         // Matchup envelope: a close right lane, with the troop already engaging across the river.
         // A distant or rear target is outside the empirically covered response.
         float ddx=threat.x-tileX,ddy=tileY-(threat.y+30);
         if(ddx<-10||ddx>38||ddy<18||ddy>61)return null;
         if(Math.abs(tileX-(284+vote.dx))>1.0f||Math.abs(tileY-(418+vote.dy))>1.0f)return null;
-        for(int slot=0;slot<4;slot++)if("E".equals(cards[slot+1])&&verifiedPrices[slot]==4)
-            return new Advice(slot,tileX,tileY);
-        return null;
+        return new Advice(wizardSlot,tileX,tileY);
     }
 }

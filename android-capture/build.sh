@@ -107,6 +107,11 @@ PYKEY
   if [[ "$mode" == capture && -n "${ARENA_METAL_TACTICS_BANK:-}" ]]; then
     cp "$ARENA_METAL_TACTICS_BANK" "$d/assets/metal-tactics.bin.gz"
   fi
+  if [[ "$mode" == capture && -n "${ARENA_STARTER_BANK_DIR:-}" ]]; then
+    cp "$ARENA_STARTER_BANK_DIR/starter.bin" "$d/assets/scene-starter.bin"
+    cp "$ARENA_STARTER_BANK_DIR/starter-tactics.bin.gz" "$d/assets/starter-tactics.bin.gz"
+    cp "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin" "$d/assets/diagnostic-spend.bin"
+  fi
   if [[ "$mode" == capture && -n "${ARENA_SPEND_BANK:-}" ]]; then
     cp "$ARENA_SPEND_BANK" "$d/assets/diagnostic-spend.bin"
   fi
@@ -124,6 +129,10 @@ PYKEY
     for frame in attack-30 attack-31 attack-32 attack-33 attack-34 attack-exit defense defense-exit; do
       cp "$ARENA_METAL_REPLAY_DIR/$frame.webp" "$d/assets/coach-metal-$frame.webp"
     done
+  fi
+  if [[ "$mode" == fixture && -n "${ARENA_STARTER_REPLAY_DIR:-}" ]]; then
+    cp "$ARENA_STARTER_REPLAY_DIR/ready.webp" "$d/assets/coach-starter-ready.webp"
+    cp "$ARENA_STARTER_REPLAY_DIR/exit.webp" "$d/assets/coach-starter-exit.webp"
   fi
   extra=()
   if [[ "$mode" == capture ]]; then

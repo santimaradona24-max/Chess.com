@@ -1,6 +1,7 @@
 package org.arena.capture;
 
 import java.io.*;
+import java.util.Arrays;
 import java.util.zip.GZIPInputStream;
 import org.arena.vision.ArenaAtlas;
 
@@ -9,6 +10,7 @@ final class MetalTactics {
     private static final int W=384,H=806,HW=480,BOX=40*56,FEATURES=10*14*3;
     private static final int[] X={149,240,330,421};
     private final int[] clear=new int[W*H];
+    private final int[] registered=new int[W*H];
     private final float[][][] portraits=new float[4][4][FEATURES];
     private final double[] barrel=new double[23*16];
     private final double barrelNorm;
@@ -72,7 +74,8 @@ final class MetalTactics {
         }
         return peak>=.90&&peak-runner>=.083?who:-1;
     }
-    private static boolean selectedCard(int[] hud){
+    static boolean selectedCard(int[] hud){
+        if(hud==null||hud.length!=PlayerHud.WIDTH*PlayerHud.HEIGHT)return false;
         for(int center:X){
             int left=0,right=0;
             for(int side=0;side<2;side++){
@@ -169,8 +172,21 @@ final class MetalTactics {
     CastleCoach.Advice evaluate(ArenaAtlas.Vote pose,int[] pitch,int[] hud,SpendEvidence spend,
                                 int elixir,int epoch,long at,boolean fullMetalField){
         if(epoch!=previousEpoch){previousEpoch=epoch;previousBody=null;previousAt=-1;lastOutwardAt=-1;}
-        if(!fullMetalField||pose==null||!"metal".equals(pose.arena)||pose.dx!=0||pose.dy!=0||at<=previousAt){
+        if(!fullMetalField||pose==null||!"metal".equals(pose.arena)||Math.abs(pose.dx)>6||Math.abs(pose.dy)>6
+                ||pitch==null||pitch.length!=W*H||at<=previousAt){
             previousBody=null;previousAt=-1;lastOutwardAt=-1;return null;
+        }
+        if(pose.dx!=0||pose.dy!=0){
+            // Atlas offsets describe where the reference appears on this
+            // screenshot. Apply the unchanged guards in reference space and
+            // translate the approved tile back into actual capture coordinates.
+            int x0=Math.max(0,-pose.dx), x1=Math.min(W,W-pose.dx);
+            for(int y=150;y<511;y++){
+                Arrays.fill(registered,y*W,y*W+x0,0);
+                System.arraycopy(pitch,(y+pose.dy)*W+x0+pose.dx,registered,y*W+x0,x1-x0);
+                Arrays.fill(registered,y*W+x1,(y+1)*W,0);
+            }
+            pitch=registered;
         }
         double[] body=rightBody(pitch);long gap=at-previousAt;
         boolean movedOutward=body!=null&&previousBody!=null&&gap<=700&&Math.abs(body[0]-previousBody[0])<=5
@@ -186,12 +202,12 @@ final class MetalTactics {
         if(barrelSeen(pitch,balloons)){
             if(!standing(pitch,false)||!clearPoint(pitch,57,383))return null;
             for(int s=0;s<4;s++)if(card(hud,s)==2&&spend.cost(hud,s)==2)
-                return new CastleCoach.Advice(s,57,383,"Murciélagos",false);
+                return new CastleCoach.Advice(s,57+pose.dx,383+pose.dy,"Murciélagos",false);
             return null;
         }
         if(balloons>=100||!outward||elixir<7||!standing(pitch,true)||!clearPoint(pitch,77,244))return null;
         for(int s=0;s<4;s++)if(card(hud,s)==0&&spend.cost(hud,s)==3)
-            return new CastleCoach.Advice(s,77,244,"Minero",true);
+            return new CastleCoach.Advice(s,77+pose.dx,244+pose.dy,"Minero",true);
         return null;
     }
 }

@@ -11,6 +11,7 @@ import android.widget.ScrollView;
 import java.io.IOException;
 import java.io.InputStream;
 import android.media.projection.MediaProjectionManager;
+import android.media.projection.MediaProjectionConfig;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -135,7 +136,10 @@ public final class MainActivity extends Activity {
         MediaProjectionManager manager=getSystemService(MediaProjectionManager.class);
         if(manager==null)return;
         requesting=true;
-        startActivityForResult(manager.createScreenCaptureIntent(),REQUEST_CAPTURE);
+        Intent permission=Build.VERSION.SDK_INT>=34
+            ?manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+            :manager.createScreenCaptureIntent();
+        startActivityForResult(permission,REQUEST_CAPTURE);
     }
     @Override protected void onActivityResult(int code,int result,Intent payload){
         super.onActivityResult(code,result,payload);

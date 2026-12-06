@@ -48,10 +48,12 @@ public final class CaptureService extends Service {
     private CastleGiant giant;
     private CastleQuickHand castleHand;
     private MetalTactics metalTactics;
+    private StarterTactics starterTactics;
     private byte[] rawFrameCopy;
     private java.nio.ByteBuffer heapFrame;
     private volatile boolean coachingScene;
     private volatile boolean metalInView;
+    private volatile boolean starterInView;
     private final AdviceLatch adviceLatch=new AdviceLatch();
     private final ArenaAtlas.Tracker atlasTracker=new ArenaAtlas.Tracker();
     private final ExecutorService vision=Executors.newSingleThreadExecutor();
@@ -94,6 +96,7 @@ public final class CaptureService extends Service {
         @Override public void onCapturedContentVisibilityChanged(boolean visible){
             contentVisible=visible;
             if(!visible){
+                status="La app compartida no está visible. Volvé a Clash.";
                 epoch++;
                 profiles.invalidate();lastProfile=null;
                 atlasTracker.observe(null,SystemClock.elapsedRealtime());
@@ -152,7 +155,7 @@ public final class CaptureService extends Service {
             localAnchor=new LocalAnchor(bank);
         }catch(IOException ignored){localAnchor=null;}
         Map<String,LocalAnchor> profiles=new LinkedHashMap<>();
-        for(String sceneId:new String[]{"castle","dungeon","metal"}){
+        for(String sceneId:new String[]{"castle","dungeon","metal","starter"}){
             try(InputStream bank=getAssets().open("scene-"+sceneId+".bin")){
                 profiles.put(sceneId,new LocalAnchor(bank));
             }catch(IOException ignored){}
@@ -173,6 +176,9 @@ public final class CaptureService extends Service {
         try(InputStream bank=getAssets().open("metal-tactics.bin.gz")){
             metalTactics=new MetalTactics(bank);
         }catch(IOException ignored){metalTactics=null;}
+        try(InputStream bank=getAssets().open("starter-tactics.bin.gz")){
+            starterTactics=new StarterTactics(bank);
+        }catch(IOException ignored){starterTactics=null;}
     }
     private void offerPattern(boolean seen,int snapshotEpoch,long now){
         if(patterns.offer(new Pattern(seen,snapshotEpoch,now)))ui.post(this::applyLatestPattern);
@@ -224,8 +230,9 @@ public final class CaptureService extends Service {
             }
             PlayerHud.Viewport viewport=PlayerHud.viewport(raw,w,h,row,px);
             boolean wideMetal=metalInView&&metalTactics!=null;
+            boolean wideStarter=starterInView&&starterTactics!=null;
             boolean hasMap=viewport==null?FrameStamp.unpack(raw,w,h,row,px,scanPixels):
-                fieldSampler.sample(raw,w,h,row,px,viewport,scanPixels,castleHand==null?0:(wideMetal?150:315),
+                fieldSampler.sample(raw,w,h,row,px,viewport,scanPixels,castleHand==null?0:(wideMetal?144:wideStarter?230:315),
                     castleHand==null?806:665);
             if(!sampleStageLogged){
                 sampleStageLogged=true;
@@ -234,14 +241,14 @@ public final class CaptureService extends Service {
             if(hasMap){
                 if((hand!=null||castleHand!=null)&&hudPixels==null)hudPixels=new int[PlayerHud.WIDTH*PlayerHud.HEIGHT];
                 boolean hasHud=hudPixels!=null&&PlayerHud.crop(raw,row,px,hudPixels,true,viewport);
-                analyze(now,hasHud,snapshotEpoch,viewport,w,h,wideMetal);
+                analyze(now,hasHud,snapshotEpoch,viewport,w,h,wideMetal,wideStarter);
             }
         }catch(IllegalStateException|IndexOutOfBoundsException e){
             offerPattern(false,epoch,SystemClock.elapsedRealtime());
         }
     }
     private void analyze(long frameTime,boolean hasHud,int currentEpoch,
-                         PlayerHud.Viewport viewport,int frameW,int frameH,boolean wideMetal){
+                         PlayerHud.Viewport viewport,int frameW,int frameH,boolean wideMetal,boolean wideStarter){
         final int[] pixels=scanPixels;
         final int[] hud=hasHud?hudPixels:null;
         scanning=true;
@@ -250,7 +257,6 @@ public final class CaptureService extends Service {
             final long entered=SystemClock.elapsedRealtime();
             final ArenaAtlas.Vote vote=atlas==null?null:atlas.read(pixels);
             final int[] local=atlas==null&&localAnchor!=null?localAnchor.register(pixels):null;
-            final boolean partial=castleHand==null&&vote==null&&local==null&&FieldCheck.landmarks(pixels)!=null;
             final String[] cards=hud==null?null:castleHand!=null
                 ?castleHand.observe(hud):hand!=null?hand.observe(hud):null;
             final boolean complete=HudEvidence.complete(cards);
@@ -258,16 +264,17 @@ public final class CaptureService extends Service {
             final int affordable=spend==null||!complete||deckResolver.match(cards)==null?0:spend.affordable(hud,cards,elixir);
             final boolean supported=giant!=null&&vote!=null&&"castle".equals(vote.arena);
             metalInView=metalTactics!=null&&vote!=null&&"metal".equals(vote.arena);
-            coachingScene=supported||metalInView;
+            starterInView=starterTactics!=null&&vote!=null&&"starter".equals(vote.arena);
+            coachingScene=supported||metalInView||starterInView;
             CastleCoach.Advice candidate=null;
-            if(supported&&CastleCoach.castleHand(cards)&&elixir>=4&&CastleGiant.rightTowerStanding(pixels,vote.dx,vote.dy)){
+            final int referenceWizard=CastleCoach.wizardFromReferenceHand(cards);
+            if(supported&&referenceWizard>=0&&elixir>=4&&CastleGiant.rightTowerStanding(pixels,vote.dx,vote.dy)){
                 CastleGiant.Seen threat=giant.read(pixels,vote.dx,vote.dy);
                 if(threat!=null){
                     MeasuredPlacement.Target place=MeasuredPlacement.locate(pixels,vote);
                     if(place!=null){
-                        int[] prices={-1,-1,-1,-1};
-                        for(int slot=0;slot<4;slot++)if("E".equals(cards[slot+1]))prices[slot]=spend.cost(hud,slot);
-                        candidate=CastleCoach.decide(vote,threat,place.x,place.y,cards,elixir,prices);
+                        candidate=CastleCoach.decideForWizardSlot(vote,threat,place.x,place.y,referenceWizard,elixir,
+                            spend.cost(hud,referenceWizard));
                     }
                 }
             }
@@ -275,7 +282,12 @@ public final class CaptureService extends Service {
                 CastleCoach.Advice metal=metalTactics.evaluate(vote,pixels,hud,spend,elixir,currentEpoch,frameTime,wideMetal);
                 if(metal!=null)candidate=metal;
             }
+            if(starterTactics!=null&&starterInView){
+                CastleCoach.Advice opening=starterTactics.evaluate(vote,pixels,hud,spend,elixir,wideStarter);
+                if(opening!=null)candidate=opening;
+            }
             final CastleCoach.Advice advice=adviceLatch.observe(candidate,currentEpoch,frameTime);
+            final boolean candidateSeen=candidate!=null;
             final AdviceScreenPoint point=advice==null?null:AdviceScreenPoint.of(advice.x,advice.y,
                 viewport,frameW,frameH,inputWidth,inputHeight);
             final long computed=SystemClock.elapsedRealtime();
@@ -296,13 +308,13 @@ public final class CaptureService extends Service {
                     return;
                 }
                 lastStaleMask=-1;
-                status="Captura activa · "+frames+" cuadros · sin casilla verificada";
                 ArenaAtlas.Vote stable=atlasTracker.observe(vote,frameTime);
+                status=Readiness.caption(stable==null?null:stable.arena,hudRegistered,elixir,
+                    candidateSeen,android.provider.Settings.canDrawOverlays(this));
                 if(ringIsAdvice&&stable==null)hideRing();
                 if(stable!=null||local!=null){
-                    status="Encuadre de prueba reconocido · sin casilla verificada";
                     if(!localWasMatched)Log.i(TAG,"RECORDED_FIELD "+(stable==null?"castle":stable.arena));
-                }else if(partial)status="Campo parcial detectado · sin casilla verificada";
+                }
                 localWasMatched=stable!=null||local!=null;
                 int readState=!hudRegistered?0:!complete?1:elixir<0?2:affordable==0?3:4;
                 if(readState!=diagnosticRead){
@@ -312,7 +324,6 @@ public final class CaptureService extends Service {
                 }
                 if(complete&&!hudWasMatched)Log.i(TAG,"RECORDED_HUD_COMPLETE");
                 hudWasMatched=complete;
-                if(complete)status+=" · mano reconocida";
                 String profile=profiles.observe(cards,frameTime);
                 if(profile!=null&&!profile.equals(lastProfile))Log.i(TAG,"DECK_PROFILE_RECOGNIZED");
                 lastProfile=profile;

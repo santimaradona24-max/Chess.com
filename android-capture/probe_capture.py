@@ -147,12 +147,15 @@ def coach_smoke(mode='castle'):
     if mode=='castle':
         args=('--ez','coach_scene','true')
         target=(283.5,418.5,'Mago eléctrico')
+    elif mode=='starter':
+        args=('--ez','starter_scene','true')
+        target=(157,445,'Caballero')
     else:
         args=('--es','metal_scene',mode)
         target=(77,244,'Minero') if mode=='attack' else (57,383,'Murciélagos')
         sh('am','force-stop','org.arena.fixture')
         adb('logcat','-c')
-    stem='coach' if mode=='castle' else 'metal-'+mode
+    stem='coach' if mode=='castle' else 'starter' if mode=='starter' else 'metal-'+mode
     result=sh('am','start','-W','-n','org.arena.fixture/.MainActivity',*args)
     assert 'Status: ok' in result,result
     clear_systemui_anr(shot(stem+'-player-reel'))
@@ -222,7 +225,8 @@ try:
     poll(lambda:'FIRST_FRAME' in logs(),seconds=65)
     print('Real MediaProjection frame acquired',flush=True)
     if coach:
-        coach_smoke()
+        starter=os.environ.get('ARENA_STARTER_SMOKE')=='1'
+        coach_smoke('starter' if starter else 'castle')
         if os.environ.get('ARENA_METAL_SMOKE')=='1':
             coach_smoke('defense')
             coach_smoke('attack')

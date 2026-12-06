@@ -6,6 +6,9 @@ import java.nio.ByteBuffer;
 final class PlayerHud {
     static final int WIDTH=480,HEIGHT=175;
     private static final int VIEW_HEIGHT=1006, HUD_TOP=805, REF_PANEL=822;
+    // SpendEvidence reads through row 167 inclusive. Padding the final
+    // decorative rows does not truncate the cards or elixir on tall displays.
+    private static final int REQUIRED_ROWS=168;
     private PlayerHud(){}
     static boolean crop(ByteBuffer rgba,int w,int h,int stride,int pixel,int[] out){
         return crop(rgba,w,h,stride,pixel,out,true);
@@ -21,8 +24,7 @@ final class PlayerHud {
             int origin=panel(rgba,base,l,t,vw,vh,stride,pixel);
             if(origin<0)return false;
             top+=origin-REF_PANEL;
-            // Require the entire elixir bar and enough of the preview timer.
-            if(top+171>VIEW_HEIGHT)return false;
+            if(top+REQUIRED_ROWS>VIEW_HEIGHT)return false;
         }
         int[] columns=new int[WIDTH];
         for(int x=0;x<WIDTH;x++)columns[x]=(l+(int)((x+.5)*vw/WIDTH))*pixel;

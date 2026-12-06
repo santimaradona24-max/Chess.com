@@ -14,6 +14,7 @@ assets="$C/ci/fixtures"
 export ARENA_ATLAS_DIR="$assets/atlas" ARENA_CASTLE_GIANT_BANK="$assets/castle-giant.bin"
 export ARENA_CASTLE_QUICK_BANK="$assets/castle-quick-hand.bin" ARENA_COACH_REPLAY_DIR="$assets/frames"
 export ARENA_METAL_TACTICS_BANK="$assets/metal-tactics.bin.gz" ARENA_METAL_REPLAY_DIR="$assets/metal-frames"
+export ARENA_STARTER_BANK_DIR="$assets/starter/bank" ARENA_STARTER_REPLAY_DIR="$assets/starter/frames"
 export ARENA_SPEND_BANK="$assets/spend-three.bin"
 ARENA_UPDATE_MANIFEST=https://arena-qa.invalid/channel.json bash android-capture/build.sh
 python -m unittest discover -s android-update/test -q
@@ -67,8 +68,14 @@ for mode in capture fixture; do
 done
 mkdir -p ci-out/capture
 ARENA_COACH_SMOKE=1 ARENA_METAL_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/capture" python android-capture/probe_capture.py || capture=$?
-[[ "$update" == 0 && "$capture" == 0 ]]
+starter=0
+"$ARENA_ADB" -s "$ARENA_SERIAL" shell wm size 480x1093
+mkdir -p ci-out/starter
+ARENA_COACH_SMOKE=1 ARENA_STARTER_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/starter" python android-capture/probe_capture.py || starter=$?
+"$ARENA_ADB" -s "$ARENA_SERIAL" shell wm size reset
+[[ "$update" == 0 && "$capture" == 0 && "$starter" == 0 ]]
 test -s ci-out/updates/verified.json
 test -s ci-out/capture/coach-marker.png
 test -s ci-out/capture/metal-attack-marker.png
 test -s ci-out/capture/metal-defense-marker.png
+test -s ci-out/starter/starter-marker.png
