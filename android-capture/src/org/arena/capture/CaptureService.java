@@ -384,6 +384,7 @@ public final class CaptureService extends Service {
         lp.x=Math.round(point.x-width*.5f);lp.y=Math.round(point.y-height*.72f);
         View v=new View(this){
             private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+            private boolean drew;
             @Override protected void onDraw(Canvas canvas){
                 float x=getWidth()*.5f,y=getHeight()*.72f;
                 p.setStyle(Paint.Style.STROKE);p.setColor(0xff101522);p.setStrokeWidth(5*density);
@@ -398,6 +399,12 @@ public final class CaptureService extends Service {
                 p.setColor(0xfff6fff9);p.setShadowLayer(2*density,0,1,Color.BLACK);
                 canvas.drawText(label,x,y-22*density,p);
                 p.clearShadowLayer();
+                if(!drew){
+                    drew=true;
+                    int[] where=new int[2];
+                    getLocationOnScreen(where);
+                    Log.i(TAG,"COACH_RING_DRAW "+Math.round(where[0]+x)+","+Math.round(where[1]+y));
+                }
             }
         };
         try{

@@ -147,16 +147,30 @@ def coach_smoke():
     result=sh('am','start','-W','-n','org.arena.fixture/.MainActivity','--ez','coach_scene','true')
     assert 'Status: ok' in result,result
     clear_systemui_anr(shot('coach-player-reel'))
-    def ring_location():
-        seen=re.findall(r'COACH_RING_ON (\d+),(\d+)',logs())
-        return tuple(map(int,seen[-1])) if seen else None
-    x,y=poll(ring_location,seconds=70)
-    screenshot=shot('coach-marker')
-    expected_x=283.5/384*screenshot.width
-    expected_y=418.5/806*screenshot.height
-    # The screenshot and the log must agree with the directly observed target.
-    assert abs(x-expected_x)<=6 and abs(y-expected_y)<=7,(x,y,expected_x,expected_y)
-    assert pixels_near(screenshot,x,y)>20,'green recommendation not visible near its measured center'
+    def visible_ring():
+        info=logs()
+        seen=re.findall(r'COACH_RING_DRAW (\d+),(\d+)',info)
+        if not seen:
+            return None
+        x,y=map(int,seen[-1])
+        screenshot=shot('coach-marker-pending')
+        expected_x=283.5/384*screenshot.width
+        expected_y=418.5/806*screenshot.height
+        # addView returns before a pixel is drawn. Require Android's actual draw
+        # location and a subsequent composited screenshot, both at the tile.
+        if abs(x-expected_x)>6 or abs(y-expected_y)>7:
+            raise AssertionError(('actual marker is displaced',x,y,expected_x,expected_y))
+        if pixels_near(screenshot,x,y)>20:
+            screenshot.save(root/'coach-marker.png')
+            return x,y
+        return None
+    try:
+        x,y=poll(visible_ring,seconds=70)
+    except AssertionError:
+        shot('coach-marker-failed')
+        (root/'coach-window.txt').write_text(sh('dumpsys','window','windows'))
+        (root/'coach-surfaces.txt').write_text(sh('dumpsys','SurfaceFlinger','--list'))
+        raise
     sh('input','tap',str(x+12),str(y))
     poll(lambda:'TOUCH ' in logs() and 'COACH_RING_OFF' in logs(),seconds=35)
     blocked=shot('coach-missing-card')
