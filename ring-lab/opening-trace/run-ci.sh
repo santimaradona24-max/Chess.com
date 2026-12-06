@@ -9,6 +9,7 @@ cp -r android-capture android-update android-vision ci "$C/"
 cd "$C"
 patch --batch --forward --fuzz=0 -p1 < "$root/ring-lab/opening-trace/arena8.patch"
 install -m 0644 "$root/ring-lab/opening-trace/OpeningTrace.java" android-capture/src/org/arena/capture/OpeningTrace.java
+python3 "$root/ring-lab/opening-trace/prepare-simple.py" "$root/ring-lab/opening-trace"
 export ARENA_SDK="$ANDROID_HOME" ARENA_OUT="$RUNNER_TEMP/opening-apks"
 export ARENA_ADB="$ANDROID_HOME/platform-tools/adb" ARENA_SERIAL=emulator-5558
 export ANDROID_AVD_HOME="$RUNNER_TEMP/opening-avds"
@@ -26,7 +27,7 @@ export ARENA_MOTION_FIXTURE="$assets/starter/motion/moving-starter.mp4"
 export ARENA_STARTER_GIANT_REPLAY_DIR="$assets/starter/giant-frames"
 export ARENA_SPEND_BANK="$assets/spend-three.bin"
 unset ARENA_UPDATE_MANIFEST ARENA_DISTRIBUTION ARENA_STAGE_UNSIGNED
-bash android-capture/build.sh
+ARENA_QA_VERSION=2 bash android-capture/build.sh
 b="$ANDROID_HOME/build-tools/34.0.0"
 p="$("$b/aapt" dump permissions "$ARENA_OUT/capture.apk")"
 grep -qx 'package: org.arena.readlab' <<<"$p"
