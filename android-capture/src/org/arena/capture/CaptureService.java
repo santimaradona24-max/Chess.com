@@ -51,6 +51,7 @@ public final class CaptureService extends Service {
     private final Readiness.Stabilizer captionState=new Readiness.Stabilizer();
     private int lastSceneEpoch;
     private long lastSceneAt;
+    private String lastStarterGate="";
     private static final long SCENE_GAP_MS=1450;
     static String livePlacement(long now){return active&&now<=adviceUntil?livePlace:"";}
     private LocalAnchor localAnchor;
@@ -372,6 +373,14 @@ public final class CaptureService extends Service {
                 CastleCoach.Advice opening=starterGiant==null?null:starterGiant.evaluate(vote,pixels,hud,spend,elixir,wideStarter);
                 if(opening==null)opening=starterTactics.evaluate(vote,pixels,hud,spend,elixir,wideStarter);
                 if(opening!=null)candidate=opening;
+            }
+            if(ReleaseChannel.ENABLE_FIXTURE&&starterInView&&starterTactics!=null){
+                String gate=starterTactics.diagnosticGate()+"/"
+                        +(starterGiant==null?"-":starterGiant.diagnosticGate())+" e="+elixir;
+                if(!gate.equals(lastStarterGate)){
+                    lastStarterGate=gate;
+                    Log.i(TAG,"STARTER_DECISION_GATE "+gate);
+                }
             }
             final CastleCoach.Advice advice=adviceLatch.observe(candidate,currentEpoch,frameTime);
             final boolean candidateSeen=candidate!=null;

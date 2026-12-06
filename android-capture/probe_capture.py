@@ -357,13 +357,22 @@ def moving_smoke():
     sh('input','tap',str(frame.width//2),str(frame.height//2))
     poll(lambda:'MOTION_START' in logs(),seconds=20)
     px,py=round(frame.width*162/384),round(frame.height*452/806)
+    probe_at=time.monotonic()
+    samples=[1.7,4.5,8.5]
     def composed_motion():
+        if samples and time.monotonic()-probe_at>=samples[0]:
+            offset=samples.pop(0)
+            shot('motion-sample-'+str(offset))
         log=logs()
         if 'COACH_RING_DRAW ' not in log or 'FLOAT_PLACE Río ↓ 6 filas · Eje de tu rey ← 2 casillas' not in log:
             return False
         image=shot('motion-suggestion')
         return pixels_near(image,px,py)>20
-    poll(composed_motion,seconds=17)
+    try:
+        poll(composed_motion,seconds=17)
+    except AssertionError:
+        shot('motion-unconfirmed')
+        raise
     poll(lambda:'MOTION_END' in logs(),seconds=23)
     poll(lambda:'COACH_RING_OFF' in logs(),seconds=7)
     end=shot('motion-after-fireball')

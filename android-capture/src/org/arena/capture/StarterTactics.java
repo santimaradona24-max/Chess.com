@@ -14,6 +14,9 @@ final class StarterTactics {
     private final int[] clear=new int[(BOTTOM-TOP)*WIDTH];
     private final CastleQuickHand hand;
     private final boolean giant;
+    private String gate="not-read";
+    String diagnosticGate(){return gate;}
+    private CastleCoach.Advice no(String stage){gate=stage;return null;}
 
     StarterTactics(InputStream in)throws IOException{this(in,false);}
     StarterTactics(InputStream in,boolean giant)throws IOException{
@@ -30,28 +33,31 @@ final class StarterTactics {
         int targetX=giant?245:X,targetY=giant?549:Y,cost=giant?5:3;
         if(!wide||pose==null||!"starter".equals(pose.arena)
             ||Math.abs(pose.dx)>6||Math.abs(pose.dy)>6||hud==null||pitch==null
-            ||pitch.length!=384*806||elixir<(giant?10:8)||elixir>10||spend==null
-            ||MetalTactics.selectedCard(hud))return null;
+            ||pitch.length!=384*806||spend==null)return no("input");
+        if(elixir<(giant?10:8)||elixir>10)return no("elixir");
+        if(MetalTactics.selectedCard(hud))return no("selection");
         if(giant){
             boolean possibleCost=false;
             for(int i=0;i<4;i++){
                 int read=spend.cost(hud,i);
                 if(read==cost||read<0){possibleCost=true;break;}
             }
-            if(!possibleCost)return null;
+            if(!possibleCost)return no("price-screening");
         }
         // The first play is optional pressure, not a forced cycle. If either
         // side has an unfamiliar active unit/effect, never invent a tactical answer.
-        if(!unchanged(pitch,pose,20,364,238,341,38,180)
-             // Guard the wooden bridges independently; don't impose an
-             // empty-water match over the animated center of the river.
-             ||!unchanged(pitch,pose,48,104,341,376,38,56)
-             ||!unchanged(pitch,pose,272,336,341,376,38,56)
-             ||!unchanged(pitch,pose,20,364,376,566,38,555)
-             ||!unchanged(pitch,pose,targetX-8,targetX+9,targetY-8,targetY+9,35,25))return null;
+        if(!unchanged(pitch,pose,20,364,238,341,38,180))return no("upper-field");
+        // Guard the wooden bridges independently; don't impose an
+        // empty-water match over the animated center of the river.
+        if(!unchanged(pitch,pose,48,104,341,376,38,56))return no("bridge-west");
+        if(!unchanged(pitch,pose,272,336,341,376,38,56))return no("bridge-east");
+        if(!unchanged(pitch,pose,20,364,376,566,38,555))return no("lower-field");
+        if(!unchanged(pitch,pose,targetX-8,targetX+9,targetY-8,targetY+9,35,25))return no("tile");
         int[] slot={-1};
         hand.observe(hud,slot);
-        if(slot[0]<0||!affordable(elixir,cost,spend.cost(hud,slot[0])))return null;
+        if(slot[0]<0)return no("card");
+        if(!affordable(elixir,cost,spend.cost(hud,slot[0])))return no("price");
+        gate="candidate";
         return new CastleCoach.Advice(slot[0],targetX+pose.dx,targetY+pose.dy,giant?"Gigante":"Caballero",true);
     }
     static boolean affordable(int elixir,int knownCost,int visibleCost){
