@@ -32,22 +32,23 @@ bash android-update/lab/build_pair.sh
 image='system-images;android-31;default;x86_64'
 sdkmanager emulator "$image"
 echo no | avdmanager create avd -f -n ArenaCi -k "$image"
-sed -i -E '/^hw\.(lcd\.(width|height|density)|cpu\.ncore)\s*=/d' "$ANDROID_AVD_HOME/ArenaCi.avd/config.ini"
+sed -i -E '/^(hw\.(lcd\.(width|height|density)|cpu\.ncore)|disk\.dataPartition\.size)\s*=/d' "$ANDROID_AVD_HOME/ArenaCi.avd/config.ini"
 cat >>"$ANDROID_AVD_HOME/ArenaCi.avd/config.ini" <<'AVD'
 hw.lcd.width = 480
 hw.lcd.height = 960
 hw.lcd.density = 240
 hw.cpu.ncore = 2
+disk.dataPartition.size = 2400M
 AVD
 test -e /dev/kvm
 sudo chmod a+rw /dev/kvm
 "$ARENA_ADB" start-server
-"$ANDROID_HOME/emulator/emulator" -avd ArenaCi -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -memory 2048 -port 5558 > ci-out/boot.log 2>&1 &
+"$ANDROID_HOME/emulator/emulator" -avd ArenaCi -no-window -no-audio -no-boot-anim -no-metrics -no-snapshot -gpu swiftshader -memory 2048 -port 5558 > ci-out/boot.log 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 for i in $(seq 1 100); do
   [[ $(timeout 4 "$ARENA_ADB" -s "$ARENA_SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]] && break
-  kill -0 "$pid"
+  kill -0 "$pid" 2>/dev/null || { tail -45 ci-out/boot.log >&2; exit 1; }
   sleep 2
 done
 [[ $(timeout 10 "$ARENA_ADB" -s "$ARENA_SERIAL" shell getprop sys.boot_completed | tr -d '\r') == 1 ]]
