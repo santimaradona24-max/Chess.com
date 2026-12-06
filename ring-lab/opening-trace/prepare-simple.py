@@ -37,7 +37,7 @@ change(p,'''    if os.environ.get('ARENA_WIRED_MOTION')=='1':
     shot('two-buttons')
     tap(start_label,capture)
     poll(consent_ui,seconds=65)
-    sh('input','keyevent','KEYCODE_BACK')
+    tap('Cancel','com.android.systemui')
     poll(lambda:capture in focus() and not consent_ui())
     assert 'FIRST_FRAME' not in logs() and 'FLOAT_READY' not in logs(), 'cancel armed capture'
     tap(start_label,capture)
