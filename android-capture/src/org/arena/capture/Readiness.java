@@ -19,15 +19,15 @@ final class Readiness {
     }
     static String placement(String arena,CastleCoach.Advice advice){
         if("starter".equals(arena)){
-            if("Caballero".equals(advice.label))return "6.ª fila desde el río · 2.ª izq. del eje del rey";
-            if("Gigante".equals(advice.label))return "Atrás, a la derecha de tu rey";
+            if("Caballero".equals(advice.label))return "Río ↓ 6 filas · Eje de tu rey ← 2 casillas";
+            if("Gigante".equals(advice.label))return "Detrás de tu rey · →";
         }
         if("metal".equals(arena)){
-            if("Minero".equals(advice.label))return "Carril izq., lado rival";
-            if("Murciélagos".equals(advice.label))return "Bajo el puente izquierdo";
+            if("Minero".equals(advice.label))return "Carril ← · lado rival";
+            if("Murciélagos".equals(advice.label))return "Debajo del puente ←";
         }
         if("castle".equals(arena)&&"Mago eléctrico".equals(advice.label))
-            return "Entre el río y tu torre derecha";
+            return "Entre el río y tu torre →";
         return "";
     }
     static String shortCaption(String arena,boolean hud,int elixir,boolean candidate,boolean overlayPermitted){
