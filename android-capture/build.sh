@@ -54,6 +54,9 @@ for mode in "${modes[@]}"; do
     label=Arena
     rel_name="0.1-beta.$version"
   fi
+  if [[ "$distribution" == 0 && "$mode" == capture && -n "${ARENA_STARTER_DECK_HAND:-}" ]]; then
+    label="Arena Prueba"
+  fi
   d="$(mktemp -d "$ARENA_OUT/build-$mode.XXXXXX")"
   if [[ "$mode" == capture ]]; then
     permission='<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>' 

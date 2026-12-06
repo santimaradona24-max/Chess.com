@@ -47,6 +47,22 @@ jobs:
           ARENA_ECJ: ${{ runner.temp }}/ecj.jar
           ARENA_CI_API: ${{ matrix.api }}
         run: bash ci/run-android-qa.sh
+      - name: Guardar APK de prueba instalado y verificado
+        if: success() && matrix.api == 31 && github.ref == 'refs/heads/arena-ci'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir arena-preview
+          cp "$RUNNER_TEMP/arena-capture/capture.apk" arena-preview/Arena-Prueba-8.apk
+          test "$(sha256sum arena-preview/Arena-Prueba-8.apk | cut -d' ' -f1)" = "$(head -1 ci-out/compiled-apk-sha256.txt | cut -d' ' -f1)"
+          ! unzip -Z1 arena-preview/Arena-Prueba-8.apk | grep -Fxq 'assets/arena-update-key.txt'
+      - uses: actions/upload-artifact@v4
+        if: success() && matrix.api == 31 && github.ref == 'refs/heads/arena-ci'
+        with:
+          name: Arena-Prueba-8-APK
+          path: arena-preview/Arena-Prueba-8.apk
+          if-no-files-found: error
+          retention-days: 7
       - name: Compilar candidato de beta sin credenciales ni firma
         if: success() && matrix.api == 31
         shell: bash

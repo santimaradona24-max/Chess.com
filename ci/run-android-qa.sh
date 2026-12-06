@@ -20,7 +20,7 @@ export ARENA_STARTER_DECK_HAND="$assets/starter/bank/starter-deck-hand.bin.gz"
 export ARENA_MOTION_FIXTURE="$assets/starter/motion/moving-starter.mp4"
 export ARENA_STARTER_GIANT_REPLAY_DIR="$assets/starter/giant-frames"
 export ARENA_SPEND_BANK="$assets/spend-three.bin"
-ARENA_UPDATE_MANIFEST=https://arena-qa.invalid/channel.json bash android-capture/build.sh
+ARENA_QA_VERSION=8 bash android-capture/build.sh
 unzip -p "$ARENA_OUT/capture.apk" assets/diagnostic-spend.bin | cmp - "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin"
 unzip -p "$ARENA_OUT/capture.apk" assets/starter-giant-opening.bin.gz | cmp - "$ARENA_STARTER_BANK_DIR/starter-giant-opening.bin.gz"
 classes=$(find "$ARENA_OUT" -maxdepth 2 -type d -path '*/build-capture.*/classes' -print -quit)

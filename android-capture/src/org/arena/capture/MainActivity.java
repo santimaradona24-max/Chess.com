@@ -28,11 +28,13 @@ public final class MainActivity extends Activity {
     private final Handler ui=new Handler(Looper.getMainLooper());
     private TextView status,overlayState;
     private boolean requesting,prepareControl;
+    private android.widget.Switch openingPilot;
     private final Runnable refresh=new Runnable(){
         @Override public void run(){
             setIfChanged(status,CaptureService.status);
             setIfChanged(overlayState,Settings.canDrawOverlays(MainActivity.this)
                 ?"Aro permitido":"Falta el permiso para mostrar el aro");
+            if(openingPilot!=null)openingPilot.setEnabled(!requesting&&!CaptureService.prepared);
             ui.postDelayed(this,500);
         }
     };
@@ -71,6 +73,15 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams cardMargin=new LinearLayout.LayoutParams(-1,-2);
         cardMargin.bottomMargin=dp(18);
         box.addView(visible,cardMargin);
+        if(ReleaseChannel.ENABLE_FIXTURE&&hasAsset("starter-deck-hand.bin.gz")){
+            openingPilot=new android.widget.Switch(this);
+            openingPilot.setText("Probar apertura 1 contra 1");
+            openingPilot.setTextColor(0xffe3f0f5);
+            openingPilot.setTextSize(15);
+            openingPilot.setMinimumHeight(dp(48));
+            openingPilot.setChecked(save!=null&&save.getBoolean("openingPilot"));
+            box.addView(openingPilot,new LinearLayout.LayoutParams(-1,-2));
+        }
         addButton(box,"Activar botón flotante",true,v->{
             if(!Settings.canDrawOverlays(this)){
                 startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -171,7 +182,7 @@ public final class MainActivity extends Activity {
         if(result!=RESULT_OK||payload==null){CaptureService.status="Permiso no concedido";return;}
         Intent work=new Intent(this,CaptureService.class);
         work.putExtra("consent",payload);
-        if(ReleaseChannel.ENABLE_FIXTURE&&getIntent().getBooleanExtra("known-starter-1v1-pilot",false))
+        if(ReleaseChannel.ENABLE_FIXTURE&&openingPilot!=null&&openingPilot.isChecked())
             work.putExtra("known-starter-1v1-pilot",true);
         if(prepareControl){
             if(!Settings.canDrawOverlays(this))return;
@@ -183,6 +194,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle result){
         super.onSaveInstanceState(result); result.putBoolean("requesting",requesting);result.putBoolean("prepareControl",prepareControl);
+        result.putBoolean("openingPilot",openingPilot!=null&&openingPilot.isChecked());
     }
     @Override protected void onStart(){super.onStart();ui.post(refresh);}
     @Override protected void onStop(){ui.removeCallbacks(refresh);super.onStop();}

@@ -339,6 +339,10 @@ def float_smoke():
     print('Verified consent before gameplay, then no activity switch on start, pause, resume or hide.',flush=True)
 def moving_smoke():
     sh('wm','size','480x1093')
+    if os.environ.get('ARENA_WIRED_MOTION')=='1':
+        switch='Probar apertura 1 contra 1'
+        tap(switch,capture)
+        poll(lambda:any(node.get('text')==switch and node.get('checked')=='true' for node in ui()))
     tap('Activar botón flotante',capture)
     poll(consent_ui,seconds=65)
     confirm_consent()
@@ -396,10 +400,7 @@ try:
     sh('setprop','log.tag.ArenaCapture','INFO');sh('setprop','log.tag.ArenaFixture','INFO')
     adb('logcat','-c')
     sh('cmd','appops','set',capture,'SYSTEM_ALERT_WINDOW','allow')
-    if os.environ.get('ARENA_WIRED_MOTION')=='1':
-        sh('am','start','-W','-n',capture+'/.MainActivity','--ez','known-starter-1v1-pilot','true')
-    else:
-        start('capture')
+    start('capture')
     # Stock System UI has shown a boot ANR on this TCG machine. Only click Wait
     # if the UI explicitly labels that button in an actual application ANR.
     current=focus()
