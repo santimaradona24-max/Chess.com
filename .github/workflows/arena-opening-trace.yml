@@ -1,0 +1,55 @@
+name: Apertura externa Android QA
+on:
+  push:
+    branches: [arena-ring-lab]
+    paths: ['ring-lab/opening-trace/**', '.github/workflows/arena-opening-trace.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trace:
+    if: github.event.repository.private == true && github.ref == 'refs/heads/arena-ring-lab'
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [31, 34]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Preparar SDK y compilador
+        run: |
+          sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+          curl -fLsS https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.38.0/ecj-3.38.0.jar -o "$RUNNER_TEMP/ecj.jar"
+          echo '97c566b120009c203a2fc8b291f4a9adbc171cf1ccb70f06f6b4e1828c00ce8e  ecj.jar' | (cd "$RUNNER_TEMP"; sha256sum -c)
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr
+          python -m pip install --disable-pip-version-check Pillow
+      - name: Probar captura, decisión y dibujo del mismo cuadro
+        env:
+          RING_API: ${{ matrix.api }}
+          ARENA_ECJ: ${{ runner.temp }}/ecj.jar
+        run: bash ring-lab/opening-trace/run-ci.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: opening-evidence-api${{ matrix.api }}
+          path: opening-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: success() && matrix.api == 31
+        with:
+          name: opening-lab-only
+          path: ${{ runner.temp }}/Diagnostico-apertura.apk
+          if-no-files-found: error
+          retention-days: 7

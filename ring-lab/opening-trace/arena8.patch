@@ -1,0 +1,259 @@
+--- a/android-capture/build.sh
++++ b/android-capture/build.sh
+@@ -55,7 +55,8 @@
+     rel_name="0.1-beta.$version"
+   fi
+   if [[ "$distribution" == 0 && "$mode" == capture && -n "${ARENA_STARTER_DECK_HAND:-}" ]]; then
+-    label="Arena Prueba"
++    app_id=org.arena.readlab
++    label="Prueba de apertura"
+   fi
+   d="$(mktemp -d "$ARENA_OUT/build-$mode.XXXXXX")"
+   if [[ "$mode" == capture ]]; then
+--- a/android-capture/probe_capture.py
++++ b/android-capture/probe_capture.py
+@@ -24,7 +24,7 @@
+         time.sleep(.4)
+     raise AssertionError(f'Unconfirmed: {fn.__name__}')
+ def logs():
+-    return adb('logcat','-d','-s','ArenaCapture:I','ArenaFixture:I','AndroidRuntime:E')
++    return adb('logcat','-d','-s','ArenaCapture:I','ArenaFixture:I','ArenaOpeningTrace:I','AndroidRuntime:E')
+ def shot(name):
+     raw=adb('exec-out','screencap','-p',binary=True)
+     (root/(name+'.png')).write_bytes(raw)
+@@ -54,12 +54,12 @@
+         return None
+     def visual():
+         current=focus()
+-        if package and package not in current and package!="org.arena.capture":
++        if package and package not in current and package!="org.arena.readlab":
+             return None
+         raw=adb('exec-out','screencap','-p',binary=True)
+         # The software compositor can report zero focus and reflow the buttons
+         # when status grows to two lines. Confirm the actual title and button.
+-        if package=="org.arena.capture" and label in ("Compartir pantalla","Detener captura"):
++        if package=="org.arena.readlab" and label in ("Compartir pantalla","Detener captura"):
+             im=Image.open(io.BytesIO(raw)).convert("RGB")
+             if im.size==(480,960):
+                 def ocr(b,psm="7"):
+@@ -137,7 +137,7 @@
+     return False
+ 
+ def start(pkg):
+-    output=sh('am','start','-W','-n',f'org.arena.{pkg}/.MainActivity')
++    output=sh('am','start','-W','-n','org.arena.readlab/org.arena.capture.MainActivity' if pkg=='capture' else f'org.arena.{pkg}/.MainActivity')
+     assert 'Status: ok' in output,output
+ def pixels_near(image,x,y):
+     return sum(1 for ix in range(max(0,x-22),min(x+23,image.width))
+@@ -389,9 +389,15 @@
+     if os.environ.get('ARENA_WIRED_MOTION')=='1':
+         assert 'WIRED_STARTER wait-quiet' in result and 'WIRED_STARTER knight-cap' in result, (
+             'expected policy to wait below cap and suggest from the verified live-frame hand at cap')
++    lines=[l for l in result.splitlines() if "ArenaOpeningTrace" in l]
++    ready={re.search(r' f=(\d+) ',l)[1] for l in lines if "salida=casilla-lista" in l and re.search(r' f=(\d+) ',l)}
++    painted={re.search(r' f=(\d+) ',l)[1] for l in lines if "ARO dibujado " in l and re.search(r' f=(\d+) ',l)}
++    assert any("CAPTURA imagen-recibida" in l for l in lines)
++    assert ready & painted, ("no shared frame across decision and real draw",ready,painted)
++    (root/'trace-verified.txt').write_text("\n".join(lines)+"\n")
+     (root/'motion-verified.txt').write_text(result)
+     print('Verified captured moving starter clip: marker and text, continuous duration, and removal after the projectile.',flush=True)
+-capture='org.arena.capture'
++capture='org.arena.readlab'
+ fixture='org.arena.fixture'
+ coach=os.environ.get('ARENA_COACH_SMOKE')=='1'
+ try:
+--- a/android-capture/src/org/arena/capture/CaptureService.java
++++ b/android-capture/src/org/arena/capture/CaptureService.java
+@@ -90,6 +90,9 @@
+     private SpendEvidence spend;
+     private int lastSpendMask,diagnosticRead=-1;
+     private int lastStaleMask=-1;
++    private long traceFrame;
++    private String lastTraceGate="";
++    private static int traceYes(boolean yes){return yes?1:0;}
+     private boolean hudWasMatched;
+     private int inputWidth,inputHeight,inputRotation;
+     private volatile int frames,captureRound;
+@@ -195,6 +198,9 @@
+         if(!prepared||finished||reader==null)return;
+         try{
+             startedAt=SystemClock.elapsedRealtime();
++            OpeningTrace.reset();
++            lastTraceGate="";
++            OpeningTrace.write("CAPTURA",0,"inicio modoApertura="+traceYes(labStandardPilot));
+             lastPixelsAt=0;lastCheckAt=0;liveCaption="";livePlace="";adviceUntil=0;displayedAdvice=null;epoch++;
+             atlasTracker.observe(null,startedAt);
+             lastFieldScan=0;
+@@ -214,6 +220,7 @@
+         try{display.setSurface(null);}
+         catch(RuntimeException e){finish("error");return;}
+         Log.i(TAG,"PAUSED without surface frames="+frames);
++        OpeningTrace.write("CAPTURA",0,"pausa");
+     }
+     private void scheduleRead(int round,long delay,boolean first){
+         if(camera==null)return;
+@@ -299,7 +306,7 @@
+             if(now-lastSample<75)return;
+             lastSample=now;
+             frames++;
+-            if(loggedRound!=round){loggedRound=round;Log.i(TAG,"FIRST_FRAME");}
++            if(loggedRound!=round){loggedRound=round;Log.i(TAG,"FIRST_FRAME");OpeningTrace.write("CAPTURA",0,"imagen-recibida");}
+             int snapshotEpoch=epoch;
+             if(!contentVisible)return;
+             boolean pattern=ReleaseChannel.ENABLE_FIXTURE&&matchesFixture(image);
+@@ -366,6 +373,7 @@
+                 lastSceneEpoch=currentEpoch;
+             }
+             CastleCoach.Advice candidate=null;
++            String tracePilot="no-evaluado";
+             final int referenceWizard=CastleCoach.wizardFromReferenceHand(cards);
+             if(supported&&referenceWizard>=0&&elixir>=4&&CastleGiant.rightTowerStanding(pixels,vote.dx,vote.dy)){
+                 CastleGiant.Seen threat=giant.read(pixels,vote.dx,vote.dy);
+@@ -392,6 +400,7 @@
+                         Freshness.accept(frameTime,SystemClock.elapsedRealtime(),currentEpoch,epoch,contentVisible,350),
+                         vote,hud,spend,elixir,opening);
+                     candidate=joined.play;
++                    tracePilot=joined.check;
+                     if(!joined.check.equals(lastStarterWire)){
+                         lastStarterWire=joined.check;
+                         Log.i(TAG,"WIRED_STARTER "+joined.check);
+@@ -408,6 +417,8 @@
+             }
+             final CastleCoach.Advice advice=adviceLatch.observe(candidate,currentEpoch,frameTime);
+             final boolean candidateSeen=candidate!=null;
++            final String pilotCheck=tracePilot;
++            final boolean pilotHand=pilotCheck.equals("knight-cap")||pilotCheck.equals("wait-quiet")||pilotCheck.equals("policy");
+             final AdviceScreenPoint point=advice==null?null:AdviceScreenPoint.of(advice.x,advice.y,
+                 viewport,frameW,frameH,inputWidth,inputHeight);
+             final long computed=SystemClock.elapsedRealtime();
+@@ -417,6 +428,8 @@
+                 if(finished||!active||epoch!=currentEpoch||!contentVisible)return;
+                 if(!Freshness.accept(frameTime,now,currentEpoch,epoch,contentVisible,1500)){
+                     if(ringIsAdvice||displayedAdvice!=null)invalidateVisibleAdvice(Readiness.READING);
++                    OpeningTrace.write("DESCARTE",frameTime,"foto-vencida sampleMs="+(entered-frameTime)
++                        +" workerMs="+(computed-entered)+" uiMs="+(now-computed));
+                     int mask=(complete?1:0)|((vote!=null||local!=null)?2:0);
+                     if(lastStaleMask!=mask){
+                         lastStaleMask=mask;
+@@ -434,6 +447,18 @@
+                 boolean present=stable!=null&&point!=null
+                     &&PresentationLease.canPresent(frameTime,now,currentEpoch,epoch,contentVisible,
+                         CastleCoach.MAX_AGE_MS,ringIsAdvice&&markerDrawnAt>=0?displayedAdvice:null,adviceUntil,advice);
++                long remaining=CastleCoach.MAX_AGE_MS-(now-frameTime);
++                String cause=vote==null?"sin-tablero":!hudRegistered?"sin-hud":elixir<0?"sin-elixir":
++                    !candidateSeen?"sin-jugada":advice==null?"espera-confirmacion":point==null?"sin-casilla":
++                    stable==null?"tablero-inestable":!overlayAllowed?"sin-permiso":!present?"fuera-de-tiempo":"casilla-lista";
++                String stages="tablero="+traceYes(vote!=null)+" hud="+traceYes(hudRegistered)+" elixir="+elixir
++                    +" mano="+(pilotHand?"leida":pilotCheck.equals("hand")?"fallo":"no-evaluada")
++                    +" apertura="+pilotCheck+" jugada="+traceYes(candidateSeen)+" casilla="+traceYes(point!=null)+" salida="+cause;
++                if(candidateSeen||!stages.equals(lastTraceGate)){
++                    lastTraceGate=stages;
++                    OpeningTrace.write("LECTURA/DECISIÓN",frameTime,stages+" sampleMs="+(entered-frameTime)
++                        +" workerMs="+(computed-entered)+" uiMs="+(now-computed)+" restantesMs="+remaining);
++                }
+                 livePlace="";adviceUntil=0;displayedAdvice=null;
+                 liveCaption=captionState.observe(Readiness.shortCaption(stable==null?null:stable.arena,hudRegistered,elixir,candidateSeen,overlayAllowed),
+                     currentEpoch,frameTime);
+@@ -458,6 +483,7 @@
+                     Log.i(TAG,"RECORDED_SPEND_PROOF "+Integer.bitCount(affordable));
+                 lastSpendMask=affordable;
+                 if(!showingFixture&&present&&getSystemService(PowerManager.class).isInteractive()){
++                    traceFrame=frameTime;
+                     boolean drawn=showAdviceRing(point,advice.label,
+                         "starter".equals(stable.arena)&&FloatingControlService.enabled);
+                     adviceUntil=frameTime+CastleCoach.MAX_AGE_MS;
+@@ -467,6 +493,7 @@
+                     ui.removeCallbacks(hideStale);
+                     ui.postDelayed(hideStale,adviceUntil-now);
+                     if(!drawn){
++                        OpeningTrace.write("ARO",frameTime,"ventana-rechazada");
+                         status="Jugada detectada, pero Android no mostró el aro.";
+                         return;
+                     }
+@@ -550,10 +577,18 @@
+         lp.x=Math.round(point.x-width*.5f);lp.y=Math.round(point.y-height*.72f);
+         View v=new View(this){
+             private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+-            private boolean drew;
++            private boolean drew,skipLogged;
++            private final long openingFrame=traceFrame;
+             @Override protected void onDraw(Canvas canvas){
+                 long paintedAt=SystemClock.elapsedRealtime();
+-                if(!active||!contentVisible||adviceUntil<=paintedAt)return;
++                if(!active||!contentVisible||adviceUntil<=paintedAt){
++                    if(!drew&&!skipLogged){
++                        skipLogged=true;
++                        OpeningTrace.write("ARO",openingFrame,"dibujo-omitido restantesMs="+(adviceUntil-paintedAt)
++                            +" activo="+traceYes(active)+" visible="+traceYes(contentVisible));
++                    }
++                    return;
++                }
+                 float x=getWidth()*.5f,y=getHeight()*.72f;
+                 p.setStyle(Paint.Style.STROKE);p.setColor(0xff101522);p.setStrokeWidth((compact?3.1f:5f)*density);
+                 // Avoid covering the off-center floor witnesses below/right of the tile
+@@ -581,8 +616,8 @@
+                 if(!drew){
+                     drew=true;
+                     markerDrawnAt=paintedAt;
+-                    if(ReleaseChannel.ENABLE_FIXTURE)
+-                        Log.i(TAG,"ADVICE_DRAW_BUDGET "+(adviceUntil-paintedAt));
++                    Log.i(TAG,"ADVICE_DRAW_BUDGET "+(adviceUntil-paintedAt));
++                    OpeningTrace.write("ARO",openingFrame,"dibujado restantesMs="+(adviceUntil-paintedAt));
+                     int[] where=new int[2];
+                     getLocationOnScreen(where);
+                     Log.i(TAG,"COACH_RING_DRAW "+Math.round(where[0]+x)+","+Math.round(where[1]+y)+" "+label);
+@@ -591,6 +626,7 @@
+         };
+         try{
+             wm.addView(v,lp);ring=v;ringIsAdvice=true;adviceParams=lp;ringLabel=label;
++            OpeningTrace.write("ARO",traceFrame,"ventana-adjunta");
+             Log.i(TAG,"COACH_RING_ON "+Math.round(point.x)+","+Math.round(point.y));return true;
+         }catch(SecurityException|WindowManager.BadTokenException error){return false;}
+     }
+@@ -598,8 +634,10 @@
+         if(ring==null)return;
+         if(ring.isAttachedToWindow())wm.removeViewImmediate(ring);
+         ring=null;adviceParams=null;ringLabel=null;
+-        if(ringIsAdvice&&markerDrawnAt>=0&&ReleaseChannel.ENABLE_FIXTURE)
+-            Log.i(TAG,"ADVICE_DRAW_DURATION "+(SystemClock.elapsedRealtime()-markerDrawnAt));
++        if(ringIsAdvice){
++            if(markerDrawnAt>=0)Log.i(TAG,"ADVICE_DRAW_DURATION "+(SystemClock.elapsedRealtime()-markerDrawnAt));
++            OpeningTrace.write("ARO",0,markerDrawnAt<0?"retirado-sin-dibujo":"retirado trasMs="+(SystemClock.elapsedRealtime()-markerDrawnAt));
++        }
+         markerDrawnAt=-1;
+         Log.i(TAG,ringIsAdvice?"COACH_RING_OFF":"FIXTURE_RING_OFF");
+         ringIsAdvice=false;
+--- a/android-capture/src/org/arena/capture/MainActivity.java
++++ b/android-capture/src/org/arena/capture/MainActivity.java
+@@ -56,7 +56,7 @@
+         box.addView(text(coach?"ENTRENADOR · ACCESO DE PRUEBA":"DIAGNÓSTICO INTERNO",12,0xff7fe5bc,false));
+         LinearLayout.LayoutParams titleMargin=new LinearLayout.LayoutParams(-1,-2);
+         titleMargin.topMargin=dp(7);
+-        box.addView(text("Arena",38,Color.WHITE,true),titleMargin);
++        box.addView(text("Prueba de apertura",33,Color.WHITE,true),titleMargin);
+         LinearLayout.LayoutParams explainMargin=new LinearLayout.LayoutParams(-1,-2);
+         explainMargin.topMargin=dp(10);explainMargin.bottomMargin=dp(18);
+         box.addView(text(coach?(additionalTactics
+@@ -106,6 +106,11 @@
+         });
+         addButton(box,"Dar permiso al aro",false,v->startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+             Uri.parse("package:"+getPackageName()))));
++        addButton(box,"Copiar diagnóstico",false,v->{
++            android.content.ClipboardManager clipboard=getSystemService(android.content.ClipboardManager.class);
++            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Diagnóstico de apertura",OpeningTrace.snapshot()));
++            android.widget.Toast.makeText(this,"Diagnóstico copiado",android.widget.Toast.LENGTH_SHORT).show();
++        });
+         if(!ReleaseChannel.URL.isEmpty()){
+             addButton(box,"Actualizaciones",false,v->{
+                 Intent page=new Intent(this,UpdateActivity.class);
+--- a/android-update/channel_source.py
++++ b/android-update/channel_source.py
+@@ -15,7 +15,7 @@
+         raise SystemExit('Canal no permitido: se requiere una URL HTTPS fija')
+     host=u.hostname
+ with open(sys.argv[1],'w',encoding='utf-8') as out:
+-    diagnostic='false' if os.environ.get('ARENA_DISTRIBUTION')=='1' else 'true'
++    diagnostic='false'
+     opening='true' if os.environ.get('ARENA_STARTER_DECK_HAND') else 'false'
+     out.write('package org.arena.capture;\nfinal class ReleaseChannel {\n'
+               f'  static final String URL="{url}", HOST="{host}";\n'

@@ -1,0 +1,1 @@
+Prueba separada de la rama de producción. Copia la implementación v8 a un directorio temporal y agrega trazas al paquete org.arena.readlab, sin red o actualizador. Captura en vivo solo con permiso y el botón. No guarda video y exporta solo estados/tiempos al portapapeles. CI contrasta una apertura moviéndose, no una defensa ni el Redmi físico.
