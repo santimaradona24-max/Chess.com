@@ -16,6 +16,7 @@ export ARENA_CASTLE_QUICK_BANK="$assets/castle-quick-hand.bin" ARENA_COACH_REPLA
 export ARENA_METAL_TACTICS_BANK="$assets/metal-tactics.bin.gz" ARENA_METAL_REPLAY_DIR="$assets/metal-frames"
 export ARENA_STARTER_BANK_DIR="$assets/starter/bank" ARENA_STARTER_REPLAY_DIR="$assets/starter/frames"
 export ARENA_STARTER_REDMI_REPLAY_DIR="$assets/starter/redmi-frames"
+export ARENA_MOTION_FIXTURE="$assets/starter/motion/moving-starter.mp4"
 export ARENA_STARTER_GIANT_REPLAY_DIR="$assets/starter/giant-frames"
 export ARENA_SPEND_BANK="$assets/spend-three.bin"
 ARENA_UPDATE_MANIFEST=https://arena-qa.invalid/channel.json bash android-capture/build.sh
@@ -23,8 +24,9 @@ unzip -p "$ARENA_OUT/capture.apk" assets/diagnostic-spend.bin | cmp - "$ARENA_ST
 unzip -p "$ARENA_OUT/capture.apk" assets/starter-giant-opening.bin.gz | cmp - "$ARENA_STARTER_BANK_DIR/starter-giant-opening.bin.gz"
 classes=$(find "$ARENA_OUT" -maxdepth 2 -type d -path '*/build-capture.*/classes' -print -quit)
 mkdir -p "$RUNNER_TEMP/arena-unit"
-javac -cp "$classes" -d "$RUNNER_TEMP/arena-unit" android-capture/test/{ReadinessTest,StarterRechargeTest}.java
+javac -cp "$classes" -d "$RUNNER_TEMP/arena-unit" android-capture/test/{ReadinessTest,StarterRechargeTest,ArenaAcceptance100}.java
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.ReadinessTest
+java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.ArenaAcceptance100 > ci-out/acceptance-100.csv
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.StarterRechargeTest   "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin" "$assets/starter/elixir/redmi-recharge.rgb.gz"
 python -m unittest discover -s android-update/test -q
 python - <<'PY'
@@ -78,6 +80,9 @@ if [[ "$api" == 34 ]]; then
   mkdir -p ci-out/float
   ARENA_FLOAT_SMOKE=1 ARENA_FLOAT_REDMI=1 ARENA_EVIDENCE="$C/ci-out/float" python android-capture/probe_capture.py
   test -s ci-out/float/float-verified.txt
+  mkdir -p ci-out/motion
+  ARENA_MOTION_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/motion" python android-capture/probe_capture.py
+  test -s ci-out/motion/motion-verified.txt
   exit 0
 fi
 # Run all older-Android gates even if one fails. Do not attach diagnostics as a beta.
@@ -96,7 +101,11 @@ ARENA_COACH_SMOKE=1 ARENA_STARTER_SMOKE=1 ARENA_STARTER_GIANT_SMOKE=1 ARENA_EVID
 float=0
 mkdir -p ci-out/float
 ARENA_FLOAT_SMOKE=1 ARENA_FLOAT_REDMI=1 ARENA_EVIDENCE="$C/ci-out/float" python android-capture/probe_capture.py || float=$?
-[[ "$update" == 0 && "$capture" == 0 && "$starter" == 0 && "$float" == 0 ]]
+motion=0
+mkdir -p ci-out/motion
+ARENA_MOTION_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/motion" python android-capture/probe_capture.py || motion=$?
+[[ "$update" == 0 && "$capture" == 0 && "$starter" == 0 && "$float" == 0 && "$motion" == 0 ]]
+test -s ci-out/motion/motion-verified.txt
 test -s ci-out/float/float-verified.txt
 test -s ci-out/updates/verified.json
 test -s ci-out/capture/coach-marker.png
@@ -104,3 +113,4 @@ test -s ci-out/capture/metal-attack-marker.png
 test -s ci-out/capture/metal-defense-marker.png
 test -s ci-out/starter/starter-marker.png
 test -s ci-out/starter/starter-giant-marker.png
+

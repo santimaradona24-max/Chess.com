@@ -43,6 +43,10 @@ final class StarterTactics {
         // The first play is optional pressure, not a forced cycle. If either
         // side has an unfamiliar active unit/effect, never invent a tactical answer.
         if(!unchanged(pitch,pose,20,364,238,341,38,180)
+             // Guard the wooden bridges independently; don't impose an
+             // empty-water match over the animated center of the river.
+             ||!unchanged(pitch,pose,48,104,341,376,38,56)
+             ||!unchanged(pitch,pose,272,336,341,376,38,56)
              ||!unchanged(pitch,pose,20,364,376,566,38,555)
              ||!unchanged(pitch,pose,targetX-8,targetX+9,targetY-8,targetY+9,35,25))return null;
         int[] slot={-1};
@@ -70,4 +74,5 @@ final class StarterTactics {
         return true;
     }
 }
+
 

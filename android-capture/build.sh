@@ -135,6 +135,9 @@ PYKEY
       cp "$ARENA_METAL_REPLAY_DIR/$frame.webp" "$d/assets/coach-metal-$frame.webp"
     done
   fi
+  if [[ "$mode" == fixture && -n "${ARENA_MOTION_FIXTURE:-}" ]]; then
+    cp "$ARENA_MOTION_FIXTURE" "$d/assets/moving-starter.mp4"
+  fi
   if [[ "$mode" == fixture && -n "${ARENA_STARTER_REDMI_REPLAY_DIR:-}" ]]; then
     cp "$ARENA_STARTER_REDMI_REPLAY_DIR/ready.webp" "$d/assets/redmi-ready.webp"
     cp "$ARENA_STARTER_REDMI_REPLAY_DIR/exit.webp" "$d/assets/redmi-exit.webp"
@@ -153,7 +156,7 @@ PYKEY
   java -jar "$ARENA_ECJ" -source 8 -target 8 -proc:none -bootclasspath "$JAR:$TOOLS/core-lambda-stubs.jar" -d "$d/classes" src/org/arena/"$mode"/*.java "${extra[@]}"
   mapfile -t classes < <(find "$d/classes" -name '*.class')
   "$TOOLS/d8" --lib "$JAR" --min-api 26 --output "$d/dex" "${classes[@]}"
-  "$TOOLS/aapt2" link -I "$JAR" -A "$d/assets" --manifest "$d/AndroidManifest.xml" -o "$d/unsigned.apk"
+  "$TOOLS/aapt2" link -0 mp4 -I "$JAR" -A "$d/assets" --manifest "$d/AndroidManifest.xml" -o "$d/unsigned.apk"
   (cd "$d/dex" && python3 - "$d/unsigned.apk" <<'PY'
 import sys,zipfile
 with zipfile.ZipFile(sys.argv[1],'a',zipfile.ZIP_DEFLATED) as archive:
@@ -176,3 +179,4 @@ PY
     mv "$d/signed.apk" "$ARENA_OUT/$mode.apk"
   fi
 done
+

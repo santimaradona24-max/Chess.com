@@ -44,6 +44,8 @@ public final class CaptureService extends Service {
     private boolean ringIsAdvice;
     private WindowManager.LayoutParams adviceParams;
     private String ringLabel;
+    private CastleCoach.Advice displayedAdvice;
+    private long markerDrawnAt=-1;
     private static volatile long startedAt,lastPixelsAt,lastCheckAt,adviceUntil;
     private static volatile String liveCaption="",livePlace="";
     private final Readiness.Stabilizer captionState=new Readiness.Stabilizer();
@@ -108,7 +110,8 @@ public final class CaptureService extends Service {
         if((wasAdvice||adviceUntil>0)&&active&&!finished){
             status="Captura activa · esperando una jugada verificada";
             liveCaption=Readiness.READING;
-            livePlace="";adviceUntil=0;
+            livePlace="";adviceUntil=0;displayedAdvice=null;
+            FloatingControlService.renderCaptureState();
         }
     };
     private final MediaProjection.Callback consent=new MediaProjection.Callback(){
@@ -127,7 +130,7 @@ public final class CaptureService extends Service {
                 epoch++;
                 profiles.invalidate();lastProfile=null;
                 atlasTracker.observe(null,SystemClock.elapsedRealtime());
-                hideRing();
+                invalidateVisibleAdvice("Volvé a Clash");
             }
         }
     };
@@ -186,12 +189,13 @@ public final class CaptureService extends Service {
         if(!prepared||finished||reader==null)return;
         try{
             startedAt=SystemClock.elapsedRealtime();
-            lastPixelsAt=0;lastCheckAt=0;liveCaption="";livePlace="";adviceUntil=0;epoch++;
+            lastPixelsAt=0;lastCheckAt=0;liveCaption="";livePlace="";adviceUntil=0;displayedAdvice=null;epoch++;
             atlasTracker.observe(null,startedAt);
             lastFieldScan=0;
             active=true;
             int round=++captureRound;
             status="Captura iniciada";
+            FloatingControlService.renderCaptureState();
             display.setSurface(reader.getSurface());
             Log.i(TAG,"START "+reader.getWidth()+"x"+reader.getHeight());
             scheduleRead(round,0,true);
@@ -200,7 +204,7 @@ public final class CaptureService extends Service {
     private void pauseCapture(){
         active=false;captureRound++;epoch++;
         status="Captura pausada";
-        hideRing();ui.removeCallbacks(hideStale);
+        invalidateVisibleAdvice("");
         try{display.setSurface(null);}
         catch(RuntimeException e){finish("error");return;}
         Log.i(TAG,"PAUSED without surface frames="+frames);
@@ -378,9 +382,8 @@ public final class CaptureService extends Service {
             if(analysisUpdates.offer(()->{
                 long now=SystemClock.elapsedRealtime();
                 if(finished||!active||epoch!=currentEpoch||!contentVisible)return;
-                if(ringIsAdvice&&(point==null||!Freshness.accept(frameTime,now,currentEpoch,epoch,contentVisible,CastleCoach.MAX_AGE_MS)))
-                    hideRing();
                 if(!Freshness.accept(frameTime,now,currentEpoch,epoch,contentVisible,1500)){
+                    if(ringIsAdvice||displayedAdvice!=null)invalidateVisibleAdvice(Readiness.READING);
                     int mask=(complete?1:0)|((vote!=null||local!=null)?2:0);
                     if(lastStaleMask!=mask){
                         lastStaleMask=mask;
@@ -395,11 +398,14 @@ public final class CaptureService extends Service {
                 boolean overlayAllowed=android.provider.Settings.canDrawOverlays(this);
                 status=Readiness.caption(stable==null?null:stable.arena,hudRegistered,elixir,
                     candidateSeen,overlayAllowed);
-                livePlace="";adviceUntil=0;
+                boolean present=stable!=null&&point!=null
+                    &&PresentationLease.canPresent(frameTime,now,currentEpoch,epoch,contentVisible,
+                        CastleCoach.MAX_AGE_MS,ringIsAdvice&&markerDrawnAt>=0?displayedAdvice:null,adviceUntil,advice);
+                livePlace="";adviceUntil=0;displayedAdvice=null;
                 liveCaption=captionState.observe(Readiness.shortCaption(stable==null?null:stable.arena,hudRegistered,elixir,candidateSeen,overlayAllowed),
                     currentEpoch,frameTime);
                 lastCheckAt=frameTime;
-                if(ringIsAdvice&&stable==null)hideRing();
+                if(ringIsAdvice&&!present)hideRing();
                 if(stable!=null||local!=null){
                     if(!localWasMatched)Log.i(TAG,"RECORDED_FIELD "+(stable==null?"castle":stable.arena));
                 }
@@ -418,12 +424,11 @@ public final class CaptureService extends Service {
                 if(affordable!=0&&affordable!=lastSpendMask)
                     Log.i(TAG,"RECORDED_SPEND_PROOF "+Integer.bitCount(affordable));
                 lastSpendMask=affordable;
-                if(!showingFixture&&stable!=null&&point!=null
-                        &&Freshness.accept(frameTime,now,currentEpoch,epoch,contentVisible,CastleCoach.MAX_AGE_MS)
-                        &&getSystemService(PowerManager.class).isInteractive()){
+                if(!showingFixture&&present&&getSystemService(PowerManager.class).isInteractive()){
                     boolean drawn=showAdviceRing(point,advice.label,
                         "starter".equals(stable.arena)&&FloatingControlService.enabled);
                     adviceUntil=frameTime+CastleCoach.MAX_AGE_MS;
+                    displayedAdvice=advice;
                     livePlace=Readiness.placement(stable.arena,advice);
                     liveCaption=("starter".equals(stable.arena)?"Apertura":"Carta "+(advice.slot+1))+" · "+advice.label;
                     ui.removeCallbacks(hideStale);
@@ -434,14 +439,22 @@ public final class CaptureService extends Service {
                     }
                     status=(advice.offense?"Ataque sugerido · ":"Defensa sugerida · ")+advice.label;
 
-                }
+                }else if(ringIsAdvice)hideRing();
             }))ui.post(this::applyLatestAnalysis);
             }finally{scanning=false;}
         });}catch(java.util.concurrent.RejectedExecutionException e){scanning=false;}
     }
     private void applyLatestAnalysis(){
         Runnable newest=analysisUpdates.take();
-        if(newest!=null&&!finished)newest.run();
+        if(newest==null||finished)return;
+        try{newest.run();}
+        finally{FloatingControlService.renderCaptureState();}
+    }
+    private void invalidateVisibleAdvice(String nonActionable){
+        ui.removeCallbacks(hideStale);
+        hideRing();
+        displayedAdvice=null;livePlace="";adviceUntil=0;liveCaption=nonActionable;
+        FloatingControlService.renderCaptureState();
     }
     private boolean matchesFixture(Image im){
         Image.Plane plane=im.getPlanes()[0];
@@ -506,6 +519,8 @@ public final class CaptureService extends Service {
             private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
             private boolean drew;
             @Override protected void onDraw(Canvas canvas){
+                long paintedAt=SystemClock.elapsedRealtime();
+                if(!active||!contentVisible||adviceUntil<=paintedAt)return;
                 float x=getWidth()*.5f,y=getHeight()*.72f;
                 p.setStyle(Paint.Style.STROKE);p.setColor(0xff101522);p.setStrokeWidth((compact?3.1f:5f)*density);
                 // Avoid covering the off-center floor witnesses below/right of the tile
@@ -532,6 +547,9 @@ public final class CaptureService extends Service {
                 }
                 if(!drew){
                     drew=true;
+                    markerDrawnAt=paintedAt;
+                    if(ReleaseChannel.ENABLE_FIXTURE)
+                        Log.i(TAG,"ADVICE_DRAW_BUDGET "+(adviceUntil-paintedAt));
                     int[] where=new int[2];
                     getLocationOnScreen(where);
                     Log.i(TAG,"COACH_RING_DRAW "+Math.round(where[0]+x)+","+Math.round(where[1]+y)+" "+label);
@@ -547,6 +565,9 @@ public final class CaptureService extends Service {
         if(ring==null)return;
         if(ring.isAttachedToWindow())wm.removeViewImmediate(ring);
         ring=null;adviceParams=null;ringLabel=null;
+        if(ringIsAdvice&&markerDrawnAt>=0&&ReleaseChannel.ENABLE_FIXTURE)
+            Log.i(TAG,"ADVICE_DRAW_DURATION "+(SystemClock.elapsedRealtime()-markerDrawnAt));
+        markerDrawnAt=-1;
         Log.i(TAG,ringIsAdvice?"COACH_RING_OFF":"FIXTURE_RING_OFF");
         ringIsAdvice=false;
     }
@@ -573,7 +594,7 @@ public final class CaptureService extends Service {
         localWasMatched=false;hudWasMatched=false;diagnosticRead=-1;lastSpendMask=0;
         profiles.invalidate();lastProfile=null;
         atlasTracker.observe(null,SystemClock.elapsedRealtime());
-        hideRing();
+        invalidateVisibleAdvice(Readiness.READING);
         Log.i(TAG,"CONFIGURATION_RESAMPLE");
     }
     private void finish(String reason){
@@ -586,8 +607,7 @@ public final class CaptureService extends Service {
         status="viewport-change".equals(reason)||"configuration-geometry-change".equals(reason)
             ?"Cambió el tamaño de la pantalla. Volvé a compartirla completa y en vertical."
             :"portrait-required".equals(reason)?"Volvé a compartir la pantalla en vertical.":"Captura detenida";
-        ui.removeCallbacks(hideStale);
-        hideRing();
+        invalidateVisibleAdvice("");
         if(display!=null){display.release();display=null;}
         final ImageReader toClose=reader;
         final HandlerThread thread=cameraThread;
@@ -605,3 +625,4 @@ public final class CaptureService extends Service {
     }
     @Override public void onDestroy(){release("destroy");super.onDestroy();}
 }
+

@@ -9,6 +9,7 @@ final class AdviceLatch {
         if(at<0)return null;
         if(frameEpoch!=epoch){previous=null;last=-1;epoch=frameEpoch;}
         if(at<=last){previous=null;return null;}
+        if(current!=null&&(!Float.isFinite(current.x)||!Float.isFinite(current.y)))current=null;
         CastleCoach.Advice before=previous;
         long gap=at-last;
         previous=current;last=at;
@@ -18,3 +19,4 @@ final class AdviceLatch {
         return current;
     }
 }
+

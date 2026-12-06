@@ -1,6 +1,8 @@
 package org.arena.fixture;
 import android.app.Activity;
 import android.graphics.*;
+import android.content.res.AssetFileDescriptor;
+import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.util.Log;
@@ -9,9 +11,54 @@ import java.io.IOException;
 import java.io.InputStream;
 
 public final class MainActivity extends Activity{
+    private MediaPlayer motionPlayer;
+    private Surface motionSurface;
+
+    private void startMotionFixture(){
+        TextureView screen=new TextureView(this);
+        screen.setSurfaceTextureListener(new TextureView.SurfaceTextureListener(){
+            @Override public void onSurfaceTextureAvailable(SurfaceTexture buffer,int w,int h){
+                try(AssetFileDescriptor descriptor=getAssets().openFd("moving-starter.mp4")){
+                    motionSurface=new Surface(buffer);
+                    motionPlayer=new MediaPlayer();
+                    motionPlayer.setSurface(motionSurface);
+                    motionPlayer.setDataSource(descriptor.getFileDescriptor(),descriptor.getStartOffset(),descriptor.getLength());
+                    motionPlayer.setOnPreparedListener(player->{
+                        Log.i("ArenaFixture","MOTION_READY "+player.getDuration());
+                        screen.setOnClickListener(view->{
+                            if(!player.isPlaying()){
+                                Log.i("ArenaFixture","MOTION_START");
+                                player.start();
+                            }
+                        });
+                    });
+                    motionPlayer.setOnCompletionListener(player->Log.i("ArenaFixture","MOTION_END"));
+                    motionPlayer.setOnErrorListener((player,what,extra)->{
+                        Log.e("ArenaFixture","MOTION_ERROR "+what+" "+extra);return true;
+                    });
+                    motionPlayer.prepareAsync();
+                }catch(IOException|RuntimeException e){
+                    Log.e("ArenaFixture","MOTION_ERROR "+e.getClass().getSimpleName());
+                }
+            }
+            @Override public void onSurfaceTextureSizeChanged(SurfaceTexture buffer,int w,int h){}
+            @Override public void onSurfaceTextureUpdated(SurfaceTexture buffer){}
+            @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture buffer){
+                releaseMotion();return true;
+            }
+        });
+        setContentView(screen);
+    }
+    private void releaseMotion(){
+        if(motionPlayer!=null){motionPlayer.release();motionPlayer=null;}
+        if(motionSurface!=null){motionSurface.release();motionSurface=null;}
+    }
+    @Override protected void onDestroy(){releaseMotion();super.onDestroy();}
+
     @Override protected void onCreate(Bundle b){
         super.onCreate(b);
         getWindow().getDecorView().setSystemUiVisibility(5894);
+        if(getIntent().getBooleanExtra("moving_starter_scene",false)){startMotionFixture();return;}
         Bitmap sample=null,other=null;
         boolean coach=getIntent().getBooleanExtra("coach_scene",false);
         if(getIntent().getBooleanExtra("redmi_scene",false)){
@@ -114,3 +161,4 @@ public final class MainActivity extends Activity{
         setContentView(guide);
     }
 }
+

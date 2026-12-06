@@ -337,6 +337,44 @@ def float_smoke():
     shot('float-closed-in-fixture')
     (root/'float-verified.txt').write_text(logs())
     print('Verified consent before gameplay, then no activity switch on start, pause, resume or hide.',flush=True)
+def moving_smoke():
+    sh('wm','size','480x1093')
+    tap('Activar botón flotante',capture)
+    poll(consent_ui,seconds=65)
+    confirm_consent()
+    poll(lambda:'FLOAT_READY' in logs() and 'PREPARED ' in logs())
+    sh('am','start','-W','-n','org.arena.fixture/.MainActivity','--ez','moving_starter_scene','true')
+    poll(lambda:'MOTION_READY' in logs(),seconds=35)
+    # Locate the actual idle control using the verified border color.
+    frame=shot('motion-before')
+    hits=[(x,y) for y in range(58,270) for x in range(frame.width*3//5,frame.width)
+          if max(abs(a-b) for a,b in zip(frame.getpixel((x,y)),(133,234,183)))<=11]
+    assert len(hits)>100,'capture control was not drawn over the playback view'
+    x=(min(p[0] for p in hits)+max(p[0] for p in hits))//2
+    y=(min(p[1] for p in hits)+max(p[1] for p in hits))//2
+    sh('input','tap',str(x),str(y))
+    poll(lambda:'FIRST_FRAME' in logs(),seconds=40)
+    sh('input','tap',str(frame.width//2),str(frame.height//2))
+    poll(lambda:'MOTION_START' in logs(),seconds=20)
+    px,py=round(frame.width*162/384),round(frame.height*452/806)
+    def composed_motion():
+        log=logs()
+        if 'COACH_RING_DRAW ' not in log or 'FLOAT_PLACE Río ↓ 6 filas · Eje de tu rey ← 2 casillas' not in log:
+            return False
+        image=shot('motion-suggestion')
+        return pixels_near(image,px,py)>20
+    poll(composed_motion,seconds=17)
+    poll(lambda:'MOTION_END' in logs(),seconds=23)
+    poll(lambda:'COACH_RING_OFF' in logs(),seconds=7)
+    end=shot('motion-after-fireball')
+    assert pixels_near(end,px,py)<20,'the opening mark outlived the change in play'
+    result=logs()
+    active_holds=[int(ms) for ms in re.findall(r'ADVICE_DRAW_DURATION (\d+)',result.split('MOTION_START',1)[1])]
+    assert max(active_holds,default=0)>=1200,('no usable continuous marker duration in moving playback',active_holds)
+    budgets=[int(ms) for ms in re.findall(r'ADVICE_DRAW_BUDGET (\d+)',result.split('MOTION_START',1)[1])]
+    assert budgets and min(budgets)>0,('expired frame reached Android drawing',budgets)
+    (root/'motion-verified.txt').write_text(result)
+    print('Verified captured moving starter clip: marker and text, continuous duration, and removal after the projectile.',flush=True)
 capture='org.arena.capture'
 fixture='org.arena.fixture'
 coach=os.environ.get('ARENA_COACH_SMOKE')=='1'
@@ -354,6 +392,9 @@ try:
         tap('Wait')
         poll(lambda:capture in focus())
     clear_systemui_anr(shot('capture-home'))
+    if os.environ.get('ARENA_MOTION_SMOKE')=='1':
+        moving_smoke()
+        raise SystemExit(0)
     if os.environ.get('ARENA_FLOAT_SMOKE')=='1':
         float_smoke()
         raise SystemExit(0)
@@ -450,3 +491,4 @@ try:
     assert not errors,errors
 finally:
     (root/'logcat.txt').write_text(logs())
+

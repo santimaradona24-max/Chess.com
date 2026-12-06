@@ -25,6 +25,12 @@ import android.widget.Toast;
 /** Visible, opt-in controls. This service holds no capture token, images or model state. */
 public final class FloatingControlService extends Service {
     static boolean enabled,requested;
+    private static FloatingControlService attachedControls;
+    /** Capture dispatch and the floating controls share Android's main looper. */
+    static void renderCaptureState(){
+        FloatingControlService service=attachedControls;
+        if(service!=null)service.paint();
+    }
     private static final String HIDE="hide-float", CHANNEL="arena_controls";
     private static final int NOTIFICATION=22;
     private final Handler handler=new Handler(Looper.getMainLooper());
@@ -109,6 +115,7 @@ public final class FloatingControlService extends Service {
             position.setTitle("Arena: diagnóstico");
             windows.addView(panel,position);
             button=candidate;
+            attachedControls=this;
             enabled=true;
             handler.post(refresh);
             Log.i("ArenaCapture","FLOAT_READY");
@@ -166,6 +173,7 @@ public final class FloatingControlService extends Service {
     private int dp(int px){return Math.round(px*getResources().getDisplayMetrics().density);}
     @Override public void onDestroy(){
         enabled=false;requested=false;
+        if(attachedControls==this)attachedControls=null;
         handler.removeCallbacks(refresh);
         if(button!=null){
             if(panel!=null&&panel.isAttachedToWindow())windows.removeViewImmediate(panel);
@@ -178,3 +186,4 @@ public final class FloatingControlService extends Service {
         super.onDestroy();
     }
 }
+
