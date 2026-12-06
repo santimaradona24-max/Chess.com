@@ -43,6 +43,9 @@ public final class CaptureService extends Service {
     private View ring;
     private boolean ringIsAdvice;
     private WindowManager.LayoutParams adviceParams;
+    private String ringLabel;
+    private static volatile long startedAt,lastPixelsAt,lastCheckAt;
+    private static volatile String liveCaption="";
     private LocalAnchor localAnchor;
     private ArenaAtlas atlas;
     private CastleGiant giant;
@@ -86,10 +89,21 @@ public final class CaptureService extends Service {
         final boolean recognized;final int token;final long at;
         Pattern(boolean recognized,int token,long at){this.recognized=recognized;this.token=token;this.at=at;}
     }
+    static String liveCaption(long now){
+        if(!active)return "";
+        if(lastPixelsAt<startedAt||lastPixelsAt==0||now-lastPixelsAt>2200)
+            return now-startedAt<2200?"Iniciando captura…":"No llegan imágenes";
+        if(lastCheckAt<startedAt||lastCheckAt==0||now-lastCheckAt>2200)
+            return "Llegan imágenes · leyendo";
+        return liveCaption;
+    }
     private final Runnable hideStale=()->{
         boolean wasAdvice=ringIsAdvice;
         hideRing();
-        if(wasAdvice&&active&&!finished)status="Captura activa · esperando una jugada verificada";
+        if(wasAdvice&&active&&!finished){
+            status="Captura activa · esperando una jugada verificada";
+            liveCaption="Leyendo · sin jugada";
+        }
     };
     private final MediaProjection.Callback consent=new MediaProjection.Callback(){
         @Override public void onStop(){finish("revoked");}
@@ -165,7 +179,11 @@ public final class CaptureService extends Service {
     private void resumeCapture(){
         if(!prepared||finished||reader==null)return;
         try{
-            active=true;epoch++;
+            startedAt=SystemClock.elapsedRealtime();
+            lastPixelsAt=0;lastCheckAt=0;liveCaption="";epoch++;
+            atlasTracker.observe(null,startedAt);
+            lastFieldScan=0;
+            active=true;
             int round=++captureRound;
             status="Captura iniciada";
             display.setSurface(reader.getSurface());
@@ -253,6 +271,8 @@ public final class CaptureService extends Service {
         try(Image image=source.acquireLatestImage()){
             if(image==null||finished||!active||round!=captureRound||!modelsReady)return;
             long now=SystemClock.elapsedRealtime();
+            if(round!=captureRound)return;
+            lastPixelsAt=now;
             if(now-lastSample<75)return;
             lastSample=now;
             frames++;
@@ -359,8 +379,11 @@ public final class CaptureService extends Service {
                 }
                 lastStaleMask=-1;
                 ArenaAtlas.Vote stable=atlasTracker.observe(vote,frameTime);
+                boolean overlayAllowed=android.provider.Settings.canDrawOverlays(this);
                 status=Readiness.caption(stable==null?null:stable.arena,hudRegistered,elixir,
-                    candidateSeen,android.provider.Settings.canDrawOverlays(this));
+                    candidateSeen,overlayAllowed);
+                liveCaption=Readiness.shortCaption(stable==null?null:stable.arena,hudRegistered,elixir,candidateSeen,overlayAllowed);
+                lastCheckAt=frameTime;
                 if(ringIsAdvice&&stable==null)hideRing();
                 if(stable!=null||local!=null){
                     if(!localWasMatched)Log.i(TAG,"RECORDED_FIELD "+(stable==null?"castle":stable.arena));
@@ -382,8 +405,13 @@ public final class CaptureService extends Service {
                 lastSpendMask=affordable;
                 if(!showingFixture&&stable!=null&&point!=null
                         &&Freshness.accept(frameTime,now,currentEpoch,epoch,contentVisible,CastleCoach.MAX_AGE_MS)
-                        &&getSystemService(PowerManager.class).isInteractive()
-                        &&showAdviceRing(point,advice.label)){
+                        &&getSystemService(PowerManager.class).isInteractive()){
+                    boolean drawn=showAdviceRing(point,advice.label);
+                    liveCaption="Carta "+(advice.slot+1)+" · "+advice.label+(drawn?"":" · sin aro");
+                    if(!drawn){
+                        status="Jugada detectada, pero Android no mostró el aro.";
+                        return;
+                    }
                     status=(advice.offense?"Ataque sugerido · ":"Defensa sugerida · ")+advice.label;
                     ui.removeCallbacks(hideStale);
                     ui.postDelayed(hideStale,CastleCoach.MAX_AGE_MS-(now-frameTime));
@@ -436,7 +464,7 @@ public final class CaptureService extends Service {
     private boolean showAdviceRing(AdviceScreenPoint point,String label){
         float opacity=ringOpacity();
         if(!Float.isFinite(opacity)||opacity<=0){hideRing();return false;}
-        if(ring!=null&&!ringIsAdvice)hideRing();
+        if(ring!=null&&(!ringIsAdvice||!label.equals(ringLabel)))hideRing();
         if(ringIsAdvice&&adviceParams!=null){
             int x=Math.round(point.x-adviceParams.width*.5f);
             int y=Math.round(point.y-adviceParams.height*.72f);
@@ -481,14 +509,14 @@ public final class CaptureService extends Service {
             }
         };
         try{
-            wm.addView(v,lp);ring=v;ringIsAdvice=true;adviceParams=lp;
+            wm.addView(v,lp);ring=v;ringIsAdvice=true;adviceParams=lp;ringLabel=label;
             Log.i(TAG,"COACH_RING_ON "+Math.round(point.x)+","+Math.round(point.y));return true;
         }catch(SecurityException|WindowManager.BadTokenException error){return false;}
     }
     private void hideRing(){
         if(ring==null)return;
         if(ring.isAttachedToWindow())wm.removeViewImmediate(ring);
-        ring=null;adviceParams=null;
+        ring=null;adviceParams=null;ringLabel=null;
         Log.i(TAG,ringIsAdvice?"COACH_RING_OFF":"FIXTURE_RING_OFF");
         ringIsAdvice=false;
     }

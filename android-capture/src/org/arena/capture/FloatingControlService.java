@@ -13,11 +13,13 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.WindowManager;
 import android.widget.TextView;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 /** Visible, opt-in controls. This service holds no capture token, images or model state. */
@@ -27,12 +29,14 @@ public final class FloatingControlService extends Service {
     private static final int NOTIFICATION=22;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private WindowManager windows;
-    private TextView button;
+    private TextView button,caption;
+    private LinearLayout panel;
+    private Boolean paintedRunning;
     private final Runnable refresh=new Runnable(){
         @Override public void run(){
             if(!Settings.canDrawOverlays(FloatingControlService.this)){stopSelf();return;}
             paint();
-            handler.postDelayed(this,450);
+            handler.postDelayed(this,CaptureService.active?250:450);
         }
     };
     @Override public IBinder onBind(Intent intent){return null;}
@@ -64,8 +68,26 @@ public final class FloatingControlService extends Service {
             candidate.setPadding(dp(10),0,dp(10),0);
             candidate.setOnClickListener(view->toggle());
             candidate.setOnLongClickListener(view->{stopSelf();return true;});
+            caption=new TextView(this);
+            caption.setTextSize(10);
+            caption.setTextColor(0xffe6eeec);
+            caption.setGravity(Gravity.CENTER);
+            caption.setPadding(dp(6),dp(2),dp(6),dp(2));
+            caption.setMaxLines(1);
+            caption.setVisibility(android.view.View.GONE);
+            GradientDrawable noteFace=new GradientDrawable();
+            noteFace.setColor(0xf5132226);
+            noteFace.setCornerRadius(dp(6));
+            caption.setBackground(noteFace);
+            panel=new LinearLayout(this);
+            panel.setOrientation(LinearLayout.VERTICAL);
+            panel.setGravity(Gravity.RIGHT);
+            panel.addView(candidate,new LinearLayout.LayoutParams(-2,dp(44)));
+            LinearLayout.LayoutParams note=new LinearLayout.LayoutParams(-2,dp(19));
+            note.topMargin=dp(2);
+            panel.addView(caption,note);
             WindowManager.LayoutParams position=new WindowManager.LayoutParams(
-                WindowManager.LayoutParams.WRAP_CONTENT,dp(44),
+                WindowManager.LayoutParams.WRAP_CONTENT,WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                     |WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
@@ -73,7 +95,7 @@ public final class FloatingControlService extends Service {
             position.gravity=Gravity.TOP|Gravity.RIGHT;
             position.x=dp(8);position.y=dp(92);
             position.setTitle("Arena: diagnóstico");
-            windows.addView(candidate,position);
+            windows.addView(panel,position);
             button=candidate;
             enabled=true;
             handler.post(refresh);
@@ -105,7 +127,14 @@ public final class FloatingControlService extends Service {
         if(button==null)return;
         boolean running=CaptureService.active;
         String label=running?"■ Detener":CaptureService.prepared?"▶ Iniciar":"Sin captura";
-        if(label.contentEquals(button.getText()))return;
+        String details=CaptureService.liveCaption(SystemClock.elapsedRealtime());
+        if(!details.contentEquals(caption.getText())){
+            caption.setText(details);
+            if(ReleaseChannel.ENABLE_FIXTURE&&!details.isEmpty())Log.i("ArenaCapture","FLOAT_HINT "+details);
+        }
+        caption.setVisibility(details.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
+        if(label.contentEquals(button.getText())&&Boolean.valueOf(running).equals(paintedRunning))return;
+        paintedRunning=running;
         button.setText(label);
         button.setContentDescription(running?"Detener diagnóstico de Arena":"Iniciar diagnóstico de Arena");
         button.setTextColor(running?0xffffe0d4:0xffd5ffe9);
@@ -120,7 +149,7 @@ public final class FloatingControlService extends Service {
         enabled=false;requested=false;
         handler.removeCallbacks(refresh);
         if(button!=null){
-            if(button.isAttachedToWindow())windows.removeViewImmediate(button);
+            if(panel!=null&&panel.isAttachedToWindow())windows.removeViewImmediate(panel);
             button=null;
         }
         // Hiding the control also releases any active capture.

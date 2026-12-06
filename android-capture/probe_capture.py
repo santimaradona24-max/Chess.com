@@ -255,6 +255,9 @@ def float_smoke():
         result=sh('dumpsys','activity','activities')
         return any('org.arena.fixture/' in line for line in result.splitlines()
                    if 'topResumedActivity' in line or 'mResumedActivity' in line)
+    redmi=os.environ.get('ARENA_FLOAT_REDMI')=='1'
+    if redmi:
+        sh('wm','size','480x1093')
     tap('Activar botón flotante',capture)
     try:
         poll(consent_ui,seconds=65)
@@ -275,7 +278,7 @@ def float_smoke():
         raise
     confirm_consent()
     poll(lambda:'FLOAT_READY' in logs() and 'PREPARED ' in logs())
-    sh('am','start','-W','-n','org.arena.fixture/.MainActivity','--ez','coach_scene','true')
+    sh('am','start','-W','-n','org.arena.fixture/.MainActivity','--ez','redmi_scene' if redmi else 'coach_scene','true')
     poll(foreground)
     off=button('idle-in-fixture','idle')
     assert 'FIRST_FRAME' not in logs(), 'capture started while prepared and paused'
@@ -283,7 +286,18 @@ def float_smoke():
     poll(lambda:'FIRST_FRAME' in logs(),seconds=70)
     assert foreground(), 'the game-equivalent app lost foreground on start'
     on=button('active-in-fixture','active')
-    poll(lambda:'COACH_RING_DRAW ' in logs(),seconds=55)
+    if redmi:
+        def visible_knight():
+            seen=re.findall(r'COACH_RING_DRAW (\d+),(\d+) Caballero',logs())
+            if not seen:return False
+            x,y=map(int,seen[-1])
+            frame=shot('float-redmi-opening')
+            return (abs(x-frame.width*157/384)<=6 and abs(y-frame.height*445/806)<=7
+                    and pixels_near(frame,x,y)>20)
+        poll(visible_knight,seconds=55)
+        poll(lambda:'FLOAT_HINT Carta 2 · Caballero' in logs(),seconds=30)
+    else:
+        poll(lambda:'COACH_RING_DRAW ' in logs(),seconds=55)
     assert foreground()
     press(on)
     poll(lambda:'FLOAT_STOP_TAP' in logs() and 'PAUSED without surface' in logs(),seconds=35)

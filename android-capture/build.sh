@@ -135,6 +135,10 @@ PYKEY
       cp "$ARENA_METAL_REPLAY_DIR/$frame.webp" "$d/assets/coach-metal-$frame.webp"
     done
   fi
+  if [[ "$mode" == fixture && -n "${ARENA_STARTER_REDMI_REPLAY_DIR:-}" ]]; then
+    cp "$ARENA_STARTER_REDMI_REPLAY_DIR/ready.webp" "$d/assets/redmi-ready.webp"
+    cp "$ARENA_STARTER_REDMI_REPLAY_DIR/exit.webp" "$d/assets/redmi-exit.webp"
+  fi
   if [[ "$mode" == fixture && -n "${ARENA_STARTER_REPLAY_DIR:-}" ]]; then
     cp "$ARENA_STARTER_REPLAY_DIR/ready.webp" "$d/assets/coach-starter-ready.webp"
     cp "$ARENA_STARTER_REPLAY_DIR/exit.webp" "$d/assets/coach-starter-exit.webp"

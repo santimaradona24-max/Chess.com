@@ -14,6 +14,13 @@ public final class MainActivity extends Activity{
         getWindow().getDecorView().setSystemUiVisibility(5894);
         Bitmap sample=null,other=null;
         boolean coach=getIntent().getBooleanExtra("coach_scene",false);
+        if(getIntent().getBooleanExtra("redmi_scene",false)){
+            try(InputStream ready=getAssets().open("redmi-ready.webp");
+                InputStream exit=getAssets().open("redmi-exit.webp")){
+                sample=BitmapFactory.decodeStream(ready);
+                other=BitmapFactory.decodeStream(exit);
+            }catch(IOException ignored){}
+        }
         if(getIntent().getBooleanExtra("starter_scene",false)){
             try(InputStream ready=getAssets().open("coach-starter-ready.webp");
                 InputStream exit=getAssets().open("coach-starter-exit.webp")){

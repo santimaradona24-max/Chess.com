@@ -15,6 +15,7 @@ export ARENA_ATLAS_DIR="$assets/atlas" ARENA_CASTLE_GIANT_BANK="$assets/castle-g
 export ARENA_CASTLE_QUICK_BANK="$assets/castle-quick-hand.bin" ARENA_COACH_REPLAY_DIR="$assets/frames"
 export ARENA_METAL_TACTICS_BANK="$assets/metal-tactics.bin.gz" ARENA_METAL_REPLAY_DIR="$assets/metal-frames"
 export ARENA_STARTER_BANK_DIR="$assets/starter/bank" ARENA_STARTER_REPLAY_DIR="$assets/starter/frames"
+export ARENA_STARTER_REDMI_REPLAY_DIR="$assets/starter/redmi-frames"
 export ARENA_STARTER_GIANT_REPLAY_DIR="$assets/starter/giant-frames"
 export ARENA_SPEND_BANK="$assets/spend-three.bin"
 ARENA_UPDATE_MANIFEST=https://arena-qa.invalid/channel.json bash android-capture/build.sh
@@ -70,7 +71,7 @@ if [[ "$api" == 34 ]]; then
     "$ARENA_ADB" -s "$ARENA_SERIAL" install --no-incremental -r "$ARENA_OUT/$mode.apk"
   done
   mkdir -p ci-out/float
-  ARENA_FLOAT_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/float" python android-capture/probe_capture.py
+  ARENA_FLOAT_SMOKE=1 ARENA_FLOAT_REDMI=1 ARENA_EVIDENCE="$C/ci-out/float" python android-capture/probe_capture.py
   test -s ci-out/float/float-verified.txt
   exit 0
 fi
@@ -89,7 +90,7 @@ ARENA_COACH_SMOKE=1 ARENA_STARTER_SMOKE=1 ARENA_STARTER_GIANT_SMOKE=1 ARENA_EVID
 "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm size reset
 float=0
 mkdir -p ci-out/float
-ARENA_FLOAT_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/float" python android-capture/probe_capture.py || float=$?
+ARENA_FLOAT_SMOKE=1 ARENA_FLOAT_REDMI=1 ARENA_EVIDENCE="$C/ci-out/float" python android-capture/probe_capture.py || float=$?
 [[ "$update" == 0 && "$capture" == 0 && "$starter" == 0 && "$float" == 0 ]]
 test -s ci-out/float/float-verified.txt
 test -s ci-out/updates/verified.json
