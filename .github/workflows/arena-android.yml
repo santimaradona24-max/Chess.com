@@ -25,11 +25,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
       - name: SDK de Android y compilador
         shell: bash
         run: |
           set -euo pipefail
-          sdkmanager 'platforms;android-34' 'build-tools;34.0.0' 'emulator' 'platform-tools' 'system-images;android-31;default;x86_64'
+          sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
           curl -fLsS https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.38.0/ecj-3.38.0.jar -o "$RUNNER_TEMP/ecj.jar"
           echo '97c566b120009c203a2fc8b291f4a9adbc171cf1ccb70f06f6b4e1828c00ce8e  ecj.jar' | (cd "$RUNNER_TEMP"; sha256sum -c)
           sudo apt-get update -qq

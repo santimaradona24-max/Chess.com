@@ -30,7 +30,9 @@ sha256sum "$ARENA_OUT"/{capture,fixture}.apk > ci-out/compiled-apk-sha256.txt
 bash android-update/lab/build_pair.sh
 [[ "${ARENA_QA_BUILD_ONLY:-0}" != 1 ]] || exit 0
 image='system-images;android-31;default;x86_64'
+sdkmanager emulator "$image"
 echo no | avdmanager create avd -f -n ArenaCi -k "$image"
+sed -i -E '/^hw\.(lcd\.(width|height|density)|cpu\.ncore)\s*=/d' "$ANDROID_AVD_HOME/ArenaCi.avd/config.ini"
 cat >>"$ANDROID_AVD_HOME/ArenaCi.avd/config.ini" <<'AVD'
 hw.lcd.width = 480
 hw.lcd.height = 960
@@ -55,6 +57,7 @@ ARENA_QA_NATIVE=1 ARENA_UPDATE_EVIDENCE="$C/ci-out/updates" bash android-update/
 for mode in capture fixture; do
   "$ARENA_ADB" -s "$ARENA_SERIAL" install --no-incremental -r "$ARENA_OUT/$mode.apk"
 done
+mkdir -p ci-out/capture
 ARENA_COACH_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/capture" python android-capture/probe_capture.py || capture=$?
 [[ "$update" == 0 && "$capture" == 0 ]]
 test -s ci-out/updates/verified.json
