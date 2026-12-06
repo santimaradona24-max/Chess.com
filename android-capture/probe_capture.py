@@ -211,9 +211,13 @@ try:
     print('Real MediaProjection frame acquired',flush=True)
     if coach:
         coach_smoke()
-        # Stop through the control's explicit service action.
-        sh('am','stopservice','-n',capture+'/.CaptureService')
+        # The capture service is private. Exercise the caller's real button
+        # instead of asking the shell to call a non-exported component.
+        start('capture')
+        clear_systemui_anr(shot('capture-before-stop'))
+        tap('Detener captura',capture)
         poll(lambda:'STOP destroy' in logs(),seconds=35)
+        shot('capture-stopped')
         raise SystemExit(0)
     errors=[]
     try:
