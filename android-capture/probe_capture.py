@@ -149,7 +149,7 @@ def coach_smoke(mode='castle'):
         target=(283.5,418.5,'Mago eléctrico')
     elif mode=='starter':
         args=('--ez','starter_scene','true')
-        target=(157,445,'Caballero')
+        target=(162,452,'Caballero')
     elif mode=='starter-giant':
         args=('--ez','starter_giant_scene','true')
         target=(245,549,'Gigante')
@@ -292,18 +292,18 @@ def float_smoke():
             if not seen:return False
             x,y=map(int,seen[-1])
             frame=shot('float-redmi-opening')
-            return (abs(x-frame.width*157/384)<=6 and abs(y-frame.height*445/806)<=7
+            return (abs(x-frame.width*162/384)<=6 and abs(y-frame.height*452/806)<=7
                     and pixels_near(frame,x,y)>20)
         poll(visible_knight,seconds=55)
         poll(lambda:'FLOAT_HINT Apertura · Caballero' in logs(),seconds=30)
-        poll(lambda:'FLOAT_PLACE Centro, delante de tu rey' in logs(),seconds=30)
+        poll(lambda:'FLOAT_PLACE 6.ª fila desde el río · 2.ª izq. del eje del rey' in logs(),seconds=30)
         # Independent stability check: if the marker affects its own capture,
         # a stationary verified field would cause OFF and DRAW to alternate.
         time.sleep(2.3)
         assert 'COACH_RING_OFF' not in logs().split('COACH_RING_DRAW ',1)[-1], 'marker invalidated its own view'
         assert visible_knight(), 'marker disappeared from stationary starter replay'
         steady=shot('float-redmi-steady')
-        expected=(round(steady.width*157/384),round(steady.height*445/806))
+        expected=(round(steady.width*162/384),round(steady.height*452/806))
         press((expected[0]+8,expected[1]))
         poll(lambda:'TOUCH ' in logs() and 'COACH_RING_OFF' in logs(),seconds=25)
         invalid=shot('float-redmi-cleared')

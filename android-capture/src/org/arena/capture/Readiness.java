@@ -19,7 +19,7 @@ final class Readiness {
     }
     static String placement(String arena,CastleCoach.Advice advice){
         if("starter".equals(arena)){
-            if("Caballero".equals(advice.label))return "Centro, delante de tu rey";
+            if("Caballero".equals(advice.label))return "6.ª fila desde el río · 2.ª izq. del eje del rey";
             if("Gigante".equals(advice.label))return "Atrás, a la derecha de tu rey";
         }
         if("metal".equals(arena)){

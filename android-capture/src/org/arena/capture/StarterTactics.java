@@ -6,7 +6,11 @@ import org.arena.vision.ArenaAtlas;
 
 /** Conservative ground opening after the starter board and both hands settle. */
 final class StarterTactics {
-    private static final int WIDTH=384, TOP=230, BOTTOM=575, X=157,Y=445;
+    private static final int WIDTH=384, TOP=230, BOTTOM=575;
+    // Two starter recordings agree on the land seams x=151/172/192
+    // and y=369/384/398/414/429/444/459. Put the marker inside row 6,
+    // column 2 left of the central king-tower axis, rather than on a seam.
+    private static final int X=162,Y=452;
     private final int[] clear=new int[(BOTTOM-TOP)*WIDTH];
     private final CastleQuickHand hand;
     private final boolean giant;

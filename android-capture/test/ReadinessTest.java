@@ -16,8 +16,8 @@ final class ReadinessTest {
         equal("Buscando partida",stable.observe("Buscando partida",1,1650));
         equal("Buscando partida",stable.observe("Leyendo elixir",1,1850));
         equal(Readiness.READING,stable.observe("Leyendo elixir",2,2000));
-        equal("Centro, delante de tu rey",Readiness.placement("starter",
-            new CastleCoach.Advice(1,157,445,"Caballero",true)));
+        equal("6.ª fila desde el río · 2.ª izq. del eje del rey",Readiness.placement("starter",
+            new CastleCoach.Advice(1,162,452,"Caballero",true)));
         equal("Atrás, a la derecha de tu rey",Readiness.placement("starter",
             new CastleCoach.Advice(1,245,549,"Gigante",true)));
         System.out.println("Brief recognition errors do not replace the on-screen state, and verified starter placements have text.");
