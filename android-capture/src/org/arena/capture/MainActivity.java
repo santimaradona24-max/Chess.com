@@ -171,6 +171,8 @@ public final class MainActivity extends Activity {
         if(result!=RESULT_OK||payload==null){CaptureService.status="Permiso no concedido";return;}
         Intent work=new Intent(this,CaptureService.class);
         work.putExtra("consent",payload);
+        if(ReleaseChannel.ENABLE_FIXTURE&&getIntent().getBooleanExtra("known-starter-1v1-pilot",false))
+            work.putExtra("known-starter-1v1-pilot",true);
         if(prepareControl){
             if(!Settings.canDrawOverlays(this))return;
             FloatingControlService.requested=true;
@@ -185,3 +187,4 @@ public final class MainActivity extends Activity {
     @Override protected void onStart(){super.onStart();ui.post(refresh);}
     @Override protected void onStop(){ui.removeCallbacks(refresh);super.onStop();}
 }
+

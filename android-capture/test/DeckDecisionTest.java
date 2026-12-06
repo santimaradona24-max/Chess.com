@@ -154,7 +154,19 @@ final class DeckDecisionTest {
         s=new Setup(Threat.MELEE,K);
         check("center pull cannot be tagged on lane edge",s,Result.NEEDS_EVIDENCE,null,
             option(K,Spot.CENTRAL_PULL,L,new Cell(0,24),true,true,true,false,true));
-        if(cases!=132)throw new AssertionError("expected 132 named cases; got "+cases);
+        s=new Setup(NE,K);
+        check("measured quiet Knight opening at elixir cap",s,Result.BUILD,K,offer(K,GROUND,L));
+        s.elixir=9;
+        check("hold an uncommitted Knight before elixir cap",s,Result.WAIT,null,offer(K,GROUND,L));
+        s.elixir=10; s.reserve=8;
+        check("do not spend the verified reserve",s,Result.WAIT,null,offer(K,GROUND,L));
+        s=new Setup(NE,A);s.ready=true;
+        check("confirmed split does not require a tank counter to be away",s,Result.BUILD,A,offer(A,Spot.SPLIT,X));
+        s=new Setup(NE,K);
+        check("quiet is not a license to play on an unverified cell",s,Result.WAIT,null,
+            option(K,GROUND,L,new Cell(4,20),false,true,true,false,true));
+        if(cases!=137)throw new AssertionError("expected 137 named cases; got "+cases);
         System.out.println(cases+" tactical policy checks passed (annotated cases, not real games)");
     }
 }
+

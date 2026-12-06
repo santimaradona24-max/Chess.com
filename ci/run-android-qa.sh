@@ -16,6 +16,7 @@ export ARENA_CASTLE_QUICK_BANK="$assets/castle-quick-hand.bin" ARENA_COACH_REPLA
 export ARENA_METAL_TACTICS_BANK="$assets/metal-tactics.bin.gz" ARENA_METAL_REPLAY_DIR="$assets/metal-frames"
 export ARENA_STARTER_BANK_DIR="$assets/starter/bank" ARENA_STARTER_REPLAY_DIR="$assets/starter/frames"
 export ARENA_STARTER_REDMI_REPLAY_DIR="$assets/starter/redmi-frames"
+export ARENA_STARTER_DECK_HAND="$assets/starter/bank/starter-deck-hand.bin.gz"
 export ARENA_MOTION_FIXTURE="$assets/starter/motion/moving-starter.mp4"
 export ARENA_STARTER_GIANT_REPLAY_DIR="$assets/starter/giant-frames"
 export ARENA_SPEND_BANK="$assets/spend-three.bin"
@@ -82,7 +83,11 @@ if [[ "$api" == 34 ]]; then
   mkdir -p ci-out/float ci-out/motion
   ARENA_FLOAT_SMOKE=1 ARENA_FLOAT_REDMI=1 ARENA_EVIDENCE="$C/ci-out/float" python android-capture/probe_capture.py || float=$?
   ARENA_MOTION_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/motion" python android-capture/probe_capture.py || motion=$?
-  [[ "$float" == 0 && "$motion" == 0 ]]
+  wired=0
+  mkdir -p ci-out/wired
+  ARENA_WIRED_MOTION=1 ARENA_MOTION_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/wired" python android-capture/probe_capture.py || wired=$?
+  [[ "$float" == 0 && "$motion" == 0 && "$wired" == 0 ]]
+  test -s ci-out/wired/motion-verified.txt
   test -s ci-out/float/float-verified.txt
   test -s ci-out/motion/motion-verified.txt
   exit 0
@@ -106,7 +111,11 @@ ARENA_FLOAT_SMOKE=1 ARENA_FLOAT_REDMI=1 ARENA_EVIDENCE="$C/ci-out/float" python 
 motion=0
 mkdir -p ci-out/motion
 ARENA_MOTION_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/motion" python android-capture/probe_capture.py || motion=$?
-[[ "$update" == 0 && "$capture" == 0 && "$starter" == 0 && "$float" == 0 && "$motion" == 0 ]]
+wired=0
+mkdir -p ci-out/wired
+ARENA_WIRED_MOTION=1 ARENA_MOTION_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/wired" python android-capture/probe_capture.py || wired=$?
+[[ "$update" == 0 && "$capture" == 0 && "$starter" == 0 && "$float" == 0 && "$motion" == 0 && "$wired" == 0 ]]
+test -s ci-out/wired/motion-verified.txt
 test -s ci-out/motion/motion-verified.txt
 test -s ci-out/float/float-verified.txt
 test -s ci-out/updates/verified.json
@@ -115,5 +124,6 @@ test -s ci-out/capture/metal-attack-marker.png
 test -s ci-out/capture/metal-defense-marker.png
 test -s ci-out/starter/starter-marker.png
 test -s ci-out/starter/starter-giant-marker.png
+
 
 

@@ -60,6 +60,9 @@ public final class CaptureService extends Service {
     private CastleQuickHand castleHand;
     private MetalTactics metalTactics;
     private StarterTactics starterTactics,starterGiant;
+    private StarterLiveWire starterWire;
+    private boolean labStandardPilot;
+    private String lastStarterWire="";
     private byte[] rawFrameCopy;
     private java.nio.ByteBuffer heapFrame;
     private volatile boolean coachingScene;
@@ -142,6 +145,8 @@ public final class CaptureService extends Service {
         if("pause".equals(action)){if(prepared&&active)pauseCapture();return START_NOT_STICKY;}
         if("resume".equals(action)){if(prepared&&!active)resumeCapture();return START_NOT_STICKY;}
         if(prepared)return START_NOT_STICKY;
+        labStandardPilot=ReleaseChannel.ENABLE_FIXTURE&&request!=null
+            &&request.getBooleanExtra("known-starter-1v1-pilot",false);
         Intent token=request==null?null:request.getParcelableExtra("consent");
         if(token==null){finish("missing-consent");return START_NOT_STICKY;}
         try{
@@ -257,6 +262,13 @@ public final class CaptureService extends Service {
         try(InputStream bank=getAssets().open("starter-giant-opening.bin.gz")){
             starterGiant=new StarterTactics(bank,true);
         }catch(IOException ignored){starterGiant=null;}
+        // The current opt-in pilot is only enabled on explicitly annotated
+        // 1v1 QA playback. A stadium image alone does not prove the mode.
+        if(labStandardPilot){
+            try(InputStream bank=getAssets().open("starter-deck-hand.bin.gz")){
+                starterWire=new StarterLiveWire(bank);
+            }catch(IOException ignored){starterWire=null;}
+        }
     }
     private void offerPattern(boolean seen,int snapshotEpoch,long now){
         if(patterns.offer(new Pattern(seen,snapshotEpoch,now)))ui.post(this::applyLatestPattern);
@@ -370,9 +382,21 @@ public final class CaptureService extends Service {
                 if(metal!=null)candidate=metal;
             }
             if(starterTactics!=null&&starterInView){
-                CastleCoach.Advice opening=starterGiant==null?null:starterGiant.evaluate(vote,pixels,hud,spend,elixir,wideStarter);
-                if(opening==null)opening=starterTactics.evaluate(vote,pixels,hud,spend,elixir,wideStarter);
-                if(opening!=null)candidate=opening;
+                if(!labStandardPilot){
+                    CastleCoach.Advice opening=starterGiant==null?null:starterGiant.evaluate(vote,pixels,hud,spend,elixir,wideStarter);
+                    if(opening==null)opening=starterTactics.evaluate(vote,pixels,hud,spend,elixir,wideStarter);
+                    if(opening!=null)candidate=opening;
+                }else if(starterWire!=null){
+                    CastleCoach.Advice opening=starterTactics.evaluate(vote,pixels,hud,spend,elixir,wideStarter);
+                    StarterLiveWire.Observation joined=starterWire.decide(frameTime,labStandardPilot,
+                        Freshness.accept(frameTime,SystemClock.elapsedRealtime(),currentEpoch,epoch,contentVisible,350),
+                        vote,hud,spend,elixir,opening);
+                    candidate=joined.play;
+                    if(!joined.check.equals(lastStarterWire)){
+                        lastStarterWire=joined.check;
+                        Log.i(TAG,"WIRED_STARTER "+joined.check);
+                    }
+                }
             }
             if(ReleaseChannel.ENABLE_FIXTURE&&starterInView&&starterTactics!=null){
                 String gate=starterTactics.diagnosticGate()+"/"
@@ -634,4 +658,5 @@ public final class CaptureService extends Service {
     }
     @Override public void onDestroy(){release("destroy");super.onDestroy();}
 }
+
 

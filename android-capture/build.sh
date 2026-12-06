@@ -135,6 +135,9 @@ PYKEY
       cp "$ARENA_METAL_REPLAY_DIR/$frame.webp" "$d/assets/coach-metal-$frame.webp"
     done
   fi
+  if [[ "$mode" == capture && "$distribution" == 0 && -n "${ARENA_STARTER_DECK_HAND:-}" ]]; then
+    cp "$ARENA_STARTER_DECK_HAND" "$d/assets/starter-deck-hand.bin.gz"
+  fi
   if [[ "$mode" == fixture && -n "${ARENA_MOTION_FIXTURE:-}" ]]; then
     cp "$ARENA_MOTION_FIXTURE" "$d/assets/moving-starter.mp4"
   fi
@@ -179,4 +182,5 @@ PY
     mv "$d/signed.apk" "$ARENA_OUT/$mode.apk"
   fi
 done
+
 

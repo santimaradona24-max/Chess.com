@@ -382,6 +382,9 @@ def moving_smoke():
     assert max(active_holds,default=0)>=1200,('no usable continuous marker duration in moving playback',active_holds)
     budgets=[int(ms) for ms in re.findall(r'ADVICE_DRAW_BUDGET (\d+)',result.split('MOTION_START',1)[1])]
     assert budgets and min(budgets)>0,('expired frame reached Android drawing',budgets)
+    if os.environ.get('ARENA_WIRED_MOTION')=='1':
+        assert 'WIRED_STARTER wait-quiet' in result and 'WIRED_STARTER knight-cap' in result, (
+            'expected policy to wait below cap and suggest from the verified live-frame hand at cap')
     (root/'motion-verified.txt').write_text(result)
     print('Verified captured moving starter clip: marker and text, continuous duration, and removal after the projectile.',flush=True)
 capture='org.arena.capture'
@@ -393,7 +396,10 @@ try:
     sh('setprop','log.tag.ArenaCapture','INFO');sh('setprop','log.tag.ArenaFixture','INFO')
     adb('logcat','-c')
     sh('cmd','appops','set',capture,'SYSTEM_ALERT_WINDOW','allow')
-    start('capture')
+    if os.environ.get('ARENA_WIRED_MOTION')=='1':
+        sh('am','start','-W','-n',capture+'/.MainActivity','--ez','known-starter-1v1-pilot','true')
+    else:
+        start('capture')
     # Stock System UI has shown a boot ANR on this TCG machine. Only click Wait
     # if the UI explicitly labels that button in an actual application ANR.
     current=focus()
@@ -500,4 +506,5 @@ try:
     assert not errors,errors
 finally:
     (root/'logcat.txt').write_text(logs())
+
 

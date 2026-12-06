@@ -152,8 +152,13 @@ final class DeckDecision {
         }
         if(s.elixir==10){
             Option pick=first(valid,Card.ARCHERS,Spot.SPLIT,Lane.BOTH);
-            if(pick!=null&&!s.tankCounterKnownReady)return new Decision(Result.BUILD,pick,
+            if(pick!=null)return new Decision(Result.BUILD,pick,
                 "Repartí apoyo sin jugar todas tus cartas en un carril.",null);
+            // The observation layer offers this only for an empty, registered
+            // starter field and its measured Knight placement, not a defense.
+            pick=first(valid,Card.KNIGHT,Spot.OWN_LANE,Lane.NONE);
+            if(pick!=null)return new Decision(Result.BUILD,pick,
+                "Apertura barata en el límite de elixir, con reserva para defender.",null);
         }
         if(s.phase>=2&&s.elixir>=9&&tankCounterAway(s)){
             Option pick=first(valid,Card.GIANT,Spot.BEHIND_KING,Lane.NONE);
@@ -200,3 +205,4 @@ final class DeckDecision {
         return c.ordinal();
     }
 }
+
