@@ -73,7 +73,7 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams cardMargin=new LinearLayout.LayoutParams(-1,-2);
         cardMargin.bottomMargin=dp(18);
         box.addView(visible,cardMargin);
-        if(ReleaseChannel.ENABLE_FIXTURE&&hasAsset("starter-deck-hand.bin.gz")){
+        if(ReleaseChannel.ENABLE_OPENING_PILOT&&hasAsset("starter-deck-hand.bin.gz")){
             openingPilot=new android.widget.Switch(this);
             openingPilot.setText("Probar apertura 1 contra 1");
             openingPilot.setTextColor(0xffe3f0f5);
@@ -182,7 +182,7 @@ public final class MainActivity extends Activity {
         if(result!=RESULT_OK||payload==null){CaptureService.status="Permiso no concedido";return;}
         Intent work=new Intent(this,CaptureService.class);
         work.putExtra("consent",payload);
-        if(ReleaseChannel.ENABLE_FIXTURE&&openingPilot!=null&&openingPilot.isChecked())
+        if(ReleaseChannel.ENABLE_OPENING_PILOT&&openingPilot!=null&&openingPilot.isChecked())
             work.putExtra("known-starter-1v1-pilot",true);
         if(prepareControl){
             if(!Settings.canDrawOverlays(this))return;

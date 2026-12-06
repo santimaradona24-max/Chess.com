@@ -138,7 +138,7 @@ PYKEY
       cp "$ARENA_METAL_REPLAY_DIR/$frame.webp" "$d/assets/coach-metal-$frame.webp"
     done
   fi
-  if [[ "$mode" == capture && "$distribution" == 0 && -n "${ARENA_STARTER_DECK_HAND:-}" ]]; then
+  if [[ "$mode" == capture && -n "${ARENA_STARTER_DECK_HAND:-}" ]]; then
     cp "$ARENA_STARTER_DECK_HAND" "$d/assets/starter-deck-hand.bin.gz"
   fi
   if [[ "$mode" == fixture && -n "${ARENA_MOTION_FIXTURE:-}" ]]; then

@@ -79,11 +79,13 @@ jobs:
           export ARENA_CASTLE_GIANT_BANK="$assets/castle-giant.bin" ARENA_CASTLE_QUICK_BANK="$assets/castle-quick-hand.bin"
           export ARENA_METAL_TACTICS_BANK="$assets/metal-tactics.bin.gz"
           export ARENA_STARTER_BANK_DIR="$assets/starter/bank"
+          export ARENA_STARTER_DECK_HAND="$ARENA_STARTER_BANK_DIR/starter-deck-hand.bin.gz"
           bash android-capture/build.sh
           mkdir arena-stage
           cp "$ARENA_OUT/Arena-8-UNSIGNED-DO-NOT-INSTALL.apk" arena-stage/
           unzip -p arena-stage/Arena-8-UNSIGNED-DO-NOT-INSTALL.apk assets/diagnostic-spend.bin | cmp - "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin"
           unzip -p arena-stage/Arena-8-UNSIGNED-DO-NOT-INSTALL.apk assets/starter-giant-opening.bin.gz | cmp - "$ARENA_STARTER_BANK_DIR/starter-giant-opening.bin.gz"
+          unzip -p arena-stage/Arena-8-UNSIGNED-DO-NOT-INSTALL.apk assets/starter-deck-hand.bin.gz | cmp - "$ARENA_STARTER_DECK_HAND"
           (cd arena-stage; sha256sum Arena-8-UNSIGNED-DO-NOT-INSTALL.apk > SHA256SUMS)
       - name: Guardar candidato privado para firma local
         uses: actions/upload-artifact@v4

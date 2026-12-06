@@ -145,7 +145,7 @@ public final class CaptureService extends Service {
         if("pause".equals(action)){if(prepared&&active)pauseCapture();return START_NOT_STICKY;}
         if("resume".equals(action)){if(prepared&&!active)resumeCapture();return START_NOT_STICKY;}
         if(prepared)return START_NOT_STICKY;
-        labStandardPilot=ReleaseChannel.ENABLE_FIXTURE&&request!=null
+        labStandardPilot=ReleaseChannel.ENABLE_OPENING_PILOT&&request!=null
             &&request.getBooleanExtra("known-starter-1v1-pilot",false);
         Intent token=request==null?null:request.getParcelableExtra("consent");
         if(token==null){finish("missing-consent");return START_NOT_STICKY;}
