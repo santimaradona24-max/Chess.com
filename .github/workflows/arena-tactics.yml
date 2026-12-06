@@ -1,0 +1,29 @@
+name: Arena tactical policy
+on:
+  push:
+    branches: [arena-ci]
+    paths:
+      - android-capture/src/org/arena/capture/DeckDecision.java
+      - android-capture/test/DeckDecisionTest.java
+      - .github/workflows/arena-tactics.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  annotated-cases:
+    if: github.event.repository.private == true
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compile portable decision policy and verify annotated cases
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/arena-decision"
+          javac -encoding UTF-8 -d "$RUNNER_TEMP/arena-decision" android-capture/src/org/arena/capture/DeckDecision.java android-capture/test/DeckDecisionTest.java
+          java -cp "$RUNNER_TEMP/arena-decision" org.arena.capture.DeckDecisionTest
