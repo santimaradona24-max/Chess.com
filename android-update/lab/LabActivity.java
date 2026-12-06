@@ -18,6 +18,7 @@ public final class LabActivity extends Activity {
             Intent page=new Intent(this,UpdateActivity.class);
             page.putExtra("release-manifest","https://127.0.0.1:18443/channel.json");
             page.putExtra("release-host","127.0.0.1");
+            page.putExtra("private-channel",true);
             startActivity(page);
             finish();
         }else{

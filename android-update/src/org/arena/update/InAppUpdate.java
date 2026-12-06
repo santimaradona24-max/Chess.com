@@ -18,10 +18,25 @@ public final class InAppUpdate {
     private final Context app;
     private final URI channel;
     private final String host;
+    private final String channelKey;
     public InAppUpdate(Context context,URI manifestUrl,String releaseHost){
+        this(context,manifestUrl,releaseHost,false);
+    }
+    public InAppUpdate(Context context,URI manifestUrl,String releaseHost,boolean privateChannel){
         app=context.getApplicationContext();
         if(!UpdatePolicy.trustedUrl(manifestUrl,releaseHost))throw new IllegalArgumentException("Invalid channel");
         host=releaseHost;channel=manifestUrl;
+        channelKey=privateChannel?readChannelKey(app):null;
+    }
+    private static String readChannelKey(Context app){
+        byte[] raw=new byte[64];
+        try(InputStream data=app.getAssets().open("arena-update-key.txt")){
+            new DataInputStream(data).readFully(raw);
+            if(data.read()!=-1)throw new IOException("Invalid channel credential");
+        }catch(IOException e){throw new IllegalArgumentException("Missing channel credential",e);}
+        String k=new String(raw,java.nio.charset.StandardCharsets.US_ASCII);
+        if(!k.matches("[0-9a-f]{64}"))throw new IllegalArgumentException("Invalid channel credential");
+        return k;
     }
     public static final class Offer {
         public final long version,bytes;
@@ -53,6 +68,7 @@ public final class InAppUpdate {
         c.setInstanceFollowRedirects(false);
         c.setConnectTimeout(10000);c.setReadTimeout(12000);
         c.setRequestProperty("Accept-Encoding","identity");
+        if(channelKey!=null)c.setRequestProperty("Authorization","Bearer "+channelKey);
         return c;
     }
     public Offer check()throws Exception{

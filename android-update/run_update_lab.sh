@@ -22,7 +22,15 @@ fi
 python3 android-update/lab/https_server.py "$ARENA_UPDATE_PAIR" > "$ARENA_UPDATE_EVIDENCE/https.log" 2>&1 &
 server=$!
 trap 'kill "$server" 2>/dev/null || true; "${A[@]}" reverse --remove tcp:18443 >/dev/null 2>&1 || true' EXIT
-curl --cacert "$ARENA_UPDATE_PAIR/qa-tls.crt" --fail --silent --retry 5 --retry-connrefused https://127.0.0.1:18443/channel.json > "$ARENA_UPDATE_EVIDENCE/channel.json"
+channel=https://127.0.0.1:18443/channel.json
+curl_args=(--cacert "$ARENA_UPDATE_PAIR/qa-tls.crt" --fail --silent --retry 5 --retry-connrefused)
+if [[ -s "$ARENA_UPDATE_PAIR/qa-channel-key" ]]; then
+  curl "${curl_args[@]}" --header "Authorization: Bearer $(cat "$ARENA_UPDATE_PAIR/qa-channel-key")" "$channel" > "$ARENA_UPDATE_EVIDENCE/channel.json"
+  status=$(curl --cacert "$ARENA_UPDATE_PAIR/qa-tls.crt" --silent --output /dev/null --write-out '%{http_code}' "$channel")
+  [[ "$status" == 404 ]]
+else
+  curl "${curl_args[@]}" "$channel" > "$ARENA_UPDATE_EVIDENCE/channel.json"
+fi
 # Reverse is restricted to the isolated emulator above; no service exposed.
 "${A[@]}" reverse tcp:18443 tcp:18443
 if [[ "${ARENA_QA_REUSE_V1:-0}" != 1 ]]; then

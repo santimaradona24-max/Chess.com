@@ -1,4 +1,5 @@
 import sys
+import gzip
 from pathlib import Path
 import unittest
 import tempfile
@@ -68,7 +69,9 @@ class PreflightTest(unittest.TestCase):
     def test_release_assets(self):
         with tempfile.TemporaryDirectory() as tmp:
             apk=Path(tmp)/'app.apk'
-            good={'scene-castle.bin':b'ARL1','castle-giant.bin':b'CRG1','castle-quick-hand.bin':b'CQH1'}
+            good={'scene-castle.bin':b'ARL1','castle-giant.bin':b'CRG1',
+                  'castle-quick-hand.bin':b'CQH1','metal-tactics.bin.gz':gzip.compress(b'AMT1'),
+                  'arena-update-key.txt':b'a'*64}
             def pack(items):
                 with zipfile.ZipFile(apk,'w') as z:
                     for key,value in items.items():
@@ -77,6 +80,7 @@ class PreflightTest(unittest.TestCase):
             check_release_assets(apk)
             for bad in ({'scene-castle.bin':b'ARL1'},
                         {**good,'castle-quick-hand.bin':b'not a bank'},
+                        {**good,'metal-tactics.bin.gz':b'not a gzip bank'},
                         {**good,'coach-ready.png':b'internal fixture'}):
                 pack(bad)
                 with self.assertRaises(ValueError):check_release_assets(apk)

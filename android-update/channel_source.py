@@ -19,6 +19,7 @@ with open(sys.argv[1],'w',encoding='utf-8') as out:
     out.write('package org.arena.capture;\nfinal class ReleaseChannel {\n'
               f'  static final String URL="{url}", HOST="{host}";\n'
               f'  static final boolean ENABLE_FIXTURE={diagnostic};\n'
+              f'  static final boolean PRIVATE_CHANNEL={"true" if diagnostic=="false" else "false"};\n'
               '}\n')
 
 if len(sys.argv)>2 and url:

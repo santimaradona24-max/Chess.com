@@ -42,6 +42,33 @@ jobs:
         env:
           ARENA_ECJ: ${{ runner.temp }}/ecj.jar
         run: bash ci/run-android-qa.sh
+      - name: Compilar candidato de beta sin credenciales ni firma
+        if: success()
+        shell: bash
+        env:
+          ARENA_UPDATE_MANIFEST: https://arena-coach-beta.vercel.app/channel.json
+          ARENA_ECJ: ${{ runner.temp }}/ecj.jar
+        run: |
+          set -euo pipefail
+          assets="$PWD/ci/fixtures"
+          (cd "$assets"; sha256sum -c SHA256SUMS)
+          export ARENA_SDK="$ANDROID_HOME" ARENA_DISTRIBUTION=1 ARENA_STAGE_UNSIGNED=1 ARENA_QA_VERSION=1
+          export ARENA_OUT="$RUNNER_TEMP/arena-beta-stage"
+          export ARENA_ATLAS_DIR="$assets/atlas" ARENA_SPEND_BANK="$assets/spend-three.bin"
+          export ARENA_CASTLE_GIANT_BANK="$assets/castle-giant.bin" ARENA_CASTLE_QUICK_BANK="$assets/castle-quick-hand.bin"
+          export ARENA_METAL_TACTICS_BANK="$assets/metal-tactics.bin.gz"
+          bash android-capture/build.sh
+          mkdir arena-stage
+          cp "$ARENA_OUT/Arena-1-UNSIGNED-DO-NOT-INSTALL.apk" arena-stage/
+          (cd arena-stage; sha256sum Arena-1-UNSIGNED-DO-NOT-INSTALL.apk > SHA256SUMS)
+      - name: Guardar candidato privado para firma local
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: Arena-unsigned-stage
+          path: arena-stage/
+          if-no-files-found: error
+          retention-days: 3
       - name: Guardar pruebas (no distribuibles)
         uses: actions/upload-artifact@v4
         if: always()

@@ -10,6 +10,9 @@ JAR="$SDK/platforms/android-34/android.jar"
 T="$SDK/build-tools/34.0.0"
 mkdir -p "$B/www"
 umask 077
+if [[ ! -s "$B/qa-channel-key" ]]; then
+ openssl rand -hex 32 | tr -d '\n' > "$B/qa-channel-key"
+fi
 if [[ ! -s "$B/qa-tls.crt" || ! -s "$B/qa-tls.key" ]]; then
  openssl req -x509 -newkey rsa:2048 -nodes -days 7 -sha256 -subj /CN=Arena-Update-Localhost-QA \
   -addext 'subjectAltName=IP:127.0.0.1' -addext 'basicConstraints=critical,CA:TRUE' \
@@ -17,7 +20,8 @@ if [[ ! -s "$B/qa-tls.crt" || ! -s "$B/qa-tls.key" ]]; then
 fi
 for v in 1 2; do
  d="$(mktemp -d "$B/build.XXXXXX")"
- mkdir -p "$d"/{classes,dex,res/xml,res/raw,res/values,test-source}
+ mkdir -p "$d"/{classes,dex,res/xml,res/raw,res/values,test-source,assets}
+ cp "$B/qa-channel-key" "$d/assets/arena-update-key.txt"
  cp "$B/qa-tls.crt" "$d/res/raw/update_qa_ca.crt"
  first=false; [[ "$v" != 1 ]] || first=true
  printf '<resources><bool name="first_version">%s</bool></resources>\n' "$first" > "$d/res/values/lab.xml"
@@ -57,7 +61,7 @@ PYQA
  mapfile -t classes < <(find "$d/classes" -name '*.class')
  "$T/d8" --lib "$JAR" --min-api 26 --output "$d/dex" "${classes[@]}"
  "$T/aapt2" compile --dir "$d/res" -o "$d/res.zip"
- "$T/aapt2" link -I "$JAR" --manifest "$d/AndroidManifest.xml" -o "$d/unsigned.apk" "$d/res.zip"
+ "$T/aapt2" link -I "$JAR" -A "$d/assets" --manifest "$d/AndroidManifest.xml" -o "$d/unsigned.apk" "$d/res.zip"
  (cd "$d/dex" && python3 - "$d/unsigned.apk" <<'PY'
 import sys,zipfile
 with zipfile.ZipFile(sys.argv[1],'a',zipfile.ZIP_DEFLATED) as archive:

@@ -1,5 +1,6 @@
 """Mechanical checks for a distributable Arena update; never publishes a file."""
 import argparse
+import gzip
 import ipaddress
 import json
 from pathlib import Path
@@ -77,6 +78,11 @@ def check_release_assets(apk):
         'castle-quick-hand.bin':b'CQH1',
     }
     with zipfile.ZipFile(apk) as z:
+        key_path='assets/arena-update-key.txt'
+        keys=[item for item in z.infolist() if item.filename==key_path]
+        if (len(keys)!=1 or keys[0].file_size!=64
+                or not re.fullmatch(rb'[0-9a-f]{64}',z.read(keys[0]))):
+            raise ValueError('falta una credencial válida del canal privado')
         for name in z.namelist():
             if name.startswith(('assets/coach-', 'assets/diagnostic-anchors',
                                 'assets/diagnostic-replay', 'assets/diagnostic-hand')):
@@ -88,6 +94,16 @@ def check_release_assets(apk):
             with z.open(name) as f:
                 if f.read(4)!=header:
                     raise ValueError('banco de recomendación inválido: '+bank)
+        metal='assets/metal-tactics.bin.gz'
+        if z.namelist().count(metal)!=1:
+            raise ValueError('falta el banco de ataque y defensa de arena metálica')
+        with z.open(metal) as f:
+            try:
+                with gzip.GzipFile(fileobj=f) as packed:
+                    if packed.read(4)!=b'AMT1':
+                        raise ValueError('banco de ataque inválido')
+            except (OSError,EOFError) as exc:
+                raise ValueError('banco de ataque ilegible') from exc
 
 def preflight(args):
     require_public_channel(args.channel,args.host)

@@ -81,6 +81,7 @@ public final class MainActivity extends Activity {
                 Intent page=new Intent(this,UpdateActivity.class);
                 page.putExtra("release-manifest",ReleaseChannel.URL);
                 page.putExtra("release-host",ReleaseChannel.HOST);
+                page.putExtra("private-channel",ReleaseChannel.PRIVATE_CHANNEL);
                 startActivity(page);
             });
         }

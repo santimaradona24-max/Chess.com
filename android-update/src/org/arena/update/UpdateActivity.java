@@ -46,7 +46,8 @@ public final class UpdateActivity extends Activity {
         setContentView(layout);
         try{
             updater=new InAppUpdate(this,URI.create(getIntent().getStringExtra("release-manifest")),
-                                   getIntent().getStringExtra("release-host"));
+                                   getIntent().getStringExtra("release-host"),
+                                   getIntent().getBooleanExtra("private-channel",false));
         }catch(IllegalArgumentException|NullPointerException e){
             status.setText("Canal de actualización no configurado");check.setEnabled(false);return;
         }

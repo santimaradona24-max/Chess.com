@@ -12,25 +12,31 @@ JAR="$ARENA_SDK/platforms/android-34/android.jar"
 TOOLS="$ARENA_SDK/build-tools/34.0.0"
 mkdir -p "$ARENA_OUT"
 distribution="${ARENA_DISTRIBUTION:-0}"
+unsigned="${ARENA_STAGE_UNSIGNED:-0}"
+[[ "$unsigned" == 0 || ( "$unsigned" == 1 && "$distribution" == 1 ) ]]
 if [[ "$distribution" == 1 ]]; then
-  : "${ARENA_RELEASE_KEYSTORE:?Falta la clave durable de distribución}"
-  : "${ARENA_RELEASE_KEY_ALIAS:?Falta el alias de firma de distribución}"
-  : "${ARENA_RELEASE_STORE_PASS:?Falta desbloquear la clave de distribución}"
-  : "${ARENA_RELEASE_FINGERPRINT:?Falta fijar la huella del certificado de distribución}"
-  : "${ARENA_LAB_FINGERPRINT:?Falta fijar la huella a excluir de QA}"
   : "${ARENA_UPDATE_MANIFEST:?Falta configurar el canal HTTPS de distribución}"
-  : "${ARENA_RELEASE_APK_URL:?Falta fijar la URL inmutable del APK de esta versión}"
-  : "${ARENA_PREVIOUS_VERSION:?Falta fijar la versión anterior del canal}"
   : "${ARENA_ATLAS_DIR:?Falta incorporar el mapa}"
   : "${ARENA_SPEND_BANK:?Falta incorporar el banco de elixir}"
   : "${ARENA_CASTLE_GIANT_BANK:?Falta incorporar el escenario validado}"
   : "${ARENA_CASTLE_QUICK_BANK:?Falta incorporar el lector rápido del escenario}"
-  [[ -s "$ARENA_RELEASE_KEYSTORE" ]]
-  if [[ "${ARENA_RELEASE_FINGERPRINT,,}" == "${ARENA_LAB_FINGERPRINT,,}" ]]; then
-    echo "No se permite firmar una entrega con QA" >&2; exit 2
+  : "${ARENA_METAL_TACTICS_BANK:?Falta incorporar la lectura de ataque y defensa}"
+  if [[ "$unsigned" == 0 ]]; then
+    : "${ARENA_RELEASE_KEYSTORE:?Falta la clave durable de distribución}"
+    : "${ARENA_RELEASE_KEY_ALIAS:?Falta el alias de firma de distribución}"
+    : "${ARENA_RELEASE_STORE_PASS:?Falta desbloquear la clave de distribución}"
+    : "${ARENA_RELEASE_FINGERPRINT:?Falta fijar la huella del certificado de distribución}"
+    : "${ARENA_LAB_FINGERPRINT:?Falta fijar la huella a excluir de QA}"
+    : "${ARENA_RELEASE_APK_URL:?Falta fijar la URL inmutable del APK de esta versión}"
+    : "${ARENA_PREVIOUS_VERSION:?Falta fijar la versión anterior del canal}"
+    : "${ARENA_ACCESS_KEY_FILE:?Falta el archivo privado del canal}"
+    [[ -s "$ARENA_RELEASE_KEYSTORE" && -s "$ARENA_ACCESS_KEY_FILE" ]]
+    if [[ "${ARENA_RELEASE_FINGERPRINT,,}" == "${ARENA_LAB_FINGERPRINT,,}" ]]; then
+      echo "No se permite firmar una entrega con QA" >&2; exit 2
+    fi
+    keyargs=(--ks "$ARENA_RELEASE_KEYSTORE" --ks-key-alias "$ARENA_RELEASE_KEY_ALIAS" --ks-pass env:ARENA_RELEASE_STORE_PASS)
   fi
   modes=(capture)
-  keyargs=(--ks "$ARENA_RELEASE_KEYSTORE" --ks-key-alias "$ARENA_RELEASE_KEY_ALIAS" --ks-pass env:ARENA_RELEASE_STORE_PASS)
 else
   [[ "$distribution" == 0 ]]
   if [[ ! -f "$ARENA_OUT/qa-only.p12" ]]; then
@@ -73,6 +79,16 @@ for mode in "${modes[@]}"; do
 </manifest>
 MANIFEST
   mkdir -p "$d/classes" "$d/dex" "$d/assets"
+  if [[ "$distribution" == 1 && "$unsigned" == 0 ]]; then
+    python3 - "$ARENA_ACCESS_KEY_FILE" "$d/assets/arena-update-key.txt" <<'PYKEY'
+import re,sys
+from pathlib import Path
+source=Path(sys.argv[1]).read_bytes()
+if not re.fullmatch(rb'[0-9a-f]{64}',source):
+    raise SystemExit('Credencial de distribución inválida')
+dest=Path(sys.argv[2]); dest.touch(mode=0o600);dest.write_bytes(source)
+PYKEY
+  fi
   if [[ "$mode" == capture && "$distribution" == 0 && -n "${ARENA_ANCHOR_BANK:-}" ]]; then
     cp "$ARENA_ANCHOR_BANK" "$d/assets/diagnostic-anchors.bin"
   fi
@@ -127,6 +143,10 @@ with zipfile.ZipFile(sys.argv[1],'a',zipfile.ZIP_DEFLATED) as archive:
 PY
   )
   "$TOOLS/zipalign" -f 4 "$d/unsigned.apk" "$d/aligned.apk"
+  if [[ "$unsigned" == 1 ]]; then
+    mv "$d/aligned.apk" "$ARENA_OUT/Arena-$version-UNSIGNED-DO-NOT-INSTALL.apk"
+    continue
+  fi
   "$TOOLS/apksigner" sign "${keyargs[@]}" --out "$d/signed.apk" "$d/aligned.apk"
   "$TOOLS/apksigner" verify --verbose "$d/signed.apk"
   if [[ "$distribution" == 1 ]]; then
