@@ -42,8 +42,14 @@ disk.dataPartition.size = 2400M
 AVD
 test -e /dev/kvm
 sudo chmod a+rw /dev/kvm
+if [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]; then
+  # These are unused, preinstalled language toolchains on the disposable runner,
+  # not files from the checkout. Leave the SDK and user inputs alone.
+  sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+fi
+df -h "$ANDROID_AVD_HOME"
 "$ARENA_ADB" start-server
-"$ANDROID_HOME/emulator/emulator" -avd ArenaCi -no-window -no-audio -no-boot-anim -no-metrics -no-snapshot -gpu swiftshader -memory 2048 -port 5558 > ci-out/boot.log 2>&1 &
+"$ANDROID_HOME/emulator/emulator" -avd ArenaCi -no-window -no-audio -no-boot-anim -no-metrics -no-snapshot -partition-size 3000 -gpu swiftshader -memory 2048 -port 5558 > ci-out/boot.log 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 for i in $(seq 1 100); do
