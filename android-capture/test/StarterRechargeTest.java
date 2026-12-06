@@ -22,6 +22,18 @@ final class StarterRechargeTest {
             }
             if(in.read()!=-1)throw new AssertionError("Extra fixture data");
         }
+        check(true,10,3,-1);
+        check(true,10,5,-1);
+        check(false,9,3,-1);
+        check(false,10,3,4);
+        check(false,10,5,3);
+        check(false,10,8,-1);
+        check(true,8,3,3);
         System.out.println("Recorded Redmi recharge yields a conservative floor without trusting an obscured number or bar.");
     }
+    private static void check(boolean expected,int elixir,int known,int printed){
+        if(StarterTactics.affordable(elixir,known,printed)!=expected)
+            throw new AssertionError("Bad starter cost gate: "+elixir+"/"+known+"/"+printed);
+    }
 }
+

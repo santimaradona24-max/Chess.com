@@ -33,9 +33,12 @@ final class StarterTactics {
             ||pitch.length!=384*806||elixir<(giant?10:8)||elixir>10||spend==null
             ||MetalTactics.selectedCard(hud))return null;
         if(giant){
-            boolean hasCost=false;
-            for(int i=0;i<4;i++)if(spend.cost(hud,i)==cost){hasCost=true;break;}
-            if(!hasCost)return null;
+            boolean possibleCost=false;
+            for(int i=0;i<4;i++){
+                int read=spend.cost(hud,i);
+                if(read==cost||read<0){possibleCost=true;break;}
+            }
+            if(!possibleCost)return null;
         }
         // The first play is optional pressure, not a forced cycle. If either
         // side has an unfamiliar active unit/effect, never invent a tactical answer.
@@ -44,8 +47,16 @@ final class StarterTactics {
              ||!unchanged(pitch,pose,targetX-8,targetX+9,targetY-8,targetY+9,35,25))return null;
         int[] slot={-1};
         hand.observe(hud,slot);
-        if(slot[0]<0||spend.cost(hud,slot[0])!=cost)return null;
+        if(slot[0]<0||!affordable(elixir,cost,spend.cost(hud,slot[0])))return null;
         return new CastleCoach.Advice(slot[0],targetX+pose.dx,targetY+pose.dy,giant?"Gigante":"Caballero",true);
+    }
+    static boolean affordable(int elixir,int knownCost,int visibleCost){
+        if((knownCost!=3&&knownCost!=5)||elixir<knownCost||elixir>10)return false;
+        // Only the starter policy calls this after strong unique card-art
+        // recognition on a registered field. A read that contradicts the card
+        // still blocks advice. An unreadable digit cannot make a 3/5-cost
+        // card unaffordable when the current HUD independently confirms 10.
+        return visibleCost==knownCost||(elixir==10&&visibleCost==-1);
     }
     private boolean unchanged(int[] pitch,ArenaAtlas.Vote pose,int x0,int x1,int y0,int y1,
                               int threshold,int maximum){
@@ -59,3 +70,4 @@ final class StarterTactics {
         return true;
     }
 }
+
