@@ -406,7 +406,8 @@ public final class CaptureService extends Service {
                 if(!showingFixture&&stable!=null&&point!=null
                         &&Freshness.accept(frameTime,now,currentEpoch,epoch,contentVisible,CastleCoach.MAX_AGE_MS)
                         &&getSystemService(PowerManager.class).isInteractive()){
-                    boolean drawn=showAdviceRing(point,advice.label);
+                    boolean drawn=showAdviceRing(point,advice.label,
+                        "starter".equals(stable.arena)&&FloatingControlService.enabled);
                     liveCaption="Carta "+(advice.slot+1)+" · "+advice.label+(drawn?"":" · sin aro");
                     if(!drawn){
                         status="Jugada detectada, pero Android no mostró el aro.";
@@ -461,7 +462,7 @@ public final class CaptureService extends Service {
         try{wm.addView(v,lp);ring=v;Log.i(TAG,"FIXTURE_RING_ON");}
         catch(SecurityException|WindowManager.BadTokenException e){Log.w(TAG,"RING_UNAVAILABLE");}
     }
-    private boolean showAdviceRing(AdviceScreenPoint point,String label){
+    private boolean showAdviceRing(AdviceScreenPoint point,String label,boolean compact){
         float opacity=ringOpacity();
         if(!Float.isFinite(opacity)||opacity<=0){hideRing();return false;}
         if(ring!=null&&(!ringIsAdvice||!label.equals(ringLabel)))hideRing();
@@ -488,18 +489,29 @@ public final class CaptureService extends Service {
             private boolean drew;
             @Override protected void onDraw(Canvas canvas){
                 float x=getWidth()*.5f,y=getHeight()*.72f;
-                p.setStyle(Paint.Style.STROKE);p.setColor(0xff101522);p.setStrokeWidth(5*density);
+                p.setStyle(Paint.Style.STROKE);p.setColor(0xff101522);p.setStrokeWidth((compact?2.3f:5f)*density);
                 // Avoid covering the off-center floor witnesses below/right of the tile
                 // when the capture includes our own marker.
-                float r=11*density;
-                canvas.drawArc(x-r,y-r,x+r,y+r,180,180,false,p);
-                p.setColor(0xff67ff86);p.setStrokeWidth(2*density);
-                canvas.drawArc(x-r,y-r,x+r,y+r,180,180,false,p);
-                p.setStyle(Paint.Style.FILL);p.setTextAlign(Paint.Align.CENTER);
-                p.setTextSize(12*density);
-                p.setColor(0xfff6fff9);p.setShadowLayer(2*density,0,1,Color.BLACK);
-                canvas.drawText(label,x,y-22*density,p);
-                p.clearShadowLayer();
+                // The starter terrain guard compares even the deployment tile.
+                // Put this arc completely outside that tile and show the card
+                // by the floating control, not on the board we are reading.
+                float r=compact?Math.max(10*density,16.5f*inputWidth/384f):11*density;
+                if(compact){
+                    canvas.drawArc(x-r,y-r,x+r,y+r,192,46,false,p);
+                    canvas.drawArc(x-r,y-r,x+r,y+r,302,46,false,p);
+                }else canvas.drawArc(x-r,y-r,x+r,y+r,180,180,false,p);
+                p.setColor(0xff67ff86);p.setStrokeWidth((compact?1.25f:2f)*density);
+                if(compact){
+                    canvas.drawArc(x-r,y-r,x+r,y+r,192,46,false,p);
+                    canvas.drawArc(x-r,y-r,x+r,y+r,302,46,false,p);
+                }else canvas.drawArc(x-r,y-r,x+r,y+r,180,180,false,p);
+                if(!compact){
+                    p.setStyle(Paint.Style.FILL);p.setTextAlign(Paint.Align.CENTER);
+                    p.setTextSize(12*density);
+                    p.setColor(0xfff6fff9);p.setShadowLayer(2*density,0,1,Color.BLACK);
+                    canvas.drawText(label,x,y-22*density,p);
+                    p.clearShadowLayer();
+                }
                 if(!drew){
                     drew=true;
                     int[] where=new int[2];

@@ -296,6 +296,13 @@ def float_smoke():
                     and pixels_near(frame,x,y)>20)
         poll(visible_knight,seconds=55)
         poll(lambda:'FLOAT_HINT Carta 2 · Caballero' in logs(),seconds=30)
+        # Independent stability check: if the marker affects its own capture,
+        # a stationary verified field would cause OFF and DRAW to alternate.
+        time.sleep(2.3)
+        assert 'COACH_RING_OFF' not in logs().split('COACH_RING_DRAW ',1)[-1], 'marker invalidated its own view'
+        assert visible_knight(), 'marker disappeared from stationary starter replay'
+        redmi_evidence=shot('float-redmi-steady')
+        redmi_evidence.save(root/'float-redmi-steady.png')
     else:
         poll(lambda:'COACH_RING_DRAW ' in logs(),seconds=55)
     assert foreground()
