@@ -1,6 +1,7 @@
 package org.arena.capture;
 
 import java.io.*;
+import java.util.Arrays;
 import java.util.zip.GZIPInputStream;
 import org.arena.vision.ArenaAtlas;
 
@@ -15,6 +16,10 @@ final class StarterTactics {
     private final CastleQuickHand hand;
     private final boolean giant;
     private String gate="not-read";
+    private static final int[] TERRAIN_X={135,184,300,136,248};
+    private static final int[] TERRAIN_Y={278,300,311,404,412};
+    private final int[][] channel=new int[3][16];
+    private final int[] tone=new int[3],lower=new int[3],upper=new int[3];
     String diagnosticGate(){return gate;}
     private CastleCoach.Advice no(String stage){gate=stage;return null;}
 
@@ -46,13 +51,14 @@ final class StarterTactics {
         }
         // The first play is optional pressure, not a forced cycle. If either
         // side has an unfamiliar active unit/effect, never invent a tactical answer.
-        if(!unchanged(pitch,pose,20,364,238,341,38,180))return no("upper-field");
+        boolean normalize=coherentTerrainTone(pitch,pose);
+        if(!unchanged(pitch,pose,20,364,238,341,38,180,normalize))return no("upper-field");
         // Guard the wooden bridges independently; don't impose an
         // empty-water match over the animated center of the river.
-        if(!unchanged(pitch,pose,48,104,341,376,38,56))return no("bridge-west");
-        if(!unchanged(pitch,pose,272,336,341,376,38,56))return no("bridge-east");
-        if(!unchanged(pitch,pose,20,364,376,566,38,555))return no("lower-field");
-        if(!unchanged(pitch,pose,targetX-8,targetX+9,targetY-8,targetY+9,35,25))return no("tile");
+        if(!unchanged(pitch,pose,48,104,341,376,38,56,false))return no("bridge-west");
+        if(!unchanged(pitch,pose,272,336,341,376,38,56,false))return no("bridge-east");
+        if(!unchanged(pitch,pose,20,364,376,566,38,555,normalize))return no("lower-field");
+        if(!unchanged(pitch,pose,targetX-8,targetX+9,targetY-8,targetY+9,35,25,normalize))return no("tile");
         int[] slot={-1};
         hand.observe(hud,slot);
         if(slot[0]<0)return no("card");
@@ -68,14 +74,41 @@ final class StarterTactics {
         // card unaffordable when the current HUD independently confirms 10.
         return visibleCost==knownCost||(elixir==10&&visibleCost==-1);
     }
+    // Scene registration already succeeded. A small, coherent RGB offset in
+    // five separated patches of the grass can come from display/video color.
+    // An occupied/local patch throws off consensus rather than broadening an
+    // empty-field gate. Bridges keep their own original unnormalized limits.
+    private boolean coherentTerrainTone(int[] pitch,ArenaAtlas.Vote pose){
+        Arrays.fill(tone,0);Arrays.fill(lower,32);Arrays.fill(upper,-32);
+        for(int region=0;region<TERRAIN_X.length;region++){
+            int i=0,cx=TERRAIN_X[region],cy=TERRAIN_Y[region];
+            for(int y=cy-6;y<=cy+6;y+=4)for(int x=cx-6;x<=cx+6;x+=4){
+                int a=clear[(y-TOP)*WIDTH+x],b=pitch[(y+pose.dy)*WIDTH+x+pose.dx];
+                channel[0][i]=(b>>>16&255)-(a>>>16&255);
+                channel[1][i]=(b>>>8&255)-(a>>>8&255);
+                channel[2][i++]=(b&255)-(a&255);
+            }
+            for(int c=0;c<3;c++){
+                Arrays.sort(channel[c]);
+                int median=(channel[c][7]+channel[c][8])/2;
+                if(Math.abs(median)>14)return false;
+                lower[c]=Math.min(lower[c],median);upper[c]=Math.max(upper[c],median);
+                if(upper[c]-lower[c]>5)return false;
+                tone[c]+=median;
+            }
+        }
+        for(int c=0;c<3;c++)tone[c]=Math.round(tone[c]/(float)TERRAIN_X.length);
+        return tone[0]>=2&&tone[0]<=9&&tone[1]>=7&&tone[1]<=14&&tone[2]>=4&&tone[2]<=12;
+    }
     private boolean unchanged(int[] pitch,ArenaAtlas.Vote pose,int x0,int x1,int y0,int y1,
-                              int threshold,int maximum){
+                              int threshold,int maximum,boolean normalize){
+        int dr=normalize?tone[0]:0,dg=normalize?tone[1]:0,db=normalize?tone[2]:0;
         int changes=0;
         for(int y=y0;y<y1;y++)for(int x=x0;x<x1;x++){
             int a=clear[(y-TOP)*WIDTH+x],b=pitch[(y+pose.dy)*WIDTH+x+pose.dx];
-            if((Math.abs((a>>>16&255)-(b>>>16&255))>threshold
-                ||Math.abs((a>>>8&255)-(b>>>8&255))>threshold
-                ||Math.abs((a&255)-(b&255))>threshold)&&++changes>maximum)return false;
+            if((Math.abs((a>>>16&255)-(b>>>16&255)+dr)>threshold
+                ||Math.abs((a>>>8&255)-(b>>>8&255)+dg)>threshold
+                ||Math.abs((a&255)-(b&255)+db)>threshold)&&++changes>maximum)return false;
         }
         return true;
     }
