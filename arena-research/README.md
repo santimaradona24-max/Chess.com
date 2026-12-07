@@ -45,6 +45,8 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 
 - **Video con el botón Detener a la vista:** [auditoría de la apertura del Caballero con Arena activa](starter-opening-active-recording.md). No confundir con el último frame de defensa de la otra grabación, tomada en pausa.
 
+- **Qué falta para certificar una defensa:** `public-replays/StarterDefenseEvidenceGate.java` separa pausado, simulación, histórico, render de emulador y colocación aceptada en un teléfono. Sus 25 casos de prueba son sintéticos; no certifican una defensa real.
+
 ## Cómo se usa cada resultado
 
 1. `sync_official_index.py`, `sync_sitemap.py` y `sync_mechanics_history.py`: índice reproducible de fechas, enlaces y categorías; no copia textos ni declara cada regla leída.
