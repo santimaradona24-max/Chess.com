@@ -28,10 +28,12 @@ def start(example):
         (D/'last-launch.png').write_bytes(raw)
         bg=(19,33,40)
         pixel=im.getpixel((im.width//2,im.height//7))
-        return im.size if max(abs(a-b) for a,b in zip(pixel,bg))<10 else None
-    w,h=wait(12,visible_board)
+        return im if max(abs(a-b) for a,b in zip(pixel,bg))<10 else None
+    before=wait(12,visible_board)
+    w,h=before.size
     assert 'RESULT ' not in log(),f'{example} fired before user action'
     adb('shell','input','tap',str(w//2),str(round(h*710/806)))
+    return before
 
 def log():
     return adb('logcat','-d','-s','ArenaStarterLab:I').decode(errors='replace')
@@ -44,13 +46,19 @@ def geometry(trace, im):
     assert w>=im.width*.9 and h>=im.height*.85,(im.size,match.groups())
     return (x+round(101*w/384),y+round(391*h/806))
 
-def color_points(im,target,ink=GREEN,tolerance=20):
+def color_points(im,target):
     cand=[]
     for y in range(target[1]-22,target[1]+23):
         for x in range(target[0]-24,target[0]+25):
             rgb=im.getpixel((x,y))
-            if max(abs(u-v) for u,v in zip(rgb,ink))<=tolerance:cand.append((x,y))
+            if max(abs(u-v) for u,v in zip(rgb,GREEN))<=20:cand.append((x,y))
     return target,cand
+
+def changed_area(before,after,target):
+    assert before.size==after.size
+    x,y=target
+    return [(a,b) for b in range(y-22,y+23) for a in range(x-24,x+25)
+            if max(abs(i-j) for i,j in zip(before.getpixel((a,b)),after.getpixel((a,b))))>4]
 
 def wait(seconds,fn):
     end=time.monotonic()+seconds
@@ -62,7 +70,7 @@ def wait(seconds,fn):
 
 found=False
 for attempt in range(3):
-    start('POSITIVE')
+    before=start('POSITIVE')
     end=time.monotonic()+5
     while time.monotonic()<end:
         b,im=screenshot()
@@ -77,8 +85,8 @@ for attempt in range(3):
         assert abs((min(x)+max(x))/2-target[0])<=4,(target,x)
         assert abs((min(y)+max(y))/2-target[1])<=4,(target,y)
         assert max(x)-min(x)<34 and max(y)-min(y)<29,(x,y)
-        _,outline=color_points(im,target,(25,39,36),7)
-        assert len(outline)>12,'visible outline not verified'
+        outline=changed_area(before,im,target)
+        assert len(outline)>len(points)+12,'only highlight or no actual outline detected'
         sx,sy,sw,sh=map(int,re.search(r'GEOMETRY (\d+),(\d+),(\d+),(\d+)',trace).groups())
         left=sx+92*sw/384;right=sx+112*sw/384
         top=sy+384*sh/806;bottom=sy+400*sh/806
@@ -91,7 +99,7 @@ for attempt in range(3):
 assert found, log()
 wait(5,lambda:'ERASE_AFTER_EXPIRY' in log())
 b,im=screenshot()
-assert not color_points(im,target)[1]
+assert not color_points(im,target)[1] and not changed_area(before,im,target)
 (D/'lab-marker-erased.png').write_bytes(b)
 (D/'lab-positive-logcat.txt').write_text(log())
 for trial,state in {
@@ -100,13 +108,13 @@ for trial,state in {
     'COMPETITION':'COMPETING_THREAT','WRONG_CARD':'HAND_UNKNOWN',
     'EXPIRED':'OUT_OF_TIME','UNSAFE_TILE':'TILE_UNPROVEN'
 }.items():
-    start(trial)
+    before=start(trial)
     wait(10,lambda:('RESULT '+state) in log())
     b,im=screenshot()
     trace=log()
     observed=geometry(trace,im)
     assert observed==target,(trial,observed,target)
-    assert not color_points(im,observed)[1],trial
+    assert not color_points(im,observed)[1] and not changed_area(before,im,observed),trial
     assert 'PAINT ' not in log(),trial
     (D/f'lab-negative-{trial.lower()}.png').write_bytes(b)
     (D/f'lab-negative-{trial.lower()}.txt').write_text(log())
