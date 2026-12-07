@@ -1,6 +1,6 @@
 # Arena: resultado verificable de la auditoría
 
-**Arena 10 sigue siendo la versión disponible en Actualizaciones.** El candidato 11 no está publicado. Los ensayos de Android 12 y 14 pasaron, pero no acreditan lo que falta: que Arena, en el Redmi, sugiera la carta correcta ante una amenaza, marque la casilla y que el juego acepte esa colocación.
+**No cambié Arena 10 ni publiqué el candidato 11.** Los ensayos de Android 12 y 14 pasaron, pero no acreditan lo que falta: que Arena, en el Redmi, sugiera la carta correcta ante una amenaza, marque la casilla y que el juego acepte esa colocación.
 
 **Alcance del motor:** en la arena inicial el candidato sólo publica una apertura de Caballero. Los ensayos de defensa con Mini P.E.K.K.A. y Esbirros siguen fuera de la versión. Las pruebas positivas de defensa en otros escenarios de Android no cambian ese alcance.
 
@@ -13,7 +13,7 @@
 - **Portada y actualización:** se puede abrir el panel sin iniciar la captura. Pasaron el consentimiento cancelado/reintentado y una actualización de laboratorio por HTTPS, incluido el instalador nativo y la conservación de preferencias. No se cambió el canal real.
 - **Paquete:** no lleva videos ni interfaz de diagnóstico ni el banco que producía la indicación trasera errónea. La versión 11 del ensayo no se distribuyó.
 
-**Android 15:** [el ensayo adicional](https://github.com/santimaradona24-max/Chess.com/actions/runs/47779311512) también mostró la apertura de Caballero. Una comparación independiente de sus capturas (480×1093) contó 67 píxeles del marcador alrededor de (203,613) tanto al aparecer como antes de retirarse; no quedaron píxeles del marcador tras el cambio de escena. El paquete de ensayos de esa versión no quedó todo verde: el actualizador había abierto el consentimiento de Android para esa fuente y el flujo de prueba quedó detenido en esa pantalla. Esto no fue un ensayo físico en el Redmi.
+**Android 15:** [el ensayo adicional](https://github.com/santimaradona24-max/Chess.com/actions/runs/47779311512) también mostró la apertura de Caballero. Una comparación independiente de sus capturas (480×1093) contó 67 píxeles del marcador alrededor de (203,613) tanto al aparecer como antes de retirarse; no quedaron píxeles del marcador tras el cambio de escena. El paquete de ensayos de esa versión no quedó todo verde: el actualizador había abierto el consentimiento de Android para esa fuente y el flujo de prueba quedó detenido en esa pantalla. [El último reintento](https://github.com/santimaradona24-max/Chess.com/actions/runs/47781053512) volvió a pasar en 12 y 14 y a fallar en la confirmación del actualizador de Android 15. Esto no fue un ensayo físico en el Redmi.
 
 ## Cambios que salieron de tus grabaciones
 
@@ -23,7 +23,7 @@
 
 ## Defensa aislada y carga de lectura
 
-- El [laboratorio Android por separado](https://github.com/santimaradona24-max/Chess.com/actions/runs/47780824287) no tiene captura, permiso de ventana flotante ni Internet. Sobre su propio tablero simulado mostró “Jugá Mini P.E.K.K.A.”, “Contra Caballero rival” y “Debajo del puente ←”. Se midieron los píxeles del aro centrados en (126,530) en el emulador; desaparecieron al vencer y no aparecieron en ocho controles negativos. También pasaron 5.654 casos sintéticos del motor de ensayo. No es una prueba contra una tropa real.
+- El [laboratorio Android por separado](https://github.com/santimaradona24-max/Chess.com/actions/runs/47780824287) no tiene captura, permiso de ventana flotante ni Internet. Sobre su propio tablero simulado mostró “Jugá Mini P.E.K.K.A.”, “Contra Caballero rival” y “Debajo del puente ←”. Se midieron los píxeles del aro centrados en (126,530) en el emulador; desaparecieron al vencer y no aparecieron en ocho controles negativos. También pasaron 5.654 casos sintéticos del motor de ensayo. Después estreché el marcador del mismo laboratorio: [el ensayo más estricto](https://github.com/santimaradona24-max/Chess.com/actions/runs/47781954438) capturó el trazo entero dentro de la casilla y su borrado, pero no terminó su suite porque el primer escenario negativo no respondió al toque de arranque. El ensayo anterior sí había completado los ocho negativos. Ninguno comprueba una pelea real.
 - En tus videos, [la casilla de césped enfocada](geometria-casilla-inicial.md) mide x=89–109, y=384–398 en el tablero registrado y su centro es (99,391). No forcé esa posición en la app: reconocer los bordes no demuestra que el juego acepte colocar Mini P.E.K.K.A. ahí en esa defensa.
 - La transformación experimental de la imagen del tablero bajó de 1,735 a 0,713 ms de CPU por recorte en el entorno de desarrollo. Permaneció idéntica byte a byte en 191 cuadros exportados y 64 sintéticos, y dio las mismas salidas del lector en las tres secuencias originales. [Ensayo aislado](projection-lab/). No es una medición de latencia en el Redmi.
 
