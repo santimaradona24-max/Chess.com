@@ -41,6 +41,8 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 
 - **Territorio con torre caída:** [testigo real de Gigante desplegado del lado rival y contraste con máscara simulada](starter-tower-pocket.md). No importar la grilla histórica en ese estado.
 
+- **Ventana antes de congelarse el cuadro:** [cadencia real y lectura adicional acotada](starter-real-cadence.md), con código JVM de investigación y sin recomendar una casilla en vivo.
+
 ## Cómo se usa cada resultado
 
 1. `sync_official_index.py`, `sync_sitemap.py` y `sync_mechanics_history.py`: índice reproducible de fechas, enlaces y categorías; no copia textos ni declara cada regla leída.
