@@ -43,7 +43,18 @@ public final class CaptureBoundaryTest {
                     if(got)accepted++;
                     cases++;
                 }
+        int ageCases=0,ageAccepts=0;
+        for(long age:new long[]{-1,0,120,1499,1500,1501,9738})
+            for(int caseMask=0;caseMask<32;caseMask++){
+                boolean got=CaptureBoundary.analyze(10000,10000+age,2,(caseMask&1)==0?2:3,
+                    4,(caseMask&2)==0?4:5,(caseMask&4)!=0,(caseMask&8)!=0,(caseMask&16)!=0);
+                boolean want=caseMask==20&&age>=0&&age<=1500;
+                need(got==want,"expired frame entered a model: "+caseMask+" / "+age);
+                ageCases++;if(got)ageAccepts++;
+            }
+        need(ageCases==224&&ageAccepts==4,"wrong freshness test coverage");
         System.out.println("PASS recoverable frame, next valid frame, independent cleanup, fatal error propagation; "
-            +cases+" session/epoch/visibility combinations ("+accepted+" accepted)");
+            +cases+" session/epoch/visibility combinations ("+accepted+" accepted); "+ageCases+" worker-deadline cases");
     }
 }
+

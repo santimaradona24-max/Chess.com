@@ -16,8 +16,15 @@ final class CaptureBoundary {
         finally{next.run();}
     }
 
+    static boolean analyze(long frameAt,long now,int round,int expectedRound,int epoch,int expectedEpoch,
+                           boolean active,boolean finished,boolean visible){
+        return current(round,expectedRound,epoch,expectedEpoch,active,finished,visible)
+            && Freshness.accept(frameAt,now,epoch,expectedEpoch,visible,Freshness.OBSERVATION_MAX_AGE_MS);
+    }
+
     static boolean current(int round,int expectedRound,int epoch,int expectedEpoch,
                            boolean active,boolean finished,boolean visible){
         return active&&!finished&&visible&&round==expectedRound&&epoch==expectedEpoch;
     }
 }
+

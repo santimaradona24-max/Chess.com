@@ -403,6 +403,11 @@ public final class CaptureService extends Service {
         try{vision.execute(()->{
             try{
             final long entered=SystemClock.elapsedRealtime();
+            // Registration itself or a queued worker can outlast the entire
+            // observation budget. Don't run the models on a frame that can
+            // only be rejected, especially on an already saturated device.
+            if(!CaptureBoundary.analyze(frameTime,entered,round,captureRound,currentEpoch,epoch,
+                    active,finished,contentVisible))return;
             final ArenaAtlas.Vote vote=atlas==null?null:atlas.read(pixels);
             // A strong system-bars witness means the digit and card pixels
             // are occluded. Do not try to infer elixir from a visible bar.
@@ -415,7 +420,7 @@ public final class CaptureService extends Service {
                 if(analysisUpdates.offer(()->{
                     long now=SystemClock.elapsedRealtime();
                     if(!CaptureBoundary.current(round,captureRound,currentEpoch,epoch,active,finished,contentVisible)
-                        ||!Freshness.accept(frameTime,now,currentEpoch,epoch,contentVisible,1500))return;
+                        ||!Freshness.accept(frameTime,now,currentEpoch,epoch,contentVisible,Freshness.OBSERVATION_MAX_AGE_MS))return;
                     atlasTracker.observe(null,frameTime);
                     lastCheckAt=frameTime;
                     status=NAVIGATION_COVER;
@@ -524,7 +529,7 @@ public final class CaptureService extends Service {
             if(analysisUpdates.offer(()->{
                 long now=SystemClock.elapsedRealtime();
                 if(!CaptureBoundary.current(round,captureRound,currentEpoch,epoch,active,finished,contentVisible))return;
-                if(!Freshness.accept(frameTime,now,currentEpoch,epoch,contentVisible,1500)){
+                if(!Freshness.accept(frameTime,now,currentEpoch,epoch,contentVisible,Freshness.OBSERVATION_MAX_AGE_MS)){
                     invalidateVisibleAdvice(Readiness.READING);
                     int mask=(complete?1:0)|((vote!=null||local!=null)?2:0);
                     if(lastStaleMask!=mask){
