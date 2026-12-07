@@ -4,27 +4,50 @@ package org.arena.capture;
 final class BridgeContact {
     static final int LEFT=1, RIGHT=2;
     private static final int WORLD_W=384,W=100,H=138, TOP=265, MAX_AREA=240;
-    private static final int LEFT_X=36,RIGHT_X=248;
+    private static final int LEFT_X=36,RIGHT_X=248,MAX_BADGES=8;
     private final byte[] marks=new byte[W*H];
     private final int[] queue=new int[W*H];
     private final Track left=new Track(),right=new Track();
     private int lastEpoch=Integer.MIN_VALUE;
     private static final class Track {
-        int x=-1,y,score;
+        final int[] x=new int[MAX_BADGES],y=new int[MAX_BADGES],score=new int[MAX_BADGES];
+        final int[] nx=new int[MAX_BADGES],ny=new int[MAX_BADGES],ns=new int[MAX_BADGES];
+        final int[] predecessor=new int[MAX_BADGES],successors=new int[MAX_BADGES];
         long at=-1;
-        void reset(){x=-1;at=-1;score=0;}
-        boolean next(int u,int v,long t){
-            long gap=t-at;
-            int step=v-y;
-            boolean continues=x>=0&&gap>=100&&gap<=720&&Math.abs(u-x)<=13&&step>=2&&step<=27;
-            score=continues?Math.min(score+1,2):0;
-            x=u;y=v;at=t;
-            return score>=2;
+        int count;
+        void reset(){at=-1;count=0;}
+        boolean complete(int n,long t){
+            long gap=at<0?-1:t-at;
+            boolean compatible=gap>=100&&gap<=720;
+            for(int p=0;p<count;p++)successors[p]=0;
+            boolean moving=false;
+            for(int c=0;c<n;c++){
+                predecessor[c]=-1;
+                ns[c]=0;
+                if(!compatible)continue;
+                for(int p=0;p<count;p++){
+                    int step=ny[c]-y[p];
+                    if(Math.abs(nx[c]-x[p])>13||step<2||step>27)continue;
+                    successors[p]++;
+                    predecessor[c]=predecessor[c]==-1?p:-2;
+                }
+            }
+            for(int c=0;c<n;c++){
+                int p=predecessor[c];
+                // Ambiguous merge, split or crossing: no inherited history.
+                if(p>=0&&successors[p]==1)ns[c]=Math.min(score[p]+1,2);
+                moving|=ns[c]>=2;
+            }
+            System.arraycopy(nx,0,x,0,n);
+            System.arraycopy(ny,0,y,0,n);
+            System.arraycopy(ns,0,score,0,n);
+            at=t;count=n;
+            return moving;
         }
     }
     void reset(){left.reset();right.reset();lastEpoch=Integer.MIN_VALUE;}
     int observe(int[] rgb,int dx,int dy,int epoch,long now){
-        if(rgb==null||rgb.length!=384*806||Math.abs(dx)>6||Math.abs(dy)>6||now<0){
+        if(rgb==null||rgb.length!=384*806||dx<-6||dx>6||dy<-6||dy>6||now<0){
             reset();return 0;
         }
         if(epoch!=lastEpoch){reset();lastEpoch=epoch;}
@@ -42,7 +65,7 @@ final class BridgeContact {
     private boolean scan(int[] rgb,int x0,int y0,Track track,long now){
         for(int y=0;y<H;y++)for(int x=0;x<W;x++)
             marks[y*W+x]=(byte)(red(rgb[(y+y0)*WORLD_W+x+x0])?1:0);
-        int seen=0,u=-1,v=0;
+        int seen=0;
         for(int i=0;i<marks.length;i++)if(marks[i]==1){
             int head=0,tail=1,l=W,r=0,top=H,bottom=0;
             push(i,0);
@@ -63,9 +86,11 @@ final class BridgeContact {
                 if(Math.min(cr,Math.min(cg,cb))>156&&Math.max(cr,Math.max(cg,cb))-Math.min(cr,Math.min(cg,cb))<63)white++;
             }
             if(white<3||white>57)continue;
-            seen++;u=(l+r)/2;v=(top+bottom)/2;
+            if(seen==MAX_BADGES){track.reset();return false;}
+            track.nx[seen]=(l+r)/2;
+            track.ny[seen++]=(top+bottom)/2;
         }
-        if(seen!=1){track.reset();return false;}
-        return track.next(u,v,now);
+        if(seen==0){track.reset();return false;}
+        return track.complete(seen,now);
     }
 }
