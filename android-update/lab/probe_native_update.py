@@ -92,10 +92,43 @@ def buttons_in_prompt(im, lines):
         return None
     return cancel,accept
 
+def allowed_source():
+    state=sh('cmd','appops','get',pkg,'REQUEST_INSTALL_PACKAGES')
+    return bool(re.search(r'REQUEST_INSTALL_PACKAGES:\s+allow\b',state)),state
+
+def settings_switch(lines,width):
+    content=' '.join(row[0] for row in lines)
+    if 'arena qa update' not in content or 'install unknown apps' not in content:
+        return None
+    for i in range(len(lines)-3):
+        remaining=lines[i:i+4]
+        if ' '.join(row[0] for row in remaining)=='allow from this source':
+            ys=[r[2] for r in remaining]
+            if max(ys)-min(ys)<=12 and max(r[1] for r in remaining)<width*.8:
+                return round(width*.87),round(sum(ys)/len(ys))
+    return None
+
+def retry_on_actual_update_page():
+    deadline=time.monotonic()+27
+    while time.monotonic()<deadline:
+        f=sh('dumpsys','window','displays')
+        if any(pkg+'/' in l and 'UpdateActivity' in l for l in f.splitlines() if 'mCurrentFocus=' in l):
+            im=screen()
+            rows=words(im)
+            for i in range(len(rows)-2):
+                q=rows[i:i+3]
+                if ' '.join(r[0] for r in q)=='descargar e instalar' and max(r[2] for r in q)-min(r[2] for r in q)<=12:
+                    im.save(root/'android-source-permission-return.png')
+                    sh('input','tap',str(round(sum(r[1] for r in q)/3)),str(round(sum(r[2] for r in q)/3)))
+                    return
+        time.sleep(.45)
+    raise AssertionError('Did not return to the visible Descargar e instalar button')
+
 def press_confirm(cancel_first=False):
     deadline=time.monotonic()+160
     last_click=0
     click_count=0
+    requested_source=False
     while time.monotonic()<deadline:
         if click_count and version()==2 and not cancel_first:return
         if cancel_first and version()!=1:raise AssertionError('The cancel test must stay on version 1')
@@ -112,6 +145,30 @@ def press_confirm(cancel_first=False):
             time.sleep(.7)
             continue
         focus=sh('dumpsys','window','displays')
+        if cancel_first and not requested_source:
+            setting=any('com.android.settings/' in row and 'ManageExternalSources' in row
+                        for row in focus.splitlines() if 'mCurrentFocus=' in row)
+            if not setting:
+                act=sh('dumpsys','activity','activities')
+                setting=any('com.android.settings/' in row and 'ManageExternalSources' in row
+                           for row in act.splitlines() if 'mResumedActivity' in row or 'topResumedActivity' in row)
+            switch=settings_switch(lines,im.width) if setting else None
+            if switch:
+                allowed,before_mode=allowed_source()
+                assert not allowed,before_mode
+                im.save(root/'android-source-permission-denied.png')
+                sh('input','tap',str(switch[0]),str(switch[1]))
+                for _ in range(10):
+                    time.sleep(.3)
+                    allowed,after_mode=allowed_source()
+                    if allowed:break
+                assert allowed,after_mode
+                screen().save(root/'android-source-permission-allowed.png')
+                (root/'android-source-permission.txt').write_text(before_mode+'\n'+after_mode+'\n')
+                requested_source=True
+                sh('input','keyevent','KEYCODE_BACK')
+                retry_on_actual_update_page()
+                continue
         focused_installer=package_installer_visible(focus)
         # Do not tap a similarly named control on any other screen. PackageInstaller
         # must have focus, and the actual dialog must identify the QA application.
@@ -184,4 +241,5 @@ finally:
     except subprocess.SubprocessError:pass
     try:(root/'updater-events.txt').write_text(adb('logcat','-d','-s','ArenaUpdateQA:I','PackageInstaller:V','PackageInstallerSession:V','*:S'))
     except subprocess.SubprocessError:pass
+
 
