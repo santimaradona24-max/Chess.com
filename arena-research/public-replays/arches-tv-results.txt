@@ -1,0 +1,33 @@
+independent spectator vs external 0.9692; vs user menu 0.9771
+Firecracker vs external 0.6692; vs user menu 0.6764
+other clean 3-elixir/mixed cards
+clean_cannon_f533_s4 0.3024895987153563 0.28938505685837435
+clean_fireball_f533_s1 0.31579087507681713 0.22543027355184933
+clean_giant_f1100_s1 0.5376170706900206 0.46930537536487854
+clean_minions_f857_s2 0.1436640549011493 0.12143256738313145
+clean_minipekka_f1342_s2 0.1334301469491982 0.12256200284254215
+clean_musketeer_f533_s3 0.3881021831369827 0.36789459518916706
+clean_valkyrie_f938_s3 0.585841609687685 0.5150334056529682
+0 9.1 red 4 archers 0.801
+1 6.9 red 2 archers 0.983
+1 9.1 red 2 archers 0.982
+2 6.9 blue 4 archers 0.978
+2 9.1 blue 4 archers 0.973
+2 9.1 red 4 archers 0.982
+2 10.5 red 4 archers 0.986
+2 12.0 red 4 archers 0.799
+2 10.5 blue 4 archers_dimmed 0.138
+0 12.0 blue 2 archers_dimmed 0.127
+0 9.1 red 3 knight 0.523
+0 9.1 red 2 arrows 0.389
+0 9.1 red 1 fireball 0.329
+1 6.9 red 1 mini 0.176
+1 6.9 red 3 knight 0.517
+1 6.9 red 4 musketeer 0.461
+2 6.9 blue 1 giant 0.508
+2 6.9 blue 2 arrows 0.387
+2 6.9 blue 3 minions 0.179
+2 12.0 red 1 minions 0.223
+2 12.0 red 2 giant 0.552
+2 12.0 red 3 musketeer 0.529
+readable colored Arqueras 6 / 8 controls over .90 0 / 14
