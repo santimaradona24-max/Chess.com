@@ -1,0 +1,535 @@
+{
+  "battle_windows": {
+    "cases": 1568,
+    "decks": [
+      "cementerio-horno",
+      "ciclo-gigante-esbirros",
+      "carnero-esqueleto",
+      "mortero-senuelo",
+      "rompemuros-senuelo",
+      "cementerio-anti-edificios",
+      "ciclo-anti-enjambre",
+      "carnero-anti-tanque",
+      "mortero-anti-edificios",
+      "rompemuros-anti-apoyo",
+      "prueba-doble-presion",
+      "prueba-aire-y-cebo",
+      "prueba-edificios",
+      "prueba-contraataque"
+    ],
+    "status": {
+      "simulated": 1568
+    },
+    "ticks": {
+      "900": 1568
+    },
+    "paired_tower_hp_margin": {
+      "up": 362,
+      "down": 422
+    }
+  },
+  "historical_responses": {
+    "cases": 9760,
+    "cards": 122,
+    "accepted": {
+      "true": 7720,
+      "false": 2040
+    },
+    "rejection_reasons": {
+      "illegal_placement": 1544,
+      "insufficient_elixir": 480,
+      "occupied_placement": 16
+    },
+    "own_tower_hp_vs_wait": {
+      "up": 4736,
+      "same": 2842,
+      "down": 142
+    },
+    "worse_with_no_extra_rival_damage": 118
+  },
+  "historical_rival": {
+    "cases": 1464,
+    "cards": 122,
+    "both_orders_played": 1458,
+    "refused_opening": 6
+  },
+  "workflow_runs": [
+    47848458789,
+    47848664946
+  ],
+  "artifacts": [
+    {
+      "digest": "55ed8391145e281a6c227af829fa29dfe163ae77143a03a4f6e09d1ee25a17f4",
+      "name": "suprema-anchors-2",
+      "id": 16073850447
+    },
+    {
+      "digest": "c2c8d79c0bd7ebecdd55a2ceda9276f3c7f32b8f456cb98c00fad5a10ec3beeb",
+      "name": "suprema-anchors-1",
+      "id": 16073411214
+    },
+    {
+      "digest": "77c380b2b0bf6857c18938645ca3570b7c3cb250798b193f4de9418dbe0244f4",
+      "name": "suprema-variants-3",
+      "id": 16072888247
+    },
+    {
+      "digest": "aaa764f5bc82c833b1ec6249ef872ead823fe45c46f1de7c895456df2f1bb5ff",
+      "name": "suprema-variants-0",
+      "id": 16072877693
+    },
+    {
+      "digest": "778c91382bd3eca27ea257165047b61cef5aa209d9c03831cb0782269c9bb935",
+      "name": "suprema-variants-2",
+      "id": 16072627730
+    },
+    {
+      "digest": "5733f605725fc47a67281dc51a64ef6fd8ae4ad0b801403ac0e815b1b7845459",
+      "name": "suprema-anchors-0",
+      "id": 16072332334
+    },
+    {
+      "digest": "1676dd99506cf19692b7afdff9ddc7a8d0dd3b27547d2395a59611567a55f971",
+      "name": "suprema-variants-1",
+      "id": 16071784865
+    },
+    {
+      "digest": "5266a03a1f6e0d6beda09f06ae1d9b4ea442d1f0126f13a1ceac7204440d7e0c",
+      "name": "suprema-anchors-3",
+      "id": 16071309275
+    },
+    {
+      "digest": "33314811459f2fb967fee29c5c53033f50ecd416b07a4a82e2253bfa8ae9bc8c",
+      "name": "arena-sequences-history-3",
+      "id": 16072597248
+    },
+    {
+      "digest": "04aa1a1494894d0703b2e4c17a2f069c42bf440591362bfb6c7ad0712c0c5da9",
+      "name": "arena-sequences-history-2",
+      "id": 16072028659
+    },
+    {
+      "digest": "2a605fd8c9c62339c7ac4f0f51ae561c63e47a221d4863f95e1cf539879a5d8b",
+      "name": "arena-sequences-history-1",
+      "id": 16071584938
+    },
+    {
+      "digest": "d5d64f2faf590e51f2296f80a61b8ac10679584bc73062511fdf8626d3ef9e35",
+      "name": "arena-sequences-history-0",
+      "id": 16070999765
+    }
+  ],
+  "examples_for_regression": [
+    {
+      "card": "battle-ram",
+      "cell": [
+        4,
+        8
+      ],
+      "extra_rival_damage_vs_wait": 2109,
+      "own_saved_vs_wait": -1406,
+      "scene": {
+        "first": "royal-hogs",
+        "gap": 38,
+        "name": "building-punish",
+        "reserve": 8,
+        "respond": 26,
+        "second": "earthquake",
+        "xy1": [
+          13,
+          14
+        ],
+        "xy2": [
+          9,
+          21
+        ]
+      },
+      "side": 0,
+      "spent_milli": 4000
+    },
+    {
+      "card": "battle-ram",
+      "cell": [
+        4,
+        8
+      ],
+      "extra_rival_damage_vs_wait": 2109,
+      "own_saved_vs_wait": -1406,
+      "scene": {
+        "first": "royal-hogs",
+        "gap": 38,
+        "name": "building-punish",
+        "reserve": 8,
+        "respond": 26,
+        "second": "earthquake",
+        "xy1": [
+          13,
+          14
+        ],
+        "xy2": [
+          9,
+          21
+        ]
+      },
+      "side": 1,
+      "spent_milli": 4000
+    },
+    {
+      "card": "hog-rider",
+      "cell": [
+        4,
+        8
+      ],
+      "extra_rival_damage_vs_wait": 1902,
+      "own_saved_vs_wait": -1406,
+      "scene": {
+        "first": "royal-hogs",
+        "gap": 38,
+        "name": "building-punish",
+        "reserve": 8,
+        "respond": 26,
+        "second": "earthquake",
+        "xy1": [
+          13,
+          14
+        ],
+        "xy2": [
+          9,
+          21
+        ]
+      },
+      "side": 0,
+      "spent_milli": 4000
+    },
+    {
+      "card": "hog-rider",
+      "cell": [
+        4,
+        8
+      ],
+      "extra_rival_damage_vs_wait": 1902,
+      "own_saved_vs_wait": -1406,
+      "scene": {
+        "first": "royal-hogs",
+        "gap": 38,
+        "name": "building-punish",
+        "reserve": 8,
+        "respond": 26,
+        "second": "earthquake",
+        "xy1": [
+          13,
+          14
+        ],
+        "xy2": [
+          9,
+          21
+        ]
+      },
+      "side": 1,
+      "spent_milli": 4000
+    },
+    {
+      "card": "royal-hogs",
+      "cell": [
+        4,
+        8
+      ],
+      "extra_rival_damage_vs_wait": 740,
+      "own_saved_vs_wait": -1406,
+      "scene": {
+        "first": "royal-hogs",
+        "gap": 38,
+        "name": "building-punish",
+        "reserve": 8,
+        "respond": 26,
+        "second": "earthquake",
+        "xy1": [
+          13,
+          14
+        ],
+        "xy2": [
+          9,
+          21
+        ]
+      },
+      "side": 0,
+      "spent_milli": 5000
+    },
+    {
+      "card": "royal-hogs",
+      "cell": [
+        4,
+        8
+      ],
+      "extra_rival_damage_vs_wait": 740,
+      "own_saved_vs_wait": -1406,
+      "scene": {
+        "first": "royal-hogs",
+        "gap": 38,
+        "name": "building-punish",
+        "reserve": 8,
+        "respond": 26,
+        "second": "earthquake",
+        "xy1": [
+          13,
+          14
+        ],
+        "xy2": [
+          9,
+          21
+        ]
+      },
+      "side": 1,
+      "spent_milli": 5000
+    },
+    {
+      "card": "tornado",
+      "cell": [
+        4,
+        8
+      ],
+      "extra_rival_damage_vs_wait": 0,
+      "own_saved_vs_wait": -1406,
+      "scene": {
+        "first": "royal-hogs",
+        "gap": 38,
+        "name": "building-punish",
+        "reserve": 8,
+        "respond": 26,
+        "second": "earthquake",
+        "xy1": [
+          13,
+          14
+        ],
+        "xy2": [
+          9,
+          21
+        ]
+      },
+      "side": 0,
+      "spent_milli": 3000
+    },
+    {
+      "card": "tornado",
+      "cell": [
+        4,
+        8
+      ],
+      "extra_rival_damage_vs_wait": 0,
+      "own_saved_vs_wait": -1406,
+      "scene": {
+        "first": "royal-hogs",
+        "gap": 38,
+        "name": "building-punish",
+        "reserve": 8,
+        "respond": 26,
+        "second": "earthquake",
+        "xy1": [
+          13,
+          14
+        ],
+        "xy2": [
+          9,
+          21
+        ]
+      },
+      "side": 1,
+      "spent_milli": 3000
+    },
+    {
+      "card": "wall-breakers",
+      "cell": [
+        4,
+        14
+      ],
+      "extra_rival_damage_vs_wait": 350,
+      "own_saved_vs_wait": -1332,
+      "scene": {
+        "first": "royal-hogs",
+        "gap": 38,
+        "name": "building-punish",
+        "reserve": 8,
+        "respond": 26,
+        "second": "earthquake",
+        "xy1": [
+          13,
+          14
+        ],
+        "xy2": [
+          9,
+          21
+        ]
+      },
+      "side": 0,
+      "spent_milli": 2000
+    },
+    {
+      "card": "wall-breakers",
+      "cell": [
+        4,
+        14
+      ],
+      "extra_rival_damage_vs_wait": 350,
+      "own_saved_vs_wait": -1332,
+      "scene": {
+        "first": "royal-hogs",
+        "gap": 38,
+        "name": "building-punish",
+        "reserve": 8,
+        "respond": 26,
+        "second": "earthquake",
+        "xy1": [
+          13,
+          14
+        ],
+        "xy2": [
+          9,
+          21
+        ]
+      },
+      "side": 1,
+      "spent_milli": 2000
+    },
+    {
+      "card": "hog-rider",
+      "cell": [
+        4,
+        14
+      ],
+      "extra_rival_damage_vs_wait": 1902,
+      "own_saved_vs_wait": -1258,
+      "scene": {
+        "first": "royal-hogs",
+        "gap": 38,
+        "name": "building-punish",
+        "reserve": 8,
+        "respond": 26,
+        "second": "earthquake",
+        "xy1": [
+          13,
+          14
+        ],
+        "xy2": [
+          9,
+          21
+        ]
+      },
+      "side": 0,
+      "spent_milli": 4000
+    },
+    {
+      "card": "hog-rider",
+      "cell": [
+        4,
+        14
+      ],
+      "extra_rival_damage_vs_wait": 1902,
+      "own_saved_vs_wait": -1258,
+      "scene": {
+        "first": "royal-hogs",
+        "gap": 38,
+        "name": "building-punish",
+        "reserve": 8,
+        "respond": 26,
+        "second": "earthquake",
+        "xy1": [
+          13,
+          14
+        ],
+        "xy2": [
+          9,
+          21
+        ]
+      },
+      "side": 1,
+      "spent_milli": 4000
+    },
+    {
+      "card": "battle-ram",
+      "cell": [
+        4,
+        14
+      ],
+      "extra_rival_damage_vs_wait": 2493,
+      "own_saved_vs_wait": -1184,
+      "scene": {
+        "first": "royal-hogs",
+        "gap": 38,
+        "name": "building-punish",
+        "reserve": 8,
+        "respond": 26,
+        "second": "earthquake",
+        "xy1": [
+          13,
+          14
+        ],
+        "xy2": [
+          9,
+          21
+        ]
+      },
+      "side": 0,
+      "spent_milli": 4000
+    },
+    {
+      "card": "battle-ram",
+      "cell": [
+        4,
+        14
+      ],
+      "extra_rival_damage_vs_wait": 2493,
+      "own_saved_vs_wait": -1184,
+      "scene": {
+        "first": "royal-hogs",
+        "gap": 38,
+        "name": "building-punish",
+        "reserve": 8,
+        "respond": 26,
+        "second": "earthquake",
+        "xy1": [
+          13,
+          14
+        ],
+        "xy2": [
+          9,
+          21
+        ]
+      },
+      "side": 1,
+      "spent_milli": 4000
+    },
+    {
+      "card": "tornado",
+      "cell": [
+        8,
+        11
+      ],
+      "extra_rival_damage_vs_wait": 0,
+      "own_saved_vs_wait": -1184,
+      "scene": {
+        "first": "royal-hogs",
+        "gap": 38,
+        "name": "building-punish",
+        "reserve": 8,
+        "respond": 26,
+        "second": "earthquake",
+        "xy1": [
+          13,
+          14
+        ],
+        "xy2": [
+          9,
+          21
+        ]
+      },
+      "side": 0,
+      "spent_milli": 3000
+    }
+  ],
+  "notes": [
+    "A 900-tick window is not a match; both posture policies changed, so margin is not a unilateral causal effect or live win rate.",
+    "Historical paired response: compare identical scripted threats against waiting. A loss is a replay candidate, not a permanent card blacklist. Historical roster does not establish current evolution coverage.",
+    "Artifact hashes verified locally; the original duplicate workflow is not added to totals.",
+    "Release gate still requires a practical real-device replay proving correct card, legal cell and visible overlay after Android rendering."
+  ]
+}
