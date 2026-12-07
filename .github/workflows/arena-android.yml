@@ -84,7 +84,13 @@ jobs:
           mkdir arena-stage
           cp "$ARENA_OUT/Arena-11-UNSIGNED-DO-NOT-INSTALL.apk" arena-stage/
           unzip -p arena-stage/Arena-11-UNSIGNED-DO-NOT-INSTALL.apk assets/diagnostic-spend.bin | cmp - "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin"
-          unzip -p arena-stage/Arena-11-UNSIGNED-DO-NOT-INSTALL.apk assets/starter-giant-opening.bin.gz | cmp - "$ARENA_STARTER_BANK_DIR/starter-giant-opening.bin.gz"
+          # The historical giant scene stays in the installed QA package, not distribution.
+          mkdir -p ci-out
+          unzip -Z1 arena-stage/Arena-11-UNSIGNED-DO-NOT-INSTALL.apk > ci-out/unsigned-stage-entries.txt
+          if grep -Fxq 'assets/starter-giant-opening.bin.gz' ci-out/unsigned-stage-entries.txt; then
+            echo 'Unverified back-row asset leaked into distribution' >&2
+            exit 1
+          fi
           unzip -p arena-stage/Arena-11-UNSIGNED-DO-NOT-INSTALL.apk assets/starter-deck-hand.bin.gz | cmp - "$ARENA_STARTER_DECK_HAND"
           (cd arena-stage; sha256sum Arena-11-UNSIGNED-DO-NOT-INSTALL.apk > SHA256SUMS)
       - name: Guardar candidato privado para firma local
