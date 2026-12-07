@@ -1,0 +1,53 @@
+{
+  "dimensions_px": [384, 854],
+  "applies_to": "sampled July 2026 Arena 1 TV replays, not a full current rules mask or an Arena app run",
+  "coordinate_definition": "Approximate center of the new troop's deployment stopwatch in the scaled TV view (not module coordinates or touch coordinates). River near y=467; team blue is at the bottom.",
+  "evidence_rule": "Absent on preceding sampled frame, then newborn troop and its deployment stopwatch, same color, own hand transitions and elixir decreases, rival Princess Tower already gone. No assumption about any adjacent tile.",
+  "witnesses": [
+    {
+      "video": "replays/shard-0000/20260730-170725_0101010101011101.mp4",
+      "sha256": "639bccba4ca2bdba6d76e0fd650bd9135d3cf735e511ac0f8e1ed0fcd00a27b5",
+      "before_video_s": 32.25,
+      "after_video_s": 32.375,
+      "visible_clock": "1:10",
+      "team": "blue",
+      "card": "giant",
+      "level": 4,
+      "enemy_tower_already_down": "right",
+      "watch_x_y": [203,393],
+      "elixir_display_before_after": [9,4],
+      "hand": "Giant selected in slot 4; next Mini P.E.K.K.A. replaces it",
+      "actual_side": "upper half, just right of center, away from either bridge or former tower footprint"
+    },
+    {
+      "video": "replays/shard-0000/20260730-165452_0101010101010101.mp4",
+      "sha256": "f2b1c14df9a2200cfee8b77056144faa40ddfe6d924c1a49a6482b060dad32a4",
+      "before_video_s": 57.875,
+      "after_video_s": 58.0,
+      "visible_clock": "overtime 1:28",
+      "team": "red",
+      "card": "giant",
+      "level": 3,
+      "enemy_tower_already_down": "right",
+      "watch_x_y": [285,543],
+      "elixir_display_before_after": [5,1],
+      "hand": "Giant selected in slot 2 then Minions enters hand. Displayed elixir recovers during accelerated frames.",
+      "actual_side": "lower half below right bridge, well above former tower footprint"
+    },
+    {
+      "video": "replays/shard-0000/20260730-165452_0101010101010101.mp4",
+      "sha256": "f2b1c14df9a2200cfee8b77056144faa40ddfe6d924c1a49a6482b060dad32a4",
+      "before_video_s": 69.25,
+      "after_video_s": 69.375,
+      "visible_clock": "overtime 0:42",
+      "team": "blue",
+      "card": "musketeer",
+      "level": 4,
+      "enemy_tower_already_down": "right",
+      "watch_x_y": [203,409],
+      "elixir_display_before_after": [10,6],
+      "hand": "Musketeer in slot 1 before, Archers replaces it",
+      "actual_side": "upper half near center, closer to river than Giant witness"
+    }
+  ]
+}

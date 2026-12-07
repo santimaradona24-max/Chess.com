@@ -8,3 +8,5 @@ Revisión: [ClashRoyaleAi ec28641b](https://github.com/itzik123/ClashRoyaleAi/tr
 - El modelo sirve para contrastar candidatos en un dominio verificado. Después de una torre caída, hacen falta observaciones reales separadas para la nueva zona de despliegue. Un rechazo del modelo en esa zona no cuenta como evidencia visual de que una casilla está prohibida.
 
 Para reproducir: usar la revisión fijada por `fetch_pinned_simulator.py`, compilar `dynamic_tile_audit.cpp` con C++20 e incluir de esa revisión los directorios `include/`, `include/core/`, `include/entities/` e `include/rendering/`. TSV y sumario corresponden a esa ejecución.
+
+Contraste de julio de 2026: `pocket-replay-witnesses.json` identifica tres despliegues auténticos aceptados en campo contrario tras caer una torre: Gigante azul, Gigante rojo y Mosquetera azul, en dos repeticiones con SHA-256 verificado. El gasto visible y el círculo de aparición permiten distinguirlos de una tropa previa que cruzó el puente. Son tres puntos observados, no una prueba de que toda la zona ni los mismos puntos en otro parche sigan habilitados.
