@@ -30,6 +30,7 @@ public final class MainActivity extends Activity {
     private final Handler ui=new Handler(Looper.getMainLooper());
     private TextView status,overlayState;
     private boolean requesting,prepareControl,requestingOverlay;
+    private long preparingUntil;
     private Button primary;
     private android.widget.Switch openingPilot;
     private final Runnable refresh=new Runnable(){
@@ -148,20 +149,23 @@ public final class MainActivity extends Activity {
         renderHome();
     }
     private void renderHome(){
-        boolean ready=CaptureService.prepared||FloatingControlService.enabled;
+        boolean ready=CaptureService.prepared&&FloatingControlService.enabled;
+        boolean preparing=!ready&&android.os.SystemClock.elapsedRealtime()<preparingUntil;
+        String detail=CaptureService.status;
+        boolean issue=detail.startsWith("No se pudo")||detail.startsWith("Cambió el tamaño")||detail.startsWith("Volvé a compartir");
         boolean allowed=Settings.canDrawOverlays(this);
         boolean denied="Permiso no concedido".equals(CaptureService.status);
         setIfChanged(status,CaptureService.active?"Analizando partida":ready?"Botón flotante listo":
-            requesting?"Esperando a Android":denied?"Pantalla no compartida":"Listo para preparar");
+            requesting?"Esperando a Android":preparing?"Preparando el botón…":denied?"Pantalla no compartida":issue?"La captura no está disponible":"Listo para preparar");
         setIfChanged(overlayState,ready?"Usá Iniciar o Detener en el botón sobre el juego.":
             !allowed?"Concedé el permiso para mostrar el aro y el botón sobre el juego.":
-            "Autorizá la pantalla completa antes de abrir Clash.");
+            issue?detail:"Autorizá la pantalla completa antes de abrir Clash.");
         setIfChanged(primary,ready?"Retirar botón flotante":"Preparar partida");
-        primary.setEnabled(!requesting&&!requestingOverlay);
+        primary.setEnabled(!requesting&&!requestingOverlay&&!preparing);
     }
     private void homeAction(){
         if(requesting||requestingOverlay)return;
-        if(CaptureService.prepared||FloatingControlService.enabled){
+        if(CaptureService.prepared&&FloatingControlService.enabled){
             stopService(new Intent(this,FloatingControlService.class));
             if(CaptureService.prepared)startService(new Intent(this,CaptureService.class).setAction("stop"));
             return;
@@ -172,6 +176,15 @@ public final class MainActivity extends Activity {
                 startActivityForResult(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     Uri.parse("package:"+getPackageName())),REQUEST_OVERLAY);
             }catch(android.content.ActivityNotFoundException e){requestingOverlay=false;renderHome();}
+            return;
+        }
+        if(CaptureService.prepared){
+            try{
+                FloatingControlService.requested=true;
+                preparingUntil=android.os.SystemClock.elapsedRealtime()+2200;
+                startForegroundService(new Intent(this,FloatingControlService.class));
+                renderHome();
+            }catch(RuntimeException e){CaptureService.status="No se pudo mostrar el botón. Revisá el permiso de ventanas flotantes.";preparingUntil=0;renderHome();}
             return;
         }
         requestCapture(true);
@@ -255,13 +268,23 @@ public final class MainActivity extends Activity {
         work.putExtra("consent",payload);
         if(ReleaseChannel.ENABLE_OPENING_PILOT&&openingPilot!=null&&openingPilot.isChecked())
             work.putExtra("known-starter-1v1-pilot",true);
-        if(prepareControl){
-            if(!Settings.canDrawOverlays(this))return;
-            FloatingControlService.requested=true;
-            startForegroundService(new Intent(this,FloatingControlService.class));
-            work.putExtra("prepare-control",true);
+        try{
+            if(prepareControl){
+                if(!Settings.canDrawOverlays(this)){
+                    CaptureService.status="No se pudo mostrar el botón sin permiso de ventanas flotantes.";
+                    return;
+                }
+                FloatingControlService.requested=true;
+                preparingUntil=android.os.SystemClock.elapsedRealtime()+2200;
+                if(!FloatingControlService.enabled)startForegroundService(new Intent(this,FloatingControlService.class));
+                work.putExtra("prepare-control",true);
+            }
+            startForegroundService(work);
+        }catch(RuntimeException e){
+            preparingUntil=0;
+            CaptureService.status="No se pudo iniciar la captura. Volvé a autorizar la pantalla completa.";
+            stopService(new Intent(this,FloatingControlService.class));
         }
-        startForegroundService(work);
     }
     @Override protected void onSaveInstanceState(Bundle result){
         super.onSaveInstanceState(result); result.putBoolean("requesting",requesting);result.putBoolean("prepareControl",prepareControl);

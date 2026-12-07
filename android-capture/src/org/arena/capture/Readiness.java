@@ -4,7 +4,7 @@ package org.arena.capture;
 final class Readiness {
     private Readiness(){}
     static final String READING="Leyendo partida";
-    static final String NO_PLAY="Leyendo · sin jugada";
+    static final String NO_PLAY="Sin jugada verificada";
     static final class Stabilizer {
         private int epoch=Integer.MIN_VALUE;
         private String shown=READING,pending="";

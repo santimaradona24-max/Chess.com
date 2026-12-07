@@ -166,7 +166,7 @@ public final class CaptureService extends Service {
             PendingIntent command=PendingIntent.getService(this,4,stop,PendingIntent.FLAG_IMMUTABLE);
             Notification notification=new Notification.Builder(this,"arena_capture")
                 .setSmallIcon(android.R.drawable.ic_menu_view).setContentTitle("Arena: pantalla compartida")
-                .setContentText("Diagnóstico local, no guarda video").setOngoing(true)
+                .setContentText("Análisis en pantalla. No guarda video.").setOngoing(true)
                 .addAction(new Notification.Action.Builder(null,"Detener",command).build()).build();
             if(Build.VERSION.SDK_INT>=29)startForeground(21,notification,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
             else startForeground(21,notification);
@@ -187,7 +187,7 @@ public final class CaptureService extends Service {
             cameraThread.start();
             camera=new Handler(cameraThread.getLooper());
             reader=ImageReader.newInstance(width,height,PixelFormat.RGBA_8888,3);
-            display=projection.createVirtualDisplay("Arena diagnóstico",width,height,
+            display=projection.createVirtualDisplay("Arena",width,height,
                 getResources().getDisplayMetrics().densityDpi,DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
                 null,null,ui);
             if(display==null){finish("missing-display");return START_NOT_STICKY;}
@@ -414,8 +414,9 @@ public final class CaptureService extends Service {
             }
             // Arena 10: sin apertura verificada, cualquier mano del mazo recibe una orientación.
             FreePlay.Plan freePlan=null;
+            final boolean dragging=hud!=null&&MetalTactics.selectedCard(hud);
             if(candidate==null&&starterInView&&starterTactics!=null&&freeHand!=null&&!labStandardPilot
-               &&hud!=null&&spend!=null&&elixir>=0&&!MetalTactics.selectedCard(hud))
+               &&hud!=null&&spend!=null&&!dragging)
                 freePlan=freePlanFor(vote,pixels,hud,elixir,wideStarter);
             if(freePlan!=null&&freePlan.ring())
                 candidate=new CastleCoach.Advice(freePlan.slot,freePlan.x+vote.dx,freePlan.y+vote.dy,
@@ -457,7 +458,7 @@ public final class CaptureService extends Service {
                     return;
                 }
                 lastStaleMask=-1;
-                if(ownMark&&!candidateSeen&&ringIsAdvice&&OwnMark.mayKeep(
+                if(ownMark&&!dragging&&!candidateSeen&&ringIsAdvice&&OwnMark.mayKeep(
                     frameTime,now,anchorAt,adviceUntil,markerDrawnAt)
                     && (elixir<0||elixir>=shownElixir) && getSystemService(PowerManager.class).isInteractive()){
                     lastCheckAt=frameTime;
@@ -481,8 +482,9 @@ public final class CaptureService extends Service {
                 adviceUntil=0;displayedAdvice=null;
                 ui.removeCallbacks(hideStale);
                 String shortText=Readiness.shortCaption(stable==null?null:stable.arena,hudRegistered,elixir,candidateSeen,overlayAllowed);
-                if(hint!=null&&Readiness.NO_PLAY.equals(shortText)&&now<frameTime+850){
-                    guidance=GuidanceFrame.note(hint.caption,hint.place,frameTime+850);
+                if(hint!=null&&!candidateSeen&&overlayAllowed&&stable!=null&&vote!=null
+                    &&stable.arena.equals(vote.arena)&&now<frameTime+850){
+                    guidance=GuidanceFrame.note(hint.caption,elixir<0?hint.place+" · Elixir sin confirmar":hint.place,frameTime+850);
                     status=hint.caption;
                 }else{
                     guidance=GuidanceFrame.status(captionState.observe(shortText,currentEpoch,frameTime));
@@ -536,12 +538,14 @@ public final class CaptureService extends Service {
         });}catch(java.util.concurrent.RejectedExecutionException e){scanning=false;}
     }
     private FreePlay.Plan freePlanFor(ArenaAtlas.Vote vote,int[] pixels,int[] hud,int elixir,boolean wide){
+        int activity=starterTactics.fieldActivity(vote,pixels,wide);
+        if(activity<0)return null;
+        if(activity!=0)return FreePlay.noteForActivity(activity);
+        if(elixir<0)return null;
         DeckDecision.Card[] hand=freeHand.readLoose(hud,spend);
         if(hand==null)return null;
         int[] cost=new int[4];
         for(int i=0;i<4;i++)cost[i]=spend.cost(hud,i);
-        int activity=starterTactics.fieldActivity(vote,pixels,wide);
-        if(activity<0)return null;
         boolean center=activity==0&&starterTactics.tileClear(vote,pixels,wide,(int)FreePlay.CENTER_X,(int)FreePlay.CENTER_Y);
         boolean back=activity==0&&starterTactics.tileClear(vote,pixels,wide,(int)FreePlay.BACK_X,(int)FreePlay.BACK_Y);
         return FreePlay.choose(hand,cost,elixir,activity,center,back);
@@ -771,7 +775,11 @@ public final class CaptureService extends Service {
         finished=true;active=false;prepared=false;captureRound++;epoch++;
         status="viewport-change".equals(reason)||"configuration-geometry-change".equals(reason)
             ?"Cambió el tamaño de la pantalla. Volvé a compartirla completa y en vertical."
-            :"portrait-required".equals(reason)?"Volvé a compartir la pantalla en vertical.":"Captura detenida";
+            :"portrait-required".equals(reason)?"Volvé a compartir la pantalla en vertical."
+            :"control-hidden".equals(reason)?"No se pudo mostrar el botón. Revisá el permiso de ventanas flotantes."
+            :"revoked".equals(reason)?"Volvé a compartir la pantalla para seguir."
+            :"error".equals(reason)||"missing-display".equals(reason)||"missing-projection".equals(reason)
+                ?"No se pudo iniciar la captura. Volvé a autorizar la pantalla completa.":"Captura detenida";
         invalidateVisibleAdvice("");
         if(display!=null){display.release();display=null;}
         final ImageReader toClose=reader;

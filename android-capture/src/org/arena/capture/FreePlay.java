@@ -36,11 +36,7 @@ final class FreePlay {
     static Plan choose(Card[] hand,int[] cost,int elixir,int activity,boolean centerClear,boolean backClear){
         if(hand==null||hand.length!=4||cost==null||cost.length!=4||activity<0)return null;
         if(elixir<0||elixir>10)return text("Leyendo elixir","");
-        int own=activity&(OWN_LEFT|OWN_RIGHT);
-        if(own!=0)return text("Amenaza sin confirmar",direction(own,OWN_LEFT,OWN_RIGHT));
-        int bridges=activity&(BRIDGE_LEFT|BRIDGE_RIGHT);
-        if(bridges!=0)return text("Movimiento en el puente",direction(bridges,BRIDGE_LEFT,BRIDGE_RIGHT));
-        if(activity!=0)return text("Movimiento en campo rival","Sin objetivo verificado");
+        if(activity!=0)return noteForActivity(activity);
 
         // Campo quieto: solo aperturas con reserva, como la política original.
         int knight=slotOf(hand,cost,Card.KNIGHT);
@@ -55,6 +51,16 @@ final class FreePlay {
             return new Plan(musketeer,Card.MUSKETEER,BACK_X,BACK_Y,"","");
         if(elixir<8)return text("Juntando elixir","");
         return text("Esperá una jugada","Sin casilla verificada");
+    }
+
+    /** Movement notes never require a guessed hand/cost or identify an enemy. */
+    static Plan noteForActivity(int activity){
+        if(activity<=0)return null;
+        int own=activity&(OWN_LEFT|OWN_RIGHT);
+        if(own!=0)return text("Amenaza sin confirmar",direction(own,OWN_LEFT,OWN_RIGHT));
+        int bridges=activity&(BRIDGE_LEFT|BRIDGE_RIGHT);
+        if(bridges!=0)return text("Movimiento en el puente",direction(bridges,BRIDGE_LEFT,BRIDGE_RIGHT));
+        return text("Movimiento en campo rival","Sin objetivo verificado");
     }
 
     private static String direction(int mask,int left,int right){
