@@ -141,6 +141,7 @@ if [[ "$api" == 34 ]]; then
   test -s ci-out/float/float-verified.txt
   test -s ci-out/motion/motion-verified.txt
   python ci/check-painted-guidance.py ci-out/wired/logcat.txt > ci-out/painted-guidance.txt
+  python ci/check-caption-continuity.py ci-out/float/logcat.txt ci-out/float-720/logcat.txt > ci-out/caption-continuity.txt
   exit 0
 fi
 # Run all older-Android gates even if one fails. Do not attach diagnostics as a beta.
@@ -176,4 +177,5 @@ test -s ci-out/capture/metal-defense-marker.png
 test -s ci-out/starter/starter-marker.png
 test -s ci-out/starter/starter-giant-marker.png
 python ci/check-painted-guidance.py ci-out/wired/logcat.txt ci-out/capture/metal-attack-logcat.txt ci-out/capture/metal-defense-logcat.txt > ci-out/painted-guidance.txt
+python ci/check-caption-continuity.py ci-out/float/logcat.txt > ci-out/caption-continuity.txt
 
