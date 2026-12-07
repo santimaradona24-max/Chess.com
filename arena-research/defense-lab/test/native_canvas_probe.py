@@ -44,12 +44,12 @@ def geometry(trace, im):
     assert w>=im.width*.9 and h>=im.height*.85,(im.size,match.groups())
     return (x+round(101*w/384),y+round(391*h/806))
 
-def color_points(im,target):
+def color_points(im,target,ink=GREEN,tolerance=20):
     cand=[]
     for y in range(target[1]-22,target[1]+23):
         for x in range(target[0]-24,target[0]+25):
             rgb=im.getpixel((x,y))
-            if max(abs(u-v) for u,v in zip(rgb,GREEN))<=20:cand.append((x,y))
+            if max(abs(u-v) for u,v in zip(rgb,ink))<=tolerance:cand.append((x,y))
     return target,cand
 
 def wait(seconds,fn):
@@ -77,8 +77,14 @@ for attempt in range(3):
         assert abs((min(x)+max(x))/2-target[0])<=4,(target,x)
         assert abs((min(y)+max(y))/2-target[1])<=4,(target,y)
         assert max(x)-min(x)<34 and max(y)-min(y)<29,(x,y)
+        _,outline=color_points(im,target,(25,39,36),7)
+        assert len(outline)>12,'visible outline not verified'
+        sx,sy,sw,sh=map(int,re.search(r'GEOMETRY (\d+),(\d+),(\d+),(\d+)',trace).groups())
+        left=sx+92*sw/384;right=sx+112*sw/384
+        top=sy+384*sh/806;bottom=sy+400*sh/806
+        assert all(left<=px+.5<right and top<=py+.5<bottom for px,py in points+outline),(target,points,outline)
         (D/'lab-marker.png').write_bytes(b)
-        (D/'marker-details.txt').write_text(f'Expected center {target}. Pixels {len(points)}. Bounding box {min(x)},{min(y)} to {max(x)},{max(y)}.\n')
+        (D/'marker-details.txt').write_text(f'Expected center {target}. Pixels {len(points)}. Bounding box {min(x)},{min(y)} to {max(x)},{max(y)}. Outline and fill strictly inside synthetic cell.\n')
         found=True
         break
     if found:break

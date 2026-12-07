@@ -88,10 +88,11 @@ public final class LabActivity extends Activity {
             final boolean show=answer.paintableAt(now);
             if(show){
                 final float x=answer.x,y=answer.y;
-                brush.setStyle(Paint.Style.STROKE);brush.setStrokeWidth(5);brush.setColor(0xff192724);
-                canvas.drawRoundRect(new RectF(x-10,y-7,x+10,y+7),3,3,brush);
+                // Inset from the synthetic grass seams, including outline thickness.
+                brush.setStyle(Paint.Style.STROKE);brush.setStrokeWidth(3);brush.setColor(0xff192724);
+                canvas.drawRoundRect(new RectF(x-7,y-5,x+7,y+5),3,3,brush);
                 brush.setStrokeWidth(2);brush.setColor(0xff76ff96);
-                canvas.drawRoundRect(new RectF(x-10,y-7,x+10,y+7),3,3,brush);
+                canvas.drawRoundRect(new RectF(x-7,y-5,x+7,y+5),3,3,brush);
                 text(canvas,answer.action(),24,692,20,Color.WHITE);
                 text(canvas,answer.target(),24,720,17,0xffdfeae9);
                 text(canvas,answer.place(),24,748,17,0xffbff7cc);
