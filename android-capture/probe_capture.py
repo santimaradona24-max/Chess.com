@@ -143,6 +143,52 @@ def pixels_near(image,x,y):
     return sum(1 for ix in range(max(0,x-22),min(x+23,image.width))
                   for iy in range(max(0,y-22),min(y+23,image.height))
                   if (lambda p:p[1]-p[0]>48 and p[1]-p[2]>32)(image.getpixel((ix,iy))))
+def dismiss_immersive_tutorial(stem):
+    # On a fresh API 36 emulator, Android can dim the entire fixture with its
+    # first-use fullscreen tutorial. A dimmed board is not game input.
+    def tutorial_button(screen):
+        region=screen.crop((0,0,screen.width,screen.height//2))
+        data=io.BytesIO()
+        region.save(data,format='PNG')
+        tsv=subprocess.check_output(['tesseract','stdin','stdout','--psm','11','tsv'],
+                                    input=data.getvalue(),timeout=10).decode()
+        if not find_words(tsv,'Viewing full screen'):
+            return None
+        # White text on the dark Material button is often missed by normal
+        # page OCR. Isolate the blue button, then OCR its inverted center.
+        screen=screen.convert('RGB')
+        pixels=screen.load()
+        blue=[]
+        for y in range(screen.height//4,screen.height*2//5):
+            for x in range(screen.width*3//5,screen.width):
+                r,g,b=pixels[x,y]
+                if 35<r<110 and 45<g<135 and b-r>45 and b-g>30:
+                    blue.append((x,y))
+        if not blue:
+            return None
+        x0=min(x for x,y in blue);x1=max(x for x,y in blue)+1
+        y0=min(y for x,y in blue);y1=max(y for x,y in blue)+1
+        w,h=x1-x0,y1-y0
+        if not (.12*screen.width<=w<=.30*screen.width and .045*screen.height<=h<=.10*screen.height):
+            return None
+        inset=screen.crop((x0+w//6,y0+h//5,x1-w//6,y1-h//5))
+        ink=Image.new('L',inset.size)
+        ink.putdata([0 if min(rgb)>180 else 255 for rgb in inset.getdata()])
+        buf=io.BytesIO()
+        ink.resize((ink.width*4,ink.height*4)).save(buf,format='PNG')
+        label=subprocess.check_output(['tesseract','stdin','stdout','--psm','7'],
+                                      input=buf.getvalue(),timeout=10).decode().strip().casefold()
+        return (x0,y0,x1,y1) if label=='got it' else None
+    screen=shot(stem+'-player-reel')
+    clear_systemui_anr(screen)
+    bounds=tutorial_button(screen)
+    if not bounds:
+        return
+    x0,y0,x1,y1=bounds
+    sh('input','tap',str((x0+x1)//2),str((y0+y1)//2))
+    poll(lambda:tutorial_button(shot(stem+'-after-fullscreen-tutorial')) is None,seconds=12)
+    print('Dismissed Android fullscreen tutorial over test fixture',flush=True)
+
 def coach_smoke(mode='castle'):
     if mode=='castle':
         args=('--ez','coach_scene','true')
@@ -163,7 +209,7 @@ def coach_smoke(mode='castle'):
     stem='coach' if mode=='castle' else mode if mode in ('starter','starter-giant') else 'metal-'+mode
     result=sh('am','start','-W','-n','org.arena.fixture/.MainActivity',*args)
     assert 'Status: ok' in result,result
-    clear_systemui_anr(shot(stem+'-player-reel'))
+    dismiss_immersive_tutorial(stem)
     def visible_ring():
         info=logs()
         seen=re.findall(r'COACH_RING_DRAW (\d+),(\d+) ([^\n]+)',info)
