@@ -1,0 +1,11 @@
+{
+  "version": "17.456.261209",
+  "verified_workflow": 47845140980,
+  "paired": 64,
+  "executed_actions": 64,
+  "wait_branches": 64,
+  "less_own_damage": 34,
+  "more_own_damage": 2,
+  "unchanged_own_damage": 28,
+  "scope": "seven scripted sequences, not live or matchup certification"
+}
