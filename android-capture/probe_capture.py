@@ -253,7 +253,7 @@ def confirm_consent():
     else:
         tap('Start now','com.android.systemui')
 
-def float_smoke():
+def float_smoke(production=False):
     def button(label, color):
         def looks_like():
             frame=shot('float-'+label)
@@ -281,12 +281,13 @@ def float_smoke():
         result=sh('dumpsys','activity','activities')
         return any('org.arena.fixture/' in line for line in result.splitlines()
                    if 'topResumedActivity' in line or 'mResumedActivity' in line)
-    redmi=os.environ.get('ARENA_FLOAT_REDMI')=='1'
+    redmi=production or os.environ.get('ARENA_FLOAT_REDMI')=='1'
+    prepare='Preparar partida' if production else 'Activar botón flotante'
     if redmi:
         display=os.environ.get('ARENA_FLOAT_SIZE','480x1093')
         assert display in {'480x1093','720x1640'},display
         sh('wm','size',display)
-    tap('Activar botón flotante',capture)
+    tap(prepare,capture)
     try:
         poll(consent_ui,seconds=65)
     except AssertionError:
@@ -297,7 +298,7 @@ def float_smoke():
     sh('input','keyevent','KEYCODE_BACK')
     poll(lambda:capture in focus() and not consent_ui())
     assert 'PREPARED ' not in logs() and 'FLOAT_READY' not in logs(), 'cancel still armed capture'
-    tap('Activar botón flotante',capture)
+    tap(prepare,capture)
     try:
         poll(consent_ui,seconds=65)
     except AssertionError:
@@ -322,8 +323,28 @@ def float_smoke():
             frame=shot('float-redmi-opening')
             return (abs(x-frame.width*162/384)<=6 and abs(y-frame.height*452/806)<=7
                     and pixels_near(frame,x,y)>20)
-        poll(lambda:'FLOAT_HINT Jugá Caballero' in logs(),seconds=55)
-        poll(lambda:'FLOAT_PLACE Río ↓ 6 filas · Eje de tu rey ← 2 casillas' in logs(),seconds=30)
+        if production:
+            # Read the actual composited advisory panel; release does not log its text.
+            def visible_panel():
+                if not visible_knight():return False
+                frame=Image.open(root/'float-redmi-opening.png').convert('RGB')
+                w,h=frame.size
+                panel=frame.crop((round(w*145/480),round(h*206/1093),round(w*470/480),round(h*309/1093)))
+                letters=Image.new('L',panel.size)
+                letters.putdata([0 if r>169 and g>175 and b>156 and max(r,g,b)-min(r,g,b)<46 else 255
+                                 for r,g,b in panel.getdata()])
+                letters=letters.resize((letters.width*3,letters.height*3),Image.Resampling.BICUBIC)
+                buf=io.BytesIO();letters.save(buf,format='PNG')
+                text=subprocess.check_output(['tesseract','stdin','stdout','--psm','6'],input=buf.getvalue(),timeout=12)
+                text=text.decode(errors='replace').casefold()
+                if 'caballero' not in text or '6 filas' not in text or '2 casillas' not in text:return False
+                frame.save(root/'production-tile-with-caption.png')
+                (root/'production-panel.txt').write_text(text)
+                return True
+            poll(visible_panel,seconds=55)
+        else:
+            poll(lambda:'FLOAT_HINT Jugá Caballero' in logs(),seconds=55)
+            poll(lambda:'FLOAT_PLACE Río ↓ 6 filas · Eje de tu rey ← 2 casillas' in logs(),seconds=30)
         # A real lease must expire if the emulator stops delivering/processing
         # fresh frames. Do not confuse scheduler starvation with self-feedback.
         # Still require a new visibly correct marker and a clean 2.3 s window;
@@ -331,6 +352,7 @@ def float_smoke():
         seen_stalls=[]
         def verify_trace(trace):
             nonlocal seen_stalls
+            if production:return  # RING_GATE is absent in distribution.
             events=overlay_drops(trace)
             seen_stalls=[line for state,line in events if state in ('starved','late-result')]
             bad=[line for state,line in events if state=='regression']
@@ -482,6 +504,29 @@ def rework_home_smoke():
     assert 'Descargar e instalar' not in texts(), 'Install available without a verified offer'
     shot('arena-updates')
     print('Verified redesigned cover, one preparation route, cancel, navigation and update state.',flush=True)
+def production_home_smoke():
+    # Only after a throwaway QA signature on the exact unsigned production build.
+    pkg='app.arenacoach'
+    assert 'Status: ok' in sh('am','start','-W','-n',pkg+'/org.arena.capture.MainActivity')
+    def texts():
+        return {n.get('text','').strip() for n in ui() if n.get('package')==pkg}
+    poll(lambda:'Preparar partida' in texts() or 'TU PARTIDA' in texts(),seconds=35)
+    clear_systemui_anr(shot('production-cover'))
+    deny={'Compartir pantalla','Detener captura','Dar permiso al aro','Probar apertura 1 contra 1','DIAGNÓSTICO INTERNO'}
+    assert not texts().intersection(deny)
+    if 'Actualizaciones' not in texts():
+        sh('input','swipe','240','780','240','390','300')
+    tap('Actualizaciones',pkg)
+    poll(lambda:'Buscar actualización' in texts(),seconds=35)
+    assert 'Descargar e instalar' not in texts()
+    shot('production-update')
+    sh('input','keyevent','KEYCODE_BACK')
+    poll(lambda:'Preparar partida' in texts(),seconds=35)
+    float_smoke(production=True)
+    (root/'production-home-verified.txt').write_text(
+        'Signed only for the emulator: the exact R8 stage opened home and updates; consent cancel, '
+        'retry, rendered marker and location text, fixture touch, pause/resume and removal passed.\n')
+
 def compact_home_smoke():
     # Emulator only: render and use the actual small-screen cover at 200% type.
     # Bounds from the accessibility tree are checked before sending a tap.
@@ -528,7 +573,7 @@ def compact_home_smoke():
         '200% text/compact viewport: one preparation action; updates reachable and returned to Arena; no capture started.\n')
     print('Verified compact Arena home and update entry point at 200% text size.',flush=True)
 
-capture='org.arena.capture'
+capture='app.arenacoach' if os.environ.get('ARENA_PROD_HOME')=='1' else 'org.arena.capture'
 fixture='org.arena.fixture'
 coach=os.environ.get('ARENA_COACH_SMOKE')=='1'
 try:
@@ -537,6 +582,9 @@ try:
     sh('setprop','log.tag.ArenaCapture','INFO');sh('setprop','log.tag.ArenaFixture','INFO')
     adb('logcat','-c')
     sh('cmd','appops','set',capture,'SYSTEM_ALERT_WINDOW','allow')
+    if os.environ.get('ARENA_PROD_HOME')=='1':
+        production_home_smoke()
+        raise SystemExit(0)
     if os.environ.get('ARENA_COMPACT_HOME')=='1':
         compact_home_smoke()
         raise SystemExit(0)

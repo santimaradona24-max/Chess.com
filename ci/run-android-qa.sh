@@ -144,6 +144,37 @@ if [[ "$api" == 34 ]]; then
   "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm size reset
   [[ "$float" == 0 && "$motion" == 0 && "$wired" == 0 && "$home" == 0 && "$install_update" == 0 && "$physical" == 0 && "$castle" == 0 && "$compact" == 0 ]]
   test -s ci-out/compact-home/compact-home-verified.txt
+  # Exercise the same minimized distribution variant, not the D8 fixture build.
+  # This signature is deliberately disposable and is never saved as an artifact.
+  prod="$RUNNER_TEMP/arena-production-test"
+  mkdir -p "$prod" ci-out/production
+  ARENA_DISTRIBUTION=1 ARENA_STAGE_UNSIGNED=1 ARENA_QA_VERSION=11 ARENA_OUT="$prod" \
+    bash android-capture/build.sh
+  signed="$prod/emulator-only.apk"
+  apksigner="$ANDROID_HOME/build-tools/34.0.0/apksigner"
+  "$apksigner" sign --ks "$ARENA_OUT/qa-only.p12" --ks-key-alias qa \
+    --ks-pass pass:arena-test-only --out "$signed" "$prod/Arena-11-UNSIGNED-DO-NOT-INSTALL.apk"
+  "$apksigner" verify "$signed"
+  python - "$prod/Arena-11-UNSIGNED-DO-NOT-INSTALL.apk" "$signed" > ci-out/production-same-dex.txt <<'PYPROD'
+from hashlib import sha256
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as aa, zipfile.ZipFile(sys.argv[2]) as bb:
+    names = sorted(n for n in aa.namelist() if n.startswith("classes") and n.endswith(".dex"))
+    assert names
+    for name in names + ["AndroidManifest.xml", "resources.arsc"]:
+        a, b = aa.read(name), bb.read(name)
+        assert a == b, name
+        print(sha256(a).hexdigest(), name)
+    for name in aa.namelist():
+        assert not name.endswith((".webp", ".mp4", ".txt")) or not name.startswith("assets/"), name
+PYPROD
+  "$ARENA_ADB" -s "$ARENA_SERIAL" install --no-incremental -r "$signed"
+  rm -f "$signed" "$signed.idsig"
+  "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm size 480x1093
+  ARENA_PROD_HOME=1 ARENA_EVIDENCE="$C/ci-out/production" python android-capture/probe_capture.py
+  "$ARENA_ADB" -s "$ARENA_SERIAL" uninstall app.arenacoach
+  test -s ci-out/production/production-home-verified.txt
+
   test -s ci-out/castle-selection/coach-selection-verified.txt
   test -s ci-out/updates/verified.json
   test -s ci-out/float-720/float-verified.txt
