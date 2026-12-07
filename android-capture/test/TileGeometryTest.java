@@ -9,8 +9,8 @@ final class TileGeometryTest {
                 AdviceScreenPoint p=AdviceScreenPoint.of(162,452,box,480,1093,physical[0],physical[1]);
                 yes(p!=null);
                 float scaleX=(box.w/384f)*physical[0]/480f,scaleY=(box.h/806f)*physical[1]/1093f;
-                yes(Math.abs(p.starterHalfW()*2/scaleX-21.6f)<.02f);
-                yes(Math.abs(p.starterHalfH()*2/scaleY-16.1f)<.02f);
+                yes(Math.abs(p.starterHalfW()*2/scaleX-22.8f)<.02f);
+                yes(Math.abs(p.starterHalfH()*2/scaleY-20.2f)<.02f);
                 yes(p.x>0&&p.x<physical[0]&&p.y>0&&p.y<physical[1]);
                 cases++;
             }

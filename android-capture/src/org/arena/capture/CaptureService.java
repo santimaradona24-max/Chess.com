@@ -736,14 +736,12 @@ public final class CaptureService extends Service {
                     float rx=point.starterHalfW(),ry=point.starterHalfH();
                     tileCorners.rewind();
                     for(int sx=-1;sx<=1;sx+=2)for(int sy=-1;sy<=1;sy+=2){
-                        tileCorners.moveTo(x+sx*rx*.55f,y+sy*ry);
+                        tileCorners.moveTo(x+sx*rx*.76f,y+sy*ry);
                         tileCorners.lineTo(x+sx*rx,y+sy*ry);
-                        tileCorners.lineTo(x+sx*rx,y+sy*ry*.53f);
+                        tileCorners.lineTo(x+sx*rx,y+sy*ry*.72f);
                     }
                     p.setStrokeJoin(Paint.Join.ROUND);p.setStrokeCap(Paint.Cap.ROUND);
-                    p.setColor(0xff101522);p.setStrokeWidth(3.5f*density);
-                    canvas.drawPath(tileCorners,p);
-                    p.setColor(0xff4dff91);p.setStrokeWidth(2.05f*density);
+                    p.setColor(0xff4dff91);p.setStrokeWidth(2f*density);
                     canvas.drawPath(tileCorners,p);
                 }else{
                     float r=11*density;
