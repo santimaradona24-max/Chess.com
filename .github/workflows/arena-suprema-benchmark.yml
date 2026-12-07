@@ -2,7 +2,7 @@ name: Arena Suprema deck benchmark
 on:
   push:
     branches: [arena-research]
-    paths: ['.github/workflows/arena-suprema-benchmark.yml','arena-research/suprema/**']
+    paths: ['.github/workflows/arena-suprema-benchmark.yml','arena-research/suprema/ArenaSupremaDeckTest.java','arena-research/suprema/deck-cohorts.tsv']
 permissions:
   contents: read
 concurrency:
@@ -58,8 +58,25 @@ jobs:
     needs: anchors
     runs-on: ubuntu-latest
     steps:
-      - name: Inter-stage interval
-        run: sleep 10
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: suprema-anchors-*
+          path: results
+      - name: Validate all baseline shards before the next stage
+        run: |
+          python - <<'PY'
+          import csv, pathlib
+          data=[]
+          for f in pathlib.Path('results').rglob('suprema-anchors-*.csv'):
+              with f.open() as stream:data.extend(csv.DictReader(stream))
+          ids={(r['a'],r['b'],r['seed'],r['posture']) for r in data}
+          assert len(ids)==len(data)==200, (len(ids),len(data))
+          simulated=[r for r in data if r['status']=='simulated']
+          assert len(simulated)>=100, len(simulated)
+          assert len({r['a'] for r in simulated})==len({r['b'] for r in simulated})==5
+          print(f'{len(simulated)} simulated; {len(data)-len(simulated)} rejected or faulted')
+          PY
+          sleep 10
   variants:
     needs: gate
     strategy:
