@@ -1,0 +1,239 @@
+[
+  {
+    "s": 14,
+    "kind": "giant",
+    "confidence": 0.731,
+    "position": null,
+    "label": [
+      268,
+      224
+    ],
+    "error_px": 14.3,
+    "match": false
+  },
+  {
+    "s": 14,
+    "kind": "balloon",
+    "confidence": 0.406,
+    "position": null,
+    "label": null,
+    "error_px": null,
+    "match": false
+  },
+  {
+    "s": 16,
+    "kind": "giant",
+    "confidence": 0.768,
+    "position": [
+      265,
+      241
+    ],
+    "label": [
+      268,
+      242
+    ],
+    "error_px": 3.2,
+    "match": true
+  },
+  {
+    "s": 16,
+    "kind": "balloon",
+    "confidence": 0.426,
+    "position": null,
+    "label": null,
+    "error_px": null,
+    "match": false
+  },
+  {
+    "s": 18,
+    "kind": "giant",
+    "confidence": 0.663,
+    "position": null,
+    "label": [
+      270,
+      270
+    ],
+    "error_px": 43.6,
+    "match": false
+  },
+  {
+    "s": 18,
+    "kind": "balloon",
+    "confidence": 0.407,
+    "position": null,
+    "label": null,
+    "error_px": null,
+    "match": false
+  },
+  {
+    "s": 20,
+    "kind": "giant",
+    "confidence": 0.662,
+    "position": null,
+    "label": [
+      272,
+      304
+    ],
+    "error_px": 79.0,
+    "match": false
+  },
+  {
+    "s": 20,
+    "kind": "balloon",
+    "confidence": 0.437,
+    "position": null,
+    "label": null,
+    "error_px": null,
+    "match": false
+  },
+  {
+    "s": 22,
+    "kind": "giant",
+    "confidence": 0.755,
+    "position": [
+      275,
+      323
+    ],
+    "label": [
+      275,
+      325
+    ],
+    "error_px": 2.0,
+    "match": true
+  },
+  {
+    "s": 22,
+    "kind": "balloon",
+    "confidence": 0.4,
+    "position": null,
+    "label": null,
+    "error_px": null,
+    "match": false
+  },
+  {
+    "s": 24,
+    "kind": "giant",
+    "confidence": 0.721,
+    "position": null,
+    "label": [
+      276,
+      344
+    ],
+    "error_px": 3.6,
+    "match": false
+  },
+  {
+    "s": 24,
+    "kind": "balloon",
+    "confidence": 0.369,
+    "position": null,
+    "label": null,
+    "error_px": null,
+    "match": false
+  },
+  {
+    "s": 26,
+    "kind": "giant",
+    "confidence": 0.658,
+    "position": null,
+    "label": [
+      282,
+      366
+    ],
+    "error_px": 145.4,
+    "match": false
+  },
+  {
+    "s": 26,
+    "kind": "balloon",
+    "confidence": 0.502,
+    "position": null,
+    "label": [
+      325,
+      257
+    ],
+    "error_px": 1.4,
+    "match": false
+  },
+  {
+    "s": 28,
+    "kind": "giant",
+    "confidence": 0.66,
+    "position": null,
+    "label": [
+      270,
+      400
+    ],
+    "error_px": 175.0,
+    "match": false
+  },
+  {
+    "s": 28,
+    "kind": "balloon",
+    "confidence": 0.944,
+    "position": [
+      320,
+      287
+    ],
+    "label": [
+      318,
+      291
+    ],
+    "error_px": 4.5,
+    "match": true
+  },
+  {
+    "s": 30,
+    "kind": "giant",
+    "confidence": 0.646,
+    "position": null,
+    "label": [
+      271,
+      418
+    ],
+    "error_px": 193.0,
+    "match": false
+  },
+  {
+    "s": 30,
+    "kind": "balloon",
+    "confidence": 0.921,
+    "position": [
+      314,
+      326
+    ],
+    "label": [
+      313,
+      326
+    ],
+    "error_px": 1.0,
+    "match": true
+  },
+  {
+    "s": 32,
+    "kind": "giant",
+    "confidence": 0.696,
+    "position": null,
+    "label": [
+      269,
+      423
+    ],
+    "error_px": 2.2,
+    "match": false
+  },
+  {
+    "s": 32,
+    "kind": "balloon",
+    "confidence": 0.935,
+    "position": [
+      309,
+      351
+    ],
+    "label": [
+      311,
+      353
+    ],
+    "error_px": 2.8,
+    "match": true
+  }
+]
