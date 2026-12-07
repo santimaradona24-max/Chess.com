@@ -175,7 +175,7 @@ PYPROD
   large_float=0
   mkdir -p ci-out/large-control
   "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm density 265
-  "$ARENA_ADB" -s "$ARENA_SERIAL" shell settings put system font_scale 2.0
+  "$ARENA_ADB" -s "$ARENA_SERIAL" shell settings put system font_scale 1.0
   ARENA_LARGE_FLOAT=1 ARENA_EVIDENCE="$C/ci-out/large-control" python android-capture/probe_capture.py || large_float=$?
   "$ARENA_ADB" -s "$ARENA_SERIAL" shell settings put system font_scale 1.0
   "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm density reset

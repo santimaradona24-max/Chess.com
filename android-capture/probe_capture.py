@@ -531,7 +531,7 @@ def large_floating_control_smoke():
     # Test actual glyphs, not TextView's accessibility text alone (it can
     # still report the whole word when the pixels are clipped).
     pkg='app.arenacoach'
-    assert float(sh('settings','get','system','font_scale'))==2.0
+    assert float(sh('settings','get','system','font_scale'))==1.0
     assert 'Status: ok' in sh('am','start','-W','-n',pkg+'/org.arena.capture.MainActivity')
     clear_systemui_anr(shot('large-control-home'))
     def in_view():
@@ -546,10 +546,20 @@ def large_floating_control_smoke():
         sh('input','swipe','240','840','240','410','350')
     assert prepare, 'Could not reach the actual preparation button under large fonts.'
     sh('input','tap',str(prepare[0]),str(prepare[1]))
-    poll(consent_ui,seconds=55);confirm_consent()
+    try:
+        poll(consent_ui,seconds=55)
+    except AssertionError:
+        shot('large-control-consent-failed')
+        (root/'large-control-consent-activities.txt').write_text(sh('dumpsys','activity','activities'))
+        raise
+    confirm_consent()
     poll(lambda:'FLOAT_READY' in logs() and 'PREPARED ' in logs(),seconds=50)
     assert 'Status: ok' in sh('am','start','-W','-n','org.arena.fixture/.MainActivity','--ez','redmi_scene','true')
     poll(lambda:'org.arena.fixture' in focus(),seconds=40)
+    # Exercise this scale change while the separate control service is already
+    # running. This test targets app glyphs, not System UI's scaled consent.
+    sh('settings','put','system','font_scale','2.0')
+    assert float(sh('settings','get','system','font_scale'))==2.0
     def verify_label(state, color, expected):
         def inspect():
             picture=shot('large-'+state)
@@ -571,6 +581,7 @@ def large_floating_control_smoke():
             if expected.casefold() not in {x.casefold() for x in re.findall(r'[A-Za-z]+',word)}:return None
             ink=Image.eval(glyphs,lambda x:255-x).getbbox()
             if ink is None or not (ink[0]>=1 and ink[1]>=1 and ink[2]<=crop.width-1 and ink[3]<=crop.height-1):return None
+            if ink[3]-ink[1]<22:return None  # confirms font scale actually reached this service
             return left,top,right,bottom
         return poll(inspect,seconds=35,interval=.22)
     idle=(133,234,183);running=(255,150,110)
