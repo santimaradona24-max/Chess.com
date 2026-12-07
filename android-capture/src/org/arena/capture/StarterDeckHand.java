@@ -9,7 +9,8 @@ import org.arena.capture.DeckDecision.Card;
 final class StarterDeckHand {
     private static final int W=480,H=175,PW=40,PH=56,TOP=50,C=10,R=14,K=C*R;
     private static final int[] CENTERS={149,240,330,421};
-    private final float[][][] refs=new float[Card.values().length][][];
+    private static final Card[] CARDS=Card.values();
+    private final float[][][] refs=new float[CARDS.length][][];
     StarterDeckHand(InputStream stream)throws IOException{
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(new GZIPInputStream(stream)))){
             if(in.readInt()!=0x41524831)throw new IOException("unknown starter hand bank");
@@ -29,31 +30,40 @@ final class StarterDeckHand {
     }
     Card[] read(int[] hud,SpendEvidence price){return read(hud,price,true);}
     Card[] readLoose(int[] hud,SpendEvidence price){return read(hud,price,false);}
+    /** A rejection-only read for a marker's own slot. A blank or a price
+     * mismatch is not evidence of a replacement card. */
+    Card confirmedSlot(int[] hud,int slot,int visibleCost){
+        if(hud==null||hud.length!=W*H||slot<0||slot>=4||visibleCost<1)return null;
+        Card art=slotArt(hud,slot,new float[K*3],new double[refs.length]);
+        return art!=null&&art.cost==visibleCost?art:null;
+    }
     private Card[] read(int[] hud,SpendEvidence price,boolean strict){
         if(hud==null||hud.length!=W*H||price==null)return null;
         float[] f=new float[K*3];
         double[] best=new double[refs.length];
-        Card[] visual=new Card[4],cards=Card.values();
+        Card[] visual=new Card[4];
         int[] costs={-1,-1,-1,-1};
         for(int slot=0;slot<4;slot++){
-            Arrays.fill(best,-1);
-            for(int dx=-2;dx<=2;dx+=2)for(int dy=-24;dy<=24;dy+=4){
-                if(!feature(hud,W,CENTERS[slot]-20+dx,TOP+dy,f))continue;
-                for(int k=0;k<refs.length;k++)if(refs[k]!=null)for(float[] ref:refs[k]){
-                    double sum=0.;for(int m=0;m<f.length;m++)sum+=f[m]*ref[m];
-                    if(sum>best[k])best[k]=sum;
-                }
-            }
-            int winner=-1;double top=-1,runner=-1;
-            for(int k=0;k<refs.length;k++){
-                if(best[k]>top){runner=top;top=best[k];winner=k;}
-                else if(best[k]>runner)runner=best[k];
-            }
-            if(winner<0||top<.91||top-runner<.12)continue;
-            visual[slot]=cards[winner];
-            costs[slot]=price.cost(hud,slot);
+            visual[slot]=slotArt(hud,slot,f,best);
+            if(visual[slot]!=null)costs[slot]=price.cost(hud,slot);
         }
         return HandEvidence.settle(visual,costs,strict);
+    }
+    private Card slotArt(int[] hud,int slot,float[] f,double[] best){
+        Arrays.fill(best,-1);
+        for(int dx=-2;dx<=2;dx+=2)for(int dy=-24;dy<=24;dy+=4){
+            if(!feature(hud,W,CENTERS[slot]-20+dx,TOP+dy,f))continue;
+            for(int k=0;k<refs.length;k++)if(refs[k]!=null)for(float[] ref:refs[k]){
+                double sum=0.;for(int m=0;m<f.length;m++)sum+=f[m]*ref[m];
+                if(sum>best[k])best[k]=sum;
+            }
+        }
+        int winner=-1;double top=-1,runner=-1;
+        for(int k=0;k<refs.length;k++){
+            if(best[k]>top){runner=top;top=best[k];winner=k;}
+            else if(best[k]>runner)runner=best[k];
+        }
+        return winner<0||top<.91||top-runner<.12?null:CARDS[winner];
     }
     private static boolean feature(int[] rgb,int stride,int left,int top,float[] out){
         int k=0;

@@ -23,6 +23,14 @@ final class HandEvidenceTest {
         ok(!HandEvidence.currentSlotConsistent(4,3,false,false));
         ok(!HandEvidence.currentSlotConsistent(4,4,true,false));
         ok(!HandEvidence.currentSlotConsistent(4,4,false,true));
+        ok(HandEvidence.currentSlotConsistent(4,4,false,false,MINI.name,MINI));
+        ok(!HandEvidence.currentSlotConsistent(4,4,false,false,MINI.name,MUSKETEER));
+        ok(!HandEvidence.currentSlotConsistent(3,3,false,false,KNIGHT.name,ARROWS));
+        ok(HandEvidence.currentSlotConsistent(4,4,false,false,MINI.name,null));
+        ok(HandEvidence.currentSlotConsistent(4,4,false,false,"Mago eléctrico",MINI));
+        ok(!HandEvidence.currentSlotConsistent(4,4,true,false,MINI.name,MINI));
+        for(Card expected:Card.values())for(Card next:Card.values())
+            ok(HandEvidence.currentSlotConsistent(expected.cost,next.cost,false,false,expected.name,next)==(expected==next));
         System.out.println(count+" hand-evidence and stale-marker checks passed");
     }
 }

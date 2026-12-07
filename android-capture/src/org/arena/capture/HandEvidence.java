@@ -25,6 +25,16 @@ final class HandEvidence {
 
     /** The marker must not be preserved when one independent clue is certain it is obsolete. */
     static boolean currentSlotConsistent(int previousCost,int currentCost,boolean picking,boolean geometryConflict){
-        return !picking&&!geometryConflict&&(previousCost<0||currentCost<0||currentCost==previousCost);
+        return currentSlotConsistent(previousCost,currentCost,picking,geometryConflict,null,null);
+    }
+    static boolean currentSlotConsistent(int previousCost,int currentCost,boolean picking,boolean geometryConflict,
+                                         String adviceCard,Card confirmedCurrentCard){
+        if(picking||geometryConflict||(previousCost>=0&&currentCost>=0&&currentCost!=previousCost))return false;
+        // An independently identified replacement invalidates the cue even when
+        // both cards have the same price. Unknown identity never extends time.
+        if(confirmedCurrentCard!=null&&adviceCard!=null){
+            for(Card expected:Card.values())if(expected.name.equals(adviceCard))return expected==confirmedCurrentCard;
+        }
+        return true;
     }
 }

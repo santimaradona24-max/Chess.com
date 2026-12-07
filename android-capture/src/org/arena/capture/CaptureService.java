@@ -470,6 +470,9 @@ public final class CaptureService extends Service {
             final long shownAt=anchorAt;
             final int shownSlotCost=shown==null||hud==null||spend==null||shown.slot<0||shown.slot>3?-1:spend.cost(hud,shown.slot);
             final int thisAdviceCost=adviceCardCost(candidate,hud);
+            final DeckDecision.Card shownSlotNow=ownMark&&shown!=null&&starter&&wideStarter
+                &&freeHand!=null&&hud!=null&&shownSlotCost>0&&candidate==null&&!bridgeSeen&&!dragging
+                ?freeHand.confirmedSlot(hud,shown.slot,shownSlotCost):null;
 
             final CastleCoach.Advice advice=ownMark
                 ?(candidate!=null&&frameTime>shownAt&&PresentationLease.same(shown,candidate)?candidate:null)
@@ -497,7 +500,8 @@ public final class CaptureService extends Service {
                 lastStaleMask=-1;
                 if(ownMark&&!bridgeSeen&&!candidateSeen&&ringIsAdvice&&shown==anchorAdvice&&shownAt==anchorAt
                     &&HandEvidence.currentSlotConsistent(shownCardCost,shownSlotCost,dragging,
-                        vote!=null&&(shownArena==null||!shownArena.equals(vote.arena)))&&OwnMark.mayKeep(
+                        vote!=null&&(shownArena==null||!shownArena.equals(vote.arena)),
+                        shown==null?null:shown.label,shownSlotNow)&&OwnMark.mayKeep(
                     frameTime,now,anchorAt,adviceUntil,markerDrawnAt)
                     && (elixir<0||elixir>=shownElixir) && getSystemService(PowerManager.class).isInteractive()){
                     lastCheckAt=frameTime;
