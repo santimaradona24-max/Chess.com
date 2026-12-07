@@ -33,6 +33,11 @@ public final class CaptureService extends Service {
     static volatile String status="Captura detenida";
     static volatile boolean active,prepared;
     private final Handler ui=new Handler(Looper.getMainLooper());
+    // A painted tile publishes card + position on the main looper. This
+    // narrow callback need not wait behind the next view sync barrier;
+    // the visible panel independently checks the current lease at execution.
+    private final Handler paintedUi=Build.VERSION.SDK_INT>=28?Handler.createAsync(Looper.getMainLooper()):ui;
+    private boolean paintedUiQueued;
     private static final String TAG="ArenaCapture";
     private MediaProjection projection;
     private VirtualDisplay display;
@@ -662,6 +667,14 @@ public final class CaptureService extends Service {
         displayedAdvice=null;adviceUntil=0;guidance=GuidanceFrame.status(nonActionable);
         FloatingControlService.renderCaptureState();
     }
+    private void updatePaintedPanel(){
+        if(paintedUiQueued)return;
+        paintedUiQueued=true;
+        if(!paintedUi.post(()->{
+            paintedUiQueued=false;
+            if(!finished)FloatingControlService.renderCaptureState();
+        }))paintedUiQueued=false;
+    }
     private boolean publishPainted(GuidanceFrame play,View paintedView){
         if(play==null||paintedView==null||play!=pendingGuidance||paintedView!=ring
             ||!ringIsAdvice||!active||finished||!contentVisible||markerDrawnAt<0
@@ -863,8 +876,7 @@ public final class CaptureService extends Service {
                 }
                 // Associate this Canvas draw with exactly the lease it painted.
                 // State only here; updating the floating view is still deferred.
-                if(publishPainted(pendingGuidance,self))
-                    ui.post(FloatingControlService::renderCaptureState);
+                if(publishPainted(pendingGuidance,self))updatePaintedPanel();
             }
         };
         try{
@@ -962,5 +974,6 @@ public final class CaptureService extends Service {
     }
     @Override public void onDestroy(){release("destroy");super.onDestroy();}
 }
+
 
 

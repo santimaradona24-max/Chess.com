@@ -193,6 +193,7 @@ PYPROD
   python ci/check-painted-guidance.py ci-out/wired/logcat.txt > ci-out/painted-guidance.txt
   python ci/check-caption-continuity.py ci-out/float/logcat.txt ci-out/float-720/logcat.txt > ci-out/caption-continuity.txt
   python ci/check-marker-contrast.py ci-out/float ci-out/float-720 ci-out/production > ci-out/marker-contrast.txt
+  python ci/check-panel-receipt.py ci-out/float/logcat.txt ci-out/float-720/logcat.txt > ci-out/panel-receipt.txt
   exit 0
 fi
 # Run all older-Android gates even if one fails. Do not attach diagnostics as a beta.
@@ -246,5 +247,6 @@ test -s ci-out/starter/starter-giant-marker.png
 python ci/check-painted-guidance.py ci-out/wired/logcat.txt ci-out/capture/metal-attack-logcat.txt ci-out/capture/metal-defense-logcat.txt > ci-out/painted-guidance.txt
 python ci/check-caption-continuity.py ci-out/float/logcat.txt > ci-out/caption-continuity.txt
 python ci/check-marker-contrast.py ci-out/float > ci-out/marker-contrast.txt
+python ci/check-panel-receipt.py ci-out/float/logcat.txt > ci-out/panel-receipt.txt
 
 
