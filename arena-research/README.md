@@ -31,6 +31,8 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 
 - **Siguiente casilla para ensayar:** [testigo histórico, comparación con la grabación y 23.328 pares de modelo](starter-second-row-candidate.md). El punto todavía requiere aceptación en vivo.
 
+- **Clasificador rival en casos no usados para ajuste:** [nueve repeticiones nuevas y estado de torres](starter-knight-new-holdout.md). Un falso Caballero en otra arena impide ampliar el alcance.
+
 ## Cómo se usa cada resultado
 
 1. `sync_official_index.py`, `sync_sitemap.py` y `sync_mechanics_history.py`: índice reproducible de fechas, enlaces y categorías; no copia textos ni declara cada regla leída.

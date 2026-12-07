@@ -151,11 +151,17 @@ def player_frames(rgb, meta):
 
 def evaluate_tv(args,labels,db):
     wanted={Path(x['video']).name:x for x in json.loads(args.metadata.read_text())}
-    for name in labels:
+    if args.query_public is not None and set(wanted)&set(labels):
+        raise ValueError("an independent query collection cannot contain training files")
+    for name in wanted:
         record=wanted[name]
         start=max(float(record['speed_change_at_s'])+0.25,float(record['battle_start_s']))
         end=float(record['battle_end_s'])
-        file=args.public/(name.split('-')[1].split('_')[0]+'.mp4')
+        file=(args.query_public or args.public)/(name.split('-')[1].split('_')[0]+'.mp4')
+        if args.query_public is not None:
+            with file.open('rb') as fh:
+                if hashlib.file_digest(fh,'sha256').hexdigest()!=record['sha256']:
+                    raise ValueError(f"query footage hash changed: {file.name}")
         ref=model(db,name)
         track=Track();armed=Track();n=Counter()
         dir_out=args.out;dir_out.mkdir(exist_ok=True)
@@ -220,6 +226,7 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--root',type=Path,default=Path(__file__).resolve().parent)
     ap.add_argument('--public',type=Path,required=True)
+    ap.add_argument('--query-public',type=Path,help='additional, disjoint footage with pinned query hashes')
     ap.add_argument('--out',type=Path,required=True)
     ap.add_argument('--metadata',type=Path,required=True)
     ap.add_argument('--player-dir',type=Path)

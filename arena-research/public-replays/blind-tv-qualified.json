@@ -1,0 +1,92 @@
+[
+  {
+    "arena": "arena3",
+    "video": "20260730-155513_0101010101011101.mp4",
+    "speed_multiplier": 4,
+    "speed_change_at_s": 6.2965850830078125,
+    "battle_start_s": 3.94,
+    "battle_end_s": 49.75,
+    "path": "replays/shard-0000/20260730-155513_0101010101011101.mp4",
+    "sha256": "97eae6b89f2e9ff79b137b62487b75fe7eb7b9eea43b6c0f3f50e02521588357"
+  },
+  {
+    "arena": "arena3",
+    "video": "20260730-160841_0101000101011101.mp4",
+    "speed_multiplier": 4,
+    "speed_change_at_s": 6.297274112701416,
+    "battle_start_s": 3.81,
+    "battle_end_s": 49.75,
+    "path": "replays/shard-0000/20260730-160841_0101000101011101.mp4",
+    "sha256": "cca2b4c1ddfd6043a405a25b90fc460b54dc3761ab8cf20e8ce470a95ecd3065"
+  },
+  {
+    "arena": "arena3",
+    "video": "20260730-161445_0001010101011101.mp4",
+    "speed_multiplier": 4,
+    "speed_change_at_s": 6.334670543670654,
+    "battle_start_s": 3.75,
+    "battle_end_s": 49.75,
+    "path": "replays/shard-0000/20260730-161445_0001010101011101.mp4",
+    "sha256": "ad316b56b21c342d4b1536bf7715c979cc30a622b5335c9c4ea5d3191f9f62ab"
+  },
+  {
+    "arena": "arena1",
+    "video": "20260730-165124_0101010101011101.mp4",
+    "speed_multiplier": 4,
+    "speed_change_at_s": 6.245738983154297,
+    "battle_start_s": 3.75,
+    "battle_end_s": 49.5,
+    "path": "replays/shard-0000/20260730-165124_0101010101011101.mp4",
+    "sha256": "460ab6c0e969e9260c5ffe29ee3eeea1218494408c27108cd58e3bd3a8f55172"
+  },
+  {
+    "arena": "arena1",
+    "video": "20260730-165259_0101010101011101.mp4",
+    "speed_multiplier": 4,
+    "speed_change_at_s": 6.307397842407227,
+    "battle_start_s": 3.75,
+    "battle_end_s": 57.69,
+    "path": "replays/shard-0000/20260730-165259_0101010101011101.mp4",
+    "sha256": "59363bbe559407d6108b09488e00deb3624b554d7f0e349962fae163383cd701"
+  },
+  {
+    "arena": "arena1",
+    "video": "20260730-165921_0101010101110111.mp4",
+    "speed_multiplier": 4,
+    "speed_change_at_s": 6.29981255531311,
+    "battle_start_s": 3.81,
+    "battle_end_s": 50.69,
+    "path": "replays/shard-0000/20260730-165921_0101010101110111.mp4",
+    "sha256": "4febf3f4b994e14fa22c3b391cefe085032443fb847fb5359532f953ea3a7926"
+  },
+  {
+    "arena": "arena1",
+    "video": "20260730-170111_0101000101010111.mp4",
+    "speed_multiplier": 4,
+    "speed_change_at_s": 6.362994194030762,
+    "battle_start_s": 3.88,
+    "battle_end_s": 49.81,
+    "path": "replays/shard-0000/20260730-170111_0101000101010111.mp4",
+    "sha256": "7f7a7355a2b96e7d9b4a11b58617320dc327ad80200fee5d5ec7a5ab5d35271c"
+  },
+  {
+    "arena": "arena1",
+    "video": "20260730-170432_0101000101010111.mp4",
+    "speed_multiplier": 4,
+    "speed_change_at_s": 6.29158353805542,
+    "battle_start_s": 3.75,
+    "battle_end_s": 29.12,
+    "path": "replays/shard-0000/20260730-170432_0101000101010111.mp4",
+    "sha256": "fb2d072795505045f19ba80a24df8f551a99f644e741b0397420e0d696d1245f"
+  },
+  {
+    "arena": "arena1",
+    "video": "20260730-170558_0101000101011101.mp4",
+    "speed_multiplier": 4,
+    "speed_change_at_s": 6.334287643432617,
+    "battle_start_s": 3.94,
+    "battle_end_s": 30.25,
+    "path": "replays/shard-0000/20260730-170558_0101000101011101.mp4",
+    "sha256": "f5d32d2e99a1ef57a6ca59250d89c4769b059517aa2ea3157b1d67cc476df4ad"
+  }
+]
