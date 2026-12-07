@@ -49,6 +49,8 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 
 - **Separación de modos:** [prueba de entrada, sesión y tablero](starter-match-scope.md), con 15 repeticiones como negativos y un verificador que no se incluye en el APK.
 
+- **Geometría del aro:** [la posición trasera antigua cae sobre una junta](starter-marker-grid.md); la delantera contiene una colocación observada de Mosquetera en el teléfono original, no una recomendación en directo.
+
 ## Cómo se usa cada resultado
 
 1. `sync_official_index.py`, `sync_sitemap.py` y `sync_mechanics_history.py`: índice reproducible de fechas, enlaces y categorías; no copia textos ni declara cada regla leída.
