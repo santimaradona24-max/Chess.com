@@ -23,6 +23,8 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 
 - **Réplicas tardías:** [46.656 pares controlados](starter-delayed-response.md) muestran cómo cambia una defensa si aparece otra jugada después del Caballero.
 
+- **Las ocho cartas base del mazo:** [jugadas humanas observadas](starter-eight-replay-witnesses.json) en dos repeticiones auténticas de Arena 1. No fueron indicaciones de Arena ni pruebas de casilla óptima.
+
 ## Cómo se usa cada resultado
 
 1. `sync_official_index.py`, `sync_sitemap.py` y `sync_mechanics_history.py`: índice reproducible de fechas, enlaces y categorías; no copia textos ni declara cada regla leída.
