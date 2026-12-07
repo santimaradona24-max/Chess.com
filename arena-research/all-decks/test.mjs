@@ -31,3 +31,7 @@ assert.equal([...deckGroups(ours)].length,255);
 assert.equal([...deckGroups(rival)].filter(g=>g.length===4).length,70);
 assert.throws(()=>[...deckGroups([...ours.slice(0,7),ours[0]])],/eight distinct/);
 assert.equal([...groupMatchups(ours,rival)].length,65025);
+const historical=readFileSync(new URL("./historical-catalog-crosscheck.tsv",import.meta.url),"utf8").trimEnd().split("\n").slice(1).map(row=>row.split("\t"));
+assert.equal(historical.length,115);
+assert.equal(historical.filter(x=>x[1]).length,104);
+assert.deepEqual(historical.filter(x=>x[5]==="disagrees").map(x=>x[0]),["goblin-hut","mirror"]);

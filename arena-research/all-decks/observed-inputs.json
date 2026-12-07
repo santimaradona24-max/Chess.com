@@ -2,7 +2,7 @@
   "sourceCommit": "81c05ce30c02180c3a03234ce6f77a3ea40e15cd",
   "scope": "public examples, commands not counterfactual outcomes",
   "real_ladder": {
-    "version": null,
+    "version": "17.456.261209",
     "recordedCommands": 18,
     "placementRequests": 18,
     "cardsUsed": 12,
@@ -16,7 +16,7 @@
     "commandsWithoutPlacement": 0
   },
   "scripted_ladder": {
-    "version": null,
+    "version": "17.456.261209",
     "recordedCommands": 35,
     "placementRequests": 32,
     "cardsUsed": 12,
