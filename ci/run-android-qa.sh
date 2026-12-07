@@ -172,7 +172,16 @@ PYPROD
   rm -f "$signed" "$signed.idsig"
   "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm size 480x1093
   ARENA_PROD_HOME=1 ARENA_EVIDENCE="$C/ci-out/production" python android-capture/probe_capture.py
+  large_float=0
+  mkdir -p ci-out/large-control
+  "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm density 265
+  "$ARENA_ADB" -s "$ARENA_SERIAL" shell settings put system font_scale 2.0
+  ARENA_LARGE_FLOAT=1 ARENA_EVIDENCE="$C/ci-out/large-control" python android-capture/probe_capture.py || large_float=$?
+  "$ARENA_ADB" -s "$ARENA_SERIAL" shell settings put system font_scale 1.0
+  "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm density reset
   "$ARENA_ADB" -s "$ARENA_SERIAL" uninstall app.arenacoach
+  [[ "$large_float" == 0 ]]
+  test -s ci-out/large-control/large-control-verified.txt
   test -s ci-out/production/production-home-verified.txt
 
   test -s ci-out/castle-selection/coach-selection-verified.txt
@@ -237,4 +246,5 @@ test -s ci-out/starter/starter-giant-marker.png
 python ci/check-painted-guidance.py ci-out/wired/logcat.txt ci-out/capture/metal-attack-logcat.txt ci-out/capture/metal-defense-logcat.txt > ci-out/painted-guidance.txt
 python ci/check-caption-continuity.py ci-out/float/logcat.txt > ci-out/caption-continuity.txt
 python ci/check-marker-contrast.py ci-out/float > ci-out/marker-contrast.txt
+
 

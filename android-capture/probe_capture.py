@@ -527,6 +527,67 @@ def production_home_smoke():
         'Signed only for the emulator: the exact R8 stage opened home and updates; consent cancel, '
         'retry, rendered marker and location text, fixture touch, pause/resume and removal passed.\n')
 
+def large_floating_control_smoke():
+    # Test actual glyphs, not TextView's accessibility text alone (it can
+    # still report the whole word when the pixels are clipped).
+    pkg='app.arenacoach'
+    assert float(sh('settings','get','system','font_scale'))==2.0
+    assert 'Status: ok' in sh('am','start','-W','-n',pkg+'/org.arena.capture.MainActivity')
+    clear_systemui_anr(shot('large-control-home'))
+    def in_view():
+        for n in ui():
+            if n.get('package')==pkg and n.get('text')=='Preparar partida':
+                x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds','')))
+                if x1<x2 and y2-y1>=75 and y2<1030:return (x1+x2)//2,(y1+y2)//2
+        return None
+    prepare=None
+    for i in range(5):
+        if prepare:=in_view():break
+        sh('input','swipe','240','840','240','410','350')
+    assert prepare, 'Could not reach the actual preparation button under large fonts.'
+    sh('input','tap',str(prepare[0]),str(prepare[1]))
+    poll(consent_ui,seconds=55);confirm_consent()
+    poll(lambda:'FLOAT_READY' in logs() and 'PREPARED ' in logs(),seconds=50)
+    assert 'Status: ok' in sh('am','start','-W','-n','org.arena.fixture/.MainActivity','--ez','redmi_scene','true')
+    poll(lambda:'org.arena.fixture' in focus(),seconds=40)
+    def verify_label(state, color, expected):
+        def inspect():
+            picture=shot('large-'+state)
+            w,h=picture.size
+            dots=[(x,y) for y in range(68,min(370,h//3)) for x in range(w*2//5,w)
+                  if max(abs(a-b) for a,b in zip(picture.getpixel((x,y)),color))<=10]
+            if len(dots)<125:return None
+            left,top=min(x for x,y in dots),min(y for x,y in dots)
+            right,bottom=max(x for x,y in dots)+1,max(y for x,y in dots)+1
+            if not (100<=right-left<=260 and 53<=bottom-top<=132):return None
+            crop=picture.crop((left+5,top+4,right-5,bottom-4))
+            glyphs=Image.new('L',crop.size)
+            glyphs.putdata([0 if min(rgb)>176 else 255 for rgb in crop.getdata()])
+            sized=glyphs.resize((glyphs.width*3,glyphs.height*3),Image.Resampling.BICUBIC)
+            buf=io.BytesIO();sized.save(buf,format='PNG')
+            word=subprocess.check_output(['tesseract','stdin','stdout','--psm','7'],
+                input=buf.getvalue(),timeout=10).decode(errors='replace').strip()
+            (root/('large-'+state+'.txt')).write_text(f'{left},{top},{right},{bottom} {word}\n')
+            if expected.casefold() not in {x.casefold() for x in re.findall(r'[A-Za-z]+',word)}:return None
+            ink=Image.eval(glyphs,lambda x:255-x).getbbox()
+            if ink is None or not (ink[0]>=1 and ink[1]>=1 and ink[2]<=crop.width-1 and ink[3]<=crop.height-1):return None
+            return left,top,right,bottom
+        return poll(inspect,seconds=35,interval=.22)
+    idle=(133,234,183);running=(255,150,110)
+    first=verify_label('start',idle,'Iniciar')
+    x=(first[0]+first[2])//2;y=(first[1]+first[3])//2
+    sh('input','tap',str(x),str(y))
+    poll(lambda:'FIRST_FRAME' in logs(),seconds=50)
+    second=verify_label('stop',running,'Detener')
+    assert max(abs(a-b) for a,b in zip(first,second))<=3,(first,second)
+    sh('input','tap',str(x),str(y))
+    poll(lambda:'FLOAT_STOP_TAP' in logs() and 'PAUSED without surface' in logs(),seconds=35)
+    third=verify_label('paused',idle,'Iniciar')
+    assert max(abs(a-b) for a,b in zip(first,third))<=3,(first,third)
+    assert 'org.arena.fixture' in focus()
+    (root/'large-control-verified.txt').write_text('200% font: full rendered labels, same anchoring, start/pause confirmed.\n')
+    (root/'large-control-logcat.txt').write_text(logs())
+
 def compact_home_smoke():
     # Emulator only: render and use the actual small-screen cover at 200% type.
     # Bounds from the accessibility tree are checked before sending a tap.
@@ -573,7 +634,7 @@ def compact_home_smoke():
         '200% text/compact viewport: one preparation action; updates reachable and returned to Arena; no capture started.\n')
     print('Verified compact Arena home and update entry point at 200% text size.',flush=True)
 
-capture='app.arenacoach' if os.environ.get('ARENA_PROD_HOME')=='1' else 'org.arena.capture'
+capture='app.arenacoach' if any(os.environ.get(k)=='1' for k in ('ARENA_PROD_HOME','ARENA_LARGE_FLOAT')) else 'org.arena.capture'
 fixture='org.arena.fixture'
 coach=os.environ.get('ARENA_COACH_SMOKE')=='1'
 try:
@@ -582,6 +643,9 @@ try:
     sh('setprop','log.tag.ArenaCapture','INFO');sh('setprop','log.tag.ArenaFixture','INFO')
     adb('logcat','-c')
     sh('cmd','appops','set',capture,'SYSTEM_ALERT_WINDOW','allow')
+    if os.environ.get('ARENA_LARGE_FLOAT')=='1':
+        large_floating_control_smoke()
+        raise SystemExit(0)
     if os.environ.get('ARENA_PROD_HOME')=='1':
         production_home_smoke()
         raise SystemExit(0)
@@ -698,6 +762,7 @@ try:
     assert not errors,errors
 finally:
     (root/'logcat.txt').write_text(logs())
+
 
 
 
