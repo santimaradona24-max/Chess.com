@@ -202,7 +202,7 @@ final class MetalTactics {
         if(barrelSeen(pitch,balloons)){
             if(!standing(pitch,false)||!clearPoint(pitch,57,383))return null;
             for(int s=0;s<4;s++)if(card(hud,s)==2&&spend.cost(hud,s)==2)
-                return new CastleCoach.Advice(s,57+pose.dx,383+pose.dy,"Murciélagos",false);
+                return new CastleCoach.Advice(s,57+pose.dx,383+pose.dy,"Murciélagos",false,CastleCoach.Threat.SKELETON_BARREL);
             return null;
         }
         if(balloons>=100||!outward||elixir<7||!standing(pitch,true)||!clearPoint(pitch,77,244))return null;

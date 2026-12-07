@@ -7,7 +7,7 @@ final class PresentationLease {
     static final long MINIMUM_NEW_MS=350;
     private PresentationLease(){}
     static boolean same(CastleCoach.Advice a,CastleCoach.Advice b){
-        return a!=null&&b!=null&&a.slot==b.slot&&a.offense==b.offense
+        return a!=null&&b!=null&&a.slot==b.slot&&a.offense==b.offense&&a.threat==b.threat
             &&a.label.equals(b.label)&&Float.isFinite(a.x)&&Float.isFinite(a.y)
             &&Float.isFinite(b.x)&&Float.isFinite(b.y)&&Math.abs(a.x-b.x)<=2.1f
             &&Math.abs(a.y-b.y)<=2.1f;

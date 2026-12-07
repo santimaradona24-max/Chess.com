@@ -1,7 +1,7 @@
 name: Arena Android QA
 on:
   push:
-    branches: [main, arena-ci]
+    branches: [main, arena-ci, arena-rework]
     paths-ignore: ['**/*.md']
   workflow_dispatch:
 permissions:
@@ -48,19 +48,19 @@ jobs:
           ARENA_CI_API: ${{ matrix.api }}
         run: bash ci/run-android-qa.sh
       - name: Guardar APK de prueba instalado y verificado
-        if: success() && matrix.api == 31 && github.ref == 'refs/heads/arena-ci'
+        if: success() && matrix.api == 31 && github.ref == 'refs/heads/arena-rework'
         shell: bash
         run: |
           set -euo pipefail
           mkdir arena-preview
-          cp "$RUNNER_TEMP/arena-capture/capture.apk" arena-preview/Arena-Prueba-10.apk
-          test "$(sha256sum arena-preview/Arena-Prueba-10.apk | cut -d' ' -f1)" = "$(head -1 ci-out/compiled-apk-sha256.txt | cut -d' ' -f1)"
-          ! unzip -Z1 arena-preview/Arena-Prueba-10.apk | grep -Fxq 'assets/arena-update-key.txt'
+          cp "$RUNNER_TEMP/arena-capture/capture.apk" arena-preview/Arena-Rework-QA-11.apk
+          test "$(sha256sum arena-preview/Arena-Rework-QA-11.apk | cut -d' ' -f1)" = "$(head -1 ci-out/compiled-apk-sha256.txt | cut -d' ' -f1)"
+          ! unzip -Z1 arena-preview/Arena-Rework-QA-11.apk | grep -Fxq 'assets/arena-update-key.txt'
       - uses: actions/upload-artifact@v4
-        if: success() && matrix.api == 31 && github.ref == 'refs/heads/arena-ci'
+        if: success() && matrix.api == 31 && github.ref == 'refs/heads/arena-rework'
         with:
-          name: Arena-Prueba-10-APK
-          path: arena-preview/Arena-Prueba-10.apk
+          name: Arena-Rework-QA-11-APK
+          path: arena-preview/Arena-Rework-QA-11.apk
           if-no-files-found: error
           retention-days: 7
       - name: Compilar candidato de beta sin credenciales ni firma
@@ -73,7 +73,7 @@ jobs:
           set -euo pipefail
           assets="$PWD/ci/fixtures"
           (cd "$assets"; sha256sum -c SHA256SUMS)
-          export ARENA_SDK="$ANDROID_HOME" ARENA_DISTRIBUTION=1 ARENA_STAGE_UNSIGNED=1 ARENA_QA_VERSION=10
+          export ARENA_SDK="$ANDROID_HOME" ARENA_DISTRIBUTION=1 ARENA_STAGE_UNSIGNED=1 ARENA_QA_VERSION=11
           export ARENA_OUT="$RUNNER_TEMP/arena-beta-stage"
           export ARENA_ATLAS_DIR="$assets/atlas" ARENA_SPEND_BANK="$assets/spend-three.bin"
           export ARENA_CASTLE_GIANT_BANK="$assets/castle-giant.bin" ARENA_CASTLE_QUICK_BANK="$assets/castle-quick-hand.bin"
@@ -82,11 +82,11 @@ jobs:
           export ARENA_STARTER_DECK_HAND="$ARENA_STARTER_BANK_DIR/starter-deck-hand.bin.gz"
           bash android-capture/build.sh
           mkdir arena-stage
-          cp "$ARENA_OUT/Arena-10-UNSIGNED-DO-NOT-INSTALL.apk" arena-stage/
-          unzip -p arena-stage/Arena-10-UNSIGNED-DO-NOT-INSTALL.apk assets/diagnostic-spend.bin | cmp - "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin"
-          unzip -p arena-stage/Arena-10-UNSIGNED-DO-NOT-INSTALL.apk assets/starter-giant-opening.bin.gz | cmp - "$ARENA_STARTER_BANK_DIR/starter-giant-opening.bin.gz"
-          unzip -p arena-stage/Arena-10-UNSIGNED-DO-NOT-INSTALL.apk assets/starter-deck-hand.bin.gz | cmp - "$ARENA_STARTER_DECK_HAND"
-          (cd arena-stage; sha256sum Arena-10-UNSIGNED-DO-NOT-INSTALL.apk > SHA256SUMS)
+          cp "$ARENA_OUT/Arena-11-UNSIGNED-DO-NOT-INSTALL.apk" arena-stage/
+          unzip -p arena-stage/Arena-11-UNSIGNED-DO-NOT-INSTALL.apk assets/diagnostic-spend.bin | cmp - "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin"
+          unzip -p arena-stage/Arena-11-UNSIGNED-DO-NOT-INSTALL.apk assets/starter-giant-opening.bin.gz | cmp - "$ARENA_STARTER_BANK_DIR/starter-giant-opening.bin.gz"
+          unzip -p arena-stage/Arena-11-UNSIGNED-DO-NOT-INSTALL.apk assets/starter-deck-hand.bin.gz | cmp - "$ARENA_STARTER_DECK_HAND"
+          (cd arena-stage; sha256sum Arena-11-UNSIGNED-DO-NOT-INSTALL.apk > SHA256SUMS)
       - name: Guardar candidato privado para firma local
         uses: actions/upload-artifact@v4
         if: success() && matrix.api == 31

@@ -190,6 +190,12 @@ def coach_smoke(mode='castle'):
         (root/(stem+'-window.txt')).write_text(sh('dumpsys','window','windows'))
         (root/(stem+'-surfaces.txt')).write_text(sh('dumpsys','SurfaceFlinger','--list'))
         raise
+    if mode in ('castle','defense'):
+        expected={
+            'castle':'GUIDANCE Jugá Mago eléctrico | Contra Gigante Noble | Entre el río y tu torre →',
+            'defense':'GUIDANCE Jugá Murciélagos | Contra Barril de esqueletos | Debajo del puente ←',
+        }[mode]
+        poll(lambda:expected in logs(),seconds=10)
     sh('input','tap',str(x+12),str(y))
     poll(lambda:'TOUCH ' in logs() and 'COACH_RING_OFF' in logs(),seconds=35)
     blocked=shot(stem+'-missing-card')
@@ -295,7 +301,7 @@ def float_smoke():
             return (abs(x-frame.width*162/384)<=6 and abs(y-frame.height*452/806)<=7
                     and pixels_near(frame,x,y)>20)
         poll(visible_knight,seconds=55)
-        poll(lambda:'FLOAT_HINT Apertura · Caballero' in logs(),seconds=30)
+        poll(lambda:'FLOAT_HINT Jugá Caballero' in logs(),seconds=30)
         poll(lambda:'FLOAT_PLACE Río ↓ 6 filas · Eje de tu rey ← 2 casillas' in logs(),seconds=30)
         # Independent stability check: if the marker affects its own capture,
         # a stationary verified field would cause OFF and DRAW to alternate.
@@ -391,6 +397,33 @@ def moving_smoke():
             'expected policy to wait below cap and suggest from the verified live-frame hand at cap')
     (root/'motion-verified.txt').write_text(result)
     print('Verified captured moving starter clip: marker and text, continuous duration, and removal after the projectile.',flush=True)
+def rework_home_smoke():
+    assert 'Status: ok' in sh('am','start','-W','-n','org.arena.capture/.MainActivity','--ez','qa-home','true')
+    clear_systemui_anr(shot('arena-cover'))
+    def texts():
+        return {n.get('text','').strip() for n in ui() if n.get('package')=='org.arena.capture'}
+    initial=poll(lambda: texts() or None,seconds=40)
+    assert 'Arena' in initial and 'TU PARTIDA' in initial,initial
+    assert not initial.intersection({'Compartir pantalla','Detener captura','Dar permiso al aro','Probar apertura 1 contra 1'}),initial
+    if 'Preparar partida' not in initial or 'Actualizaciones' not in initial:
+        sh('input','swipe','240','780','240','390','300')
+    poll(lambda:'Preparar partida' in texts(),seconds=25)
+    tap('Preparar partida','org.arena.capture')
+    poll(consent_ui,seconds=50)
+    tap('Cancel','com.android.systemui')
+    poll(lambda:'Pantalla no compartida' in texts() or 'Preparar partida' in texts(),seconds=35)
+    assert 'FIRST_FRAME' not in logs() and 'FLOAT_READY' not in logs()
+    if 'Actualizaciones' not in texts():
+        sh('input','swipe','240','790','240','350','300')
+    shot('arena-actions')
+    tap('Actualizaciones','org.arena.capture')
+    poll(lambda:'UpdateActivity' in focus() or 'Buscar actualización' in texts(),seconds=35)
+    if 'Buscar actualización' not in texts():
+        sh('input','swipe','240','790','240','350','300')
+    poll(lambda:'Buscar actualización' in texts(),seconds=25)
+    assert 'Descargar e instalar' not in texts(), 'Install available without a verified offer'
+    shot('arena-updates')
+    print('Verified redesigned cover, one preparation route, cancel, navigation and update state.',flush=True)
 capture='org.arena.capture'
 fixture='org.arena.fixture'
 coach=os.environ.get('ARENA_COACH_SMOKE')=='1'
@@ -400,6 +433,9 @@ try:
     sh('setprop','log.tag.ArenaCapture','INFO');sh('setprop','log.tag.ArenaFixture','INFO')
     adb('logcat','-c')
     sh('cmd','appops','set',capture,'SYSTEM_ALERT_WINDOW','allow')
+    if os.environ.get('ARENA_REWORK_HOME')=='1':
+        rework_home_smoke()
+        raise SystemExit(0)
     start('capture')
     # Stock System UI has shown a boot ANR on this TCG machine. Only click Wait
     # if the UI explicitly labels that button in an actual application ANR.

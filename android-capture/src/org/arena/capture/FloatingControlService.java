@@ -36,7 +36,7 @@ public final class FloatingControlService extends Service {
     private static final int NOTIFICATION=22;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private WindowManager windows;
-    private TextView button,caption,placement;
+    private TextView button,caption,context,placement;
     private LinearLayout panel;
     private Boolean paintedRunning;
     private final Runnable refresh=new Runnable(){
@@ -77,11 +77,13 @@ public final class FloatingControlService extends Service {
             candidate.setOnClickListener(view->toggle());
             candidate.setOnLongClickListener(view->{stopSelf();return true;});
             caption=new TextView(this);
-            caption.setTextSize(10);
+            caption.setTextSize(13);
+            caption.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);
             caption.setTextColor(0xffe6eeec);
             caption.setGravity(Gravity.CENTER);
-            caption.setPadding(dp(6),dp(2),dp(6),dp(2));
-            caption.setMaxLines(1);
+            caption.setPadding(dp(9),dp(4),dp(9),dp(4));
+            caption.setMaxLines(2);
+            caption.setMaxWidth(Math.max(dp(112),getResources().getDisplayMetrics().widthPixels-dp(20)));
             caption.setVisibility(android.view.View.GONE);
             GradientDrawable noteFace=new GradientDrawable();
             noteFace.setColor(0xf5132226);
@@ -90,21 +92,32 @@ public final class FloatingControlService extends Service {
             panel=new LinearLayout(this);
             panel.setOrientation(LinearLayout.VERTICAL);
             panel.setGravity(Gravity.RIGHT);
-            LinearLayout.LayoutParams note=new LinearLayout.LayoutParams(-2,dp(19));
+            LinearLayout.LayoutParams note=new LinearLayout.LayoutParams(-2,-2);
             note.topMargin=dp(2);
             panel.addView(caption,note);
+            context=new TextView(this);
+            context.setTextSize(11);
+            context.setTextColor(0xffc1d3e5);
+            context.setGravity(Gravity.CENTER);
+            context.setPadding(dp(9),dp(2),dp(9),dp(3));
+            context.setBackground(new GradientDrawable(){
+                {setColor(0xf5152535);setCornerRadius(dp(6));}
+            });
+            context.setVisibility(android.view.View.GONE);
+            panel.addView(context,new LinearLayout.LayoutParams(-2,-2));
             placement=new TextView(this);
             placement.setTextSize(12);
             placement.setTextColor(0xffedfff2);
             placement.setGravity(Gravity.CENTER);
             placement.setPadding(dp(7),0,dp(7),0);
-            placement.setMaxLines(1);
+            placement.setMaxLines(2);
+            placement.setMaxWidth(Math.max(dp(112),getResources().getDisplayMetrics().widthPixels-dp(20)));
             placement.setVisibility(android.view.View.GONE);
             GradientDrawable locationFace=new GradientDrawable();
             locationFace.setColor(0xf513322b);
             locationFace.setCornerRadius(dp(6));
             placement.setBackground(locationFace);
-            panel.addView(placement,new LinearLayout.LayoutParams(-2,dp(22)));
+            panel.addView(placement,new LinearLayout.LayoutParams(-2,-2));
             // A variable-width or disappearing hint must never relocate the
             // control or change the target of a tap already in flight.
             WindowManager.LayoutParams control=new WindowManager.LayoutParams(
@@ -113,7 +126,7 @@ public final class FloatingControlService extends Service {
                     |WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,PixelFormat.TRANSLUCENT);
             control.gravity=Gravity.TOP|Gravity.RIGHT;
             control.x=dp(8);control.y=dp(92);
-            control.setTitle("Arena: diagnóstico");
+            control.setTitle("Arena: botón flotante");
             windows.addView(candidate,control);
             button=candidate;
             WindowManager.LayoutParams details=new WindowManager.LayoutParams(
@@ -164,8 +177,10 @@ public final class FloatingControlService extends Service {
         boolean running=CaptureService.active;
         String label=running?"■ Detener":CaptureService.prepared?"▶ Iniciar":"Sin captura";
         long now=SystemClock.elapsedRealtime();
-        String details=CaptureService.liveCaption(now);
-        String where=CaptureService.livePlacement(now);
+        GuidanceFrame frame=CaptureService.liveGuidance(now);
+        String details=frame.action,where=frame.place;
+        if(!frame.context.contentEquals(context.getText()))context.setText(frame.context);
+        context.setVisibility(frame.context.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
         if(!where.contentEquals(placement.getText())){
             placement.setText(where);
             if(ReleaseChannel.ENABLE_FIXTURE&&!where.isEmpty())Log.i("ArenaCapture","FLOAT_PLACE "+where);
@@ -176,11 +191,11 @@ public final class FloatingControlService extends Service {
             if(ReleaseChannel.ENABLE_FIXTURE&&!details.isEmpty())Log.i("ArenaCapture","FLOAT_HINT "+details);
         }
         caption.setVisibility(details.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
-        panel.setVisibility(details.isEmpty()&&where.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
+        panel.setVisibility(details.isEmpty()&&where.isEmpty()&&frame.context.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
         if(label.contentEquals(button.getText())&&Boolean.valueOf(running).equals(paintedRunning))return;
         paintedRunning=running;
         button.setText(label);
-        button.setContentDescription(running?"Detener diagnóstico de Arena":"Iniciar diagnóstico de Arena");
+        button.setContentDescription(running?"Detener Arena":"Iniciar Arena");
         button.setTextColor(running?0xffffe0d4:0xffd5ffe9);
         GradientDrawable face=new GradientDrawable();
         face.setColor(running?0xf5302427:0xf510302a);

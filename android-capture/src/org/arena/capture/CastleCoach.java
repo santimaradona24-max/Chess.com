@@ -6,14 +6,19 @@ import org.arena.vision.CastleGiant;
 /** One verified matchup, not a universal gameplay engine or an input controller. */
 final class CastleCoach {
     static final long MAX_AGE_MS=680;
+    enum Threat { NONE, ROYAL_GIANT, SKELETON_BARREL }
     static final class Advice {
         final int slot;
         final float x,y;
         final String label;
         final boolean offense;
+        final Threat threat;
         Advice(int slot,float x,float y){this(slot,x,y,"Mago eléctrico",false);}
         Advice(int slot,float x,float y,String label,boolean offense){
-            this.slot=slot;this.x=x;this.y=y;this.label=label;this.offense=offense;
+            this(slot,x,y,label,offense,Threat.NONE);
+        }
+        Advice(int slot,float x,float y,String label,boolean offense,Threat threat){
+            this.threat=threat;this.slot=slot;this.x=x;this.y=y;this.label=label;this.offense=offense;
         }
     }
     private CastleCoach(){}
@@ -51,6 +56,6 @@ final class CastleCoach {
         float ddx=threat.x-tileX,ddy=tileY-(threat.y+30);
         if(ddx<-10||ddx>38||ddy<18||ddy>61)return null;
         if(Math.abs(tileX-(284+vote.dx))>1.0f||Math.abs(tileY-(418+vote.dy))>1.0f)return null;
-        return new Advice(wizardSlot,tileX,tileY);
+        return new Advice(wizardSlot,tileX,tileY,"Mago eléctrico",false,Threat.ROYAL_GIANT);
     }
 }

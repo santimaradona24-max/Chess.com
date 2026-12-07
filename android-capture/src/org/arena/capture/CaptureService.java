@@ -53,15 +53,14 @@ public final class CaptureService extends Service {
     private int shownElixir=-1;
     private float ringWantX,ringWantY;
     private int ringShiftX,ringShiftY;
-    private String lastGate="";
+    private String lastGate="",lastProof="";
     private static volatile long startedAt,lastPixelsAt,lastCheckAt,adviceUntil;
-    private static volatile String liveCaption="",livePlace="";
+    private static volatile GuidanceFrame guidance=GuidanceFrame.EMPTY;
     private final Readiness.Stabilizer captionState=new Readiness.Stabilizer();
     private int lastSceneEpoch;
     private long lastSceneAt;
     private String lastStarterGate="";
     private static final long SCENE_GAP_MS=1450;
-    static String livePlacement(long now){return active&&now<=adviceUntil?livePlace:"";}
     private LocalAnchor localAnchor;
     private ArenaAtlas atlas;
     private CastleGiant giant;
@@ -110,13 +109,13 @@ public final class CaptureService extends Service {
         final boolean recognized;final int token;final long at;
         Pattern(boolean recognized,int token,long at){this.recognized=recognized;this.token=token;this.at=at;}
     }
-    static String liveCaption(long now){
-        if(!active)return "";
+    static GuidanceFrame liveGuidance(long now){
+        if(!active)return GuidanceFrame.EMPTY;
         if(lastPixelsAt<startedAt||lastPixelsAt==0||now-lastPixelsAt>2200)
-            return now-startedAt<2200?"Iniciando captura…":"No llegan imágenes";
+            return GuidanceFrame.status(now-startedAt<2200?"Iniciando captura…":"No llegan imágenes");
         if(lastCheckAt<startedAt||lastCheckAt==0||now-lastCheckAt>2200)
-            return "Llegan imágenes · leyendo";
-        return adviceUntil>0&&now>adviceUntil?Readiness.READING:liveCaption;
+            return GuidanceFrame.status("Llegan imágenes · leyendo");
+        return guidance.at(now);
     }
     private final Runnable hideStale=()->{
         boolean wasAdvice=ringIsAdvice;
@@ -124,8 +123,8 @@ public final class CaptureService extends Service {
         this.lastFieldScan=0; // next sample is taken without our own marker in view
         if((wasAdvice||adviceUntil>0)&&active&&!finished){
             status="Captura activa · esperando una jugada verificada";
-            liveCaption=Readiness.READING;
-            livePlace="";adviceUntil=0;displayedAdvice=null;
+            guidance=GuidanceFrame.status(Readiness.READING);
+            adviceUntil=0;displayedAdvice=null;
             FloatingControlService.renderCaptureState();
         }
     };
@@ -206,7 +205,7 @@ public final class CaptureService extends Service {
         if(!prepared||finished||reader==null)return;
         try{
             startedAt=SystemClock.elapsedRealtime();
-            lastPixelsAt=0;lastCheckAt=0;liveCaption="";livePlace="";adviceUntil=0;displayedAdvice=null;epoch++;
+            lastPixelsAt=0;lastCheckAt=0;guidance=GuidanceFrame.EMPTY;adviceUntil=0;displayedAdvice=null;epoch++;
             atlasTracker.observe(null,startedAt);
             lastFieldScan=0;
             anchorAdvice=null;anchorAt=-1;
@@ -447,7 +446,7 @@ public final class CaptureService extends Service {
                 long now=SystemClock.elapsedRealtime();
                 if(finished||!active||epoch!=currentEpoch||!contentVisible)return;
                 if(!Freshness.accept(frameTime,now,currentEpoch,epoch,contentVisible,1500)){
-                    if(ringIsAdvice||displayedAdvice!=null)invalidateVisibleAdvice(Readiness.READING);
+                    invalidateVisibleAdvice(Readiness.READING);
                     int mask=(complete?1:0)|((vote!=null||local!=null)?2:0);
                     if(lastStaleMask!=mask){
                         lastStaleMask=mask;
@@ -469,21 +468,25 @@ public final class CaptureService extends Service {
                 boolean overlayAllowed=android.provider.Settings.canDrawOverlays(this);
                 status=Readiness.caption(stable==null?null:stable.arena,hudRegistered,elixir,
                     candidateSeen,overlayAllowed);
-                boolean present=stable!=null&&point!=null
+                final long deadline=frameTime+CastleCoach.MAX_AGE_MS;
+                GuidanceFrame play=stable!=null&&vote!=null&&stable.arena.equals(vote.arena)
+                    ?GuidanceFrame.play(vote.arena,vote.dx,vote.dy,advice,deadline):null;
+                boolean present=play!=null&&point!=null
                     &&PresentationLease.canPresent(frameTime,now,currentEpoch,epoch,contentVisible,
                         CastleCoach.MAX_AGE_MS,ringIsAdvice&&markerDrawnAt>=0?displayedAdvice:null,adviceUntil,advice);
                 noteGate(stable==null?"scene":!hudRegistered?"hud":elixir<0?"elixir"
                     :!candidateSeen?"no-candidate":advice==null?"latch":point==null?"point"
                     :!present?"lease rem="+(CastleCoach.MAX_AGE_MS-(now-frameTime)):"ok",
                     frameTime,entered,computed,now);
-                livePlace="";adviceUntil=0;displayedAdvice=null;
+                adviceUntil=0;displayedAdvice=null;
+                ui.removeCallbacks(hideStale);
                 String shortText=Readiness.shortCaption(stable==null?null:stable.arena,hudRegistered,elixir,candidateSeen,overlayAllowed);
-                if(hint!=null&&Readiness.NO_PLAY.equals(shortText)){
-                    shortText=hint.caption;
-                    livePlace=hint.place;
-                    status="Arena reconocida · "+hint.caption;
+                if(hint!=null&&Readiness.NO_PLAY.equals(shortText)&&now<frameTime+850){
+                    guidance=GuidanceFrame.note(hint.caption,hint.place,frameTime+850);
+                    status=hint.caption;
+                }else{
+                    guidance=GuidanceFrame.status(captionState.observe(shortText,currentEpoch,frameTime));
                 }
-                liveCaption=captionState.observe(shortText,currentEpoch,frameTime);
                 lastCheckAt=frameTime;
                 if(ringIsAdvice&&!present)hideRing();
                 if(stable!=null||local!=null){
@@ -507,13 +510,12 @@ public final class CaptureService extends Service {
                 if(!showingFixture&&present&&getSystemService(PowerManager.class).isInteractive()){
                     // Set the budget before adding the window. onDraw still checks
                     // whether that budget survived scheduling.
-                    adviceUntil=frameTime+CastleCoach.MAX_AGE_MS;
+                    adviceUntil=deadline;
                     displayedAdvice=advice;
                     boolean drawn=showAdviceRing(point,advice.label,
                         "starter".equals(stable.arena)&&FloatingControlService.enabled);
                     if(drawn){anchorAdvice=advice;anchorAt=frameTime;shownElixir=elixir;}
-                    livePlace=Readiness.placement(stable.arena,advice);
-                    liveCaption=("starter".equals(stable.arena)?"Apertura":"Carta "+(advice.slot+1))+" · "+advice.label;
+                    guidance=play;
                     ui.removeCallbacks(hideStale);
                     ui.postDelayed(hideStale,adviceUntil-now);
                     if(!drawn){
@@ -521,6 +523,10 @@ public final class CaptureService extends Service {
                         displayedAdvice=null;
                         status="Jugada detectada, pero Android no mostró el aro.";
                         return;
+                    }
+                    if(ReleaseChannel.ENABLE_FIXTURE){
+                        String proof=play.action+" | "+play.context+" | "+play.place;
+                        if(!proof.equals(lastProof)){lastProof=proof;Log.i(TAG,"GUIDANCE "+proof);}
                     }
                     status=markerDrawnAt<0?"Jugada detectada · preparando el aro":adviceStatus(advice);
 
@@ -550,7 +556,7 @@ public final class CaptureService extends Service {
         ui.removeCallbacks(hideStale);
         hideRing();
         anchorAdvice=null;anchorAt=-1;
-        displayedAdvice=null;livePlace="";adviceUntil=0;liveCaption=nonActionable;
+        displayedAdvice=null;adviceUntil=0;guidance=GuidanceFrame.status(nonActionable);
         FloatingControlService.renderCaptureState();
     }
     private boolean matchesFixture(Image im){
@@ -723,7 +729,7 @@ public final class CaptureService extends Service {
             mark=mark.closedAt(SystemClock.elapsedRealtime());
             anchorAdvice=null;anchorAt=-1;shownElixir=-1;
         }
-        ring=null;adviceParams=null;ringLabel=null;
+        ring=null;adviceParams=null;ringLabel=null;lastProof="";
         if(ringIsAdvice&&markerDrawnAt>=0&&ReleaseChannel.ENABLE_FIXTURE)
             Log.i(TAG,"ADVICE_DRAW_DURATION "+(SystemClock.elapsedRealtime()-markerDrawnAt));
         markerDrawnAt=-1;

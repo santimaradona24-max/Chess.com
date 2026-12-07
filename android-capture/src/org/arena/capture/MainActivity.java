@@ -22,15 +22,19 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import org.arena.update.UpdateActivity;
+import org.arena.update.UpdateActivity.Surface;
 
 public final class MainActivity extends Activity {
     static final int REQUEST_CAPTURE=21;
+    private static final int REQUEST_OVERLAY=22;
     private final Handler ui=new Handler(Looper.getMainLooper());
     private TextView status,overlayState;
-    private boolean requesting,prepareControl;
+    private boolean requesting,prepareControl,requestingOverlay;
+    private Button primary;
     private android.widget.Switch openingPilot;
     private final Runnable refresh=new Runnable(){
         @Override public void run(){
+            if(primary!=null){renderHome();ui.postDelayed(this,400);return;}
             setIfChanged(status,CaptureService.status);
             setIfChanged(overlayState,Settings.canDrawOverlays(MainActivity.this)
                 ?"Aro permitido":"Falta el permiso para mostrar el aro");
@@ -42,6 +46,8 @@ public final class MainActivity extends Activity {
         super.onCreate(save);
         requesting=save!=null&&save.getBoolean("requesting");
         prepareControl=save!=null&&save.getBoolean("prepareControl");
+        requestingOverlay=save!=null&&save.getBoolean("requestingOverlay");
+        if(!ReleaseChannel.ENABLE_FIXTURE||getIntent().getBooleanExtra("qa-home",false)){showHome();return;}
         getWindow().setStatusBarColor(0xff0d1924);
         getWindow().setNavigationBarColor(0xff0d1924);
         final boolean coach=hasCoach();
@@ -107,18 +113,75 @@ public final class MainActivity extends Activity {
         addButton(box,"Dar permiso al aro",false,v->startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
             Uri.parse("package:"+getPackageName()))));
         if(!ReleaseChannel.URL.isEmpty()){
-            addButton(box,"Actualizaciones",false,v->{
-                Intent page=new Intent(this,UpdateActivity.class);
-                page.putExtra("release-manifest",ReleaseChannel.URL);
-                page.putExtra("release-host",ReleaseChannel.HOST);
-                page.putExtra("private-channel",ReleaseChannel.PRIVATE_CHANNEL);
-                startActivity(page);
-            });
+            addButton(box,"Actualizaciones",false,v->openUpdates());
         }
         LinearLayout.LayoutParams footer=new LinearLayout.LayoutParams(-1,-2);
         footer.topMargin=dp(11);
         box.addView(text("Versión "+version()+"  ·  Autorizá el botón antes de abrir Clash. Iniciar y Detener no abren ventanas.",12,0xffa8bbc9,false),footer);
         setContentView(scroll);
+    }
+    private void showHome(){
+        Surface skin=new Surface(this);
+        LinearLayout page=skin.page();
+        skin.add(page,skin.text("ARENA   /   GUÍA DE PARTIDA",11,Surface.MINT,true),0);
+        TextView cover=skin.text("Arena",54,Surface.INK,true);
+        cover.setLetterSpacing(-.055f);
+        if(Build.VERSION.SDK_INT>=28)cover.setAccessibilityHeading(true);
+        skin.add(page,cover,7);
+        skin.add(page,skin.text("Leé la jugada.\nMarcá tu próxima casilla.",20,Surface.SOFT,false),3);
+        skin.add(page,skin.cover(),20,154);
+        LinearLayout session=skin.panel();
+        skin.add(session,skin.text("TU PARTIDA",11,Surface.MINT,true),0);
+        status=skin.text("",19,Surface.INK,true);
+        skin.add(session,status,6);
+        overlayState=skin.text("",14,Surface.SOFT,false);
+        skin.add(session,overlayState,5);
+        primary=skin.button("Preparar partida",true,v->homeAction());
+        skin.add(session,primary,15);
+        skin.add(page,session,16);
+        if(!ReleaseChannel.URL.isEmpty()){
+            Button updates=skin.button("Actualizaciones",false,v->openUpdates());
+            updates.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);
+            skin.add(page,updates,12);
+        }
+        skin.add(page,skin.text("Versión "+version()+"  ·  No guarda video",12,Surface.SOFT,false),14);
+        renderHome();
+    }
+    private void renderHome(){
+        boolean ready=CaptureService.prepared||FloatingControlService.enabled;
+        boolean allowed=Settings.canDrawOverlays(this);
+        boolean denied="Permiso no concedido".equals(CaptureService.status);
+        setIfChanged(status,CaptureService.active?"Analizando partida":ready?"Botón flotante listo":
+            requesting?"Esperando a Android":denied?"Pantalla no compartida":"Listo para preparar");
+        setIfChanged(overlayState,ready?"Usá Iniciar o Detener en el botón sobre el juego.":
+            !allowed?"Concedé el permiso para mostrar el aro y el botón sobre el juego.":
+            "Autorizá la pantalla completa antes de abrir Clash.");
+        setIfChanged(primary,ready?"Retirar botón flotante":"Preparar partida");
+        primary.setEnabled(!requesting&&!requestingOverlay);
+    }
+    private void homeAction(){
+        if(requesting||requestingOverlay)return;
+        if(CaptureService.prepared||FloatingControlService.enabled){
+            stopService(new Intent(this,FloatingControlService.class));
+            if(CaptureService.prepared)startService(new Intent(this,CaptureService.class).setAction("stop"));
+            return;
+        }
+        if(!Settings.canDrawOverlays(this)){
+            requestingOverlay=true;renderHome();
+            try{
+                startActivityForResult(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:"+getPackageName())),REQUEST_OVERLAY);
+            }catch(android.content.ActivityNotFoundException e){requestingOverlay=false;renderHome();}
+            return;
+        }
+        requestCapture(true);
+    }
+    private void openUpdates(){
+        Intent page=new Intent(this,UpdateActivity.class);
+        page.putExtra("release-manifest",ReleaseChannel.URL);
+        page.putExtra("release-host",ReleaseChannel.HOST);
+        page.putExtra("private-channel",ReleaseChannel.PRIVATE_CHANNEL);
+        startActivity(page);
     }
     private boolean hasCoach(){
         try(InputStream file=getAssets().open("castle-giant.bin")){return file.read()=='C';}
@@ -177,6 +240,14 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int code,int result,Intent payload){
         super.onActivityResult(code,result,payload);
+        if(code==REQUEST_OVERLAY){
+            requestingOverlay=false;
+            if(primary!=null){
+                renderHome();
+                if(Settings.canDrawOverlays(this))requestCapture(true);
+            }
+            return;
+        }
         if(code!=REQUEST_CAPTURE)return;
         requesting=false;
         if(result!=RESULT_OK||payload==null){CaptureService.status="Permiso no concedido";return;}
@@ -194,6 +265,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle result){
         super.onSaveInstanceState(result); result.putBoolean("requesting",requesting);result.putBoolean("prepareControl",prepareControl);
+        result.putBoolean("requestingOverlay",requestingOverlay);
         result.putBoolean("openingPilot",openingPilot!=null&&openingPilot.isChecked());
     }
     @Override protected void onStart(){super.onStart();ui.post(refresh);}

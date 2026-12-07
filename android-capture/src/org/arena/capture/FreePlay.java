@@ -14,7 +14,7 @@ final class FreePlay {
     // Casillas medidas en el campo registrado (las mismas de StarterTactics).
     static final float CENTER_X=162,CENTER_Y=452,BACK_X=245,BACK_Y=549;
     // Actividad por mitad y lado; los bits los calcula StarterTactics.fieldActivity.
-    static final int FOE_LEFT=1,FOE_RIGHT=2,OWN_LEFT=4,OWN_RIGHT=8;
+    static final int FOE_LEFT=1,FOE_RIGHT=2,OWN_LEFT=4,OWN_RIGHT=8, BRIDGE_LEFT=16, BRIDGE_RIGHT=32;
 
     static final class Plan {
         /** Posición de la carta en la mano, o -1 si solo hay texto. */
@@ -37,8 +37,10 @@ final class FreePlay {
         if(hand==null||hand.length!=4||cost==null||cost.length!=4||activity<0)return null;
         if(elixir<0||elixir>10)return text("Leyendo elixir","");
         int own=activity&(OWN_LEFT|OWN_RIGHT);
-        if(own!=0)return defend(hand,elixir,own);
-        if(activity!=0)return text("Movimiento rival · guardá elixir",spellTip(hand));
+        if(own!=0)return text("Amenaza sin confirmar",direction(own,OWN_LEFT,OWN_RIGHT));
+        int bridges=activity&(BRIDGE_LEFT|BRIDGE_RIGHT);
+        if(bridges!=0)return text("Movimiento en el puente",direction(bridges,BRIDGE_LEFT,BRIDGE_RIGHT));
+        if(activity!=0)return text("Movimiento en campo rival","Sin objetivo verificado");
 
         // Campo quieto: solo aperturas con reserva, como la política original.
         int knight=slotOf(hand,cost,Card.KNIGHT);
@@ -51,27 +53,12 @@ final class FreePlay {
         int musketeer=slotOf(hand,cost,Card.MUSKETEER);
         if(musketeer>=0&&elixir==10&&backClear)
             return new Plan(musketeer,Card.MUSKETEER,BACK_X,BACK_Y,"","");
-        if(elixir<8)return text("Juntando elixir",spellTip(hand));
-        return text("Sin apertura útil · guardá elixir",spellTip(hand));
+        if(elixir<8)return text("Juntando elixir","");
+        return text("Esperá una jugada","Sin casilla verificada");
     }
 
-    private static Plan defend(Card[] hand,int elixir,int own){
-        String lane=own==(OWN_LEFT|OWN_RIGHT)?"← →":own==OWN_LEFT?"←":"→";
-        Card[] order={Card.MINI,Card.KNIGHT,Card.MUSKETEER,Card.ARCHERS,Card.MINIONS};
-        Card pick=null;
-        for(Card c:order)if(has(hand,c)&&elixir>=c.cost){pick=c;break;}
-        String tip=spellTip(hand);
-        String place="Movimiento: "+lane+(tip.isEmpty()?"":" · "+tip);
-        if(pick!=null)return text("Defensa · "+pick.name,place);
-        boolean spell=(has(hand,Card.ARROWS)&&elixir>=Card.ARROWS.cost)
-            ||(has(hand,Card.FIREBALL)&&elixir>=Card.FIREBALL.cost);
-        return text(spell?"Defensa · usá un hechizo":"Defensa · falta elixir",place);
-    }
-
-    private static String spellTip(Card[] hand){
-        if(has(hand,Card.ARROWS))return "Flechas si son muchos";
-        if(has(hand,Card.FIREBALL))return "Bola si se agrupan";
-        return "";
+    private static String direction(int mask,int left,int right){
+        return mask==(left|right)?"Carriles ← →":mask==left?"Carril ←":"Carril →";
     }
     private static Plan text(String caption,String place){
         return new Plan(-1,null,0,0,caption,place);
@@ -82,7 +69,7 @@ final class FreePlay {
     }
     /** Posición de la carta si el costo leído no la contradice; si no, -1. */
     private static int slotOf(Card[] hand,int[] cost,Card card){
-        for(int i=0;i<4;i++)if(hand[i]==card&&(cost[i]<0||cost[i]==card.cost))return i;
+        for(int i=0;i<4;i++)if(hand[i]==card&&(cost[i]==card.cost))return i;
         return -1;
     }
 }

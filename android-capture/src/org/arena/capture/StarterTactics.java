@@ -80,6 +80,8 @@ final class StarterTactics {
         if(!unchanged(pitch,pose,192,364,238,341,38,90,normalize))bits|=2;
         if(!unchanged(pitch,pose,20,192,376,566,38,278,normalize))bits|=4;
         if(!unchanged(pitch,pose,192,364,376,566,38,278,normalize))bits|=8;
+        if(!unchanged(pitch,pose,48,104,341,376,38,56,false))bits|=FreePlay.BRIDGE_LEFT;
+        if(!unchanged(pitch,pose,272,336,341,376,38,56,false))bits|=FreePlay.BRIDGE_RIGHT;
         return bits;
     }
     /** Arena 10. La casilla medida sigue como en el campo vacío. */
