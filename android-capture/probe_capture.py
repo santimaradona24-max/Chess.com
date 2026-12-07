@@ -165,6 +165,24 @@ def coach_smoke(mode='castle'):
     result=sh('am','start','-W','-n','org.arena.fixture/.MainActivity',*args)
     assert 'Status: ok' in result,result
     clear_systemui_anr(shot(stem+'-player-reel'))
+    if mode=='castle':
+        # The original real frame has Fireball raised. Preserve it unchanged
+        # as a negative; the positive defense below uses the separate Metal reel.
+        poll(lambda:'RING_GATE selection ' in logs() and 'RECORDED_FIELD castle' in logs(),seconds=55)
+        start=time.monotonic()
+        for n in range(3):
+            screenshot=shot(f'coach-selection-no-ring-{n}')
+            x=round(target[0]/384*screenshot.width)
+            y=round(target[1]/806*screenshot.height)
+            assert pixels_near(screenshot,x,y)<20,'marker left over during recorded Fireball selection'
+            assert 'COACH_RING_DRAW ' not in logs(),'drawn suggestion during recorded Fireball selection'
+            time.sleep(.36)
+        report=logs()
+        assert time.monotonic()-start>=1.0
+        assert 'COACH_RING_ON ' not in report and 'GUIDANCE Jugá' not in report
+        (root/'coach-selection-verified.txt').write_text(report)
+        print('Verified captured Castle scene preserves observed Fireball selection with no advisory marker.',flush=True)
+        return
     def visible_ring():
         info=logs()
         seen=re.findall(r'COACH_RING_DRAW (\d+),(\d+) ([^\n]+)',info)
@@ -191,11 +209,8 @@ def coach_smoke(mode='castle'):
         (root/(stem+'-window.txt')).write_text(sh('dumpsys','window','windows'))
         (root/(stem+'-surfaces.txt')).write_text(sh('dumpsys','SurfaceFlinger','--list'))
         raise
-    if mode in ('castle','defense'):
-        expected={
-            'castle':'GUIDANCE Jugá Mago eléctrico | Contra Gigante Noble | Entre el río y tu torre →',
-            'defense':'GUIDANCE Jugá Murciélagos | Contra Barril de esqueletos | Debajo del puente ←',
-        }[mode]
+    if mode=='defense':
+        expected='GUIDANCE Jugá Murciélagos | Contra Barril de esqueletos | Debajo del puente ←'
         poll(lambda:expected in logs(),seconds=10)
     sh('input','tap',str(x+12),str(y))
     poll(lambda:'TOUCH ' in logs() and 'COACH_RING_OFF' in logs(),seconds=35)

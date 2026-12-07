@@ -530,7 +530,7 @@ public final class CaptureService extends Service {
                 boolean present=play!=null&&point!=null
                     &&PresentationLease.canPresent(frameTime,now,currentEpoch,epoch,contentVisible,
                         CastleCoach.MAX_AGE_MS,ringIsAdvice&&markerDrawnAt>=0?displayedAdvice:null,adviceUntil,advice);
-                noteGate(stable==null?"scene":!hudRegistered?"hud":elixir<0?"elixir"
+                noteGate(stable==null?"scene":dragging?"selection":!hudRegistered?"hud":elixir<0?"elixir"
                     :!candidateSeen?"no-candidate":advice==null?"latch":point==null?"point"
                     :!present?"lease rem="+(CastleCoach.MAX_AGE_MS-(now-frameTime)):"ok",
                     frameTime,entered,computed,now);

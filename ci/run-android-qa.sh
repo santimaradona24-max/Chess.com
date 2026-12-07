@@ -112,10 +112,14 @@ if [[ "$api" == 34 ]]; then
   mkdir -p ci-out/float-720
   ARENA_FLOAT_SMOKE=1 ARENA_FLOAT_REDMI=1 ARENA_FLOAT_SIZE=720x1640 ARENA_EVIDENCE="$C/ci-out/float-720" python android-capture/probe_capture.py || physical=$?
   "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm size 480x1093
+  castle=0
+  mkdir -p ci-out/castle-selection
+  ARENA_COACH_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/castle-selection" python android-capture/probe_capture.py || castle=$?
   home=0
   mkdir -p ci-out/rework-home
   ARENA_REWORK_HOME=1 ARENA_EVIDENCE="$C/ci-out/rework-home" python android-capture/probe_capture.py || home=$?
-  [[ "$float" == 0 && "$motion" == 0 && "$wired" == 0 && "$home" == 0 && "$install_update" == 0 && "$physical" == 0 ]]
+  [[ "$float" == 0 && "$motion" == 0 && "$wired" == 0 && "$home" == 0 && "$install_update" == 0 && "$physical" == 0 && "$castle" == 0 ]]
+  test -s ci-out/castle-selection/coach-selection-verified.txt
   test -s ci-out/updates/verified.json
   test -s ci-out/float-720/float-verified.txt
   test -s ci-out/wired/motion-verified.txt
@@ -151,7 +155,7 @@ test -s ci-out/wired/motion-verified.txt
 test -s ci-out/motion/motion-verified.txt
 test -s ci-out/float/float-verified.txt
 test -s ci-out/updates/verified.json
-test -s ci-out/capture/coach-marker.png
+test -s ci-out/capture/coach-selection-verified.txt
 test -s ci-out/capture/metal-attack-marker.png
 test -s ci-out/capture/metal-defense-marker.png
 test -s ci-out/starter/starter-marker.png
