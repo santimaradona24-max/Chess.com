@@ -57,6 +57,8 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 
 - **Defensa manual observada:** [Esbirros en el puente ← y una colocación no simétrica en TV](starter-air-interception.md). No acredita una recomendación del APK.
 
+- **¿Defensa o gasto redundante?** [18.432 pares de Esbirros con apoyo previo y presión en el otro carril](starter-air-support-sensitivity.md), comparación de simulador separada del video original.
+
 ## Cómo se usa cada resultado
 
 1. `sync_official_index.py`, `sync_sitemap.py` y `sync_mechanics_history.py`: índice reproducible de fechas, enlaces y categorías; no copia textos ni declara cada regla leída.
