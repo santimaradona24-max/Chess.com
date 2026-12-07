@@ -2,6 +2,8 @@
 
 Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas por Supercell, las observaciones de partidas reales y los resultados de un simulador. Una casilla legal en el simulador no equivale a una que el juego acepte en el Redmi.
 
+[Resumen verificable de la auditoría: app, grabaciones y prueba pendiente](auditoria-verificada.md).
+
 ## Qué ya está comprobado
 
 - **Fuentes:** 24 páginas del archivo en inglés presentaron 143 publicaciones, de octubre de 2023 a diciembre de 2026. Cuatro sitemaps oficiales contienen 450 publicaciones de Clash Royale en inglés; 213 URLs se seleccionaron para indexar mecánicas y balance; 213 respondieron tras reintentar seis errores de red, con fechas diciembre de 2016 a diciembre de 2026. La presencia de una URL o una palabra no comprueba una regla ni cierra las lagunas 2016–2023.

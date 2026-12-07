@@ -1,0 +1,26 @@
+# Arena: resultado verificable de la auditoría
+
+**Arena 10 sigue siendo la versión disponible en Actualizaciones.** El candidato 11 no está publicado. Los ensayos de Android pasaron, pero no acreditan lo que falta: que Arena, en el Redmi, sugiera la carta correcta ante una amenaza, marque la casilla y que el juego acepte esa colocación.
+
+## Candidato probado
+
+[GitHub Actions: Android 12 y 14](https://github.com/santimaradona24-max/Chess.com/actions/runs/47774202633) pasó en las dos versiones sobre el código de la rama privada. El paquete de distribución se comprobó por separado, con firma temporal sólo dentro del emulador.
+
+- **Aro:** se ve la apertura de Caballero en la casilla prevista. El contorno oscuro aumenta el contraste sin mover la marca; el toque pasa a la pantalla de juego de prueba y el aro se retira si la escena cambia.
+- **Botón:** Iniciar y Detener se ven completos con texto al 200 % en Android 14. No cambian de lugar al iniciar, pausar o reanudar.
+- **Portada y actualización:** se puede abrir el panel sin iniciar la captura. Pasaron el consentimiento cancelado/reintentado y una actualización de laboratorio por HTTPS, incluido el instalador nativo y la conservación de preferencias. No se cambió el canal real.
+- **Paquete:** no lleva videos ni interfaz de diagnóstico ni el banco que producía la indicación trasera errónea. La versión 11 del ensayo no se distribuyó.
+
+## Cambios que salieron de tus grabaciones
+
+1. **El aro trasero estaba entre dos filas.** No era sólo un problema de tamaño o color. Lo dejé fuera del candidato en vez de adivinar una de las filas. La prueba de laboratorio conserva el caso aislado. [Medición y comparación](starter-marker-grid.md).
+2. **Mosquetera propia:** se ve una colocación manual, coste 4, elixir 7→3 y el hueco que luego ocupa Esbirros. La casilla frontal existe en esa escena. Eso no prueba que gastar una Mosquetera sola sea lo mejor. [Registro](starter-own-action.md).
+3. **Esbirros propios:** se ven debajo del puente ← mientras tu Caballero y Mosquetera acompañan. La torre queda en 1400 en el tramo visible, pero la grabación se interrumpe antes de cerrar el enfrentamiento. En TV también se ve un lanzamiento por el otro puente, **no** en la casilla simétrica. No copié ni la posición ni la defensa al motor. [Registro](starter-air-interception.md).
+
+## Qué aporta el motor y qué todavía no
+
+En 18.432 pares del simulador, agregar Esbirros podía salvar daño si el Caballero y la Mosquetera aliados estaban en **el otro carril**. Cuando ambos ya defendían el carril atacado y no había una segunda presión, esperar conservó la torre igual en el modelo. La propuesta no debería ser “jugá Esbirros” por reconocer una sola amenaza, ni “esperá” por ver dos aliados sin confirmar dónde están. [Resultados y código reproducible](starter-air-support-sensitivity.md).
+
+El historial de cartas, formas y modos está separado en [el índice de Supercell](official-history/). Un modificador de C.H.A.O.S no se usa como regla del juego normal. Una repetición con ambas manos visibles tampoco cuenta como partida en la que Arena acertó. [Control de repeticiones](starter-spectator-hud.md).
+
+**Prueba pendiente:** una sola defensa completa con el candidato instalado de forma privada: captura activa, carta y elixir verificados antes del toque, aro centrado y carta aceptada por el juego. No sirve mandar otra grabación de Arena 10 para verificar una versión que todavía no está en el teléfono.
