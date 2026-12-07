@@ -831,7 +831,13 @@ public final class CaptureService extends Service {
                         tileCorners.lineTo(x+sx*rx,y+sy*ry*.38f);
                     }
                     p.setStrokeJoin(Paint.Join.ROUND);p.setStrokeCap(Paint.Cap.ROUND);
-                    p.setColor(0xff4dff91);p.setStrokeWidth(point.starterStroke(density));
+                    final float markStroke=point.starterStroke(density);
+                    // Mint over bright grass is hard to read on its own. Keep
+                    // the cue in the same cell and add a narrow dark outline.
+                    p.setColor(0xff132427);
+                    p.setStrokeWidth(markStroke+2f*Math.min(markStroke*.57f,1.18f*density));
+                    canvas.drawPath(tileCorners,p);
+                    p.setColor(0xff4dff91);p.setStrokeWidth(markStroke);
                     canvas.drawPath(tileCorners,p);
                 }else{
                     float r=11*density;
