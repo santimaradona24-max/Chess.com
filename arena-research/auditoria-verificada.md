@@ -1,6 +1,6 @@
 # Arena: resultado verificable de la auditoría
 
-**Arena 10 sigue siendo la versión disponible en Actualizaciones.** El candidato 11 no está publicado. Los ensayos de Android pasaron, pero no acreditan lo que falta: que Arena, en el Redmi, sugiera la carta correcta ante una amenaza, marque la casilla y que el juego acepte esa colocación.
+**Arena 10 sigue siendo la versión disponible en Actualizaciones.** El candidato 11 no está publicado. Los ensayos de Android 12 y 14 pasaron, pero no acreditan lo que falta: que Arena, en el Redmi, sugiera la carta correcta ante una amenaza, marque la casilla y que el juego acepte esa colocación.
 
 **Alcance del motor:** en la arena inicial el candidato sólo publica una apertura de Caballero. Los ensayos de defensa con Mini P.E.K.K.A. y Esbirros siguen fuera de la versión. Las pruebas positivas de defensa en otros escenarios de Android no cambian ese alcance.
 
@@ -18,6 +18,12 @@
 1. **El aro trasero estaba entre dos filas.** No era sólo un problema de tamaño o color. Lo dejé fuera del candidato en vez de adivinar una de las filas. La prueba de laboratorio conserva el caso aislado. [Medición y comparación](starter-marker-grid.md).
 2. **Mosquetera propia:** se ve una colocación manual, coste 4, elixir 7→3 y el hueco que luego ocupa Esbirros. La casilla frontal existe en esa escena. Eso no prueba que gastar una Mosquetera sola sea lo mejor. [Registro](starter-own-action.md).
 3. **Esbirros propios:** se ven debajo del puente ← mientras tu Caballero y Mosquetera acompañan. La torre queda en 1400 en el tramo visible, pero la grabación se interrumpe antes de cerrar el enfrentamiento. En TV también se ve un lanzamiento por el otro puente, **no** en la casilla simétrica. No copié ni la posición ni la defensa al motor. [Registro](starter-air-interception.md).
+
+## Defensa aislada y carga de lectura
+
+- El [laboratorio Android por separado](https://github.com/santimaradona24-max/Chess.com/actions/runs/47780824287) no tiene captura, permiso de ventana flotante ni Internet. Sobre su propio tablero simulado mostró “Jugá Mini P.E.K.K.A.”, “Contra Caballero rival” y “Debajo del puente ←”. Se midieron los píxeles del aro centrados en (126,530) en el emulador; desaparecieron al vencer y no aparecieron en ocho controles negativos. También pasaron 5.654 casos sintéticos del motor de ensayo. No es una prueba contra una tropa real.
+- En tus videos, [la casilla de césped enfocada](geometria-casilla-inicial.md) mide x=89–109, y=384–398 en el tablero registrado y su centro es (99,391). No forcé esa posición en la app: reconocer los bordes no demuestra que el juego acepte colocar Mini P.E.K.K.A. ahí en esa defensa.
+- La transformación experimental de la imagen del tablero bajó de 1,735 a 0,713 ms de CPU por recorte en el entorno de desarrollo. Permaneció idéntica byte a byte en 191 cuadros exportados y 64 sintéticos, y dio las mismas salidas del lector en las tres secuencias originales. [Ensayo aislado](projection-lab/). No es una medición de latencia en el Redmi.
 
 ## Qué aporta el motor y qué todavía no
 
