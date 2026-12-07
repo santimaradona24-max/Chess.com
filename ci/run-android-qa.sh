@@ -99,6 +99,12 @@ done
 if [[ "$api" == 34 ]]; then
   install_update=0
   ARENA_QA_NATIVE=1 ARENA_UPDATE_EVIDENCE="$C/ci-out/updates" bash android-update/run_update_lab.sh || install_update=$?
+  # Preserve the failure result, but don't let a stranded installer dialog
+  # derail the unrelated capture/UI assertions on the same emulator.
+  if [[ "$install_update" != 0 ]]; then
+    "$ARENA_ADB" -s "$ARENA_SERIAL" shell am force-stop org.arena.update.qa
+    "$ARENA_ADB" -s "$ARENA_SERIAL" shell input keyevent KEYCODE_HOME
+  fi
   for mode in capture fixture; do
     "$ARENA_ADB" -s "$ARENA_SERIAL" install --no-incremental -r "$ARENA_OUT/$mode.apk"
   done
@@ -115,7 +121,9 @@ if [[ "$api" == 34 ]]; then
   "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm size 480x1093
   castle=0
   mkdir -p ci-out/castle-selection
+  "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm size 480x960
   ARENA_COACH_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/castle-selection" python android-capture/probe_capture.py || castle=$?
+  "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm size 480x1093
   home=0
   mkdir -p ci-out/rework-home
   ARENA_REWORK_HOME=1 ARENA_EVIDENCE="$C/ci-out/rework-home" python android-capture/probe_capture.py || home=$?
