@@ -26,7 +26,7 @@ unzip -p "$ARENA_OUT/capture.apk" assets/diagnostic-spend.bin | cmp - "$ARENA_ST
 unzip -p "$ARENA_OUT/capture.apk" assets/starter-giant-opening.bin.gz | cmp - "$ARENA_STARTER_BANK_DIR/starter-giant-opening.bin.gz"
 classes=$(find "$ARENA_OUT" -maxdepth 2 -type d -path '*/build-capture.*/classes' -print -quit)
 mkdir -p "$RUNNER_TEMP/arena-unit"
-javac -cp "$classes" -d "$RUNNER_TEMP/arena-unit" android-capture/test/{ReadinessTest,AdviceLatchTest,OwnMarkTest,StarterRechargeTest,ArenaAcceptance100,DeckDecisionTest,FreePlayTest,GuidanceFrameTest,PermutationAudit,HandEvidenceTest,BridgeContactTest,CaptureBoundaryTest,CaptureCadenceTest,TileGeometryTest,StarterSelectionTest}.java
+javac -cp "$classes" -d "$RUNNER_TEMP/arena-unit" android-capture/test/{ReadinessTest,AdviceLatchTest,OwnMarkTest,StarterRechargeTest,ArenaAcceptance100,DeckDecisionTest,FreePlayTest,GuidanceFrameTest,PermutationAudit,HandEvidenceTest,BridgeContactTest,CaptureBoundaryTest,CaptureCadenceTest,TileGeometryTest,StarterSelectionTest,MarkerAlignmentTest}.java
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.ReadinessTest
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.AdviceLatchTest
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.OwnMarkTest
@@ -41,6 +41,7 @@ java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.CaptureBoundaryTes
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.CaptureCadenceTest > ci-out/capture-cadence-tests.txt
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.TileGeometryTest > ci-out/tile-geometry-tests.txt
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.StarterSelectionTest > ci-out/starter-selection-tests.txt
+java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.MarkerAlignmentTest > ci-out/marker-alignment-tests.txt
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.StarterRechargeTest   "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin" "$assets/starter/elixir/redmi-recharge.rgb.gz"
 javac -d "$RUNNER_TEMP/arena-unit" android-update/{src/org/arena/update/UpdatePolicy.java,test/UpdatePolicyTest.java}
 java -cp "$RUNNER_TEMP/arena-unit" org.arena.update.UpdatePolicyTest > ci-out/update-policy-tests.txt

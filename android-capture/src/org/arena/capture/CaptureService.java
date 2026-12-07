@@ -571,8 +571,7 @@ public final class CaptureService extends Service {
                     pendingGuidance=play;
                     ui.removeCallbacks(hideStale);
                     ui.postDelayed(hideStale,adviceUntil-now);
-                    if(markerDrawnAt>=0)publishPainted(play,ring);
-                    else status="Jugada detectada · preparando el aro";
+                    if(markerDrawnAt<0)status="Jugada detectada · preparando el aro";
 
                 }else if(ringIsAdvice)hideRing();
             }))ui.post(this::applyLatestAnalysis);
@@ -650,12 +649,20 @@ public final class CaptureService extends Service {
     private void calibrateRing(View view,float dx,float dy){
         if(view!=ring||adviceParams==null||wm==null)return;
         int sx=Math.round(dx),sy=Math.round(dy);
-        int limit=Math.max(1,inputWidth/6);
-        if(Math.abs(sx)>limit||Math.abs(sy)>limit){Log.w(TAG,"COACH_RING_OFFSET_IMPLAUSIBLE "+sx+","+sy);return;}
-        ringShiftX+=sx;ringShiftY+=sy;
         adviceParams.x+=sx;adviceParams.y+=sy;
-        try{wm.updateViewLayout(ring,adviceParams);Log.i(TAG,"COACH_RING_CALIBRATED "+sx+","+sy);}
-        catch(IllegalArgumentException|SecurityException error){hideRing();}
+        try{
+            wm.updateViewLayout(ring,adviceParams);
+            ringShiftX+=sx;ringShiftY+=sy;
+            ring.invalidate();
+            Log.i(TAG,"COACH_RING_CALIBRATED "+sx+","+sy);
+        }catch(IllegalArgumentException|SecurityException error){discardMisalignedRing(view);}
+    }
+    private void discardMisalignedRing(View view){
+        if(view!=ring)return;
+        ringShiftX=0;ringShiftY=0;
+        Log.w(TAG,"COACH_RING_POSITION_UNVERIFIED");
+        status="Volviendo a medir la casilla";
+        invalidateVisibleAdvice(status);
     }
     private float ringOpacity(){
         if(!Settings.canDrawOverlays(this))return 0;
@@ -720,7 +727,9 @@ public final class CaptureService extends Service {
         View v=new View(this){
             private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
             private final Path tileCorners=new Path();
-            private boolean drew,skipLogged;
+            private final int[] onScreen=new int[2];
+            private boolean drew,skipLogged,correctionQueued,correctionAttempted;
+            private GuidanceFrame posted;
             @Override protected void onDraw(Canvas canvas){
                 long paintedAt=SystemClock.elapsedRealtime();
                 if(!active||!contentVisible||adviceUntil<=paintedAt){
@@ -731,7 +740,33 @@ public final class CaptureService extends Service {
                     }
                     return;
                 }
+                if(this!=ring||!ringIsAdvice)return;
                 float x=getWidth()*.5f,y=getHeight()*.72f;
+                getLocationOnScreen(onScreen);
+                final float expectX=ringWantX,expectY=ringWantY;
+                final float stillX=onScreen[0]+x,stillY=onScreen[1]+y;
+                final View self=this;
+                int placement=MarkerAlignment.check(expectX,expectY,stillX,stillY,inputWidth,correctionAttempted);
+                if(placement!=MarkerAlignment.ALIGNED){
+                    if(!correctionQueued){
+                        correctionQueued=true;
+                        ui.post(()->{
+                            correctionQueued=false;
+                            if(self!=ring||!ringIsAdvice||SystemClock.elapsedRealtime()>=adviceUntil)return;
+                            if(ringWantX!=expectX||ringWantY!=expectY){self.invalidate();return;}
+                            // A queued relayout can land between the draw and this runnable.
+                            // Recheck the real window before applying an offset.
+                            self.getLocationOnScreen(onScreen);
+                            float currentX=onScreen[0]+self.getWidth()*.5f,currentY=onScreen[1]+self.getHeight()*.72f;
+                            int current=MarkerAlignment.check(expectX,expectY,currentX,currentY,inputWidth,correctionAttempted);
+                            if(current==MarkerAlignment.ALIGNED){self.invalidate();return;}
+                            if(current==MarkerAlignment.REJECT){discardMisalignedRing(self);return;}
+                            correctionAttempted=true;
+                            calibrateRing(self,expectX-currentX,expectY-currentY);
+                        });
+                    }
+                    return;
+                }
                 p.setStyle(Paint.Style.STROKE);
                 if(compact){
                     // The four corners outline one measured tile on this viewport,
@@ -763,25 +798,18 @@ public final class CaptureService extends Service {
                 }
                 if(!drew){
                     drew=true;
-                    if(this!=ring||!ringIsAdvice)return;
                     markerDrawnAt=paintedAt;
                     mark=new OwnMark.Window(paintedAt,-1);
                     if(ReleaseChannel.ENABLE_FIXTURE)
                         Log.i(TAG,"ADVICE_DRAW_BUDGET "+(adviceUntil-paintedAt));
-                    int[] where=new int[2];
-                    getLocationOnScreen(where);
-                    float seenX=where[0]+x,seenY=where[1]+y;
-                    Log.i(TAG,"COACH_RING_DRAW "+Math.round(seenX)+","+Math.round(seenY)+" "+label);
-                    final View self=this;
-                    final GuidanceFrame paintedPlay=pendingGuidance;
+                    Log.i(TAG,"COACH_RING_DRAW "+Math.round(stillX)+","+Math.round(stillY)+" "+label);
+                }
+                final GuidanceFrame paintedPlay=pendingGuidance;
+                if(paintedPlay!=null&&paintedPlay!=posted){
+                    posted=paintedPlay;
                     ui.post(()->{
                         publishPainted(paintedPlay,self);
                         FloatingControlService.renderCaptureState();
-                    });
-                    final float offX=ringWantX-seenX,offY=ringWantY-seenY;
-                    final float wantX=ringWantX,wantY=ringWantY;
-                    if(Math.abs(offX)>3||Math.abs(offY)>3)ui.post(()->{
-                        if(ringWantX==wantX&&ringWantY==wantY)calibrateRing(self,offX,offY);
                     });
                 }
             }
