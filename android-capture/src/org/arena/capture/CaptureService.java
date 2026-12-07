@@ -50,7 +50,8 @@ public final class CaptureService extends Service {
     private volatile OwnMark.Window mark=OwnMark.Window.NONE;
     private volatile CastleCoach.Advice anchorAdvice;
     private volatile long anchorAt=-1;
-    private int shownElixir=-1;
+    private int shownElixir=-1,shownCardCost=-1;
+    private String shownArena;
     private float ringWantX,ringWantY;
     private int ringShiftX,ringShiftY;
     private String lastGate="",lastProof="";
@@ -434,6 +435,9 @@ public final class CaptureService extends Service {
             final boolean ownMark=mark.includes(frameTime);
             final CastleCoach.Advice shown=anchorAdvice;
             final long shownAt=anchorAt;
+            final int shownSlotCost=shown==null||hud==null||spend==null||shown.slot<0||shown.slot>3?-1:spend.cost(hud,shown.slot);
+            final int thisAdviceCost=adviceCardCost(candidate,hud);
+
             final CastleCoach.Advice advice=ownMark
                 ?(candidate!=null&&frameTime>shownAt&&PresentationLease.same(shown,candidate)?candidate:null)
                 :adviceLatch.observe(candidate,currentEpoch,frameTime);
@@ -458,7 +462,9 @@ public final class CaptureService extends Service {
                     return;
                 }
                 lastStaleMask=-1;
-                if(ownMark&&!dragging&&!candidateSeen&&ringIsAdvice&&OwnMark.mayKeep(
+                if(ownMark&&!candidateSeen&&ringIsAdvice&&shown==anchorAdvice&&shownAt==anchorAt
+                    &&HandEvidence.currentSlotConsistent(shownCardCost,shownSlotCost,dragging,
+                        vote!=null&&(shownArena==null||!shownArena.equals(vote.arena)))&&OwnMark.mayKeep(
                     frameTime,now,anchorAt,adviceUntil,markerDrawnAt)
                     && (elixir<0||elixir>=shownElixir) && getSystemService(PowerManager.class).isInteractive()){
                     lastCheckAt=frameTime;
@@ -516,7 +522,10 @@ public final class CaptureService extends Service {
                     displayedAdvice=advice;
                     boolean drawn=showAdviceRing(point,advice.label,
                         "starter".equals(stable.arena)&&FloatingControlService.enabled);
-                    if(drawn){anchorAdvice=advice;anchorAt=frameTime;shownElixir=elixir;}
+                    if(drawn){
+                        if(thisAdviceCost>=0||!PresentationLease.same(anchorAdvice,advice))shownCardCost=thisAdviceCost;
+                        anchorAdvice=advice;anchorAt=frameTime;shownElixir=elixir;shownArena=stable.arena;
+                    }
                     guidance=play;
                     ui.removeCallbacks(hideStale);
                     ui.postDelayed(hideStale,adviceUntil-now);
@@ -537,13 +546,17 @@ public final class CaptureService extends Service {
             }finally{scanning=false;}
         });}catch(java.util.concurrent.RejectedExecutionException e){scanning=false;}
     }
+    private int adviceCardCost(CastleCoach.Advice candidate,int[] hud){
+        return candidate==null||spend==null||hud==null||candidate.slot<0||candidate.slot>3
+            ?-1:spend.cost(hud,candidate.slot);
+    }
     private FreePlay.Plan freePlanFor(ArenaAtlas.Vote vote,int[] pixels,int[] hud,int elixir,boolean wide){
         int activity=starterTactics.fieldActivity(vote,pixels,wide);
         if(activity<0)return null;
         if(activity!=0)return FreePlay.noteForActivity(activity);
         if(elixir<0)return null;
         DeckDecision.Card[] hand=freeHand.readLoose(hud,spend);
-        if(hand==null)return null;
+        if(hand==null)return FreePlay.waitForHand();
         int[] cost=new int[4];
         for(int i=0;i<4;i++)cost[i]=spend.cost(hud,i);
         boolean center=activity==0&&starterTactics.tileClear(vote,pixels,wide,(int)FreePlay.CENTER_X,(int)FreePlay.CENTER_Y);
@@ -731,7 +744,7 @@ public final class CaptureService extends Service {
         try{wm.removeViewImmediate(ring);}catch(RuntimeException ignored){}
         if(ringIsAdvice){
             mark=mark.closedAt(SystemClock.elapsedRealtime());
-            anchorAdvice=null;anchorAt=-1;shownElixir=-1;
+            anchorAdvice=null;anchorAt=-1;shownElixir=-1;shownCardCost=-1;shownArena=null;
         }
         ring=null;adviceParams=null;ringLabel=null;lastProof="";
         if(ringIsAdvice&&markerDrawnAt>=0&&ReleaseChannel.ENABLE_FIXTURE)

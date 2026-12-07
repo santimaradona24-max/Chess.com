@@ -53,6 +53,8 @@ final class FreePlay {
         return text("Esperá una jugada","Sin casilla verificada");
     }
 
+    static Plan waitForHand(){return text("Leyendo tu mano","Faltan cartas por confirmar");}
+
     /** Movement notes never require a guessed hand/cost or identify an enemy. */
     static Plan noteForActivity(int activity){
         if(activity<=0)return null;
