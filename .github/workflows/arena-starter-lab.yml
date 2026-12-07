@@ -1,0 +1,42 @@
+name: Arena isolated defense lab
+on:
+  push:
+    branches: [arena-research]
+    paths: ['arena-research/defense-lab/**', '.github/workflows/arena-starter-lab.yml']
+permissions:
+  contents: read
+concurrency:
+  group: arena-starter-lab-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  isolated-lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Prepare native test tools
+        run: |
+          set -euo pipefail
+          sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+          python -m pip install --disable-pip-version-check Pillow
+      - name: Install isolated laboratory on emulator and verify pixels
+        run: bash arena-research/defense-lab/run-native-test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Arena-Isolated-Lab-Evidence
+          path: ${{ runner.temp }}/arena-starter-isolated/evidence
+          if-no-files-found: warn
+          retention-days: 7

@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.arena.defenselab" android:versionCode="1" android:versionName="0.1-test">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+    <application android:allowBackup="false" android:usesCleartextTraffic="false" android:label="Arena · prueba de defensa"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name=".LabActivity" android:screenOrientation="portrait" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

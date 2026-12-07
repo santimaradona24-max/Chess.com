@@ -1,0 +1,85 @@
+"""CI-only screenshot verification of the isolated lab's own Canvas."""
+import io
+import os
+import subprocess
+import time
+from pathlib import Path
+from PIL import Image
+
+D=Path(os.environ['ARENA_LAB_DIR'])
+ADB=[os.environ['ARENA_LAB_ADB'],'-s',os.environ['ARENA_LAB_SERIAL']]
+P='org.arena.defenselab'
+GREEN=(118,255,150)
+
+def adb(*a):
+    return subprocess.check_output([*ADB,*a],timeout=25)
+
+def screenshot():
+    b=adb('exec-out','screencap','-p')
+    return b,Image.open(io.BytesIO(b)).convert('RGB')
+
+def start(example):
+    adb('shell','am','force-stop',P)
+    adb('logcat','-c')
+    adb('shell','am','start','-n',P+'/.LabActivity','--es','example',example)
+
+def log():
+    return adb('logcat','-d','-s','ArenaStarterLab:I').decode(errors='replace')
+
+def color_points(im):
+    w,h=im.size
+    target=(round(101*w/384),round(391*h/806))
+    cand=[]
+    for y in range(target[1]-22,target[1]+23):
+        for x in range(target[0]-24,target[0]+25):
+            rgb=im.getpixel((x,y))
+            if max(abs(u-v) for u,v in zip(rgb,GREEN))<=20:cand.append((x,y))
+    return target,cand
+
+def wait(seconds,fn):
+    end=time.monotonic()+seconds
+    while time.monotonic()<end:
+        v=fn()
+        if v:return v
+        time.sleep(.06)
+    raise AssertionError('native observation timed out: '+fn.__name__)
+
+found=False
+for attempt in range(3):
+    start('POSITIVE')
+    end=time.monotonic()+5
+    while time.monotonic()<end:
+        b,im=screenshot()
+        target,points=color_points(im)
+        if len(points)<25:
+            if 'ERASE_AFTER_EXPIRY' in log():break
+            continue
+        x=[q[0] for q in points];y=[q[1] for q in points]
+        assert abs((min(x)+max(x))/2-target[0])<=4,(target,x)
+        assert abs((min(y)+max(y))/2-target[1])<=4,(target,y)
+        assert max(x)-min(x)<34 and max(y)-min(y)<29,(x,y)
+        (D/'lab-marker.png').write_bytes(b)
+        (D/'marker-details.txt').write_text(f'Expected center {target}. Pixels {len(points)}. Bounding box {min(x)},{min(y)} to {max(x)},{max(y)}.\n')
+        found=True
+        break
+    if found:break
+assert found, log()
+wait(5,lambda:'ERASE_AFTER_EXPIRY' in log())
+b,im=screenshot()
+assert not color_points(im)[1]
+(D/'lab-marker-erased.png').write_bytes(b)
+(D/'lab-positive-logcat.txt').write_text(log())
+for trial,state in {
+    'WRONG_KEY':'EVIDENCE_MISMATCH','CAPTURE_PAUSED':'CAPTURE_INACTIVE',
+    'ARCHIVE':'OBSERVED_BUT_NOT_LIVE','SELECTING':'HOLDING_CARD',
+    'COMPETITION':'COMPETING_THREAT','WRONG_CARD':'HAND_UNKNOWN',
+    'EXPIRED':'OUT_OF_TIME','UNSAFE_TILE':'TILE_UNPROVEN'
+}.items():
+    start(trial)
+    wait(10,lambda:('RESULT '+state) in log())
+    b,im=screenshot()
+    assert not color_points(im)[1],trial
+    assert 'PAINT ' not in log(),trial
+    (D/f'lab-negative-{trial.lower()}.png').write_bytes(b)
+    (D/f'lab-negative-{trial.lower()}.txt').write_text(log())
+(D/'verified.txt').write_text('Separate synthetic Canvas: correct centered paint, expiry removed the actual pixels, eight negative scenarios never painted. No recording, overlay or real game proof.\n')
