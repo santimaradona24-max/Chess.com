@@ -51,6 +51,8 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 
 - **Geometría del aro:** [la posición trasera antigua cae sobre una junta](starter-marker-grid.md); la delantera contiene una colocación observada de Mosquetera en el teléfono original, no una recomendación en directo.
 
+- **Combos y atribución:** [carta propia, gasto y casilla en video original](starter-own-action.md) separa una Mosquetera jugada manualmente del posible apoyo sugerido por Arena.
+
 ## Cómo se usa cada resultado
 
 1. `sync_official_index.py`, `sync_sitemap.py` y `sync_mechanics_history.py`: índice reproducible de fechas, enlaces y categorías; no copia textos ni declara cada regla leída.
