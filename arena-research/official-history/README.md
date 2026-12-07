@@ -55,3 +55,17 @@ La publicación es dinámica. El informe guarda las huellas de los XML
 descargados y el recorte temporal, no los cuerpos de 485 artículos. No
 guardes los HTML en el APK ni en el repositorio. La disponibilidad del juego
 y los cambios no publicados se validan por otras fuentes y pruebas.
+
+## Índice de secciones, no solo títulos
+
+`index_official_sections.py` agrega etiquetas exactas en negrita que tienen contenido asociado y cruza los bloques de una misma publicación con su encabezado de modo. Revisado al 7 de diciembre de 2026: 961 referencias en 118 fuentes de 122 familias. Se conservan 208 referencias con alcance positivo en [el índice de modos](official-mode-card-sections.tsv): 128 de Merge Tactics y 80 de C.H.A.O.S. Las 753 sin alcance nunca se convierten por defecto en un parche estándar. `family-only` indica que se reconoció el nombre, no la forma de combate ni un valor actual. La evolución de Reina Arquera y los cambios de C.H.A.O.S de Flechas, Caballero, Gigante y Mosquetera se separan aunque aparezcan en [la misma publicación oficial](https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fight-the-holiday-spirit/). No es un censo completo: las menciones en prosa o con etiquetas ambiguas no se promueven automáticamente.
+
+Cómo regenerar (el caché es el generado por los scripts anteriores, no se versiona):
+
+```sh
+python index_official_sections.py --roster ../card-coverage-audit.tsv \
+  --articles official-article-index.tsv --cache /ruta/al/cache \
+  --out /tmp/arena-official-card-sections.tsv --as-of 2026-12-07
+ARENA_FULL_SECTION_INDEX=/tmp/arena-official-card-sections.tsv python test_official_sections.py
+awk -F '\t' 'NR==1 || $3!="unscoped"' /tmp/arena-official-card-sections.tsv
+```
