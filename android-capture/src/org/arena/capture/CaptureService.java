@@ -652,6 +652,12 @@ public final class CaptureService extends Service {
         lp.alpha=opacity;lp.gravity=Gravity.TOP|Gravity.LEFT;
         lp.x=Math.round(point.x-width*.5f)+ringShiftX;lp.y=Math.round(point.y-height*.72f)+ringShiftY;
         lp.setTitle("Arena: aro");
+        // This measured metal-defense slot lies inside the vision quiet-zone.
+        // A thick solid arc feeds enough changed pixels back to the detector
+        // to suppress otherwise valid fresh evidence. Use two thin arcs here,
+        // without relaxing the detector or extending the deadline.
+        final boolean lowInkDefense="metal".equals(markerArena)&&"Murciélagos".equals(label)
+                &&displayedAdvice!=null&&!displayedAdvice.offense;
         View v=new View(this){
             private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
             private boolean drew,skipLogged,alignmentAttempted;
@@ -686,7 +692,9 @@ public final class CaptureService extends Service {
                     }
                     return;
                 }
-                p.setStyle(Paint.Style.STROKE);p.setColor(0xff101522);p.setStrokeWidth((compact?4.4f:5f)*density);
+                final float inkScale=Math.min(density,inputWidth/400f);
+                p.setStyle(Paint.Style.STROKE);p.setColor(0xff101522);
+                p.setStrokeWidth(lowInkDefense?2f*inkScale:(compact?4.4f:5f)*density);
                 // Avoid covering the off-center floor witnesses below/right of the tile
                 // when the capture includes our own marker.
                 // The starter terrain guard compares even the deployment tile.
@@ -696,11 +704,17 @@ public final class CaptureService extends Service {
                 if(compact){
                     canvas.drawArc(x-r,y-r,x+r,y+r,196,44,false,p);
                     canvas.drawArc(x-r,y-r,x+r,y+r,302,44,false,p);
+                }else if(lowInkDefense){
+                    canvas.drawArc(x-r,y-r,x+r,y+r,197,57,false,p);
+                    canvas.drawArc(x-r,y-r,x+r,y+r,286,57,false,p);
                 }else canvas.drawArc(x-r,y-r,x+r,y+r,180,180,false,p);
-                p.setColor(compact?0xff4dff91:0xff67ff86);p.setStrokeWidth((compact?2.6f:2f)*density);
+                p.setColor(compact?0xff4dff91:0xff67ff86);p.setStrokeWidth(lowInkDefense?1.75f*inkScale:(compact?2.6f:2f)*density);
                 if(compact){
                     canvas.drawArc(x-r,y-r,x+r,y+r,196,44,false,p);
                     canvas.drawArc(x-r,y-r,x+r,y+r,302,44,false,p);
+                }else if(lowInkDefense){
+                    canvas.drawArc(x-r,y-r,x+r,y+r,197,57,false,p);
+                    canvas.drawArc(x-r,y-r,x+r,y+r,286,57,false,p);
                 }else canvas.drawArc(x-r,y-r,x+r,y+r,180,180,false,p);
                 if(!compact){
                     p.setStyle(Paint.Style.FILL);p.setTextAlign(Paint.Align.CENTER);
