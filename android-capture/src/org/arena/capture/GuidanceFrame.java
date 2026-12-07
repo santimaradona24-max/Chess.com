@@ -35,7 +35,8 @@ final class GuidanceFrame {
         if(p.offense){
             if("starter".equals(arena)&&"Caballero".equals(p.label)&&matches(x,162)&&matches(y,452))
                 place="Río ↓ 6 filas · Eje de tu rey ← 2 casillas";
-            if("starter".equals(arena)&&("Gigante".equals(p.label)||"Mosquetera".equals(p.label))&&matches(x,245)&&matches(y,549))
+            if(ReleaseChannel.ENABLE_FIXTURE&&"starter".equals(arena)
+                &&("Gigante".equals(p.label)||"Mosquetera".equals(p.label))&&matches(x,245)&&matches(y,549))
                 place="Detrás de tu rey · →";
             if("metal".equals(arena)&&"Minero".equals(p.label)&&matches(x,77)&&matches(y,244))
                 place="Carril ← · lado rival";
@@ -52,3 +53,4 @@ final class GuidanceFrame {
         return place==null?null:new GuidanceFrame("Jugá "+p.label,context,place,until);
     }
 }
+

@@ -117,8 +117,10 @@ PYKEY
   if [[ "$mode" == capture && -n "${ARENA_STARTER_BANK_DIR:-}" ]]; then
     cp "$ARENA_STARTER_BANK_DIR/starter.bin" "$d/assets/scene-starter.bin"
     cp "$ARENA_STARTER_BANK_DIR/starter-tactics.bin.gz" "$d/assets/starter-tactics.bin.gz"
-    test -s "$ARENA_STARTER_BANK_DIR/starter-giant-opening.bin.gz"
-    cp "$ARENA_STARTER_BANK_DIR/starter-giant-opening.bin.gz" "$d/assets/starter-giant-opening.bin.gz"
+    if [[ "$distribution" == 0 ]]; then
+      test -s "$ARENA_STARTER_BANK_DIR/starter-giant-opening.bin.gz"
+      cp "$ARENA_STARTER_BANK_DIR/starter-giant-opening.bin.gz" "$d/assets/starter-giant-opening.bin.gz"
+    fi
     cp "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin" "$d/assets/diagnostic-spend.bin"
   elif [[ "$mode" == capture && -n "${ARENA_SPEND_BANK:-}" ]]; then
     cp "$ARENA_SPEND_BANK" "$d/assets/diagnostic-spend.bin"
@@ -183,7 +185,8 @@ for descriptor in ("org/arena/capture/MainActivity", "org/arena/capture/CaptureS
 for marker in ("showFixtureRing", "matchesFixture", "applyLatestPattern", "FIXTURE_RING_ON",
                "FIXTURE_RING_OFF", "known-starter-1v1-pilot", "STARTER_DECISION_GATE",
                "GUIDANCE_RENEWAL", "Lorg/arena/fixture/MainActivity;",
-               "local_replay_scene", "local-replay.mp4"):
+               "local_replay_scene", "local-replay.mp4",
+               "starter-giant-opening.bin.gz", "Detrás de tu rey"):
     assert marker.encode() not in blob, "diagnostic residue in distribution: "+marker
 CHECK_RELEASE_DEX
   else
@@ -191,6 +194,7 @@ CHECK_RELEASE_DEX
   fi
   icon_resources=()
   if [[ "$mode" == capture ]]; then
+    if [[ "$distribution" == 1 ]]; then test ! -e "$d/assets/starter-giant-opening.bin.gz"; fi
     mkdir -p "$d/icon-res"
     for res in res/drawable/arena_icon_*.xml res/mipmap-anydpi-v26/ic_arena.xml; do
       "$TOOLS/aapt2" compile "$res" -o "$d/icon-res"
@@ -220,5 +224,6 @@ PY
     mv "$d/signed.apk" "$ARENA_OUT/$mode.apk"
   fi
 done
+
 
 

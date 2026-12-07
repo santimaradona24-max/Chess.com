@@ -29,7 +29,8 @@ final class Readiness {
     static String placement(String arena,CastleCoach.Advice advice){
         if("starter".equals(arena)){
             if("Caballero".equals(advice.label))return "Río ↓ 6 filas · Eje de tu rey ← 2 casillas";
-            if("Gigante".equals(advice.label)||"Mosquetera".equals(advice.label))return "Detrás de tu rey · →";
+            if(ReleaseChannel.ENABLE_FIXTURE&&("Gigante".equals(advice.label)||"Mosquetera".equals(advice.label)))
+                return "Detrás de tu rey · →";
         }
         if("metal".equals(arena)){
             if("Minero".equals(advice.label))return "Carril ← · lado rival";
@@ -59,3 +60,4 @@ final class Readiness {
         return "Arena reconocida. No hay una jugada compatible para marcar.";
     }
 }
+

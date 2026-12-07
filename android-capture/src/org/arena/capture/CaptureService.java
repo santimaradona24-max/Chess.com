@@ -306,7 +306,10 @@ public final class CaptureService extends Service {
         castleHand=model("castle-quick-hand.bin",CastleQuickHand::new);
         metalTactics=model("metal-tactics.bin.gz",MetalTactics::new);
         starterTactics=model("starter-tactics.bin.gz",StarterTactics::new);
-        starterGiant=model("starter-giant-opening.bin.gz",bank->new StarterTactics(bank,true));
+        // Former back marker lies on a visible row seam. Keep that scene
+        // available for comparison in QA, not as a released placement.
+        if(ReleaseChannel.ENABLE_FIXTURE)
+            starterGiant=model("starter-giant-opening.bin.gz",bank->new StarterTactics(bank,true));
         freeHand=model("starter-deck-hand.bin.gz",StarterDeckHand::new);
         if(labStandardPilot)starterWire=model("starter-deck-hand.bin.gz",StarterLiveWire::new);
         if((atlas==null&&localAnchor==null)||spend==null)
@@ -655,7 +658,8 @@ public final class CaptureService extends Service {
         int[] cost=new int[4];
         for(int i=0;i<4;i++)cost[i]=spend.cost(hud,i);
         boolean center=activity==0&&starterTactics.tileClear(vote,pixels,wide,(int)FreePlay.CENTER_X,(int)FreePlay.CENTER_Y);
-        boolean back=activity==0&&starterTactics.tileClear(vote,pixels,wide,(int)FreePlay.BACK_X,(int)FreePlay.BACK_Y);
+        boolean back=ReleaseChannel.ENABLE_FIXTURE&&activity==0
+            &&starterTactics.tileClear(vote,pixels,wide,(int)FreePlay.BACK_X,(int)FreePlay.BACK_Y);
         return FreePlay.choose(hand,cost,elixir,activity,center,back);
     }
     private void applyLatestAnalysis(){
