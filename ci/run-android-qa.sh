@@ -22,6 +22,11 @@ export ARENA_STARTER_GIANT_REPLAY_DIR="$assets/starter/giant-frames"
 export ARENA_SPEND_BANK="$assets/spend-three.bin"
 export ARENA_UPDATE_MANIFEST=https://arena-coach-beta.vercel.app/channel.json
 ARENA_QA_VERSION=11 bash android-capture/build.sh
+"$ANDROID_HOME/build-tools/34.0.0/aapt2" dump resources "$ARENA_OUT/capture.apk" > ci-out/capture-icons.txt
+grep -Fq 'mipmap/ic_arena' ci-out/capture-icons.txt
+"$ANDROID_HOME/build-tools/34.0.0/aapt2" dump xmltree "$ARENA_OUT/capture.apk" --file AndroidManifest.xml > ci-out/capture-manifest.txt
+grep -Fq 'android:icon' ci-out/capture-manifest.txt
+if unzip -Z1 "$ARENA_OUT/fixture.apk" | grep -q 'ic_arena'; then echo 'App launcher icon included in fixture'; exit 1; fi
 unzip -p "$ARENA_OUT/capture.apk" assets/diagnostic-spend.bin | cmp - "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin"
 unzip -p "$ARENA_OUT/capture.apk" assets/starter-giant-opening.bin.gz | cmp - "$ARENA_STARTER_BANK_DIR/starter-giant-opening.bin.gz"
 classes=$(find "$ARENA_OUT" -maxdepth 2 -type d -path '*/build-capture.*/classes' -print -quit)

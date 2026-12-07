@@ -58,7 +58,9 @@ for mode in "${modes[@]}"; do
     label="Arena Prueba"
   fi
   d="$(mktemp -d "$ARENA_OUT/build-$mode.XXXXXX")"
+  icon=""
   if [[ "$mode" == capture ]]; then
+    icon='android:icon="@mipmap/ic_arena" android:roundIcon="@mipmap/ic_arena"'
     permission='<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>' 
     service='<service android:name="org.arena.capture.CaptureService" android:exported="false" android:foregroundServiceType="mediaProjection"/><service android:name="org.arena.capture.FloatingControlService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled visible capture start/stop overlay, including when projection is off"/></service>'
   else
@@ -73,7 +75,7 @@ for mode in "${modes[@]}"; do
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="$app_id" android:versionCode="$version" android:versionName="$rel_name">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
  $permission
- <application android:label="$label" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+ <application android:label="$label" $icon android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
   <activity android:name="org.arena.$mode.MainActivity" android:exported="true">
     <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
   </activity>
@@ -162,7 +164,15 @@ PYKEY
   java -jar "$ARENA_ECJ" -source 8 -target 8 -proc:none -bootclasspath "$JAR:$TOOLS/core-lambda-stubs.jar" -d "$d/classes" src/org/arena/"$mode"/*.java "${extra[@]}"
   mapfile -t classes < <(find "$d/classes" -name '*.class')
   "$TOOLS/d8" --lib "$JAR" --min-api 26 --output "$d/dex" "${classes[@]}"
-  "$TOOLS/aapt2" link -0 mp4 -I "$JAR" -A "$d/assets" --manifest "$d/AndroidManifest.xml" -o "$d/unsigned.apk"
+  icon_resources=()
+  if [[ "$mode" == capture ]]; then
+    mkdir -p "$d/icon-res"
+    for res in res/drawable/arena_icon_*.xml res/mipmap-anydpi-v26/ic_arena.xml; do
+      "$TOOLS/aapt2" compile "$res" -o "$d/icon-res"
+    done
+    for flat in "$d/icon-res"/*.flat; do icon_resources+=(-R "$flat"); done
+  fi
+  "$TOOLS/aapt2" link -0 mp4 -I "$JAR" -A "$d/assets" --manifest "$d/AndroidManifest.xml" "${icon_resources[@]}" -o "$d/unsigned.apk"
   (cd "$d/dex" && python3 - "$d/unsigned.apk" <<'PY'
 import sys,zipfile
 with zipfile.ZipFile(sys.argv[1],'a',zipfile.ZIP_DEFLATED) as archive:
