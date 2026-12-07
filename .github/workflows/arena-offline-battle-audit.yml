@@ -1,0 +1,38 @@
+name: Arena offline battle audit
+on:
+  push:
+    branches: [arena-research]
+    paths:
+      - '.github/workflows/arena-offline-battle-audit.yml'
+      - 'arena-research/all-decks/battle-audit/**'
+permissions:
+  contents: read
+jobs:
+  public-replays:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Test upstream core against the version-pinned reference battles
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/crforge"
+          git init -q "$base"
+          git -C "$base" fetch --depth=1 https://github.com/voonhous/crforge.git 81c05ce30c02180c3a03234ce6f77a3ea40e15cd
+          git -C "$base" checkout -q --detach FETCH_HEAD
+          cd "$base"
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain :conformance:coverageScore -Pcrforge.assetSource=cdn -Pcrforge.dataVersion=17.456.261209 -Pcrforge.coverage="$base/examples/17.456.261209"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Arena-offline-conformance
+          path: "${{ runner.temp }}/crforge/conformance/build/coverage/score-17.456.261209.json"
+          if-no-files-found: warn
