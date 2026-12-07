@@ -10,6 +10,8 @@ El [generador](coverage.mjs) produce **35.344 cruces dirigidos** sobre esas 188 
 
 ## De qué se alimenta una ficha por forma
 
+El [registro por carta](card-profiles.json) separa 188 fichas y enlaza procedencia y cruces como carta propia o enemiga. 26 tienen referencias en el inventario de reglas para la forma exacta; algunas referencias son históricas o de otro modo y están marcadas como tales. Las fichas no certifican todavía cómo jugar, contrarrestar o colocar una forma. Generador: [profiles.mjs](profiles.mjs).
+
 1. **Cómo jugarla:** objetivo, aire/tierra, rango, movimiento, daño de área, despliegue, habilidades, tiempos, nivel y modo. La Evo y el Héroe tienen fichas distintas; las etiquetas históricas no rellenan valores actuales.
 2. **Qué frena y qué la frena:** resultados direccionales, con y sin apoyo, torre/terreno, tiempos, coste neto y cambios de objetivo. La ficha debe devolver un intervalo y sus condiciones, no «X siempre vence a Y».
 3. **Dónde jugarla:** barrer casillas legales para la forma, el territorio real y el estado de las torres. En el simulador barrer el foco de la interacción más un margen: centro, las dos direcciones de una casilla en x/y, ambas mitades, distintos tiempos. Registrar coordenada de juego separada de la traducción a pantalla. No transferir automáticamente una casilla de un carril al otro.

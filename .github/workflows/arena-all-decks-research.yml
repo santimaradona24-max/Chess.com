@@ -1,0 +1,18 @@
+name: Arena all-decks research checks
+on:
+  push:
+    branches: [arena-research]
+    paths:
+      - 'arena-research/all-decks/**'
+      - 'arena-research/card-coverage-audit.tsv'
+      - 'arena-research/current-rules-evidence.json'
+      - '.github/workflows/arena-all-decks-research.yml'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node arena-research/all-decks/test.mjs

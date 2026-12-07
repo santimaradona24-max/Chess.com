@@ -1,0 +1,2813 @@
+[
+  {
+    "id": "archer-queen:champion",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://support.supercell.com/clash-royale/en/articles/champions-10.html"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "archer-queen:evolution",
+    "identitySource": "official-only",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fight-the-holiday-spirit/"
+    ],
+    "exactFormRuleRefs": [
+      {
+        "field": "cycles",
+        "mode": "standard",
+        "epoch": "2026-12",
+        "condition": "First Champion Evolution, not the Archers Evolution.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fight-the-holiday-spirit/"
+        ]
+      },
+      {
+        "field": "occupied-slots",
+        "mode": "standard",
+        "epoch": "2026-12",
+        "condition": "While equipped; not a global slot-system change.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fight-the-holiday-spirit/"
+        ]
+      },
+      {
+        "field": "ability-squad",
+        "mode": "standard",
+        "epoch": "2026-12",
+        "condition": "The escort and Queen are affected. A missing visible unit is not proof it has left the board.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fight-the-holiday-spirit/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "archers:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "archers:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/august-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-dec-13/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/november-update-2/"
+    ],
+    "exactFormRuleRefs": [
+      {
+        "field": "power-shot-damage",
+        "mode": "standard",
+        "epoch": "2026-08",
+        "condition": "Patch value, not a current override for another level or form.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "arrows:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [
+      {
+        "field": "crown-tower-damage-declared",
+        "mode": "standard-balance-patch",
+        "epoch": "2026-06",
+        "condition": "Published patch stat; not inferred card level on the player HUD.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/"
+        ]
+      },
+      {
+        "field": "damage-waves",
+        "mode": "announced-standard-update",
+        "epoch": "2026-03-16",
+        "condition": "UI stats correction confirms three waves, not three independent casts or current exact damage per wave.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/news/mid-march-update/"
+        ]
+      },
+      {
+        "field": "damage-waves-and-duration",
+        "mode": "historical-standard",
+        "epoch": "2019-11-26",
+        "condition": "Published historical attack; later stats screen correcting wave count is separate. No current exact timing inferred.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/november-update/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [
+      "tiebreak"
+    ],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "baby-dragon:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "baby-dragon:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/december-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-back-to-drool/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "balloon:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "balloon:hero",
+    "identitySource": "official-only",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/july-balance-changes-2026/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "bandit:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "barbarian-barrel:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "barbarian-barrel:hero",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/march-update-2026/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2026/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "barbarian-hut:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "barbarian-king:champion",
+    "identitySource": "official-only",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fight-the-holiday-spirit/"
+    ],
+    "exactFormRuleRefs": [
+      {
+        "field": "ability",
+        "mode": "standard",
+        "epoch": "2026-12",
+        "condition": "The cited article does not specify activation price, range, or number of plays; those fields are not set.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fight-the-holiday-spirit/"
+        ]
+      },
+      {
+        "field": "rage-source-and-duration",
+        "mode": "standard",
+        "epoch": "2026-12",
+        "condition": "Source does not specify threshold here; don't assume damage based trigger like Evolved Giant.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fight-the-holiday-spirit/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "barbarians:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "barbarians:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-october-2023/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "bats:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "bats:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-nov-2023/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "battle-healer:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "battle-ram:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "battle-ram:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "berserker:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "berserker:hero",
+    "identitySource": "official-only",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "bomb-tower:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "bomber:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "bomber:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "boss-bandit:champion",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://support.supercell.com/clash-royale/en/articles/champions-10.html"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "bowler:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "bowler:hero",
+    "identitySource": "official-only",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "cannon:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [
+      "pull-hog"
+    ],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "cannon:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/december-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2026/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [
+      "evo-cannon-giant"
+    ],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "cannon-cart:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "clone:base",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-coming-2/"
+    ],
+    "exactFormRuleRefs": [
+      {
+        "field": "charging-behavior-after-cast",
+        "mode": "historical-standard",
+        "epoch": "2017-03-13",
+        "condition": "Historical patch behavior, not verification of contemporary timing.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-coming-2/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "dark-prince:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "dark-prince:hero",
+    "identitySource": "official-only",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "dart-goblin:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "dart-goblin:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/august-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "earthquake:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [
+      "earthquake-miner"
+    ],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "electro-dragon:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "electro-dragon:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes-2026/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/october-events-challenges/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/october-update/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "electro-giant:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "electro-giant:evolution",
+    "identitySource": "official-only",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-shocktober/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "electro-spirit:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "electro-wizard:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "electro-wizard:hero",
+    "identitySource": "official-only",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-shocktober/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2026/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "elite-barbarians:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "elite-barbarians:evolution",
+    "identitySource": "official-only",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2026/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "elixir-collector:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "elixir-golem:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "executioner:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "executioner:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/december-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/july-balance-changes-2026/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes-2026/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "fire-spirit:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "fireball:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [
+      {
+        "field": "crown-tower-damage-declared",
+        "mode": "standard-balance-patch",
+        "epoch": "2026-06",
+        "condition": "Published patch stat; not inferred card level on the player HUD.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/"
+        ]
+      },
+      {
+        "field": "crown-tower-damage-declared",
+        "mode": "standard-balance-patch",
+        "epoch": "2026-09-08",
+        "condition": "The article body is dated September 2026 despite the URL suffix. Published balance table, not the local player's card level, and distinct from June and C.H.A.O.S. modifiers.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [
+      "fireball-goblins",
+      "fireball-deflect"
+    ],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "firecracker:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "firecracker:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-august-2023-/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "fisherman:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "flying-machine:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "freeze:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "furnace:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "furnace:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fired-up/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "giant:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [
+      {
+        "field": "hp-declared",
+        "mode": "standard-balance-patch",
+        "epoch": "2026-02-02",
+        "condition": "Source patch HP, not Redmi level 3 HP.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [
+      "giant-route"
+    ],
+    "examplesAsRival": [
+      "evo-cannon-giant",
+      "evo-pekka-chain"
+    ],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "giant:evolution",
+    "identitySource": "official-only",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-king-vs-king/"
+    ],
+    "exactFormRuleRefs": [
+      {
+        "field": "cycles",
+        "mode": "standard",
+        "epoch": "2026-11",
+        "condition": "Only when active in a compatible slot.",
+        "refs": [
+          "https://support.supercell.com/clash-royale/en/articles/whats-new-november-2026.html"
+        ]
+      },
+      {
+        "field": "rage-trigger-hp-percent",
+        "mode": "standard",
+        "epoch": "2026-11",
+        "condition": "Remains building-targeting; boost and trail differ from base or Hero Giant.",
+        "refs": [
+          "https://support.supercell.com/clash-royale/en/articles/whats-new-november-2026.html",
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-king-vs-king/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "giant:hero",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/december-update-2025/"
+    ],
+    "exactFormRuleRefs": [
+      {
+        "field": "ability-displacement",
+        "mode": "historical-standard",
+        "epoch": "2025-11-21",
+        "condition": "Not the Evolution rage trail or a placement for base Giant.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/december-update-2025/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [
+      "hero-giant-support"
+    ],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "giant-skeleton:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "giant-snowball:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "giant-snowball:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/august-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/february-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2026/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "goblin-barrel:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [
+      {
+        "field": "allow-opponent-side-placement",
+        "mode": "standard-1v1",
+        "epoch": "2026-12-07",
+        "condition": "Card-specific placement exception, not blanket rule for troops and not the same as an evolution's decoy.",
+        "refs": [
+          "https://support.supercell.com/clash-royale/en/articles/1v1-battle-2.html"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "goblin-barrel:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/july-balance-changes-2/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "goblin-cage:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "goblin-cage:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes/"
+    ],
+    "exactFormRuleRefs": [
+      {
+        "field": "cycles-change",
+        "mode": "standard",
+        "epoch": "2026-08",
+        "condition": "Preserve a dated change, not a timeless constant.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "goblin-curse:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "goblin-demolisher:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "goblin-drill:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "goblin-drill:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2026/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/november-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "goblin-gang:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "goblin-giant:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "goblin-giant:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/february-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/vines-and-goblin-giant-evolution-nerfs/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "goblin-hut:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "goblin-machine:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "goblins:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [
+      "fireball-goblins"
+    ],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "goblins:hero",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/april26-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/july-balance-changes-2026/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "goblinstein:champion",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://support.supercell.com/clash-royale/en/articles/champions-10.html"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "golden-knight:champion",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://support.supercell.com/clash-royale/en/articles/champions-10.html"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "golem:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "graveyard:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "guards:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "heal-spirit:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "hog-rider:base",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://support.supercell.com/clash-royale/en/articles/1v1-battle-2.html"
+    ],
+    "exactFormRuleRefs": [
+      {
+        "field": "target-class-published",
+        "mode": "standard-1v1",
+        "epoch": "2026-12-07",
+        "condition": "General attack strategy; not a known damage or current tower interaction.",
+        "refs": [
+          "https://support.supercell.com/clash-royale/en/articles/1v1-battle-2.html"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [
+      "pull-hog",
+      "hunter-net"
+    ],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "hunter:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "hunter:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/royales-9th-birthday-season/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [
+      "hunter-net"
+    ],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "ice-golem:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "ice-golem:hero",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/april26-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes-2026/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "ice-spirit:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "ice-spirit:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-dec-13/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "ice-wizard:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "ice-wizard:hero",
+    "identitySource": "official-only",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-minion-academy/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2026/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "inferno-dragon:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "inferno-dragon:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "inferno-tower:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "knight:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [
+      {
+        "field": "melee-range-tiles",
+        "mode": "historical-standard",
+        "epoch": "2019-07",
+        "condition": "Historic melee-medium reclassification, not a universal current radius.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/july-1st-balance-update-2/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [
+      "skeletons-kite"
+    ],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "knight:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-nov-2023/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-october-2023/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/"
+    ],
+    "exactFormRuleRefs": [
+      {
+        "field": "shield-reduction-pct",
+        "mode": "historical-standard",
+        "epoch": "2023-08-24",
+        "condition": "Historical August patch; does not apply to base or Hero Knight. No December duration or shield state inferred.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-24-08/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "knight:hero",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/april26-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/december-update-2025/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/july-balance-changes-2026/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes-2026/"
+    ],
+    "exactFormRuleRefs": [
+      {
+        "field": "taunt-targets",
+        "mode": "historical-standard",
+        "epoch": "2025-11-21",
+        "condition": "Ability and shield on Hero form, not the Evolution mitigation.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/december-update-2025/"
+        ]
+      },
+      {
+        "field": "shield-hp-declared",
+        "mode": "standard-balance-patch",
+        "epoch": "2026-01-12",
+        "condition": "Official patch number; not an inferred actual player slot level.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-26/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "lava-hound:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "lightning:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "little-prince:champion",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://support.supercell.com/clash-royale/en/articles/champions-10.html"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "lumberjack:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "lumberjack:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/april-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-and-2v2-ladder-bug-fix/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/february-events-challenges-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "magic-archer:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "magic-archer:hero",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/april26-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/july-balance-changes-2026/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/march-update-2026/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "mega-knight:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "mega-knight:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "mega-minion:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "mega-minion:hero",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/april26-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes-2026/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2026/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "mighty-miner:champion",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://support.supercell.com/clash-royale/en/articles/champions-10.html"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "miner:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [
+      {
+        "field": "allow-opponent-side-placement",
+        "mode": "standard-1v1",
+        "epoch": "2026-12-07",
+        "condition": "A published placement exception, not verification of every footprint, mode or coordinate.",
+        "refs": [
+          "https://support.supercell.com/clash-royale/en/articles/1v1-battle-2.html"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [
+      "earthquake-miner"
+    ],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "mini-pekka:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [
+      {
+        "field": "hp-declared",
+        "mode": "standard-balance-patch",
+        "epoch": "2026-01-12",
+        "condition": "Official patch table; do not transfer to the player's level 4.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-26/"
+        ]
+      },
+      {
+        "field": "melee-range-tiles",
+        "mode": "historical-standard",
+        "epoch": "2019-07",
+        "condition": "Historic melee-medium reclassification. Do not conflate with 0.8 in the pinned current model or claim the live range from this old patch.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/july-1st-balance-update-2/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [
+      "mini-pekka-ground"
+    ],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "mini-pekka:hero",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/december-update-2025/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-26/"
+    ],
+    "exactFormRuleRefs": [
+      {
+        "field": "pancake-level-ups",
+        "mode": "historical-standard",
+        "epoch": "2025-11-21",
+        "condition": "Historic introduction; active hero ability, not the level of the base card read in Starter.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/december-update-2025/"
+        ]
+      },
+      {
+        "field": "damage-healed-percent",
+        "mode": "standard-balance-patch",
+        "epoch": "2026-01-12",
+        "condition": "Historical patch value, distinct from base HP change.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-26/"
+        ]
+      },
+      {
+        "field": "cooking-time-sec",
+        "mode": "standard-balance-patch",
+        "epoch": "2026-02-02",
+        "condition": "Published patch timing, not a live elixir or spawns clock.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "minion-giant:base",
+    "identitySource": "official-only",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-minion-academy/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "minion-horde:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "minion-horde:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "minions:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [
+      {
+        "field": "hit-interval-sec",
+        "mode": "standard-balance-patch",
+        "epoch": "2026-02-02",
+        "condition": "Separate from Minion Horde and Hero Mega Minion. Not a count of units.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/"
+        ]
+      },
+      {
+        "field": "melee-range-tiles",
+        "mode": "historical-standard",
+        "epoch": "2019-07",
+        "condition": "Historic melee-long reclassification; later range buffs are mentioned in February 2026, so never import 1.6 tiles into an undated model.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/july-1st-balance-update-2/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [
+      "splash-mixed"
+    ],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "mirror:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [
+      {
+        "field": "blocked-directly-after-champion",
+        "mode": "historical-standard",
+        "epoch": "2022-10-26",
+        "condition": "Official historical change. A later feature or mode can supersede; do not use simulator casting as current eligibility.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/new-update-october-2022/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "mirror:evolution",
+    "identitySource": "official-only",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-king-vs-king/"
+    ],
+    "exactFormRuleRefs": [
+      {
+        "field": "cycles",
+        "mode": "standard",
+        "epoch": "2026-11",
+        "condition": "Only when active in a compatible slot.",
+        "refs": [
+          "https://support.supercell.com/clash-royale/en/articles/whats-new-november-2026.html"
+        ]
+      },
+      {
+        "field": "mirrored-form",
+        "mode": "standard",
+        "epoch": "2026-11",
+        "condition": "It can produce a form not owned or slotted. Do not infer a threat form from the rival slots alone.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-king-vs-king/",
+          "https://support.supercell.com/clash-royale/en/articles/whats-new-november-2026.html"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "monk:champion",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://support.supercell.com/clash-royale/en/articles/champions-10.html"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [
+      "fireball-deflect"
+    ],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "mortar:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "mortar:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "mother-witch:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "musketeer:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "musketeer:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/november-balance-changes/"
+    ],
+    "exactFormRuleRefs": [
+      {
+        "field": "sniper-damage-declared",
+        "mode": "historical-standard",
+        "epoch": "2024-11-14",
+        "condition": "Historical value; not the Hero turret or regular ranged attack.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/november-balance-changes/"
+        ]
+      },
+      {
+        "field": "can-snipe-towers",
+        "mode": "announced-standard-update",
+        "epoch": "2026-03-16",
+        "condition": "Publisher explicitly described this bug fix; does not preclude regular attacks or special modifiers.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/news/mid-march-update/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [
+      "musketeer-projectile"
+    ],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "musketeer:hero",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/december-update-2025/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes-2026/"
+    ],
+    "exactFormRuleRefs": [
+      {
+        "field": "turret-ability",
+        "mode": "historical-standard",
+        "epoch": "2025-11-21",
+        "condition": "Hero turret identity distinct from Evolution, no generic rule for base Musketeer.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/december-update-2025/"
+        ]
+      },
+      {
+        "field": "turret-deploy-sec",
+        "mode": "standard-balance-patch",
+        "epoch": "2026-01-12",
+        "condition": "January value was subsequently reverted in February; historical only.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-26/"
+        ]
+      },
+      {
+        "field": "turret-range-and-deploy",
+        "mode": "standard-balance-patch",
+        "epoch": "2026-02-02",
+        "condition": "Hero ability, not standard Musketeer range or Crown attack guarantee.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "night-witch:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "pekka:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [
+      "mini-pekka-ground"
+    ],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "pekka:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/november-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/rune-giant-balance-change-and-p-e-k-k-a-evolution-fix/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [
+      "evo-pekka-chain"
+    ],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "phoenix:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "poison:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "prince:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "princess:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "princess:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/june-update-2026/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "rage:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "ram-rider:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "rascals:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "rocket:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "ronin:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "royal-delivery:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "royal-ghost:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "royal-ghost:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/april26-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/december-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/november-balance-changes-2/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "royal-giant:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "royal-giant:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-august-2023-/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "royal-hogs:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "royal-hogs:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes-2026/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2026/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "royal-recruits:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "royal-recruits:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-nov-2023/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "rune-giant:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "skeleton-army:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [
+      "splash-ground"
+    ],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "skeleton-army:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-26/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "skeleton-barrel:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "skeleton-barrel:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/april26-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/august-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2026/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "skeleton-dragons:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "skeleton-king:champion",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://support.supercell.com/clash-royale/en/articles/champions-10.html"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "skeletons:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [
+      "skeletons-kite"
+    ],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "skeletons:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-august-2023-/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-nov-2023/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-october-2023/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "sparky:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "spear-goblins:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "spirit-empress:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "suspicious-bush:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "tesla:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "tesla:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/april-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2026/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "the-log:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "three-musketeers:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "tombstone:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "tombstone:hero",
+    "identitySource": "official-only",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/july-balance-changes-2026/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/june-update-2026/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "tornado:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [
+      {
+        "field": "landing-over-buildings-announced",
+        "mode": "historical-standard",
+        "epoch": "2017-03-13",
+        "condition": "Old publication; it distinguished targeting a place, damage and pull. Do not use its old damage rule in current balance or for other spells.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-coming-2/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "valkyrie:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [
+      "splash-ground"
+    ],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "valkyrie:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/december-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "valkyrie:hero",
+    "identitySource": "official-only",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/new-season-k-h-a-o-s/"
+    ],
+    "exactFormRuleRefs": [
+      {
+        "field": "published-ability-behavior",
+        "mode": "announced-standard",
+        "epoch": "2026-08-03",
+        "condition": "Announced pass/coin-unlockable hero; not a C.H.A.O.S. modifier, base Valkyrie, Evolution, blink target prediction or accepted tile.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/news/new-season-k-h-a-o-s/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "vines:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "void:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [
+      {
+        "field": "elixir-cost-declared",
+        "mode": "standard-balance-patch",
+        "epoch": "2026-08-04",
+        "condition": "Contradicts model snapshot that still casts it for 3.",
+        "refs": [
+          "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/"
+        ]
+      }
+    ],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "wall-breakers:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "wall-breakers:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/april26-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/november-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "witch:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "witch:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/august-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/july-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "wizard:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [
+      "splash-mixed"
+    ],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "wizard:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/july-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "wizard:hero",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "x-bow:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "zap:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "zap:evolution",
+    "identitySource": "official-and-simulator",
+    "identityLinks": [
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/",
+      "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes/"
+    ],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  },
+  {
+    "id": "zappies:base",
+    "identitySource": "simulator-only",
+    "identityLinks": [],
+    "exactFormRuleRefs": [],
+    "examplesAsOurs": [],
+    "examplesAsRival": [],
+    "usageCertified": false,
+    "counterCertified": false,
+    "placementCertified": false
+  }
+]
