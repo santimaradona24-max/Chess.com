@@ -69,3 +69,7 @@ python index_official_sections.py --roster ../card-coverage-audit.tsv \
 ARENA_FULL_SECTION_INDEX=/tmp/arena-official-card-sections.tsv python test_official_sections.py
 awk -F '\t' 'NR==1 || $3!="unscoped"' /tmp/arena-official-card-sections.tsv
 ```
+
+## Fecha de publicación vs. fase anunciada
+
+El [cuadro de fechas](official-phase-dates.tsv) conserva 35 encabezados fechados en 22 artículos, de los cuales 5 se sitúan después y 14 antes de la fecha de publicación del documento. Esto importa para no adjudicar dos cambios distintos de una carta al mismo día: [agosto de 2026](https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/) separa los días 4 y 26; [septiembre de 2026](https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/) incluye el 8 y el 16 aunque el índice de publicación dice 23. El script solo acepta encabezados explícitos cercanos a la publicación y no supone que una fecha anunciada confirme el despliegue real. Pasó pruebas de cambio de año, fechas imposibles y separación de fases. No suministra estadísticas al APK.
