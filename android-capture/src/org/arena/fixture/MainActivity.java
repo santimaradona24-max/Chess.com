@@ -128,7 +128,11 @@ public final class MainActivity extends Activity{
                     paint.setFilterBitmap(true);
                     Bitmap current=visible||alternate==null?frame:alternate;
                     if(visible&&animation!=null){
-                        long phase=(SystemClock.uptimeMillis()-started)%6800L;
+                        // Vary the attack reel's idle tail across the capture cadence.
+                        // Keep the real frames and motion dwell unchanged, sampling
+                        // different phases instead of repeating an unlucky alignment.
+                        long period="attack".equals(metalMode)?6937L:6800L;
+                        long phase=(SystemClock.uptimeMillis()-started)%period;
                         int n=phase<1900?0:(int)Math.min(animation.length-1,1+(phase-1900)/470);
                         if(phase>=4200&&alternate!=null)current=alternate;
                         else if(animation[n]!=null)current=animation[n];

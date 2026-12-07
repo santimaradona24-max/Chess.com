@@ -18,11 +18,11 @@ def adb(*args,binary=False,timeout=40):
     return subprocess.check_output(command+list(args),timeout=timeout,text=not binary)
 def sh(*args):
     return adb('shell',*args).strip()
-def poll(fn, seconds=40):
+def poll(fn, seconds=40, interval=.4):
     end=time.monotonic()+seconds
     while time.monotonic()<end:
         if result:=fn():return result
-        time.sleep(.4)
+        time.sleep(interval)
     raise AssertionError(f'Unconfirmed: {fn.__name__}')
 def logs():
     return adb('logcat','-d','-s','ArenaCapture:I','ArenaFixture:I','AndroidRuntime:E')
@@ -203,7 +203,11 @@ def coach_smoke(mode='castle'):
             return x,y
         return None
     try:
-        x,y=poll(visible_ring,seconds=70)
+        # The motion reel does not promise the exact moment of a positive
+        # frame. Preserve the actual screenshot requirement, but sample more
+        # often so a late first paint cannot fall between two half-second polls.
+        x,y=poll(visible_ring,seconds=100 if mode=='attack' else 70,
+                 interval=.16 if mode=='attack' else .4)
     except AssertionError:
         shot(stem+'-marker-failed')
         (root/(stem+'-window.txt')).write_text(sh('dumpsys','window','windows'))
