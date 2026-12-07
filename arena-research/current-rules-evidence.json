@@ -37,7 +37,10 @@
     "sneak_peeks_2016": "https://supercell.com/en/games/clashroyale/blog/news/update-sneak-peeks/",
     "new_update_2017": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-update-1/",
     "july_2019": "https://supercell.com/en/games/clashroyale/blog/release-notes/july-1st-balance-update-2/",
-    "july_update_2019": "https://supercell.com/en/games/clashroyale/blog/release-notes/july-update-patch-notes-2/"
+    "july_update_2019": "https://supercell.com/en/games/clashroyale/blog/release-notes/july-update-patch-notes-2/",
+    "elixir_guide": "https://support.supercell.com/clash-royale/en/articles/elixir.html",
+    "historical_november_2019": "https://supercell.com/en/games/clashroyale/blog/release-notes/november-update/",
+    "historical_june_2017": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-update-2-2/"
   },
   "additional_identities": [
     {"key":"minion-giant", "form":"base", "sources":["september","september_balance"]},
@@ -118,6 +121,15 @@
     {"key":"knight","mode":"historical-standard","epoch":"2019-07","role":"base","field":"melee-range-tiles","value":{"before":1,"after":1.2},"sources":["july_2019"],"condition":"Historic melee-medium reclassification, not a universal current radius."},
     {"key":"mini-pekka","mode":"historical-standard","epoch":"2019-07","role":"base","field":"melee-range-tiles","value":{"before":1.05,"after":1.2},"sources":["july_2019"],"condition":"Historic melee-medium reclassification. Do not conflate with 0.8 in the pinned current model or claim the live range from this old patch."},
     {"key":"minions","mode":"historical-standard","epoch":"2019-07","role":"base","field":"melee-range-tiles","value":{"before":2,"after":1.6},"sources":["july_2019"],"condition":"Historic melee-long reclassification; later range buffs are mentioned in February 2026, so never import 1.6 tiles into an undated model."},
-    {"key":"take-to-the-skies","mode":"2019-take-to-the-skies","epoch":"2019-07","role":"mode-rule","field":"troop-roster","value":"air-only","sources":["july_update_2019"],"condition":"Original historical mode description, not a claim about all later versions or allowed non-troop card classes."}
+    {"key":"take-to-the-skies","mode":"2019-take-to-the-skies","epoch":"2019-07","role":"mode-rule","field":"troop-roster","value":"air-only","sources":["july_update_2019"],"condition":"Original historical mode description, not a claim about all later versions or allowed non-troop card classes."},
+    {"key":"elixir","mode":"standard","epoch":"observed-support-2026-12-07","role":"mode-rule","field":"multiplier-by-minute","value":[1,1,2,2,3],"sources":["elixir_guide"],"condition":"General rules: minutes 4–5 are overtime; the guide explicitly says some events can differ."},
+    {"key":"elixir","mode":"2v2","epoch":"observed-support-2026-12-07","role":"mode-rule","field":"base-rate-relative-to-1v1","value":"slower","sources":["elixir_guide"],"condition":"Publisher gives a comparison, not a numeric ratio here. Do not infer the hidden enemy or teammate elixir from this or a visible own meter."},
+    {"key":"elixir","mode":"historical-standard","epoch":"2019-11-26","role":"mode-rule","field":"max-duration-and-overtime","value":{"beforeMinutes":6,"afterMinutes":5,"overtimeBefore":3,"overtimeAfter":2,"lastMinuteMultiplier":3},"sources":["historical_november_2019"],"condition":"Historical announcement. Do not assume all present modes share these timings."},
+    {"key":"elixir","mode":"historical-ramp-up","epoch":"2019-11-26","role":"mode-rule","field":"multiplier-by-minute","value":[1,2,3,4,5],"sources":["historical_november_2019"],"condition":"Only the historical published Ramp Up variant."},
+    {"key":"elixir","mode":"historical-sudden-death","epoch":"2019-11-26","role":"mode-rule","field":"multiplier-by-minute","value":[2,2,3,3,3],"sources":["historical_november_2019"],"condition":"Only the former announced playoff mode, not normal overtime or C.H.A.O.S. Sudden Death."},
+    {"key":"arrows","mode":"historical-standard","epoch":"2019-11-26","role":"base","field":"damage-waves-and-duration","value":{"before":1,"after":3,"announcedTotalSeconds":0.4},"sources":["historical_november_2019"],"condition":"Published historical attack; later stats screen correcting wave count is separate. No current exact timing inferred."},
+    {"key":"clan-2v2","mode":"historical-2v2","epoch":"2017-06-12","role":"mode-rule","field":"announced-variants","value":["friendly","draft","challenge"],"sources":["historical_june_2017"],"condition":"Original summer lineup, not interchangeable with current 1v1."},
+    {"key":"quickplay","mode":"announced-quickplay","epoch":"2026-03","role":"mode-rule","field":"level-cap-and-match-types","value":{"cap":11,"examples":["1v1","triple-elixir","sudden-death"]},"sources":["march_2026"],"condition":"The route via QR and level cap do not uniquely identify a mode or Starter levels."},
+    {"key":"royale-shuffle","mode":"royale-shuffle","epoch":"2026-09","role":"mode-rule","field":"selection","value":"random-mode-and-random-deck","sources":["september"],"condition":"Original event; a familiar arena or deck portrait does not establish its active ruleset."}
   ]
 }
