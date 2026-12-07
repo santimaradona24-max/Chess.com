@@ -1,0 +1,36 @@
+{
+  "scope": "One published historical Arena 1 replay, observed normal Giant deployment; not legal-mask coverage, preferred cell, or Arena app output.",
+  "source": {
+    "path": "replays/shard-0000/20260730-170725_0101010101011101.mp4",
+    "sha256": "639bccba4ca2bdba6d76e0fd650bd9135d3cf735e511ac0f8e1ed0fcd00a27b5",
+    "video_size": [720, 1600],
+    "review_normalized_size": [384, 854],
+    "speed_multiplier_during_sequence": 4,
+    "time_units": "video seconds from ffmpeg seeking; not elapsed game time"
+  },
+  "before": {
+    "t": 32.312,
+    "conditions": "Top/right enemy Princess tower is visibly rubble; enemy left Princess and King still present. Blue had both towers before this action. An existing Blue Knight is at the left bridge; the existing Red Giant is on the right. There is no stationary Giant with a Blue badge in the enemy-side central field.",
+    "visible_elixir": 9,
+    "own_slot": 4,
+    "raised_card": "GIANT_BASE",
+    "printed_cost": 5
+  },
+  "after": {
+    "t": 32.437,
+    "conditions": "Same arena and perspective. A distinct Blue level 4 Giant appeared with Blue deployment countdown centered near (202,392), south of the opposing King but north of the river y≈452–480. This is clearly outside Blue's intact own half and not a unit walking over the bridge in these frames. No event suggests a changed mode or Hero ability.",
+    "visible_elixir": 4,
+    "slot_four_now": "MINIPEKKA_BASE",
+    "remaining_right_enemy_tile_state": "rubble"
+  },
+  "uncertainty": "The countdown is an approximate rendered position, not the input tap. The witness proves one historical payable deployment beyond an initial own-half restriction after territory changed, not the exact current pocket boundary or reverse-lane legality on Redmi.",
+  "legacy_model_conflict": {
+    "engine_sha": "ec28641b59e08967dca6b9b8c86d10f2f391182e",
+    "registry_size": 173,
+    "queried_positions": 1482264,
+    "comparisons": "Each state is compared to an identical intact arena baseline per player and card; queries are nominal and not casts.",
+    "giant_additional_centers_when_enemy_princess_removed": 0,
+    "new_beyond_river_centers_for_normal_bodies": 0,
+    "canonical_table_sha256": "64db4e1b25fb9d238217b663d81008207a1acf7281a0cfa84b76aa977772a3ae"
+  }
+}

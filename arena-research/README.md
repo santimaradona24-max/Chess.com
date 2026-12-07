@@ -39,6 +39,8 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 - **Paridad del clasificador:** [puerto JVM en repeticiones independientes](starter-knight-jvm-parity.md) con los mismos falsos positivos y negativos, y coste aislado de transformación.
 - **Fuentes primarias por fecha y carta:** [inventario de 485 artículos](official-history/README.md), palabras clave separadas de encabezados explícitos y de las reglas que realmente se verificaron.
 
+- **Territorio con torre caída:** [testigo real de Gigante desplegado del lado rival y contraste con máscara simulada](starter-tower-pocket.md). No importar la grilla histórica en ese estado.
+
 ## Cómo se usa cada resultado
 
 1. `sync_official_index.py`, `sync_sitemap.py` y `sync_mechanics_history.py`: índice reproducible de fechas, enlaces y categorías; no copia textos ni declara cada regla leída.
