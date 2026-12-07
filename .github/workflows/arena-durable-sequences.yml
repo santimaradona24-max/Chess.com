@@ -1,0 +1,69 @@
+name: Arena durable sequence shards
+on:
+  push:
+    branches: [arena-research]
+    paths: ['.github/workflows/arena-durable-sequences.yml']
+permissions:
+  contents: read
+jobs:
+  history:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Execute historical cases and verify each record
+        shell: bash
+        env:
+          SHARD: "${{ matrix.shard }}"
+        run: |
+          set -euo pipefail
+          base="$PWD/arena-research/all-decks"
+          hist="$RUNNER_TEMP/legacy"
+          export OUT="$RUNNER_TEMP/evidence"
+          mkdir -p "$OUT"
+          python -m pip install PyYAML==6.0.3
+          git init -q "$hist"
+          git -C "$hist" fetch --depth=1 https://github.com/as6325400/clash_royale_simulation.git ef6ec22464124f15f3dd874b5708f0ae3a250d79
+          git -C "$hist" checkout -q --detach FETCH_HEAD
+          export PYTHONPATH="$hist/src:$base/battle-audit"
+          python "$base/sequence-audit/sequence-audit.py" "$OUT/sequence.jsonl" --shards 4 --shard "$SHARD" >"$OUT/summary.json"
+          if [[ "$SHARD" == 0 ]]; then
+            sleep 10
+            python "$base/sequence-audit/opponent-roster.py" "$OUT/opponent-roster.jsonl" >"$OUT/opponent-summary.json"
+          fi
+          python - <<'PY'
+          import hashlib,json,os,pathlib
+          from collections import Counter
+          p=pathlib.Path(os.environ['OUT'])
+          sc=int(os.environ['SHARD'])
+          n=len(range(sc,122,4))*80
+          a=[json.loads(x) for x in (p/'sequence.jsonl').read_text().splitlines()]
+          ids={(x['card'],x['side'],x['scene']['name'],tuple(x['cell'])) for x in a}
+          assert len(ids)==len(a)==n,(len(ids),len(a),n)
+          tally=Counter('played' if x['result']['accepted'] else 'refused' for x in a)
+          summary=json.loads((p/'summary.json').read_text())
+          assert all(summary[k]==v for k,v in tally.items())
+          if sc==0:
+              o=[json.loads(x) for x in (p/'opponent-roster.jsonl').read_text().splitlines()]
+              assert len(o)==1464 and len({x['target'] for x in o})==122
+          for f in sorted(p.glob('*.jsonl')):
+              print(f.name,hashlib.sha256(f.read_bytes()).hexdigest())
+          print(tally)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-sequences-history-${{ matrix.shard }}
+          path: "${{ runner.temp }}/evidence"
+          if-no-files-found: warn
+          retention-days: 14
