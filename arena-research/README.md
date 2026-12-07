@@ -29,6 +29,8 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 
 - **Cadena de evidencia de defensa:** [misma mano, amenaza y elixir en muestras reales](starter-defense-evidence-chain.md); separa copias de cuadros y registra por qué ninguna casilla está certificada para esa defensa.
 
+- **Siguiente casilla para ensayar:** [testigo histórico, comparación con la grabación y 23.328 pares de modelo](starter-second-row-candidate.md). El punto todavía requiere aceptación en vivo.
+
 ## Cómo se usa cada resultado
 
 1. `sync_official_index.py`, `sync_sitemap.py` y `sync_mechanics_history.py`: índice reproducible de fechas, enlaces y categorías; no copia textos ni declara cada regla leída.

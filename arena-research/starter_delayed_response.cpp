@@ -5,6 +5,7 @@
 #include <cassert>
 #include <iostream>
 #include <limits>
+#include <string_view>
 #include <vector>
 
 using Cards=std::vector<int>;
@@ -30,12 +31,16 @@ int stillAlive(const ClashEnv& e,int team){int n=0;for(const auto& u:e.getUnits(
 float laneX(float x,bool right){return right?17.f-x:x;}
 void wait(ClashEnv& e,int t){if(t>0)e.stepSelfPlayFast(-1,0,0,-1,0,0,t);}
 
-int main(){
+int main(int argc,char** argv){
+    bool second=argc==2&&std::string_view(argv[1])=="--second-row";
+    if(argc!=1&&!second){std::cerr<<"Usage: starter-delayed [--second-row]\n";return 2;}
+    const std::vector<int> rows=second?std::vector<int>{14}:std::vector<int>{11,15};
+    const int col=second?4:3;
     int verified=0,rejected=0,discarded=0;
     std::cout<<"reply\tdefender\trow_model\tverified\tblocked_own\tblocked_reply\tno_pressure_hold\tzero_damage\tbetter_than_hold\tworse_than_hold\tworst_hp_saved\tally_any_survives\tenemy_cleared\tprincess_lost\n";
     for(const auto& rep:replies)
     for(int c=0;c<4;c++)
-    for(int row:{11,15}){
+    for(int row:rows){
         Totals sum;
         for(bool right:{false,true})
         for(int tower:{0,1})
@@ -52,7 +57,7 @@ int main(){
             if(tower==0)for(int k:{1,2})assert(scene.setTowerStats(0,k,1400,50,8));
             scene.inject(0,laneX(foeX,right),foeY,1,-1,0);
 
-            const float x=laneX(3+dx,right);
+            const float x=laneX(col+dx,right);
             const float rx=rep.spell?x:laneX(3,rep.cross?!right:right);
             const float ry=rep.spell?(row+(rep.id==7?1:0)):22.f;
             const int start=towerHp(scene);
@@ -96,6 +101,6 @@ int main(){
                  <<sum.replyRejected<<'\t'<<sum.neutral<<'\t'<<sum.zero<<'\t'<<sum.better<<'\t'
                  <<sum.worse<<'\t'<<sum.minSaved<<'\t'<<sum.survives<<'\t'<<sum.enemyClear<<'\t'<<sum.killedTower<<'\n';
     }
-    assert(verified+rejected+discarded==972*6*4*2);
+    assert(verified+rejected+discarded==972*6*4*static_cast<int>(rows.size()));
     std::cerr<<"matched="<<verified<<" blocked-own="<<rejected<<" blocked-reply="<<discarded<<'\n';
 }
