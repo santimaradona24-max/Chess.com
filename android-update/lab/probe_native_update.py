@@ -92,12 +92,12 @@ def buttons_in_prompt(im, lines):
         return None
     return accept
 
-def press_confirm():
+def press_confirm(cancel_first=False):
     deadline=time.monotonic()+160
     last_click=0
     click_count=0
     while time.monotonic()<deadline:
-        if click_count and version()==2: return
+        if click_count and version()==2 and not cancel_first: return
         im=screen()
         lines=words(im)
         if frozen_dialog(lines):
@@ -140,7 +140,9 @@ try:
     before=prefs()
     assert 'only-written-in-v1-f8d2' in before,before
     (root/'v1-preference.xml').write_text(before)
+    press_confirm(cancel_first=True)
     press_confirm()
+    assert 'Verified cancellation in the real updater UI' in adb('logcat','-d','-s','ArenaUpdateQA:I','*:S')
     after=prefs()
     assert before==after,(before,after)
     (root/'v2-preference.xml').write_text(after)
@@ -161,7 +163,7 @@ try:
     (root/'verified.json').write_text(json.dumps({
         'from_version':1,'to_version':version(),'sha256':confirm_hash,
         'preference_retained':True,'installer_package':pkg,
-        'native_confirmation_observed':True,'transport':'isolated HTTPS'
+        'native_confirmation_observed':True,'native_cancel_retry_observed':True,'transport':'isolated HTTPS'
     },indent=2)+'\n')
     print('Verified version 2 through production InAppUpdate, exact APK digest, and unchanged v1 preference.',flush=True)
 finally:
@@ -169,3 +171,4 @@ finally:
     except subprocess.SubprocessError:pass
     try:(root/'updater-events.txt').write_text(adb('logcat','-d','-s','ArenaUpdateQA:I','PackageInstaller:V','PackageInstallerSession:V','*:S'))
     except subprocess.SubprocessError:pass
+

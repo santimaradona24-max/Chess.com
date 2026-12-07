@@ -19,6 +19,7 @@ final class LabDrive implements Application.ActivityLifecycleCallbacks {
     private final Handler ui=new Handler(Looper.getMainLooper());
     private Activity resumed;
     private int stage;
+    private boolean restartedAfterCancel;
     private final int[] retried={0,0,0};
     private long deadline;
 
@@ -48,13 +49,18 @@ final class LabDrive implements Application.ActivityLifecycleCallbacks {
     private final Runnable advance=new Runnable(){
         @Override public void run() {
             Activity a=resumed;
-            if(a==null||stage>=3)return;
+            if(a==null||stage>=3&&restartedAfterCancel)return;
             if(SystemClock.elapsedRealtime()>deadline) {
                 Log.e(TAG,"Real updater controls stalled at stage "+stage);
                 return;
             }
             String[] labels={"Buscar actualización","Descargar e instalar","Abrir confirmación de Android"};
             View decor=a.getWindow().getDecorView();
+            if(stage==3){
+                if(!contains(decor,"Actualización cancelada")){ui.postDelayed(this,350);return;}
+                restartedAfterCancel=true;stage=1;
+                Log.i(TAG,"Verified cancellation in the real updater UI; retrying same offer");
+            }
             if(stage==1&&contains(decor,"No se pudo comprobar el canal")&&retried[stage]++==0)stage=0;
             else if(stage==2&&contains(decor,"No se pudo verificar o preparar la actualización")&&retried[stage]++==0)stage=1;
             Button b=find(decor,labels[stage]);
@@ -64,7 +70,7 @@ final class LabDrive implements Application.ActivityLifecycleCallbacks {
                 b.performClick();
                 Log.i(TAG,"QA clicked production control: "+label);
             }
-            if(stage<3)ui.postDelayed(this,350);
+            if(stage<3||!restartedAfterCancel)ui.postDelayed(this,350);
         }
     };
 
@@ -84,3 +90,4 @@ final class LabDrive implements Application.ActivityLifecycleCallbacks {
     @Override public void onActivitySaveInstanceState(Activity a,Bundle b){}
     @Override public void onActivityDestroyed(Activity a){}
 }
+

@@ -39,6 +39,8 @@ java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.HandEvidenceTest >
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.BridgeContactTest > ci-out/bridge-contact-tests.txt
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.CaptureBoundaryTest > ci-out/capture-boundary-tests.txt
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.StarterRechargeTest   "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin" "$assets/starter/elixir/redmi-recharge.rgb.gz"
+javac -d "$RUNNER_TEMP/arena-unit" android-update/{src/org/arena/update/UpdatePolicy.java,test/UpdatePolicyTest.java}
+java -cp "$RUNNER_TEMP/arena-unit" org.arena.update.UpdatePolicyTest > ci-out/update-policy-tests.txt
 python -m unittest discover -s android-update/test -q
 python - <<'PY'
 import unittest
@@ -85,6 +87,8 @@ for i in $(seq 1 100); do
 done
 [[ $(timeout 10 "$ARENA_ADB" -s "$ARENA_SERIAL" shell getprop sys.boot_completed | tr -d '\r') == 1 ]]
 if [[ "$api" == 34 ]]; then
+  install_update=0
+  ARENA_QA_NATIVE=1 ARENA_UPDATE_EVIDENCE="$C/ci-out/updates" bash android-update/run_update_lab.sh || install_update=$?
   for mode in capture fixture; do
     "$ARENA_ADB" -s "$ARENA_SERIAL" install --no-incremental -r "$ARENA_OUT/$mode.apk"
   done
@@ -98,7 +102,8 @@ if [[ "$api" == 34 ]]; then
   home=0
   mkdir -p ci-out/rework-home
   ARENA_REWORK_HOME=1 ARENA_EVIDENCE="$C/ci-out/rework-home" python android-capture/probe_capture.py || home=$?
-  [[ "$float" == 0 && "$motion" == 0 && "$wired" == 0 && "$home" == 0 ]]
+  [[ "$float" == 0 && "$motion" == 0 && "$wired" == 0 && "$home" == 0 && "$install_update" == 0 ]]
+  test -s ci-out/updates/verified.json
   test -s ci-out/wired/motion-verified.txt
   test -s ci-out/float/float-verified.txt
   test -s ci-out/motion/motion-verified.txt

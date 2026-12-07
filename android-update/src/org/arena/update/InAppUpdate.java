@@ -88,10 +88,9 @@ public final class InAppUpdate {
             long next=j.getLong("versionCode"),bytes=j.getLong("size");
             URI url=URI.create(j.getString("apk"));
             String pkg=j.getString("packageName"),sha=j.getString("sha256");
-            if(!app.getPackageName().equals(pkg))throw new IOException("Wrong package");
-            if(next<=current)return null;
-            if(!UpdatePolicy.offered(url,host,app.getPackageName(),pkg,current,next,bytes,sha))
+            if(!UpdatePolicy.validManifest(url,host,app.getPackageName(),pkg,next,bytes,sha))
                 throw new IOException("Invalid update manifest");
+            if(next<=current)return null;
             return new Offer(next,bytes,url,sha);
         }finally{c.disconnect();}
     }
@@ -115,6 +114,7 @@ public final class InAppUpdate {
                 }
                 Intent reply=new Intent(app,UpdateResult.class).setAction(UpdateResult.ACTION);
                 int flags=PendingIntent.FLAG_UPDATE_CURRENT|(Build.VERSION.SDK_INT>=31?PendingIntent.FLAG_MUTABLE:0);
+                UpdateResult.expect(app,id);
                 s.commit(PendingIntent.getBroadcast(app,id,reply,flags).getIntentSender());
                 sent=true;
             }finally{if(!sent)installer.abandonSession(id);}
@@ -149,3 +149,4 @@ public final class InAppUpdate {
         }finally{c.disconnect();}
     }
 }
+

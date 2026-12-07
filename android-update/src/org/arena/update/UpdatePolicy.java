@@ -15,9 +15,13 @@ public final class UpdatePolicy {
     }
     static boolean offered(URI u,String host,String expectedPackage,String offeredPackage,
                            long installed,long next,long size,String sha){
+        return installed>=1&&next>installed&&validManifest(u,host,expectedPackage,offeredPackage,next,size,sha);
+    }
+    static boolean validManifest(URI u,String host,String expectedPackage,String offeredPackage,
+                                 long version,long size,String sha){
         return trustedUrl(u,host)&&expectedPackage!=null&&!expectedPackage.isEmpty()
-            &&expectedPackage.equals(offeredPackage)&&next>installed&&installed>=1
-            &&size>0&&size<=MAX_BYTES&&sha!=null&&sha.matches("[0-9a-fA-F]{64}");
+            &&expectedPackage.equals(offeredPackage)&&version>=1&&size>0&&size<=MAX_BYTES
+            &&sha!=null&&sha.matches("[0-9a-fA-F]{64}");
     }
     static String hex(byte[] input){
         final char[] symbols="0123456789abcdef".toCharArray();
@@ -33,3 +37,4 @@ public final class UpdatePolicy {
             hex(actual).getBytes(StandardCharsets.US_ASCII));
     }
 }
+

@@ -35,16 +35,11 @@ public final class UpdateActivity extends Activity {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final Handler ui=new Handler(Looper.getMainLooper());
     private String shownResult="";
-    private boolean shownConfirmation;
+    private boolean shownConfirmation,shownActive,shownOrphan;
+    private long lastPromptAt;
     private final Runnable refresh=new Runnable(){
         @Override public void run(){
-            String s=UpdateResult.status;
-            if(!shownResult.equals(s)){
-                shownResult=s;
-                if(!s.isEmpty())status.setText(s);
-            }
-            boolean pending=UpdateResult.pendingConfirmation!=null;
-            if(shownConfirmation!=pending)renderActions();
+            refreshInstaller();
             ui.postDelayed(this,350);
         }
     };
@@ -97,16 +92,29 @@ public final class UpdateActivity extends Activity {
             return Long.toString(Build.VERSION.SDK_INT>=28?p.getLongVersionCode():p.versionCode);
         }catch(android.content.pm.PackageManager.NameNotFoundException e){return "—";}
     }
+    private void refreshInstaller(){
+        UpdateResult.Snapshot state=UpdateResult.snapshot();
+        if(!shownResult.equals(state.text)){
+            shownResult=state.text;
+            if(!state.text.isEmpty())status.setText(state.text);
+        }
+        if(shownActive!=state.active||shownOrphan!=state.orphan||shownConfirmation!=(state.prompt!=null))
+            renderActions();
+    }
     private void renderActions(){
-        shownConfirmation=UpdateResult.pendingConfirmation!=null;
-        boolean canInstall=updater!=null&&(offer!=null||shownConfirmation);
+        UpdateResult.Snapshot state=UpdateResult.snapshot();
+        shownConfirmation=state.prompt!=null;
+        shownActive=state.active;shownOrphan=state.orphan;
+        boolean special=shownConfirmation||shownOrphan;
+        boolean canInstall=special||(!shownActive&&updater!=null&&offer!=null);
         install.setVisibility(canInstall?View.VISIBLE:View.GONE);
-        install.setText(shownConfirmation?"Abrir confirmación de Android":"Descargar e instalar");
+        install.setText(shownConfirmation?"Abrir confirmación de Android":
+            shownOrphan?"Cancelar intento anterior":"Descargar e instalar");
         install.setEnabled(canInstall&&!busy);
-        check.setEnabled(updater!=null&&!busy);
-        check.setVisibility(shownConfirmation?View.GONE:View.VISIBLE);
+        check.setEnabled(updater!=null&&!busy&&!shownActive);
+        check.setVisibility(special?View.GONE:View.VISIBLE);
         new Surface(this).styleButton(check,!canInstall);
-        progress.setVisibility(busy?View.VISIBLE:View.GONE);
+        progress.setVisibility(busy||(shownActive&&!special)?View.VISIBLE:View.GONE);
         detail.setVisibility(offer==null?View.GONE:View.VISIBLE);
         if(offer!=null){
             Number size=offer.bytes/1048576d;
@@ -116,7 +124,8 @@ public final class UpdateActivity extends Activity {
         }
     }
     private void checkForUpdate(){
-        if(busy||updater==null)return;
+        if(busy||updater==null||UpdateResult.snapshot().active)return;
+        UpdateResult.clearMessage();shownResult="";
         busy=true;offer=null;renderActions();
         status.setText("Buscando actualización…");
         worker.submit(()->{
@@ -128,14 +137,22 @@ public final class UpdateActivity extends Activity {
         });
     }
     private void installUpdate(){
-        if(busy||updater==null)return;
-        Intent prompt=UpdateResult.pendingConfirmation;
-        if(prompt!=null){
-            try{startActivity(prompt);}
+        if(busy)return;
+        UpdateResult.Snapshot state=UpdateResult.snapshot();
+        if(state.prompt!=null){
+            long now=android.os.SystemClock.elapsedRealtime();
+            if(lastPromptAt!=0&&now-lastPromptAt<1000)return;
+            lastPromptAt=now;
+            try{startActivity(state.prompt);}
             catch(android.content.ActivityNotFoundException|SecurityException e){status.setText("No se pudo abrir el instalador");}
             return;
         }
-        if(offer==null)return;
+        if(state.orphan){
+            UpdateResult.cancelPrevious(this);
+            refreshInstaller();
+            return;
+        }
+        if(state.active||updater==null||offer==null)return;
         if(!updater.canInstall()){
             status.setText("Permití que Arena instale su actualización y volvé acá.");
             try{startActivity(updater.settingsForInstallPermission());}
@@ -143,17 +160,23 @@ public final class UpdateActivity extends Activity {
             return;
         }
         InAppUpdate.Offer chosen=offer;
-        busy=true;renderActions();status.setText("Descargando y verificando…");
+        if(!UpdateResult.begin(this)){refreshInstaller();return;}
+        refreshInstaller();
         worker.submit(()->{
-            try{updater.install(chosen);ui.post(()->complete("Esperando al instalador de Android…"));}
-            catch(Exception e){ui.post(()->complete("No se pudo verificar o preparar la actualización"));}
+            try{updater.install(chosen);}
+            catch(Exception error){UpdateResult.failed(getApplicationContext());}
         });
     }
     private void complete(String text){
         if(isDestroyed())return;
         busy=false;renderActions();status.setText(text);
     }
-    @Override protected void onStart(){super.onStart();ui.post(refresh);}
+    @Override protected void onStart(){
+        super.onStart();
+        UpdateResult.restore(this);
+        refreshInstaller();
+        ui.post(refresh);
+    }
     @Override protected void onStop(){ui.removeCallbacks(refresh);super.onStop();}
     @Override protected void onDestroy(){worker.shutdown();super.onDestroy();}
 
@@ -261,3 +284,4 @@ public final class UpdateActivity extends Activity {
         }
     }
 }
+

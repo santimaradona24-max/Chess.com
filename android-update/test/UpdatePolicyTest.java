@@ -16,9 +16,15 @@ public class UpdatePolicyTest {
         for(String u:new String[]{"http://"+HOST+"/apk","https://"+HOST+".evil.invalid/apk",
                 "https://other@"+HOST+"/apk","https://"+HOST+":8443/apk","https://"+HOST+"/apk#fragment"})
             check(!UpdatePolicy.trustedUrl(URI.create(u),HOST));
+        check(UpdatePolicy.validManifest(good,HOST,PKG,PKG,11,4000,SHA));
+        check(!UpdatePolicy.validManifest(good,HOST,PKG,PKG,11,0,SHA));
+        check(!UpdatePolicy.validManifest(good,HOST,PKG,PKG,11,4000,"bad"));
+        check(!UpdatePolicy.validManifest(good,HOST,PKG,PKG,0,4000,SHA));
+        check(!UpdatePolicy.validManifest(URI.create("https://bad.invalid/app.apk"),HOST,PKG,PKG,11,4000,SHA));
         byte[] digest=MessageDigest.getInstance("SHA-256").digest(new byte[]{3,4});
         check(UpdatePolicy.sameSha(UpdatePolicy.hex(digest),digest));
         check(!UpdatePolicy.sameSha(SHA,digest));
-        System.out.println("13 update policy checks passed");
+        System.out.println("18 update policy checks passed");
     }
 }
+

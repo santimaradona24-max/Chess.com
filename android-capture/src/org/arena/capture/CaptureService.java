@@ -429,10 +429,11 @@ public final class CaptureService extends Service {
             FreePlay.Plan freePlan=null;
             final boolean dragging=hud!=null&&MetalTactics.selectedCard(hud);
             int bridge=0;
-            if(starter&&wideStarter&&!dragging)
+            if(starter&&wideStarter&&hud!=null&&!dragging)
                 bridge=bridgeContact.observe(pixels,vote.dx,vote.dy,currentEpoch,frameTime);
             else bridgeContact.reset();
-            if(bridge!=0){
+            final boolean bridgeSeen=bridge!=0;
+            if(bridgeSeen){
                 // A moving hostile badge invalidates a quiet opening, but is not a target class.
                 candidate=null;
                 freePlan=FreePlay.noteForBridge(bridge);
@@ -483,7 +484,7 @@ public final class CaptureService extends Service {
                     return;
                 }
                 lastStaleMask=-1;
-                if(ownMark&&!candidateSeen&&ringIsAdvice&&shown==anchorAdvice&&shownAt==anchorAt
+                if(ownMark&&!bridgeSeen&&!candidateSeen&&ringIsAdvice&&shown==anchorAdvice&&shownAt==anchorAt
                     &&HandEvidence.currentSlotConsistent(shownCardCost,shownSlotCost,dragging,
                         vote!=null&&(shownArena==null||!shownArena.equals(vote.arena)))&&OwnMark.mayKeep(
                     frameTime,now,anchorAt,adviceUntil,markerDrawnAt)
