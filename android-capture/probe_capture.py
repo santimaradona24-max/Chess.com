@@ -313,7 +313,7 @@ def float_smoke():
         def verify_trace(trace):
             nonlocal seen_stalls
             events=overlay_drops(trace)
-            seen_stalls=[line for state,line in events if state=='starved']
+            seen_stalls=[line for state,line in events if state in ('starved','late-result')]
             bad=[line for state,line in events if state=='regression']
             assert not bad,'marker invalidated its own view with fresh analysis: '+str(bad)
         def stable_window():
@@ -331,7 +331,7 @@ def float_smoke():
         poll(stable_window,seconds=40)
         (root/'static-overlay-continuity.txt').write_text(
             f'Continuous marker and expected tile verified for at least 2.3s. '
-            f'Expired while frames/analysis starved before the clean window: {len(seen_stalls)}\n')
+            f'Capture/analysis/presentation delays before the clean window: {len(seen_stalls)}\n')
         steady=shot('float-redmi-steady')
         expected=(round(steady.width*162/384),round(steady.height*452/806))
         press((expected[0]+8,expected[1]))

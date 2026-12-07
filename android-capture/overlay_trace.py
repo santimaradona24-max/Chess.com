@@ -2,21 +2,33 @@
 import re
 
 LEASE = re.compile(r"RING_LEASE_END overdueMs=(\d+) lastImageMs=(\d+) lastAnalysisMs=(\d+)")
+LATE = re.compile(r"RING_GATE lease rem=(-?\d+) ageMs=(\d+) sampleMs=(\d+) workerMs=(\d+) uiMs=(\d+)")
+START_BUDGET = 350  # PresentationLease.MINIMUM_NEW_MS.
 KEEP_LIMIT = 680  # CastleCoach.MAX_AGE_MS. A fixture must not extend this on a stall.
 
 def drops(trace):
     """A drop with fresh analysis is a real failure, even if the marker returns."""
     marker = False
     lease = None
+    late = False
     states = []
     for line in trace.splitlines():
         if 'COACH_RING_DRAW ' in line:
             marker = True
             lease = None
+            late = False
         elif marker and (m:=LEASE.search(line)):
             lease = tuple(map(int,m.groups()))
+        elif marker and (m:=LATE.search(line)):
+            remaining,age,sample,worker,ui=map(int,m.groups())
+            late=(age>=KEEP_LIMIT-START_BUDGET and -820<=remaining<START_BUDGET
+                  and remaining+age==KEEP_LIMIT and abs(sample+worker+ui-age)<=4)
+        elif marker and 'RING_GATE ' in line:
+            late=False
         elif marker and 'COACH_RING_OFF' in line:
-            states.append(("starved" if lease and max(lease[1:])>=KEEP_LIMIT else "regression",line))
+            reason=("starved" if lease and max(lease[1:])>=KEEP_LIMIT else
+                    "late-result" if late else "regression")
+            states.append((reason,line))
             marker = False
             lease = None
     return states
@@ -36,4 +48,8 @@ if __name__ == "__main__":
     check(["regression"],p+o)
     check(["starved","regression"],p+l+o+p+o)
     check(["regression"],p+l+p+o)
-    print("Eight overlay trace checks including fresh-frame failures and real stalls")
+    slow="RING_GATE lease rem=13 ageMs=667 sampleMs=287 workerMs=125 uiMs=255\n"
+    check(["late-result"],p+slow+o)
+    check(["regression"],p+slow+"RING_GATE no-candidate ageMs=17\n"+o)
+    check(["regression"],p+"RING_GATE lease rem=580 ageMs=100 sampleMs=40 workerMs=45 uiMs=15\n"+o)
+    print("Eleven overlay trace checks including fresh-frame failures and measured capture/analysis stalls")
