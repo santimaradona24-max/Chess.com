@@ -226,7 +226,7 @@ public final class FloatingControlService extends Service {
         return Math.max(dp(90),(int)Math.ceil(widest)+view.getPaddingLeft()+view.getPaddingRight()+dp(2));
     }
     private int controlHeight(TextView view){
-        var metrics=view.getPaint().getFontMetricsInt();
+        android.graphics.Paint.FontMetricsInt metrics=view.getPaint().getFontMetricsInt();
         return Math.max(dp(44),metrics.bottom-metrics.top+view.getPaddingTop()+view.getPaddingBottom());
     }
     @Override public void onConfigurationChanged(Configuration config){
