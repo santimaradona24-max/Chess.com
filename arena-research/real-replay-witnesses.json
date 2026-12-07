@@ -1,0 +1,28 @@
+{
+  "purpose": "Independently observed combat and art labels for offline validation; no claim of recommendation, user RedMi build output or optimal move",
+  "source": "https://huggingface.co/datasets/josefbednar/alphaclash-replays",
+  "capture": "Public Royale TV replay with both hands, Galaxy S21+ at 720x1600 and accelerated playback; sidecars are offline oracle only. Do not redistribute footage or feed enemy hand into a live decision.",
+  "low_arena_sources": [
+    {
+      "case": "arena1-exact-both",
+      "path": "replays/shard-0000/20260730-165452_0101010101010101.mp4",
+      "sha256": "f2b1c14df9a2200cfee8b77056144faa40ddfe6d924c1a49a6482b060dad32a4",
+      "deck_matches": [8,8],
+      "observed": [
+        {"video_s":7.50,"time_left":"2:50","fact":"Enemy Giant lv3 and enemy Minions lv4 active on the right. Own HUD includes playable Mini P.E.K.K.A. in slot 3 at printed cost 4, with 9 elixir shown."},
+        {"video_s":8.34,"time_left":"2:46","fact":"Friendly Giant lv3 engaged near the right bridge; friendly Mini P.E.K.K.A. lv5 visibly deployed with its stopwatch in front of right Princess Tower, to meet enemy Giant."},
+        {"video_s":9.83,"time_left":"2:40","fact":"Enemy Giant and own Mini near right Princess Tower, whose visible HP is 1624."},
+        {"video_s":10.33,"time_left":"2:38","fact":"Right Princess Tower after contact displays 1505 HP, Mini remains on board and enemy Giant disappeared. This sequence did not prevent all damage."}
+      ],
+      "estimator_boundaries": "The unrelated friendly Giant and enemy Minions are part of the scene. Do not label this same-cell response optimal or imply no hit. Tower delta is observed; causality isolated from all other events only after independent frame review."
+    },
+    {"case":"arena1-exact-blue-a","path":"replays/shard-0000/20260730-170725_0101010101011101.mp4",
+     "sha256":"639bccba4ca2bdba6d76e0fd650bd9135d3cf735e511ac0f8e1ed0fcd00a27b5","deck_matches":[8,7],"observed":["Actual red Giant on right around video 19–22s, independent HELD OUT from appearance training."]},
+    {"case":"arena1-exact-blue-b","path":"replays/shard-0001/20260730-171130_0101010101011101.mp4",
+     "sha256":"31b791f7eac071c1337c15486e330ba223b3ec06732a920c2570dca040152715","deck_matches":[8,6],"observed":["Actual red Giant on left around video 17.3–20s, independent HELD OUT.","Confirmed colored base Arqueras bottom slot 4 around video 6.9 and 9.1s; unavailable grayscale sample at 10.5s."]}
+  ],
+  "appearance_holdouts": {
+    "archers":"6/8 manually labeled colored own/red TV hand crops recognized with the independent art matcher; 0/14 other/dimmed controls passed the usable-color threshold. Additional 89 cost-3 negative slots from user material passed exclusion. All recordings of a given match are correlated.",
+    "giant":"One match only trained contrast; independent left/right Arena1 replay matches yielded 19/22 correctly accepted hand-labelled hostile Giant body crops, 0/54 other hostile badge crops admitted. Two ambiguous missing manual indices excluded. Not a full-screen live claim."
+  }
+}

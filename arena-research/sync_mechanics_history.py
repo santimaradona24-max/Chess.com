@@ -1,5 +1,5 @@
 """Resume a bounded primary-source inventory of card balance and rule changes."""
-import collections, concurrent.futures, hashlib, json, re, time
+import collections, concurrent.futures, hashlib, json, re, sys, time
 import urllib.request, urllib.error
 from pathlib import Path
 base=Path(__file__).resolve().parent
@@ -64,7 +64,10 @@ def scan(url):
 seen=set()
 if out.exists():
  for line in out.read_text().splitlines():
-  try: seen.add(json.loads(line)['url'])
+  try:
+   saved=json.loads(line)
+   if 'date_utc' in saved or '--retry-errors' not in sys.argv:
+    seen.add(saved['url'])
   except ValueError: pass
 ordered=list(dict.fromkeys(['https://supercell.com'+p for p in anchors]+sorted(targets,key=lambda u:latest.get(u,''),reverse=True)))
 pending=[i for i in ordered if i not in seen]
@@ -73,7 +76,7 @@ with out.open('a') as f,concurrent.futures.ThreadPoolExecutor(max_workers=3) as 
  for i,result in enumerate(pool.map(scan,pending),1):
   f.write(json.dumps(result,ensure_ascii=False)+'\n');f.flush()
   if i%15==0 or i==len(pending):print('completed this pass:',i,'of',len(pending),flush=True)
-records=[json.loads(row) for row in out.read_text().splitlines()]
+records=list({d['url']:d for row in out.read_text().splitlines() if (d:=json.loads(row))}.values())
 good=[row for row in records if 'date_utc' in row]
 print('confirmed public metadata + body',len(good),'failures',len(records)-len(good),flush=True)
 if good: print('dated article coverage:',min(i['date_utc'] for i in good),max(i['date_utc'] for i in good),flush=True)
