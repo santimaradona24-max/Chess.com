@@ -59,6 +59,7 @@ for mode in "${modes[@]}"; do
   fi
   d="$(mktemp -d "$ARENA_OUT/build-$mode.XXXXXX")"
   icon=""
+  fixture_debug=""
   if [[ "$mode" == capture ]]; then
     icon='android:icon="@mipmap/ic_arena" android:roundIcon="@mipmap/ic_arena"'
     permission='<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>' 
@@ -66,6 +67,7 @@ for mode in "${modes[@]}"; do
   else
     permission=''
     service=''
+    fixture_debug='android:debuggable="true"'
   fi
   if [[ "$mode" == capture && -n "${ARENA_UPDATE_MANIFEST:-}" ]]; then
     permission+='<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>'
@@ -75,7 +77,7 @@ for mode in "${modes[@]}"; do
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="$app_id" android:versionCode="$version" android:versionName="$rel_name">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
  $permission
- <application android:label="$label" $icon android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+ <application android:label="$label" $icon $fixture_debug android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
   <activity android:name="org.arena.$mode.MainActivity" android:exported="true">
     <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
   </activity>
@@ -180,7 +182,8 @@ for descriptor in ("org/arena/capture/MainActivity", "org/arena/capture/CaptureS
     assert ("L"+descriptor+";").encode() in blob, descriptor
 for marker in ("showFixtureRing", "matchesFixture", "applyLatestPattern", "FIXTURE_RING_ON",
                "FIXTURE_RING_OFF", "known-starter-1v1-pilot", "STARTER_DECISION_GATE",
-               "GUIDANCE_RENEWAL", "Lorg/arena/fixture/MainActivity;"):
+               "GUIDANCE_RENEWAL", "Lorg/arena/fixture/MainActivity;",
+               "local_replay_scene", "local-replay.mp4"):
     assert marker.encode() not in blob, "diagnostic residue in distribution: "+marker
 CHECK_RELEASE_DEX
   else

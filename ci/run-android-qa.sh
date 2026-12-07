@@ -191,6 +191,22 @@ ARENA_QA_NATIVE=1 ARENA_UPDATE_EVIDENCE="$C/ci-out/updates" bash android-update/
 for mode in capture fixture; do
   "$ARENA_ADB" -s "$ARENA_SERIAL" install --no-incremental -r "$ARENA_OUT/$mode.apk"
 done
+# A disposable fixture used exclusively for replaying local evidence. The
+# private clip is never baked into an APK or a CI artifact. Probe the loader
+# with the already approved lab reel, then remove its temporary in-app copy.
+cp "$ARENA_OUT/fixture.apk" ci-out/disposable-replay-fixture.apk
+"$ARENA_ADB" -s "$ARENA_SERIAL" logcat -c
+"$ARENA_ADB" -s "$ARENA_SERIAL" exec-in 'run-as org.arena.fixture sh -c "mkdir -p files; cat > files/local-replay.mp4"' < "$ARENA_MOTION_FIXTURE"
+"$ARENA_ADB" -s "$ARENA_SERIAL" shell am start -W -n org.arena.fixture/.MainActivity --ez local_replay_scene true
+ready=0
+for i in $(seq 1 30); do
+  "$ARENA_ADB" -s "$ARENA_SERIAL" logcat -d -s ArenaFixture:I > ci-out/local-replay-loader.txt
+  if grep -q 'MOTION_READY' ci-out/local-replay-loader.txt; then ready=1;break;fi
+  sleep 1
+done
+"$ARENA_ADB" -s "$ARENA_SERIAL" shell am force-stop org.arena.fixture
+"$ARENA_ADB" -s "$ARENA_SERIAL" shell run-as org.arena.fixture rm -f files/local-replay.mp4
+test "$ready" = 1
 mkdir -p ci-out/capture
 ARENA_COACH_SMOKE=1 ARENA_METAL_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/capture" python android-capture/probe_capture.py || capture=$?
 starter=0

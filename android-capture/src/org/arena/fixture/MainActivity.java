@@ -8,21 +8,35 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.*;
 import java.io.IOException;
+import java.io.FileInputStream;
 import java.io.InputStream;
 
 public final class MainActivity extends Activity{
     private MediaPlayer motionPlayer;
     private Surface motionSurface;
 
-    private void startMotionFixture(){
+    private void setFixtureSource(MediaPlayer player,boolean local)throws IOException{
+        if(local){
+            // Only the disposable, debuggable fixture can read a private test file
+            // inserted via run-as. Never add an exported file provider or read outside filesDir.
+            try(FileInputStream input=openFileInput("local-replay.mp4")){
+                long size=input.getChannel().size();
+                if(size<1024||size>32L*1024*1024)throw new IOException("invalid local replay size");
+                player.setDataSource(input.getFD(),0,size);
+            }
+        }else try(AssetFileDescriptor descriptor=getAssets().openFd("moving-starter.mp4")){
+            player.setDataSource(descriptor.getFileDescriptor(),descriptor.getStartOffset(),descriptor.getLength());
+        }
+    }
+    private void startMotionFixture(boolean local){
         TextureView screen=new TextureView(this);
         screen.setSurfaceTextureListener(new TextureView.SurfaceTextureListener(){
             @Override public void onSurfaceTextureAvailable(SurfaceTexture buffer,int w,int h){
-                try(AssetFileDescriptor descriptor=getAssets().openFd("moving-starter.mp4")){
+                try{
                     motionSurface=new Surface(buffer);
                     motionPlayer=new MediaPlayer();
                     motionPlayer.setSurface(motionSurface);
-                    motionPlayer.setDataSource(descriptor.getFileDescriptor(),descriptor.getStartOffset(),descriptor.getLength());
+                    setFixtureSource(motionPlayer,local);
                     motionPlayer.setOnPreparedListener(player->{
                         Log.i("ArenaFixture","MOTION_READY "+player.getDuration());
                         screen.setOnClickListener(view->{
@@ -58,7 +72,11 @@ public final class MainActivity extends Activity{
     @Override protected void onCreate(Bundle b){
         super.onCreate(b);
         getWindow().getDecorView().setSystemUiVisibility(5894);
-        if(getIntent().getBooleanExtra("moving_starter_scene",false)){startMotionFixture();return;}
+        if(getIntent().getBooleanExtra("local_replay_scene",false)
+            &&(getApplicationInfo().flags&android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0){
+            startMotionFixture(true);return;
+        }
+        if(getIntent().getBooleanExtra("moving_starter_scene",false)){startMotionFixture(false);return;}
         Bitmap sample=null,other=null;
         boolean coach=getIntent().getBooleanExtra("coach_scene",false);
         if(getIntent().getBooleanExtra("redmi_scene",false)){
