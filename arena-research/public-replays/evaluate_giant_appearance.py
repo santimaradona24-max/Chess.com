@@ -2,7 +2,8 @@
 from pathlib import Path
 from PIL import Image
 import numpy as np
-s=Path('candidate_grid.py').read_text().split("root=Path(")[0]
+ROOT=Path(__file__).resolve().parent
+s=(ROOT/'candidate_grid.py').read_text().split("root=Path(")[0]
 exec(compile(s,'candidate_grid badge extractor','exec'))
 def vec(im,box):
  x,y=box
@@ -19,7 +20,7 @@ def vec(im,box):
  out=np.array(out);return out/np.linalg.norm(out)
 def group(n):
  out={}
- for i,p in enumerate(sorted(Path('labels').glob(n+'-*.png'))):
+ for i,p in enumerate(sorted((ROOT/'labels').glob(n+'-*.png'))):
   im=Image.open(p).convert('RGB')
   for j,xy in enumerate(badge_locs(np.asarray(im))):
    if not(34<xy[0]<151 or 236<xy[0]<349):continue
