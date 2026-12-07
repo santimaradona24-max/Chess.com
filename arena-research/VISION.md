@@ -13,3 +13,5 @@ Work in this folder is **not compiled into Arena**. [Video corpus & source terms
 1. A reliable live state (own slot, elixir, regular Giant vs variants, lane/path, other threats, active mode and tower state).
 2. An exact real, legal target cell; the simulator's 18×34 indices and the live Starter scale are different. After tower loss the legal region may change.
 3. A recommendation early enough to act and a verified live display on the actual device. Observed human Mini deployment near the right Princess Tower removed a Giant after one attack, when another Giant and Minions were present. This is a partial actual result, not a proof of an optimal standalone Mini defense.
+
+Three additional low-arena replays were inspected without using them as training sources. One early left Giant was answered with Goblin Cage, a card absent from the user's deck, despite similar silhouettes in the play area. In another match, the late Mini defense left the Princess Tower down from 1624 to 1493. This is why the oracle records each match's card levels, board state and response timing rather than treating all Mini/Giant observations as the same outcome.
