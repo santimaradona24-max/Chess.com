@@ -243,9 +243,17 @@ def coach_smoke(mode='castle'):
         (root/(stem+'-surfaces.txt')).write_text(sh('dumpsys','SurfaceFlinger','--list'))
         raise
     sh('input','tap',str(x+12),str(y))
-    poll(lambda:'TOUCH ' in logs() and 'COACH_RING_OFF' in logs(),seconds=35)
-    blocked=shot(stem+'-missing-card')
-    assert pixels_near(blocked,x,y)<20,'recommendation still on screen after entering an incompatible state'
+    # A previous advisory can expire and be painted again before this touch.
+    # A historical OFF must not make the screenshot run before the current fade.
+    poll(lambda:'TOUCH ' in logs(),seconds=5)
+    def composited_clear():
+        blocked=shot(stem+'-missing-card')
+        return pixels_near(blocked,x,y)<20
+    try:
+        poll(composited_clear,seconds=1.5)
+    except AssertionError:
+        (root/(stem+'-clear-failed-logcat.txt')).write_text(logs())
+        raise
     tail=logs().rsplit('TOUCH ',1)[-1]
     assert 'COACH_RING_ON ' not in tail,'unexpected advisory after the incompatible frame'
     (root/(stem+'-logcat.txt')).write_text(logs())
