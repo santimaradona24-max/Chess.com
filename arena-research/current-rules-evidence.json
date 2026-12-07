@@ -21,7 +21,11 @@
     "april_2017": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-coming-3/",
     "june_balance_2026": "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/",
     "season_14": "https://supercell.com/en/games/clashroyale/blog/release-notes/season-14-balance-changes/",
-    "october_2022": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-update-october-2022/"
+    "october_2022": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-update-october-2022/",
+    "touchdown_2017": "https://supercell.com/en/games/clashroyale/blog/news/coming-soon-touchdown",
+    "epic_quests_2017": "https://supercell.com/en/games/clashroyale/blog/release-notes/epic-quests-update/",
+    "champions_2021": "https://supercell.com/en/games/clashroyale/blog/release-notes/champions-update-article/",
+    "merge_tactics": "https://support.supercell.com/clash-royale/en/articles/whats-new-merge-tactics-3.html"
   },
   "additional_identities": [
     {"key":"minion-giant", "form":"base", "sources":["september","september_balance"]},
@@ -64,6 +68,11 @@
     {"key":"void","mode":"standard-balance-patch","epoch":"2026-08-04","role":"base","field":"elixir-cost-declared","value":{"before":3,"after":5},"sources":["august"],"condition":"Contradicts model snapshot that still casts it for 3."},
     {"key":"spirits","mode":"standard-balance-patch","epoch":"2026-08-04","role":"family-rule","field":"no-solo-crown-connection-declared","value":["fire-spirit","ice-spirit","heal-spirit","electro-spirit"],"sources":["august"],"condition":"Official balance description, not proof under contrived injections or other modes."},
     {"key":"hero-champion","mode":"standard-balance-patch","epoch":"2026-08-04","role":"ability-rule","field":"activation-limit-declared","value":{"mode":"single-use","exception":"boss-bandit"},"sources":["august"],"condition":"Does not assume no subsequent exception or modifier."},
-    {"key":"mirror","mode":"historical-standard","epoch":"2022-10-26","role":"base","field":"blocked-directly-after-champion","value":true,"sources":["october_2022"],"condition":"Official historical change. A later feature or mode can supersede; do not use simulator casting as current eligibility."}
+    {"key":"mirror","mode":"historical-standard","epoch":"2022-10-26","role":"base","field":"blocked-directly-after-champion","value":true,"sources":["october_2022"],"condition":"Official historical change. A later feature or mode can supersede; do not use simulator casting as current eligibility."},
+    {"key":"touchdown","mode":"2v2-touchdown","epoch":"2017-09","role":"mode-rule","field":"arena-and-draft","value":{"towers":false,"goal":"reach-end-zone","decks":"draft"},"sources":["touchdown_2017","epic_quests_2017"],"condition":"Applies to original mode announcement, not all later variants; no princess-tower protection target."},
+    {"key":"mirror-battles","mode":"mirror-battles","epoch":"2017-10","role":"mode-rule","field":"deck-pair","value":"same-deck-for-both-players","sources":["epic_quests_2017"],"condition":"Mode name does not imply Mirror was in hand or that it can be cast."},
+    {"key":"champions","mode":"historical-standard","epoch":"2021-11","role":"historical-rule","field":"required-king-level","value":14,"sources":["champions_2021"],"condition":"Patch-time rule; do not combine with modern Hero and Wild slots."},
+    {"key":"champions","mode":"historical-touchdown","epoch":"2021-11","role":"historical-rule","field":"return-to-cycle-after-round","value":true,"sources":["champions_2021"],"condition":"Describes a historical bug fix; does not imply Standard 1v1 cycle behavior."},
+    {"key":"merge-tactics","mode":"merge-tactics","epoch":"observed-support-2026-12-07","role":"scope-rule","field":"geometry-and-resource","value":{"board":"hex-effect-distances","resource":"rounds"},"sources":["merge_tactics"],"condition":"Document is a patch snapshot, not a current numeric resource amount. Never use 1v1 tower or deck geometry."}
   ]
 }
