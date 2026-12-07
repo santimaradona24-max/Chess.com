@@ -1,11 +1,22 @@
 package org.arena.capture;
 import java.io.*;
 import java.nio.ByteBuffer;
+import java.security.MessageDigest;
 import java.util.*;
+import java.util.zip.CRC32;
 import org.arena.vision.ArenaAtlas;
 import org.arena.vision.LocalAnchor;
 
 final class StarterDecisionInputs {
+    private static long registeredMapSignature(int[] world,ArenaAtlas.Vote v){
+        CRC32 crc=new CRC32();
+        for(int y=230;y<575;y++)for(int x=0;x<384;x++){
+            int xx=x+v.dx;
+            int c=xx>=0&&xx<384?world[(y+v.dy)*384+xx]:0;
+            crc.update(c>>16);crc.update(c>>8);crc.update(c);
+        }
+        return crc.getValue();
+    }
     public static void main(String[] args)throws Exception{
         final int w=480,h=1093,stride=w*4;
         var own = new StarterDeckHand(new FileInputStream(args[0]));
@@ -22,8 +33,9 @@ final class StarterDecisionInputs {
         var rawIn=new BufferedInputStream(System.in);
         byte[] rgb=new byte[stride*h];
         ByteBuffer raw=ByteBuffer.wrap(rgb);
+        var sourceHasher=MessageDigest.getInstance("SHA-256");
         int[] world=new int[384*806],hud=new int[480*175];
-        System.out.println("time_ms|atlas_stable|elixir|strict_hand|usable_hand|independent_slots|printed|selection|system_nav");
+        System.out.println("time_ms|atlas_stable|elixir|strict_hand|usable_hand|independent_slots|printed|selection|system_nav|registered_board_crc|source_frame_sha256");
         for(int k=0;rawIn.readNBytes(rgb,0,rgb.length)==rgb.length;k++){
             long t=start+Math.round(1000.*k/12);
             var view=PlayerHud.viewport(raw,w,h,stride,4);
@@ -40,7 +52,8 @@ final class StarterDecisionInputs {
             for(int i=0;i<4;i++){cost[i]=printed.cost(hud,i);each[i]=own.confirmedSlot(hud,i,cost[i]);}
             boolean drag=MetalTactics.selectedCard(hud)||starter.selectionTint(v,world,true);
             System.out.println(t+"|true|"+el+"|"+Arrays.toString(exact)+"|"+Arrays.toString(loose)
-                +"|"+Arrays.toString(each)+"|"+Arrays.toString(cost)+"|"+drag+"|"+NavigationOcclusion.present(hud));
+                +"|"+Arrays.toString(each)+"|"+Arrays.toString(cost)+"|"+drag+"|"+NavigationOcclusion.present(hud)
+                +"|"+registeredMapSignature(world,v)+"|"+HexFormat.of().formatHex(sourceHasher.digest(rgb)));
         }
     }
 }

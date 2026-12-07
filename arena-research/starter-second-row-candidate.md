@@ -54,3 +54,29 @@ Reproducir con `starter_delayed_response.cpp --second-row` después de
 compilar como en la prueba de respuestas tardías. `ViewportReplayProbe`
 sólo verifica transformación y no modifica imágenes, genera toques, ni
 superpone una indicación en el juego.
+
+## Ensayo reproducible con todos los datos del mismo cuadro
+
+`rehearse_starter_mini.py` sólo genera un veredicto de ensayo. Combina el
+video original y el HUD exacto por SHA-256 del fotograma antes de escalar al
+campo y por la huella de su zona registrada. No se vinculan dos trozos de
+partida sólo porque ambos dicen `22.833`. Usa el movimiento de dos lecturas
+y de la muestra previa inmediata, el techo de las dos torres, la carta Mini
+P.E.K.K.A. en su propio slot y el coste 4 impreso. Los dos bancos de textura
+admiten el candidato (101,391) en el sentido limitado de no detectar un
+cambio: la torre que ocupa una zona prohibida también da un aparente cero
+si uno ignora la geometría. Por eso esta comprobación no certifica casillas.
+
+De 132 muestras: 54 no pasan la escena/HUD/recurso o estaban seleccionando,
+74 no tienen un Caballero izquierdo con par único, dos son copias sin
+movimiento adyacente y sólo dos, 22.833 y 22.917 s, reúnen las condiciones
+para un **ensayo histórico** de Mini P.E.K.K.A. No se marcan como jugadas
+verificadas ni se inyectan en la app. Al cambiar de forma independiente
+la huella del cuadro, la huella del tablero, el coste impreso o el estado
+de selección en esas dos entradas, las dos se rechazan en cada prueba.
+
+Para reproducir, generar el par RGB/CSV con `ForegroundBoardProbe` y el
+HUD con `StarterDecisionInputs` desde los mismos fotogramas. Dar a
+`rehearse_starter_mini.py` el directorio de las repeticiones de referencia,
+el nombre base del par RGB/CSV, el CSV propio y los dos bancos. La salida
+indica qué evidencia faltó; no toca ni pinta sobre el juego.

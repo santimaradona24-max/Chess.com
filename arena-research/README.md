@@ -33,6 +33,8 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 
 - **Clasificador rival en casos no usados para ajuste:** [nueve repeticiones nuevas y estado de torres](starter-knight-new-holdout.md). Un falso Caballero en otra arena impide ampliar el alcance.
 
+- **Forma del aro:** [huella medida en capturas compuestas de Android](starter-ring-render-verification.md), separada de la primera defensa aún no confirmada en el teléfono.
+
 ## Cómo se usa cada resultado
 
 1. `sync_official_index.py`, `sync_sitemap.py` y `sync_mechanics_history.py`: índice reproducible de fechas, enlaces y categorías; no copia textos ni declara cada regla leída.
