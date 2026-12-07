@@ -108,8 +108,9 @@ def metadata_queries(path,one):
 
 def player_queries(d):
     # Existing Python normalization, purposefully not an Android input or runtime gate.
-    raw=np.memmap(d/'replay-exact.rgb',mode='r',dtype=np.uint8).reshape(-1,345,384,3)
-    for i,(t,img,_elixir,eligible,motion) in enumerate(player_frames(d/'replay-exact.rgb',d/'replay-exact.csv')):
+    field=d.with_suffix('.rgb'); metadata=d.with_suffix('.csv')
+    raw=np.memmap(field,mode='r',dtype=np.uint8).reshape(-1,345,384,3)
+    for i,(t,img,_elixir,eligible,motion) in enumerate(player_frames(field,metadata)):
         yield t,img,1,eligible,None if motion[0] is None else motion,i%4,raw[i]
 
 def expected_pairs(file):
@@ -118,8 +119,8 @@ def expected_pairs(file):
     with file.open() as f:
         return {(int(r['time_ms']),pair(r['xy'])) for r in csv.DictReader(f,delimiter='\t') if r['gate']=='clock-clear-pair'}
 
-def require_parity(c,error):
-    if not c['parity_badges'] or error>1e-4 or any(c[k] for k in (
+def require_parity(c,error,need_positive=True):
+    if (need_positive and not c['parity_badges']) or not c['parity_frames'] or error>1e-4 or any(c[k] for k in (
         'parity_plaque_mismatch','parity_label_mismatch','parity_pair_mismatch','new_clear','missing_clear'
     )):
         raise AssertionError((dict(c),error))
@@ -128,8 +129,9 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for k in ('source','public','classes'):
         parser.add_argument('--'+k,type=Path,required=True)
-    for k in ('query','meta','old-results','player'):
+    for k in ('query','meta','old-results'):
         parser.add_argument('--'+k,type=Path)
+    parser.add_argument('--player',type=Path,action='append',default=[],help='local registered .csv/.rgb basename; repeatable')
     parser.add_argument('--stride',type=int,default=17)
     args=parser.parse_args()
     if args.meta and (not args.query or not args.old_results or args.stride<1):
@@ -138,10 +140,13 @@ def main():
         parser.error('no footage selected')
     _,db=prepared(args.source,args.public)
     ref=model(db)
-    if args.player:
-        counts,clear,error=with_worker(args.classes,player_queries(args.player),1,ref)
-        print('LOCAL HISTORICAL NORMALIZATION:',dict(counts),f'largest score delta={error:.7g}','pairs',clear,flush=True)
-        require_parity(counts,error)
+    local_total=Counter();local_error=0
+    for i,source in enumerate(args.player,1):
+        counts,clear,error=with_worker(args.classes,player_queries(source),1,ref)
+        print('LOCAL HISTORICAL NORMALIZATION',i,':',dict(counts),f'largest score delta={error:.7g}','pairs',clear,flush=True)
+        require_parity(counts,error,need_positive=False)
+        local_total.update(counts);local_error=max(local_error,error)
+    if args.player:require_parity(local_total,local_error,need_positive=False)
     if not args.meta:return
     def one(record):
         file=args.query/(Path(record['video']).name.split('-')[1].split('_')[0]+'.mp4')

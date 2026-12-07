@@ -55,3 +55,25 @@ OPENBLAS_NUM_THREADS=1 python check_starter_knight_jvm.py \
 `replay-exact.csv` y `replay-exact.rgb`; no exportarlos. Mantener sin cambios
 las reglas de lanzamiento: la prueba sigue sin confirmar un lanzamiento
 legal y visible en una partida del usuario.
+
+## Regresión de las tres capturas y costo de transformación
+
+Al ampliar el reprocesado local de una a tres grabaciones, pasaron 291
+cuadros elegibles de 504 (66 + 78 + 147); los otros 213 cortan el
+seguimiento. En 275 pares adyacentes coincidió el conteo de movimiento
+de ambos carriles, incluidas las dos muestras nuevas del mismo Caballero.
+Una grabación no tenía placas candidatas y la otra sólo tenía una, sin par:
+son controles negativos, no errores del ensayo. El JVM obtiene ambas
+mediciones directamente del campo normalizado, no del HUD rival de RoyaleTV.
+
+El camino JVM ahora transforma sólo y=365–579 (toda región que podría leer
+la placa, el descriptor o el reloj) y reutiliza el búfer. En tres procesos
+alternados, seis vueltas cronometradas sobre 78 campos por proceso, el
+checksum de todas las detecciones fue idéntico a proyectar la imagen
+completa. Medianas de proyección: 2,93–3,44 ms → 1,66–1,70 ms;
+p95 del bloque entero: 5,48–6,04 ms → 3,94–4,51 ms. Es un microbenchmark
+JVM de escritorio; no captura, latencia de la app ni consumo en el Redmi.
+`StarterKnightLocalBench.java` permite repetir con el banco binario local
+(2 enteros de conteo de 32 bits y sus vectores 360×float64 big-endian) y un
+archivo local de campos (cantidad int32 big-endian seguida de RGB
+384×345). No subir esos archivos a GitHub.

@@ -4,10 +4,19 @@ final class StarterPlayerProjection {
     static final double MX=1.00689756,BX=-1.569158,MY=1.085526,BY=82.638;
     private StarterPlayerProjection(){}
     static byte[] toReplay(byte[] crop) {
-        require(crop);
         byte[] out=new byte[W*TV_H*3];
+        project(crop,out,0,TV_H);
+        return out;
+    }
+    /** All plaque, descriptor and spawn-clock accesses stay in this interval. */
+    static void projectThreatBand(byte[] crop,byte[] out){
+        project(crop,out,365,580);
+    }
+    private static void project(byte[] crop,byte[] out,int from,int end) {
+        require(crop);
+        if(out==null||out.length!=W*TV_H*3)throw new IllegalArgumentException("Replay field shape");
         // Evaluate pixel centers, then interpolate between source pixel centers.
-        for(int y=0;y<TV_H;y++) {
+        for(int y=from;y<end;y++) {
             double cy=(y+.5)/MY-BY/MY-TOP;
             if(cy<0||cy>=CROP_H)continue;
             double py=cy-.5;
@@ -29,7 +38,6 @@ final class StarterPlayerProjection {
                 }
             }
         }
-        return out;
     }
     static int changed(byte[] old,byte[] now,boolean right) {
         require(old);require(now);

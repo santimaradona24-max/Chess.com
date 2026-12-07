@@ -188,7 +188,7 @@ public final class StarterKnightEvidence {
             return out;
         }
     }
-    private static double[][] vectors(DataInputStream in,int count)throws IOException {
+    static double[][] vectors(DataInputStream in,int count)throws IOException {
         if(count<0||count>1024) throw new IOException("Invalid vector count");
         double[][] out=new double[count][FEATURES];
         for(double[] row:out)for(int j=0;j<row.length;j++){
@@ -211,6 +211,7 @@ public final class StarterKnightEvidence {
         for(int i=0;i<4;i++){track[i]=new Track();clock[i]=new Track();}
         byte[] frame=new byte[W*H*3],player=new byte[W*StarterPlayerProjection.CROP_H*3];
         byte[] previousPlayer=new byte[player.length];
+        byte[] threatBand=new byte[frame.length];
         long previousPlayerAt=-1;
         while(true){
             long t=in.readLong();
@@ -230,7 +231,8 @@ public final class StarterKnightEvidence {
             if(kind==0){in.readFully(frame);pixels=frame;previousPlayerAt=-1;}
             else if(kind==1){
                 in.readFully(player);
-                pixels=StarterPlayerProjection.toReplay(player);
+                StarterPlayerProjection.projectThreatBand(player,threatBand);
+                pixels=threatBand;
                 if(previousPlayerAt>=0&&t-previousPlayerAt>=70&&t-previousPlayerAt<=100){
                     left=StarterPlayerProjection.changed(previousPlayer,player,false);
                     right=StarterPlayerProjection.changed(previousPlayer,player,true);
