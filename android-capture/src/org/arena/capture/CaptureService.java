@@ -543,6 +543,12 @@ public final class CaptureService extends Service {
                 }
                 ArenaAtlas.Vote stable=atlasTracker.observe(vote,frameTime);
                 boolean overlayAllowed=android.provider.Settings.canDrawOverlays(this);
+                // Snapshot what is already painted before staging a renewed lease.
+                final GuidanceFrame previousGuidance=guidance;
+                final CastleCoach.Advice previousAdvice=displayedAdvice;
+                final long previousDeadline=adviceUntil;
+                final View previousRing=ringIsAdvice&&markerDrawnAt>=0?ring:null;
+                final float previousX=ringWantX,previousY=ringWantY;
                 status=Readiness.caption(stable==null?null:stable.arena,hudRegistered,elixir,
                     candidateSeen,overlayAllowed);
                 final long deadline=frameTime+CastleCoach.MAX_AGE_MS;
@@ -606,6 +612,14 @@ public final class CaptureService extends Service {
                         return;
                     }
                     pendingGuidance=play;
+                    if(GuidanceFrame.keepPainted(previousGuidance,play,now,previousDeadline,
+                        previousRing!=null&&previousRing==ring,PresentationLease.same(previousAdvice,advice),
+                        previousX,previousY,point.x,point.y)){
+                        guidance=previousGuidance;
+                        status=adviceStatus(advice);
+                        if(ReleaseChannel.ENABLE_FIXTURE)
+                            Log.i(TAG,"GUIDANCE_RENEWAL previousRemainingMs="+(previousDeadline-now));
+                    }
                     ui.removeCallbacks(hideStale);
                     ui.postDelayed(hideStale,adviceUntil-now);
                     if(markerDrawnAt<0)status="Jugada detectada · preparando el aro";
@@ -648,10 +662,10 @@ public final class CaptureService extends Service {
         displayedAdvice=null;adviceUntil=0;guidance=GuidanceFrame.status(nonActionable);
         FloatingControlService.renderCaptureState();
     }
-    private void publishPainted(GuidanceFrame play,View paintedView){
+    private boolean publishPainted(GuidanceFrame play,View paintedView){
         if(play==null||paintedView==null||play!=pendingGuidance||paintedView!=ring
             ||!ringIsAdvice||!active||finished||!contentVisible||markerDrawnAt<0
-            ||displayedAdvice==null||adviceUntil!=play.until||SystemClock.elapsedRealtime()>=play.until)return;
+            ||displayedAdvice==null||adviceUntil!=play.until||SystemClock.elapsedRealtime()>=play.until)return false;
         pendingGuidance=null;
         guidance=play;
         status=adviceStatus(displayedAdvice);
@@ -659,6 +673,7 @@ public final class CaptureService extends Service {
             String proof=play.action+" | "+play.context+" | "+play.place;
             if(!proof.equals(lastProof)){lastProof=proof;Log.i(TAG,"GUIDANCE "+proof);}
         }
+        return true;
     }
     private boolean matchesFixture(Image im){
         Image.Plane plane=im.getPlanes()[0];
@@ -766,7 +781,6 @@ public final class CaptureService extends Service {
             private final Path tileCorners=new Path();
             private final int[] onScreen=new int[2];
             private boolean drew,skipLogged,correctionQueued,correctionAttempted;
-            private GuidanceFrame posted;
             @Override protected void onDraw(Canvas canvas){
                 long paintedAt=SystemClock.elapsedRealtime();
                 if(!active||!contentVisible||adviceUntil<=paintedAt){
@@ -841,14 +855,10 @@ public final class CaptureService extends Service {
                         Log.i(TAG,"ADVICE_DRAW_BUDGET "+(adviceUntil-paintedAt));
                     Log.i(TAG,"COACH_RING_DRAW "+Math.round(stillX)+","+Math.round(stillY)+" "+label);
                 }
-                final GuidanceFrame paintedPlay=pendingGuidance;
-                if(paintedPlay!=null&&paintedPlay!=posted){
-                    posted=paintedPlay;
-                    ui.post(()->{
-                        publishPainted(paintedPlay,self);
-                        FloatingControlService.renderCaptureState();
-                    });
-                }
+                // Associate this Canvas draw with exactly the lease it painted.
+                // State only here; updating the floating view is still deferred.
+                if(publishPainted(pendingGuidance,self))
+                    ui.post(FloatingControlService::renderCaptureState);
             }
         };
         try{

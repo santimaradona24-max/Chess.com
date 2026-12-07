@@ -15,6 +15,17 @@ final class GuidanceFrame {
     GuidanceFrame at(long now){
         return until>0&&now>=until?status("Leyendo partida"):this;
     }
+    /** A repaint may be queued without hiding an identical, already painted caption.
+     * Never renew the old deadline here; the next successful draw publishes the new lease. */
+    static boolean keepPainted(GuidanceFrame previous,GuidanceFrame next,long now,long previousDeadline,
+                                boolean samePaintedWindow,boolean sameAdvice,
+                                float oldX,float oldY,float newX,float newY){
+        return samePaintedWindow&&sameAdvice&&previous!=null&&next!=null
+            &&previous.until==previousDeadline&&previous.until>now&&next.until>previous.until
+            &&!previous.place.isEmpty()&&previous.action.equals(next.action)
+            &&previous.context.equals(next.context)&&previous.place.equals(next.place)
+            &&Math.abs(oldX-newX)<=.75f&&Math.abs(oldY-newY)<=.75f;
+    }
     private static boolean matches(float actual,float expected){return Math.abs(actual-expected)<=1.5f;}
     /** Only explicit classifier-backed matchups may be published as defense. */
     static GuidanceFrame play(String arena,int dx,int dy,CastleCoach.Advice p,long until){

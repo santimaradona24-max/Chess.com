@@ -36,6 +36,21 @@ final class GuidanceFrameTest {
         check(latch.observe(wizard,1,680)==null);
         check(latch.observe(wizard,2,780)==null); // new geometry
         check(latch.observe(wizard,2,1080)==wizard);
+        long now=1100;
+        GuidanceFrame renewal=GuidanceFrame.play("starter",2,-2,knight,1980);
+        check(GuidanceFrame.keepPainted(opening,renewal,now,until,true,true,100,200,100.5f,199.5f));
+        check(opening.until==until&&opening.at(until).place.isEmpty()); // no extra lease
+        check(!GuidanceFrame.keepPainted(opening,renewal,until,until,true,true,100,200,100,200));
+        check(!GuidanceFrame.keepPainted(opening,renewal,now,until+1,true,true,100,200,100,200));
+        check(!GuidanceFrame.keepPainted(opening,renewal,now,until,false,true,100,200,100,200));
+        check(!GuidanceFrame.keepPainted(opening,renewal,now,until,true,false,100,200,100,200));
+        check(!GuidanceFrame.keepPainted(opening,renewal,now,until,true,true,100,200,101,200));
+        check(!GuidanceFrame.keepPainted(opening,renewal,now,until,true,true,100,200,100,201));
+        check(!GuidanceFrame.keepPainted(opening,renewal,now,until,true,true,100,200,Float.NaN,200));
+        check(!GuidanceFrame.keepPainted(opening,opening,now,until,true,true,100,200,100,200));
+        check(!GuidanceFrame.keepPainted(opening,null,now,until,true,true,100,200,100,200));
+        check(!GuidanceFrame.keepPainted(unknown,renewal,now,until,true,true,100,200,100,200));
+        check(!GuidanceFrame.keepPainted(defense,renewal,now,until,true,true,100,200,100,200));
         System.out.println(checks+" guidance contract checks passed");
     }
 }
