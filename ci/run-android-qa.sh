@@ -133,7 +133,17 @@ if [[ "$api" == 34 ]]; then
   home=0
   mkdir -p ci-out/rework-home
   ARENA_REWORK_HOME=1 ARENA_EVIDENCE="$C/ci-out/rework-home" python android-capture/probe_capture.py || home=$?
-  [[ "$float" == 0 && "$motion" == 0 && "$wired" == 0 && "$home" == 0 && "$install_update" == 0 && "$physical" == 0 && "$castle" == 0 ]]
+  compact=0
+  mkdir -p ci-out/compact-home
+  "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm size 480x960
+  "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm density 265
+  "$ARENA_ADB" -s "$ARENA_SERIAL" shell settings put system font_scale 2.0
+  ARENA_COMPACT_HOME=1 ARENA_EVIDENCE="$C/ci-out/compact-home" python android-capture/probe_capture.py || compact=$?
+  "$ARENA_ADB" -s "$ARENA_SERIAL" shell settings put system font_scale 1.0
+  "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm density reset
+  "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm size reset
+  [[ "$float" == 0 && "$motion" == 0 && "$wired" == 0 && "$home" == 0 && "$install_update" == 0 && "$physical" == 0 && "$castle" == 0 && "$compact" == 0 ]]
+  test -s ci-out/compact-home/compact-home-verified.txt
   test -s ci-out/castle-selection/coach-selection-verified.txt
   test -s ci-out/updates/verified.json
   test -s ci-out/float-720/float-verified.txt

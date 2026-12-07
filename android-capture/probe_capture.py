@@ -482,6 +482,52 @@ def rework_home_smoke():
     assert 'Descargar e instalar' not in texts(), 'Install available without a verified offer'
     shot('arena-updates')
     print('Verified redesigned cover, one preparation route, cancel, navigation and update state.',flush=True)
+def compact_home_smoke():
+    # Emulator only: render and use the actual small-screen cover at 200% type.
+    # Bounds from the accessibility tree are checked before sending a tap.
+    pkg='org.arena.capture'
+    result=sh('am','start','-W','-n',pkg+'/.MainActivity','--ez','qa-home','true')
+    assert 'Status: ok' in result,result
+    size=shot('compact-cover').size
+    assert size==(480,960),size
+    assert float(sh('settings','get','system','font_scale'))==2.0
+    width,height=size
+    def app_nodes():
+        return [n for n in ui() if n.get('package')==pkg]
+    def label(name):
+        return [n for n in app_nodes() if n.get('text','').strip()==name]
+    def inside(n):
+        a,b,c,d=map(int,re.findall(r'\d+',n.get('bounds','')))
+        return 0<a<c<width and height*.06<b<d<height*.94 and d-b>=70
+    def ensure_control(name,screen):
+        for _ in range(6):
+            choices=label(name)
+            assert len(choices)<2,(name,len(choices))
+            if choices and choices[0].get('clickable')=='true' and inside(choices[0]):
+                shot(screen)
+                return choices[0]
+            sh('input','swipe',str(width//2),str(round(height*.78)),
+               str(width//2),str(round(height*.38)),'360')
+        shot(screen+'-failed')
+        raise AssertionError(name+' is not fully in reach at 200%')
+    poll(lambda:label('Arena'),seconds=35)
+    assert not {'Compartir pantalla','Detener captura','Dar permiso al aro','Probar apertura 1 contra 1'}.intersection(
+        n.get('text','') for n in app_nodes())
+    ensure_control('Preparar partida','compact-prepare')
+    updates=ensure_control('Actualizaciones','compact-updates-link')
+    x1,y1,x2,y2=map(int,re.findall(r'\d+',updates.get('bounds','')))
+    sh('input','tap',str((x1+x2)//2),str((y1+y2)//2))
+    poll(lambda:'UpdateActivity' in focus() or any('Actualizaciones' in n.get('text','') and
+        'de Arena' in n.get('text','') for n in app_nodes()),seconds=40)
+    ensure_control('Buscar actualización','compact-update-check')
+    assert not label('Descargar e instalar')
+    sh('input','keyevent','KEYCODE_BACK')
+    poll(lambda: 'MainActivity' in focus() or label('Preparar partida'),seconds=30)
+    assert 'FIRST_FRAME' not in logs() and 'FLOAT_READY' not in logs()
+    (root/'compact-home-verified.txt').write_text(
+        '200% text/compact viewport: one preparation action; updates reachable and returned to Arena; no capture started.\n')
+    print('Verified compact Arena home and update entry point at 200% text size.',flush=True)
+
 capture='org.arena.capture'
 fixture='org.arena.fixture'
 coach=os.environ.get('ARENA_COACH_SMOKE')=='1'
@@ -491,6 +537,9 @@ try:
     sh('setprop','log.tag.ArenaCapture','INFO');sh('setprop','log.tag.ArenaFixture','INFO')
     adb('logcat','-c')
     sh('cmd','appops','set',capture,'SYSTEM_ALERT_WINDOW','allow')
+    if os.environ.get('ARENA_COMPACT_HOME')=='1':
+        compact_home_smoke()
+        raise SystemExit(0)
     if os.environ.get('ARENA_REWORK_HOME')=='1':
         rework_home_smoke()
         raise SystemExit(0)
