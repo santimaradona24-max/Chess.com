@@ -182,6 +182,12 @@ def dismiss_immersive_tutorial(stem):
     screen=shot(stem+'-player-reel')
     clear_systemui_anr(screen)
     bounds=tutorial_button(screen)
+    if bounds is None and os.environ.get('ARENA_CI_API')=='36':
+        # The initial screenshot can still be the fixture launch transition.
+        try:
+            bounds=poll(lambda:tutorial_button(shot(stem+'-fullscreen-check')),seconds=7)
+        except AssertionError:
+            return
     if not bounds:
         return
     x0,y0,x1,y1=bounds
