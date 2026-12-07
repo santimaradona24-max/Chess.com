@@ -445,7 +445,7 @@ public final class CaptureService extends Service {
                     return;
                 }
                 lastStaleMask=-1;
-                if(ownMark&&candidate==null&&ringIsAdvice&&OwnMark.mayKeep(
+                if(ownMark&&!candidateSeen&&ringIsAdvice&&OwnMark.mayKeep(
                     frameTime,now,anchorAt,adviceUntil,markerDrawnAt)
                     && (elixir<0||elixir>=shownElixir) && getSystemService(PowerManager.class).isInteractive()){
                     lastCheckAt=frameTime;
@@ -487,8 +487,8 @@ public final class CaptureService extends Service {
                     Log.i(TAG,"RECORDED_SPEND_PROOF "+Integer.bitCount(affordable));
                 lastSpendMask=affordable;
                 if(!showingFixture&&present&&getSystemService(PowerManager.class).isInteractive()){
-                    // Budget and advice are set before the window exists, so the first
-                    // onDraw can never see an already-expired lease.
+                    // Set the budget before adding the window. onDraw still checks
+                    // whether that budget survived scheduling.
                     adviceUntil=frameTime+CastleCoach.MAX_AGE_MS;
                     displayedAdvice=advice;
                     boolean drawn=showAdviceRing(point,advice.label,
