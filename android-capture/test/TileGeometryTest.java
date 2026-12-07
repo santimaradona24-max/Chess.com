@@ -17,6 +17,16 @@ final class TileGeometryTest {
         }
         yes(AdviceScreenPoint.of(162,452,null,480,1093,720,1640)==null);
         yes(AdviceScreenPoint.of(162,452,new PlayerHud.Viewport(10,0,480,1093),480,1093,720,1640)==null);
+        yes(StarterTactics.measuredOpeningTile(162,452));
+        yes(StarterTactics.measuredOpeningTile(245,549));
+        // These could match the background bank perfectly without being a
+        // currently authorized deployment: tower, opposite side, bridge,
+        // and a neighbor of a known opening cell.
+        for(int[] rejected:new int[][]{{79,482},{79,332},{79,377},{79,391},{79,414},
+                                        {161,452},{162,453},{245,548},{0,0},{383,805},
+                                        {Integer.MIN_VALUE,1},{1,Integer.MAX_VALUE}}){
+            yes(!StarterTactics.measuredOpeningTile(rejected[0],rejected[1]));
+        }
         System.out.println(cases+" viewport transforms with one-tile width/height; invalid viewport rejected");
     }
 }

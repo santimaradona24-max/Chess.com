@@ -37,7 +37,7 @@ final class StarterTactics {
                                 SpendEvidence spend,int elixir,boolean wide){
         int targetX=giant?245:X,targetY=giant?549:Y,cost=giant?5:3;
         if(!wide||pose==null||!"starter".equals(pose.arena)
-            ||Math.abs(pose.dx)>6||Math.abs(pose.dy)>6||hud==null||pitch==null
+            ||pose.dx<-6||pose.dx>6||pose.dy<-6||pose.dy>6||hud==null||pitch==null
             ||pitch.length!=384*806||spend==null)return no("input");
         if(elixir<(giant?10:8)||elixir>10)return no("elixir");
         if(MetalTactics.selectedCard(hud))return no("selection");
@@ -73,7 +73,7 @@ final class StarterTactics {
      */
     int fieldActivity(ArenaAtlas.Vote pose,int[] pitch,boolean wide){
         if(!wide||pose==null||!"starter".equals(pose.arena)
-            ||Math.abs(pose.dx)>6||Math.abs(pose.dy)>6||pitch==null||pitch.length!=384*806)return -1;
+            ||pose.dx<-6||pose.dx>6||pose.dy<-6||pose.dy>6||pitch==null||pitch.length!=384*806)return -1;
         boolean normalize=coherentTerrainTone(pitch,pose);
         int bits=0;
         if(!unchanged(pitch,pose,20,192,238,341,38,90,normalize))bits|=1;
@@ -88,10 +88,14 @@ final class StarterTactics {
         return wide&&pose!=null&&"starter".equals(pose.arena)
             &&StarterSelection.tinted(clear,TOP,pitch,pose.dx,pose.dy);
     }
-    /** Arena 10. La casilla medida sigue como en el campo vacío. */
+    static boolean measuredOpeningTile(int x,int y){
+        return (x==X&&y==Y)||(x==245&&y==549);
+    }
+    /** The stored board is also a match on a standing tower or forbidden
+     * terrain. This texture check is restricted to the two measured opening cells. */
     boolean tileClear(ArenaAtlas.Vote pose,int[] pitch,boolean wide,int x,int y){
-        if(!wide||pose==null||!"starter".equals(pose.arena)
-            ||Math.abs(pose.dx)>6||Math.abs(pose.dy)>6||pitch==null||pitch.length!=384*806)return false;
+        if(!measuredOpeningTile(x,y)||!wide||pose==null||!"starter".equals(pose.arena)
+            ||pose.dx<-6||pose.dx>6||pose.dy<-6||pose.dy>6||pitch==null||pitch.length!=384*806)return false;
         boolean normalize=coherentTerrainTone(pitch,pose);
         return unchanged(pitch,pose,x-8,x+9,y-8,y+9,35,25,normalize);
     }
