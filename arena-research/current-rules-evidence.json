@@ -18,7 +18,10 @@
     "private_tournaments": "https://support.supercell.com/clash-royale/en/articles/private-tournaments-3.html",
     "trophy_battle": "https://support.supercell.com/clash-royale/en/articles/1v1-battle-2.html",
     "march_2026": "https://supercell.com/en/games/clashroyale/blog/release-notes/march-update-2026/",
-    "april_2017": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-coming-3/"
+    "april_2017": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-coming-3/",
+    "june_balance_2026": "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/",
+    "season_14": "https://supercell.com/en/games/clashroyale/blog/release-notes/season-14-balance-changes/",
+    "october_2022": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-update-october-2022/"
   },
   "additional_identities": [
     {"key":"minion-giant", "form":"base", "sources":["september","september_balance"]},
@@ -53,6 +56,14 @@
     {"key":"level-policy","mode":"private-tournament","epoch":"2026-12-07","role":"mode-rule","field":"customizable-level-caps","value":true,"sources":["private_tournaments"],"condition":"Mode, length and cap depend on the tournament; do not infer from the familiar deck."},
     {"key":"level-policy","mode":"trophy-road","epoch":"2026-12-07","role":"mode-rule","field":"tournament-level-cap","value":false,"sources":["trophy_battle"],"condition":"Requires observed player/tower/card levels, not level-11 balance values."},
     {"key":"deployment","mode":"historical-standard","epoch":"2017-04","role":"board-rule","field":"pocket-after-tower-destruction","value":"royal-giant-documented","sources":["april_2017"],"condition":"Establishes existence in that patch, not a current coordinate mask."},
-    {"key":"troop-pathing","mode":"announced-standard-update","epoch":"2026-03","role":"board-rule","field":"lane-switch-after-opponent-princess-falls","value":false,"sources":["march_2026"],"condition":"This movement change is distinct from the allowed deployment area. Do not infer it for earlier replays or variants."}
+    {"key":"troop-pathing","mode":"announced-standard-update","epoch":"2026-03","role":"board-rule","field":"lane-switch-after-opponent-princess-falls","value":false,"sources":["march_2026"],"condition":"This movement change is distinct from the allowed deployment area. Do not infer it for earlier replays or variants."},
+    {"key":"arrows","mode":"standard-balance-patch","epoch":"2026-06","role":"base","field":"crown-tower-damage-declared","value":{"before":93,"after":75},"sources":["june_balance_2026"],"condition":"Published patch stat; not inferred card level on the player HUD."},
+    {"key":"fireball","mode":"standard-balance-patch","epoch":"2026-06","role":"base","field":"crown-tower-damage-declared","value":{"before":207,"after":172},"sources":["june_balance_2026"],"condition":"Published patch stat; not inferred card level on the player HUD."},
+    {"key":"spell-damage","mode":"historical-standard","epoch":"2020-08","role":"balance-rule","field":"crown-tower-ratio-declared","value":{"before_percent":35,"after_percent":30},"sources":["season_14"],"condition":"Only the listed spells in that historical patch; not a current general ratio."},
+    {"key":"arrows","mode":"chaos-draft","epoch":"2026-12","role":"modded-spell","field":"rare-spawned-mini-fireball-crown-tower-scale","value":{"before_percent":75,"after_percent":23},"sources":["december"],"condition":"Only the named modifier effect, not standard Arrows damage."},
+    {"key":"void","mode":"standard-balance-patch","epoch":"2026-08-04","role":"base","field":"elixir-cost-declared","value":{"before":3,"after":5},"sources":["august"],"condition":"Contradicts model snapshot that still casts it for 3."},
+    {"key":"spirits","mode":"standard-balance-patch","epoch":"2026-08-04","role":"family-rule","field":"no-solo-crown-connection-declared","value":["fire-spirit","ice-spirit","heal-spirit","electro-spirit"],"sources":["august"],"condition":"Official balance description, not proof under contrived injections or other modes."},
+    {"key":"hero-champion","mode":"standard-balance-patch","epoch":"2026-08-04","role":"ability-rule","field":"activation-limit-declared","value":{"mode":"single-use","exception":"boss-bandit"},"sources":["august"],"condition":"Does not assume no subsequent exception or modifier."},
+    {"key":"mirror","mode":"historical-standard","epoch":"2022-10-26","role":"base","field":"blocked-directly-after-champion","value":true,"sources":["october_2022"],"condition":"Official historical change. A later feature or mode can supersede; do not use simulator casting as current eligibility."}
   ]
 }

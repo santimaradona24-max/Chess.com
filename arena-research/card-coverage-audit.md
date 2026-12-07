@@ -6,7 +6,7 @@ El cruce reproducible distingue la identidad de la carta, su forma y el modo. No
 - Los 14 faltantes se ven en `card-coverage-audit.tsv`. Ejemplos con consecuencias directas: **Gigante Evo**, **Espejo Evo**, **Reina Arquera Evo**, **Rey Bárbaro** y **Gigante Esbirro**. No se les asigna un coste, sitio de despliegue ni comportamiento a partir de otra carta.
 - No alcanza con conocer el coste de una carta: un botón de habilidad puede aparecer en posiciones configurables en pantalla, y la forma no siempre se deduce por los slots rivales. Espejo Evo puede generar una evolución no desbloqueada ni equipada.
 - Otro modo cambia las reglas: en Princess Gambit las evoluciones pueden estar activas sin ciclo, el plano tiene dos torres y hay muerte súbita; en C.H.A.O.S. los modificadores no son evoluciones permanentes de las cartas.
-- La tabla conserva los números del simulador solo como datos de esa revisión. El archivo de evidencias guarda 15 reglas con fuente, modo, forma, fecha y condiciones, sin actualizar implícitamente otros parches o niveles.
+- La tabla conserva los números del simulador solo como datos de esa revisión. El archivo de evidencias guarda 30 reglas con fuente, modo, forma, fecha y condiciones, sin actualizar implícitamente otros parches o niveles.
 
 Reproducir: `python arena-research/reconcile_card_coverage.py` desde la raíz del repositorio.
 

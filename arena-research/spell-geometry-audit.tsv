@@ -1,0 +1,49 @@
+sim_spell_id	form	name	board	declared_cost	exact_legal_and_paid	blocked_by_model	damage_enemy_tower_vs_hold	max_extra_damage_on_enemy_tower	match_ends
+3	base	Arrows	empty	3	1176	48	348	738	0
+3	base	Arrows	with-actors	3	1176	48	348	738	0
+7	base	Fireball	empty	4	1176	48	268	1378	0
+7	base	Fireball	with-actors	4	1176	48	268	1378	0
+29	base	Zap	empty	2	1176	48	268	384	0
+29	base	Zap	with-actors	2	1176	48	268	384	0
+30	base	Rocket	empty	6	1176	48	236	2970	0
+30	base	Rocket	with-actors	6	1176	48	236	2970	0
+31	base	Lightning	empty	6	1176	48	348	2114	0
+31	base	Lightning	with-actors	6	1176	48	348	2114	0
+32	base	Poison	empty	4	1176	48	348	336	0
+32	base	Poison	with-actors	4	1176	48	348	336	0
+33	base	The Log	empty	2	624	600	56	269	0
+33	base	The Log	with-actors	2	624	600	56	269	0
+100	base	Giant Snowball	empty	2	1176	48	268	358	0
+100	base	Giant Snowball	with-actors	2	1176	48	268	358	0
+101	base	Barbarian Barrel	empty	2	552	672	114	192	0
+101	base	Barbarian Barrel	with-actors	2	552	672	59	192	0
+102	base	Goblin Curse	empty	2	1176	48	324	516	0
+102	base	Goblin Curse	with-actors	2	1176	48	324	516	0
+103	base	Earthquake	empty	3	1176	48	348	492	0
+103	base	Earthquake	with-actors	3	1176	48	348	492	0
+104	base	Void	empty	3	1176	48	268	1020	0
+104	base	Void	with-actors	3	1176	48	268	1020	0
+105	base	Vines	empty	3	1176	48	268	810	0
+105	base	Vines	with-actors	3	1176	48	268	810	0
+106	base	Tornado	empty	3	1176	48	436	462	0
+106	base	Tornado	with-actors	3	1176	48	436	462	0
+107	base	Freeze	empty	4	1176	48	0	0	0
+107	base	Freeze	with-actors	4	1176	48	0	0	0
+108	base	Rage	empty	2	1176	48	0	0	0
+108	base	Rage	with-actors	2	1176	48	0	0	0
+109	base	Goblin Barrel	empty	3	1176	48	933	1320	0
+109	base	Goblin Barrel	with-actors	3	1176	48	691	1320	0
+110	base	Graveyard	empty	5	1176	48	384	648	0
+110	base	Graveyard	with-actors	5	1176	48	378	648	0
+111	base	Royal Delivery	empty	3	1176	48	568	1103	0
+111	base	Royal Delivery	with-actors	3	1176	48	498	1103	0
+114	base	Clone	empty	3	1176	48	0	0	0
+114	base	Clone	with-actors	3	1176	48	0	0	0
+124	evolution	Zap	empty	2	1176	48	268	384	0
+124	evolution	Zap	with-actors	2	1176	48	268	384	0
+132	evolution	Goblin Barrel	empty	3	1176	48	933	1320	0
+132	evolution	Goblin Barrel	with-actors	3	1176	48	691	1320	0
+158	evolution	Giant Snowball	empty	2	1176	48	268	358	0
+158	evolution	Giant Snowball	with-actors	2	1176	48	268	358	0
+174	hero	Hero Barbarian Barrel	empty	2	552	672	114	192	0
+174	hero	Hero Barbarian Barrel	with-actors	2	552	672	59	192	0

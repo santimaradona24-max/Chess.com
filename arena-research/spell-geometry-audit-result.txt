@@ -1,0 +1,7 @@
+non_mirror_spell_forms=24 two_board_states_two_teams_paid_casts=52848 rejected_positions=5904 no_mutation=true
+mirror_previous_id=-1 expected_paid_cost=0 nominal_legal=1176 actual_paid=0 disagreements=1176
+mirror_previous_id=3 expected_paid_cost=4 nominal_legal=1176 actual_paid=1176 disagreements=0
+mirror_previous_id=7 expected_paid_cost=5 nominal_legal=1176 actual_paid=1176 disagreements=0
+mirror_previous_id=0 expected_paid_cost=4 nominal_legal=1176 actual_paid=484 disagreements=692
+mirror_previous_id=2 expected_paid_cost=6 nominal_legal=1176 actual_paid=484 disagreements=692
+mirror_previous_id=116 expected_paid_cost=5 nominal_legal=1176 actual_paid=484 disagreements=692

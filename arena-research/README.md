@@ -14,6 +14,9 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 - **Robustez cerca de casillas:** 1.681.920 despliegues simulados con incertidumbre de un paso de casilla y dos ticks. La mejor casilla simulada cambió al dejar de admitir bordes sin margen. No usar estas coordenadas directamente en el juego.
 - **Repeticiones públicas reales:** tres combates completos de Arena 1 con las ocho cartas exactas de un lado (en uno, en ambos lados). `real-replay-witnesses.json` contiene enlaces, hashes y una defensa observada con Mini contra Gigante, que redujo la amenaza pero recibió daño; no fue consejo de Arena ni prueba de una casilla óptima. Requiere leer siempre las dos escalas de tiempo del replay.
 
+- **Contra el catálogo simulado:** 4.225.824 ensayos pagados sobre 148 actores/formas; no certificar estadísticas ni celdas reales. Ver [barrido](roster-defense-sweep.md), [sensibilidad de una defensa](starter-counter-sensitivity.md) y [hechizos y Espejo](spell-geometry-audit.md).
+- **Puente y despliegues observados:** [comparación de señales simultáneas](bridge-motion-research.md) y [cinco acciones reales](starter-defense-play-witnesses.md), con sus límites. No mezclarlas con pruebas físicas del aro.
+
 ## Cómo se usa cada resultado
 
 1. `sync_official_index.py`, `sync_sitemap.py` y `sync_mechanics_history.py`: índice reproducible de fechas, enlaces y categorías; no copia textos ni declara cada regla leída.
