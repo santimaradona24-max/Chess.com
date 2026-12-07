@@ -26,7 +26,7 @@ unzip -p "$ARENA_OUT/capture.apk" assets/diagnostic-spend.bin | cmp - "$ARENA_ST
 unzip -p "$ARENA_OUT/capture.apk" assets/starter-giant-opening.bin.gz | cmp - "$ARENA_STARTER_BANK_DIR/starter-giant-opening.bin.gz"
 classes=$(find "$ARENA_OUT" -maxdepth 2 -type d -path '*/build-capture.*/classes' -print -quit)
 mkdir -p "$RUNNER_TEMP/arena-unit"
-javac -cp "$classes" -d "$RUNNER_TEMP/arena-unit" android-capture/test/{ReadinessTest,AdviceLatchTest,OwnMarkTest,StarterRechargeTest,ArenaAcceptance100,DeckDecisionTest,FreePlayTest,GuidanceFrameTest,PermutationAudit,HandEvidenceTest}.java
+javac -cp "$classes" -d "$RUNNER_TEMP/arena-unit" android-capture/test/{ReadinessTest,AdviceLatchTest,OwnMarkTest,StarterRechargeTest,ArenaAcceptance100,DeckDecisionTest,FreePlayTest,GuidanceFrameTest,PermutationAudit,HandEvidenceTest,BridgeContactTest}.java
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.ReadinessTest
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.AdviceLatchTest
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.OwnMarkTest
@@ -36,6 +36,7 @@ java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.FreePlayTest > ci-
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.GuidanceFrameTest > ci-out/guidance-tests.txt
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.PermutationAudit > ci-out/permutation-audit.txt
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.HandEvidenceTest > ci-out/hand-evidence-tests.txt
+java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.BridgeContactTest > ci-out/bridge-contact-tests.txt
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.StarterRechargeTest   "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin" "$assets/starter/elixir/redmi-recharge.rgb.gz"
 python -m unittest discover -s android-update/test -q
 python - <<'PY'

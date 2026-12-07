@@ -55,6 +55,11 @@ final class FreePlay {
 
     static Plan waitForHand(){return text("Leyendo tu mano","Faltan cartas por confirmar");}
 
+    static Plan noteForBridge(int mark){
+        if(mark==0)return null;
+        return text("Señal rival en el puente",direction(mark,BridgeContact.LEFT,BridgeContact.RIGHT));
+    }
+
     /** Movement notes never require a guessed hand/cost or identify an enemy. */
     static Plan noteForActivity(int activity){
         if(activity<=0)return null;

@@ -78,6 +78,7 @@ public final class CaptureService extends Service {
     private volatile boolean metalInView;
     private volatile boolean starterInView;
     private final AdviceLatch adviceLatch=new AdviceLatch();
+    private final BridgeContact bridgeContact=new BridgeContact();
     private final ArenaAtlas.Tracker atlasTracker=new ArenaAtlas.Tracker();
     private final ExecutorService vision=Executors.newSingleThreadExecutor(job->new Thread(()->{
         android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
@@ -416,7 +417,16 @@ public final class CaptureService extends Service {
             // Arena 10: sin apertura verificada, cualquier mano del mazo recibe una orientación.
             FreePlay.Plan freePlan=null;
             final boolean dragging=hud!=null&&MetalTactics.selectedCard(hud);
-            if(candidate==null&&starterInView&&starterTactics!=null&&freeHand!=null&&!labStandardPilot
+            int bridge=0;
+            if(starter&&wideStarter&&!dragging)
+                bridge=bridgeContact.observe(pixels,vote.dx,vote.dy,currentEpoch,frameTime);
+            else bridgeContact.reset();
+            if(bridge!=0){
+                // A moving hostile badge invalidates a quiet opening, but is not a target class.
+                candidate=null;
+                freePlan=FreePlay.noteForBridge(bridge);
+            }
+            if(bridge==0&&candidate==null&&starterInView&&starterTactics!=null&&freeHand!=null&&!labStandardPilot
                &&hud!=null&&spend!=null&&!dragging)
                 freePlan=freePlanFor(vote,pixels,hud,elixir,wideStarter);
             if(freePlan!=null&&freePlan.ring())
