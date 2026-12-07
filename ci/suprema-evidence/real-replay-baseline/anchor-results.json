@@ -1,0 +1,519 @@
+{
+  "by_card": {
+    "giant": {
+      "expected": 10,
+      "correct": 9,
+      "false": 2
+    },
+    "balloon": {
+      "expected": 4,
+      "correct": 3,
+      "false": 0
+    }
+  },
+  "joint": {
+    "expected": 4,
+    "correct": 3
+  },
+  "timings_ms": {
+    "median": 33.57,
+    "max": 44.13
+  },
+  "frames": [
+    {
+      "seconds": 14,
+      "labels": {
+        "giant": [
+          268,
+          224
+        ]
+      },
+      "anchors": [
+        [
+          268,
+          199
+        ],
+        [
+          268,
+          205
+        ]
+      ],
+      "detections": [
+        {
+          "kind": "giant",
+          "xy": [
+            269,
+            214
+          ],
+          "anchor": [
+            268,
+            199
+          ],
+          "score": 0.712,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "seconds": 16,
+      "labels": {
+        "giant": [
+          268,
+          242
+        ]
+      },
+      "anchors": [
+        [
+          255,
+          224
+        ],
+        [
+          267,
+          229
+        ]
+      ],
+      "detections": [
+        {
+          "kind": "giant",
+          "xy": [
+            265,
+            241
+          ],
+          "anchor": [
+            267,
+            229
+          ],
+          "score": 0.768,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "seconds": 18,
+      "labels": {
+        "giant": [
+          270,
+          270
+        ]
+      },
+      "anchors": [
+        [
+          256,
+          253
+        ],
+        [
+          287,
+          347
+        ]
+      ],
+      "detections": [
+        {
+          "kind": "giant",
+          "xy": [
+            271,
+            267
+          ],
+          "anchor": [
+            256,
+            253
+          ],
+          "score": 0.764,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "seconds": 20,
+      "labels": {
+        "giant": [
+          272,
+          304
+        ]
+      },
+      "anchors": [
+        [
+          257,
+          280
+        ],
+        [
+          229,
+          359
+        ]
+      ],
+      "detections": [
+        {
+          "kind": "giant",
+          "xy": [
+            273,
+            294
+          ],
+          "anchor": [
+            257,
+            280
+          ],
+          "score": 0.748,
+          "correct": true
+        },
+        {
+          "kind": "giant",
+          "xy": [
+            227,
+            378
+          ],
+          "anchor": [
+            229,
+            359
+          ],
+          "score": 0.677,
+          "correct": false
+        }
+      ]
+    },
+    {
+      "seconds": 22,
+      "labels": {
+        "giant": [
+          275,
+          325
+        ]
+      },
+      "anchors": [
+        [
+          211,
+          269
+        ],
+        [
+          264,
+          308
+        ],
+        [
+          277,
+          314
+        ],
+        [
+          254,
+          359
+        ]
+      ],
+      "detections": [
+        {
+          "kind": "giant",
+          "xy": [
+            277,
+            325
+          ],
+          "anchor": [
+            264,
+            308
+          ],
+          "score": 0.769,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "seconds": 24,
+      "labels": {
+        "giant": [
+          276,
+          344
+        ]
+      },
+      "anchors": [
+        [
+          210,
+          255
+        ],
+        [
+          275,
+          338
+        ],
+        [
+          261,
+          359
+        ]
+      ],
+      "detections": []
+    },
+    {
+      "seconds": 26,
+      "labels": {
+        "giant": [
+          282,
+          366
+        ],
+        "balloon": [
+          325,
+          257
+        ]
+      },
+      "anchors": [
+        [
+          325,
+          241
+        ],
+        [
+          256,
+          360
+        ],
+        [
+          272,
+          365
+        ],
+        [
+          239,
+          375
+        ]
+      ],
+      "detections": [
+        {
+          "kind": "giant",
+          "xy": [
+            237,
+            391
+          ],
+          "anchor": [
+            239,
+            375
+          ],
+          "score": 0.68,
+          "correct": false
+        },
+        {
+          "kind": "giant",
+          "xy": [
+            274,
+            372
+          ],
+          "anchor": [
+            256,
+            360
+          ],
+          "score": 0.636,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "seconds": 28,
+      "labels": {
+        "giant": [
+          270,
+          400
+        ],
+        "balloon": [
+          318,
+          291
+        ]
+      },
+      "anchors": [
+        [
+          320,
+          264
+        ],
+        [
+          265,
+          304
+        ],
+        [
+          256,
+          381
+        ]
+      ],
+      "detections": [
+        {
+          "kind": "balloon",
+          "xy": [
+            320,
+            287
+          ],
+          "anchor": [
+            320,
+            264
+          ],
+          "score": 0.944,
+          "correct": true
+        },
+        {
+          "kind": "giant",
+          "xy": [
+            271,
+            393
+          ],
+          "anchor": [
+            256,
+            381
+          ],
+          "score": 0.729,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "seconds": 30,
+      "labels": {
+        "giant": [
+          271,
+          418
+        ],
+        "balloon": [
+          313,
+          326
+        ]
+      },
+      "anchors": [
+        [
+          314,
+          300
+        ],
+        [
+          280,
+          310
+        ],
+        [
+          256,
+          402
+        ]
+      ],
+      "detections": [
+        {
+          "kind": "balloon",
+          "xy": [
+            314,
+            326
+          ],
+          "anchor": [
+            314,
+            300
+          ],
+          "score": 0.921,
+          "correct": true
+        },
+        {
+          "kind": "giant",
+          "xy": [
+            271,
+            415
+          ],
+          "anchor": [
+            256,
+            402
+          ],
+          "score": 0.745,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "seconds": 32,
+      "labels": {
+        "giant": [
+          269,
+          423
+        ],
+        "balloon": [
+          311,
+          353
+        ]
+      },
+      "anchors": [
+        [
+          285,
+          317
+        ],
+        [
+          297,
+          326
+        ],
+        [
+          256,
+          405
+        ]
+      ],
+      "detections": [
+        {
+          "kind": "giant",
+          "xy": [
+            271,
+            424
+          ],
+          "anchor": [
+            256,
+            405
+          ],
+          "score": 0.829,
+          "correct": true
+        },
+        {
+          "kind": "balloon",
+          "xy": [
+            307,
+            352
+          ],
+          "anchor": [
+            297,
+            326
+          ],
+          "score": 0.801,
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "negatives": [
+    {
+      "source": "1-14",
+      "team_cues": 3,
+      "calls": []
+    },
+    {
+      "source": "1-17",
+      "team_cues": 6,
+      "calls": [
+        {
+          "kind": "giant",
+          "center": [
+            71,
+            445
+          ],
+          "score": 0.628
+        }
+      ]
+    },
+    {
+      "source": "1-20",
+      "team_cues": 0,
+      "calls": []
+    },
+    {
+      "source": "1-24",
+      "team_cues": 0,
+      "calls": []
+    },
+    {
+      "source": "2-5",
+      "team_cues": 0,
+      "calls": []
+    },
+    {
+      "source": "2-8",
+      "team_cues": 0,
+      "calls": []
+    },
+    {
+      "source": "2-11",
+      "team_cues": 0,
+      "calls": []
+    },
+    {
+      "source": "3-16",
+      "team_cues": 0,
+      "calls": []
+    },
+    {
+      "source": "3-19",
+      "team_cues": 0,
+      "calls": []
+    }
+  ]
+}

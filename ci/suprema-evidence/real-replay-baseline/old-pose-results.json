@@ -1,0 +1,383 @@
+{
+  "by_card": {
+    "giant": {
+      "expected": 10,
+      "correct": 5,
+      "false": 0
+    },
+    "balloon": {
+      "expected": 4,
+      "correct": 3,
+      "false": 0
+    }
+  },
+  "joint": {
+    "expected": 4,
+    "correct": 1
+  },
+  "timings_ms": {
+    "median": 14.36,
+    "max": 18.37
+  },
+  "frames": [
+    {
+      "seconds": 14,
+      "labels": {
+        "giant": [
+          268,
+          224
+        ]
+      },
+      "anchors": [
+        [
+          268,
+          199
+        ],
+        [
+          268,
+          205
+        ]
+      ],
+      "detections": [
+        {
+          "kind": "giant",
+          "xy": [
+            271,
+            211
+          ],
+          "anchor": [
+            268,
+            199
+          ],
+          "score": 0.605,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "seconds": 16,
+      "labels": {
+        "giant": [
+          268,
+          242
+        ]
+      },
+      "anchors": [
+        [
+          255,
+          224
+        ],
+        [
+          267,
+          229
+        ]
+      ],
+      "detections": [
+        {
+          "kind": "giant",
+          "xy": [
+            265,
+            241
+          ],
+          "anchor": [
+            267,
+            229
+          ],
+          "score": 0.768,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "seconds": 18,
+      "labels": {
+        "giant": [
+          270,
+          270
+        ]
+      },
+      "anchors": [
+        [
+          256,
+          253
+        ],
+        [
+          287,
+          347
+        ]
+      ],
+      "detections": []
+    },
+    {
+      "seconds": 20,
+      "labels": {
+        "giant": [
+          272,
+          304
+        ]
+      },
+      "anchors": [
+        [
+          257,
+          280
+        ],
+        [
+          229,
+          359
+        ]
+      ],
+      "detections": [
+        {
+          "kind": "giant",
+          "xy": [
+            271,
+            293
+          ],
+          "anchor": [
+            257,
+            280
+          ],
+          "score": 0.628,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "seconds": 22,
+      "labels": {
+        "giant": [
+          275,
+          325
+        ]
+      },
+      "anchors": [
+        [
+          211,
+          269
+        ],
+        [
+          264,
+          308
+        ],
+        [
+          277,
+          314
+        ],
+        [
+          254,
+          359
+        ]
+      ],
+      "detections": [
+        {
+          "kind": "giant",
+          "xy": [
+            275,
+            323
+          ],
+          "anchor": [
+            264,
+            308
+          ],
+          "score": 0.755,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "seconds": 24,
+      "labels": {
+        "giant": [
+          276,
+          344
+        ]
+      },
+      "anchors": [
+        [
+          210,
+          255
+        ],
+        [
+          275,
+          338
+        ],
+        [
+          261,
+          359
+        ]
+      ],
+      "detections": []
+    },
+    {
+      "seconds": 26,
+      "labels": {
+        "giant": [
+          282,
+          366
+        ],
+        "balloon": [
+          325,
+          257
+        ]
+      },
+      "anchors": [
+        [
+          325,
+          241
+        ],
+        [
+          256,
+          360
+        ],
+        [
+          272,
+          365
+        ],
+        [
+          239,
+          375
+        ]
+      ],
+      "detections": []
+    },
+    {
+      "seconds": 28,
+      "labels": {
+        "giant": [
+          270,
+          400
+        ],
+        "balloon": [
+          318,
+          291
+        ]
+      },
+      "anchors": [
+        [
+          320,
+          264
+        ],
+        [
+          265,
+          304
+        ],
+        [
+          256,
+          381
+        ]
+      ],
+      "detections": [
+        {
+          "kind": "balloon",
+          "xy": [
+            320,
+            287
+          ],
+          "anchor": [
+            320,
+            264
+          ],
+          "score": 0.944,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "seconds": 30,
+      "labels": {
+        "giant": [
+          271,
+          418
+        ],
+        "balloon": [
+          313,
+          326
+        ]
+      },
+      "anchors": [
+        [
+          314,
+          300
+        ],
+        [
+          280,
+          310
+        ],
+        [
+          256,
+          402
+        ]
+      ],
+      "detections": [
+        {
+          "kind": "balloon",
+          "xy": [
+            314,
+            326
+          ],
+          "anchor": [
+            314,
+            300
+          ],
+          "score": 0.921,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "seconds": 32,
+      "labels": {
+        "giant": [
+          269,
+          423
+        ],
+        "balloon": [
+          311,
+          353
+        ]
+      },
+      "anchors": [
+        [
+          285,
+          317
+        ],
+        [
+          297,
+          326
+        ],
+        [
+          256,
+          405
+        ]
+      ],
+      "detections": [
+        {
+          "kind": "balloon",
+          "xy": [
+            307,
+            351
+          ],
+          "anchor": [
+            297,
+            326
+          ],
+          "score": 0.743,
+          "correct": true
+        },
+        {
+          "kind": "giant",
+          "xy": [
+            267,
+            422
+          ],
+          "anchor": [
+            256,
+            405
+          ],
+          "score": 0.696,
+          "correct": true
+        }
+      ]
+    }
+  ]
+}
