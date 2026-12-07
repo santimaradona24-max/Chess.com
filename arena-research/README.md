@@ -1,0 +1,20 @@
+# Investigación de Arena: cartas, evoluciones y casillas
+
+Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas por Supercell, las observaciones de partidas reales y los resultados de un simulador. Una casilla legal en el simulador no equivale a una que el juego acepte en el Redmi.
+
+## Qué ya está comprobado
+
+- **Fuentes:** 24 páginas del archivo en inglés presentaron 143 publicaciones, de octubre de 2023 a diciembre de 2026. Cuatro sitemaps oficiales contienen 450 publicaciones de Clash Royale en inglés; 213 URLs están seleccionadas para indexar mecánicas y balance. La presencia de una URL o una palabra no comprueba una regla ni cierra las lagunas 2016–2023.
+- **Mazo de ocho cartas:** `mechanics-baseline.json` separa costes observados, formas conocidas, fuentes históricas y restricciones por modo. «Base» en una lista de formas significa que esa forma está identificada, no que se haya probado la inexistencia de cualquier otra variante.
+- **Simulador MIT:** [ClashRoyaleAi, revisión ec28641b](https://github.com/itzik123/ClashRoyaleAi/tree/ec28641b59e08967dca6b9b8c86d10f2f391182e). Exporté 173 entradas: 114 base, 41 evoluciones, 10 héroes y 8 campeones. Verifiqué 211.752 consultas carta-casilla-equipo en su tablero 18×34: cero diferencias al reflejar lados. No incluye varias novedades oficiales de noviembre y diciembre, como las evoluciones de Gigante, Espejo o Reina Arquera y el Rey Bárbaro. No es el catálogo vigente de Supercell.
+- **Táctica offline:** 630.720 despliegues de pago confirmados por el simulador en 80 estados, con control de no jugar y sin modificar el estado original. Cinco familias: Caballero, Gigante, Globo, Gigante con Caballero próximo, Gigante y Globo en carriles opuestos. Comparación sobre una misma casilla atómica y misma demora con variación de carril, posición, vida enemiga y estadísticas de torres. Las torres de menor vida son un escenario de sensibilidad, no datos oficiales del modo Starter. `tactic-sweep-results.txt` contiene coordenadas **del modelo**.
+- **Redmi:** tres capturas originales estiman la baldosa Starter en unos 20–20,5 × 15 píxeles del mundo normalizado. Esto sirve para dibujar un contorno, no para decidir si está permitido desplegar en esa baldosa. La grabación 187757 no verificó una defensa seleccionada por Arena.
+
+## Cómo se usa cada resultado
+
+1. `sync_official_index.py`, `sync_sitemap.py` y `sync_mechanics_history.py`: índice reproducible de fechas, enlaces y categorías; no copia textos ni declara cada regla leída.
+2. `simulated_catalog.cpp`: matriz de consultas geométricas para ambos lados y clasificación base/evolución/héroe/campeón de esa revisión.
+3. `robust_tactics.cpp`: compara cartas, casillas y demoras con no jugar. Elige solo si ninguna de las variantes empeora el daño, con desempate por coste.
+4. La app solo debería recomendar en vivo si la mano, el elixir, la amenaza, el modo y una casilla real son verificables. No trasladar por equivalencia coordenadas, nivel 11, modos especiales o tablas antiguas.
+
+Fuentes primarias principales: [Evoluciones (2023)](https://supercell.com/en/games/clashroyale/blog/release-notes/card-evolution-2/), [reglas de slots](https://support.supercell.com/clash-royale/en/articles/cards-and-decks-6.html), [temporada de noviembre de 2026](https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-king-vs-king/) y [temporada de diciembre de 2026](https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fight-the-holiday-spirit/).

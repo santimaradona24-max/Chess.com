@@ -1,0 +1,51 @@
+knight cases=16 pressure=16 baseline=808:1414 illegal_checks=108864
+  card=0 cost=3 cell=0,5 delay=0 worstBP=10000 minSaved=808 harm=0 zeroDmg=16
+  card=1 cost=3 cell=0,8 delay=0 worstBP=10000 minSaved=808 harm=0 zeroDmg=16
+  card=41 cost=3 cell=0,11 delay=0 worstBP=10000 minSaved=808 harm=0 zeroDmg=16
+  card=3 cost=3 cell=0,17 delay=0 worstBP=0 minSaved=0 harm=0 zeroDmg=0
+  card=7 cost=4 cell=1,17 delay=0 worstBP=0 minSaved=0 harm=0 zeroDmg=4
+  card=2 cost=5 cell=0,7 delay=0 worstBP=10000 minSaved=808 harm=0 zeroDmg=16
+  card=6 cost=4 cell=0,10 delay=0 worstBP=10000 minSaved=808 harm=0 zeroDmg=16
+  card=5 cost=4 cell=0,1 delay=0 worstBP=10000 minSaved=808 harm=0 zeroDmg=16
+  robust_pick=0
+giant cases=16 pressure=16 baseline=759:1012 illegal_checks=108864
+  card=0 cost=3 cell=0,15 delay=0 worstBP=0 minSaved=0 harm=0 zeroDmg=1
+  card=1 cost=3 cell=3,11 delay=0 worstBP=2500 minSaved=253 harm=0 zeroDmg=7
+  card=41 cost=3 cell=0,14 delay=0 worstBP=2500 minSaved=253 harm=0 zeroDmg=6
+  card=3 cost=3 cell=0,1 delay=0 worstBP=0 minSaved=0 harm=0 zeroDmg=0
+  card=7 cost=4 cell=2,17 delay=0 worstBP=0 minSaved=0 harm=0 zeroDmg=0
+  card=2 cost=5 cell=2,15 delay=0 worstBP=3333 minSaved=253 harm=0 zeroDmg=8
+  card=6 cost=4 cell=3,10 delay=0 worstBP=0 minSaved=0 harm=0 zeroDmg=4
+  card=5 cost=4 cell=0,12 delay=0 worstBP=10000 minSaved=759 harm=0 zeroDmg=16
+  robust_pick=5
+balloon cases=16 pressure=16 baseline=1280:2560 illegal_checks=108864
+  card=0 cost=3 cell=0,1 delay=0 worstBP=0 minSaved=0 harm=0 zeroDmg=0
+  card=1 cost=3 cell=0,7 delay=0 worstBP=10000 minSaved=1280 harm=0 zeroDmg=16
+  card=41 cost=3 cell=0,10 delay=0 worstBP=10000 minSaved=1280 harm=0 zeroDmg=16
+  card=3 cost=3 cell=1,16 delay=0 worstBP=0 minSaved=0 harm=0 zeroDmg=0
+  card=7 cost=4 cell=3,14 delay=10 worstBP=0 minSaved=0 harm=0 zeroDmg=4
+  card=2 cost=5 cell=0,1 delay=0 worstBP=0 minSaved=0 harm=0 zeroDmg=0
+  card=6 cost=4 cell=0,10 delay=0 worstBP=10000 minSaved=1280 harm=0 zeroDmg=16
+  card=5 cost=4 cell=0,1 delay=0 worstBP=0 minSaved=0 harm=0 zeroDmg=0
+  robust_pick=1
+giant+near-knight cases=16 pressure=16 baseline=1400:2477 illegal_checks=108864
+  card=0 cost=3 cell=2,13 delay=0 worstBP=2771 minSaved=388 harm=0 zeroDmg=0
+  card=1 cost=3 cell=2,13 delay=0 worstBP=0 minSaved=0 harm=0 zeroDmg=0
+  card=41 cost=3 cell=3,14 delay=0 worstBP=0 minSaved=0 harm=0 zeroDmg=0
+  card=3 cost=3 cell=1,17 delay=0 worstBP=0 minSaved=0 harm=0 zeroDmg=0
+  card=7 cost=4 cell=3,16 delay=0 worstBP=0 minSaved=0 harm=0 zeroDmg=0
+  card=2 cost=5 cell=1,14 delay=0 worstBP=4578 minSaved=641 harm=0 zeroDmg=12
+  card=6 cost=4 cell=3,10 delay=0 worstBP=0 minSaved=0 harm=0 zeroDmg=0
+  card=5 cost=4 cell=0,15 delay=0 worstBP=6385 minSaved=894 harm=0 zeroDmg=11
+  robust_pick=5
+giant+opposite-balloon cases=16 pressure=16 baseline=2039:3572 illegal_checks=108864
+  card=0 cost=3 cell=0,15 delay=0 worstBP=0 minSaved=0 harm=0 zeroDmg=0
+  card=1 cost=3 cell=10,8 delay=0 worstBP=5584 minSaved=1280 harm=0 zeroDmg=0
+  card=41 cost=3 cell=10,9 delay=0 worstBP=5584 minSaved=1280 harm=0 zeroDmg=0
+  card=3 cost=3 cell=11,16 delay=0 worstBP=0 minSaved=0 harm=0 zeroDmg=0
+  card=7 cost=4 cell=12,16 delay=0 worstBP=0 minSaved=0 harm=0 zeroDmg=0
+  card=2 cost=5 cell=2,15 delay=0 worstBP=762 minSaved=253 harm=0 zeroDmg=0
+  card=6 cost=4 cell=9,12 delay=0 worstBP=5584 minSaved=1280 harm=0 zeroDmg=0
+  card=5 cost=4 cell=0,12 delay=0 worstBP=2286 minSaved=759 harm=0 zeroDmg=0
+  robust_pick=1
+verified_paid_trials=630720 no_mutation=true

@@ -1,0 +1,57 @@
+{
+  "as_of": "2026-12-07",
+  "status": "source-index-and-test-design; not integrated or live-validated",
+  "starter_deck": {
+    "cost_evidence": "User's deck image 187766(1).jpg; printed costs correspond to base forms, not ability costs.",
+    "cards": [
+      {"key":"knight","user_name":"Caballero","elixir":3,"targeting":"ground","role":"ground_intercept","known_forms":["base","evolution","hero"],"release_gate":"opening observed; live defense unverified"},
+      {"key":"archers","user_name":"Arqueras","elixir":3,"targeting":"air_and_ground","role":"ranged_split_or_support","known_forms":["base","evolution"],"release_gate":"external real HUD and spectator positives, original Redmi recordings do not contain Arqueras in hand"},
+      {"key":"minions","user_name":"Esbirros","elixir":3,"targeting":"air_and_ground","role":"air_swarm","known_forms":["base"],"release_gate":"manual deployment observed at left bridge, Arena did not choose a defense"},
+      {"key":"arrows","user_name":"Flechas","elixir":3,"targeting":"air_and_ground_spell","role":"area_spell","known_forms":["base"],"release_gate":"own hand recognized; live placement unverified"},
+      {"key":"fireball","user_name":"Bola de Fuego","elixir":4,"targeting":"air_and_ground_spell","role":"area_spell","known_forms":["base"],"release_gate":"own hand recognized; projectile negative passed, live deployment target unverified"},
+      {"key":"giant","user_name":"Gigante","elixir":5,"targeting":"buildings","role":"tank_and_win_condition","known_forms":["base","hero","evolution"],"release_gate":"base opening observed, evolved/hero placements unverified"},
+      {"key":"musketeer","user_name":"Mosquetera","elixir":4,"targeting":"air_and_ground","role":"ranged_support","known_forms":["base","evolution","hero"],"release_gate":"own base hand recognized; live placement unverified"},
+      {"key":"mini-pekka","user_name":"Mini P.E.K.K.A.","elixir":4,"targeting":"ground","role":"high_damage_intercept","known_forms":["base","hero"],"release_gate":"own hand recognized; no verified Starter defense or real casilla"}
+    ]
+  },
+  "sources": {
+    "soft_launch": "https://supercell.com/en/games/clashroyale/blog/news/clash-royales-2nd-birthday/",
+    "global_launch": "https://supercell.com/en/games/clashroyale/blog/release-notes/season-9/",
+    "pocket": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-coming-3/",
+    "spell_historical": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-update-coming-12-12/",
+    "evolution_launch": "https://supercell.com/en/games/clashroyale/blog/release-notes/card-evolution-2/",
+    "hero_launch": "https://supercell.com/en/games/clashroyale/blog/release-notes/december-update-2025/",
+    "march_2026": "https://supercell.com/en/games/clashroyale/blog/news/mid-march-update/",
+    "june_2026": "https://supercell.com/en/games/clashroyale/blog/release-notes/june-update-2026/",
+    "august_2026": "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+    "september_2026": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-minion-academy/",
+    "november_2026": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-king-vs-king/",
+    "december_2026": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fight-the-holiday-spirit/",
+    "active_slots": "https://support.supercell.com/clash-royale/en/articles/cards-and-decks-6.html",
+    "active_evolution": "https://support.supercell.com/clash-royale/en/articles/card-evolution-8.html",
+    "active_heroes": "https://support.supercell.com/clash-royale/en/articles/heroes-4.html",
+    "training": "https://support.supercell.com/clash-royale/en/articles/training-camp-practice-mode.html",
+    "archers_range_2025": "https://supercell.com/en/games/clashroyale/blog/release-notes/august-balance-changes-2/",
+    "offline_reference": "https://github.com/itzik123/ClashRoyaleAi/blob/ec28641b59e08967dca6b9b8c86d10f2f391182e/docs/CARDS.md"
+  },
+  "history_verified": [
+    {"date":"2016-01-04","fact":"Soft launch; don't use later-card pool for launch replays.","source":"soft_launch"},
+    {"date":"2016-03-02","fact":"Global launch.","source":"global_launch"},
+    {"date":"2017-04-19","fact":"Royal Giant patch notes already describe enemy-side pocket placements after a tower falls, so static own-half masks cannot certify current real legality.","source":"pocket"},
+    {"date":"2017-12-12","fact":"Historic damaging-spell Crown Tower multiplier changed 40% to 35%, including Arrows and Fireball. Do not treat this value as current.","source":"spell_historical"},
+    {"date":"2023-06-18","fact":"First batch of four Evolutions introduced cycle-dependent play for assigned slots.","source":"evolution_launch"},
+    {"date":"2025-08-06","fact":"Historic Archers Evo Power Shot range was reduced from 4.5 to 4 tiles. Later patches may supersede it; current exact range unresolved here.","source":"archers_range_2025"},
+    {"date":"2025-12-01","fact":"Initial Hero cards include Mini P.E.K.K.A., Musketeer, Giant and Knight; they cannot be represented by their base combat behavior.","source":"hero_launch"},
+    {"date":"2026-03-16","fact":"Patch made evolved Musketeer no longer snipe towers; verify future patch changes before applying.","source":"march_2026"},
+    {"date":"2026-06-01","fact":"A published special mode uses two Princess Towers, sudden death and Evolutions active from the start; do not apply standard cycle assumptions there.","source":"june_2026"},
+    {"date":"2026-09-07","fact":"Minion Giant is distinct from Minions. Listed bridge-jumping units changed how they path at bridges, showing release-dependent geometry.","source":"september_2026"},
+    {"date":"2026-10-27","fact":"Giant Evolution keeps building-targeting with damage-triggered Rage trail; Mirror Evolution can produce a form not slotted or owned if previous card has that form.","source":"november_2026"},
+    {"date":"2026-12-01","fact":"Archer Queen Evolution is distinct from Archers Evo and alters slot availability; Barbarian King is a separate Champion.","source":"december_2026"}
+  ],
+  "current_mode_gates": [
+    {"mode":"standard_personal_deck_trophy_road","rule":"Evolution, Hero and Wild slots unlock at Arena 3, 5 and 10 respectively; unlocked forms and regular slots do not themselves prove active special forms.","source":"active_slots"},
+    {"mode":"standard_personal_deck","rule":"Evolution uses card-specific cycles and is automatic on deployment; Heroes use a special ability and may have a separate cost. Do not collapse both into the base unit.","source":"active_evolution"},
+    {"mode":"unknown_or_event","rule":"No extrapolation of cycle, tower or legal tile rules. Require mode qualification or a direct visual deployment witness before suggesting exact tile.","source":"june_2026"},
+    {"mode":"training","rule":"Training Camp uses current deck; Practice can face a bot with a previous opponent's deck and levels. Useful for controlled validation, not a game session already executed.","source":"training"}
+  ]
+}
