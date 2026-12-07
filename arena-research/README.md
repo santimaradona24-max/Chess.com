@@ -17,7 +17,8 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 - **Contra el catálogo simulado:** 4.225.824 ensayos pagados sobre 148 actores/formas; no certificar estadísticas ni celdas reales. Ver [barrido](roster-defense-sweep.md), [sensibilidad de una defensa](starter-counter-sensitivity.md) y [hechizos y Espejo](spell-geometry-audit.md).
 - **Puente y despliegues observados:** [comparación de señales simultáneas](bridge-motion-research.md) y [cinco acciones reales](starter-defense-play-witnesses.md), con sus límites. No mezclarlas con pruebas físicas del aro.
 
-- **Control negativo de terreno:** [comparación temporal en el Redmi](starter-temporal-ground.md). Detectó falsos avisos en 96 de 109 fotogramas de un tablero vacío. El brazo experimental no se incorporó a la app.
+- **Control negativo de terreno:** [comparación temporal en el Redmi](starter-temporal-ground.md). Detectó falsos avisos en 64 de 96 fotogramas con referencia limpia de un tablero vacío. El brazo experimental no se incorporó a la app.
+- **Geometría comparada:** [registro entre RoyaleTV y el Redmi](starter-view-transfer.md), con control independiente por torres; no es una prueba de toque o casilla legal.
 - **Reglas con alcance explícito:** [cruce de 187 identidades y formas](card-coverage-audit.md), con 45 reglas fechadas y verificación de la tabla versionada.
 
 ## Cómo se usa cada resultado

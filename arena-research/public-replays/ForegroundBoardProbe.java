@@ -28,7 +28,7 @@ final class ForegroundBoardProbe {
         var bridge=new BridgeContact[]{new BridgeContact(),new BridgeContact(),new BridgeContact(),new BridgeContact()};
         boolean last=false;
         int epoch=1;
-        System.out.println("index,time_ms,valid,dx,dy,elixir,bridge,selection,tint");
+        System.out.println("index,time_ms,valid,dx,dy,elixir,bridge,selection,tint,texture_bits");
         for(int f=0;src.readNBytes(raw,0,raw.length)==raw.length;f++){
             long time=start+Math.round(1000*f/fps);
             var view=PlayerHud.viewport(rgba,W,H,RB,4);
@@ -41,7 +41,7 @@ final class ForegroundBoardProbe {
             if(last&&!valid)epoch++;
             int elixir=valid?spend.starterElixir(hud):-1;
             int motion=valid?bridge[f%bridge.length].observe(field,pose.dx,pose.dy,epoch,time):0;
-            System.out.printf("%d,%d,%b,%d,%d,%d,%d,%b,%b%n",f,time,valid,valid?pose.dx:0,valid?pose.dy:0,elixir,motion,valid&&MetalTactics.selectedCard(hud),valid&&starter.selectionTint(pose,field,true));
+            System.out.printf("%d,%d,%b,%d,%d,%d,%d,%b,%b,%d%n",f,time,valid,valid?pose.dx:0,valid?pose.dy:0,elixir,motion,valid&&MetalTactics.selectedCard(hud),valid&&starter.selectionTint(pose,field,true),valid?starter.fieldActivity(pose,field,true):-1);
             Arrays.fill(aligned,(byte)0);
             if(valid)for(int y=MIN_Y,i=0;y<MAX_Y;y++)for(int x=0;x<M;x++){
                 int c=x+pose.dx>=0&&x+pose.dx<M?field[(y+pose.dy)*M+x+pose.dx]:0;

@@ -26,6 +26,25 @@ connected components, not identities, legal deployment cells or instructions.
 | C, held-out empty board | 8000–9000 | 10000–19000 | 96/109 accepted frames produced at least one false component; 82/109 had a right-lane component. Visual checks show water and terrain animation, not troops. Exact card-selection and bridge gates both stayed negative in all 109. |
 | C, visible spell | 8000–9000 | 19167–20167 | Both lanes flagged in 13/13; none produced a moving bridge badge. |
 
+### Second pass: clean reference, without the opening banner
+
+Independent visual inspection of the reference contact sheets exposed overlap
+with the introductory banner in clips A and C. That is not a clean reference;
+the table above preserves the failed run rather than hiding the confound.
+A repeat limited training to frames visibly after the banner but before play:
+
+- A: train 48.333–49.333 s; 9/12 quiet held-out samples had false components
+  at 49.417–50.416 s, three in the left lane. The two left samples in the
+  first threat window did not improve.
+- C: train 10.000–11.000 s; 64/96 quiet held-out samples at 11.083–19.000 s
+  had false components. Forty-one flagged the left and 26 the right.
+  All 13 spell samples still flagged both lanes.
+- B: baseline remains already banner-free. No timing or scope change.
+
+The conclusion holds with the clean input: animation and effects are
+false evidence of card/placement suitability, but the initial 96/109 rate
+must not be presented as a clean-reference estimate.
+
 Do not ship this foreground detector, accumulate frozen frames as fresh
 evidence, or assign a card from the apparent size of one red region. Even a
 manually confirmed quiet reference is insufficient to suppress normal game
