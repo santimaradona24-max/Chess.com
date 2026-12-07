@@ -13,3 +13,7 @@ No hay una referencia propia de Arqueras en partida en estos tramos. Ver siete c
 ## Lectura única, fuera de distribución
 
 El prototipo `hand-read-lab/` entrega las mismas tres lecturas usando una sola pasada de arte y una de coste por carta. Antes se repetía la de arte hasta tres veces por posición. Probé el cambio sin cambiar umbrales, sin saltar el número y sin asumir que una carta de igual coste es la misma. Los 191 cuadros exportados produjeron exactamente las mismas filas que la versión anterior. No se cambió el lector de producción.
+
+## Contraste del número, sin cambiar producción
+
+Probé siete umbrales de brillo con el mismo clasificador y el mismo margen, sobre los mismos cuadros, sin reconocer cartas por coste solamente. En el tramo C, bajar del umbral actual 170 a 165 recuperó **13 de 50** lecturas numéricas ausentes; 155 recuperó **44**; 145 recuperó **50**. En B esos tres valores recuperaron 1 de 3. Entre B y C no salió un coste distinto al esperado en la comparación. Pero en A, cuando la mano se arrastraba, el sistema tapaba el juego o el elixir era desconocido, los umbrales 145/155/165 produjeron **70/1/0** lecturas nuevas de dígitos antes rechazados. No deben convertirse en propuestas sólo porque el valor sea plausible. Con tan pocas escenas, no moví el umbral general ni relajé el elixir. El próximo contraste debe utilizar otras cartas y un bloque ciego con indicadores y pantallas superpuestos.
