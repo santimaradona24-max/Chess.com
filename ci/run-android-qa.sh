@@ -72,7 +72,7 @@ sha256sum "$ARENA_OUT"/{capture,fixture}.apk > ci-out/compiled-apk-sha256.txt
 bash android-update/lab/build_pair.sh
 [[ "${ARENA_QA_BUILD_ONLY:-0}" != 1 ]] || exit 0
 api="${ARENA_CI_API:-31}"
-[[ "$api" == 31 || "$api" == 34 ]]
+[[ "$api" == 31 || "$api" == 34 || "$api" == 35 ]]
 image="system-images;android-$api;default;x86_64"
 sdkmanager emulator "$image"
 echo no | avdmanager create avd -f -n ArenaCi -k "$image"
@@ -102,7 +102,7 @@ for i in $(seq 1 100); do
   sleep 2
 done
 [[ $(timeout 10 "$ARENA_ADB" -s "$ARENA_SERIAL" shell getprop sys.boot_completed | tr -d '\r') == 1 ]]
-if [[ "$api" == 34 ]]; then
+if [[ "$api" == 34 || "$api" == 35 ]]; then
   install_update=0
   ARENA_QA_NATIVE=1 ARENA_UPDATE_EVIDENCE="$C/ci-out/updates" bash android-update/run_update_lab.sh || install_update=$?
   # Preserve the failure result, but don't let a stranded installer dialog
