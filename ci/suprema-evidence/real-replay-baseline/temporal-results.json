@@ -1,0 +1,681 @@
+{
+  "1": {
+    "summary": {
+      "giant": 9,
+      "balloon": 3,
+      "joint": 3,
+      "false": 2
+    },
+    "frames": [
+      {
+        "second": 14,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              269,
+              214
+            ]
+          }
+        ]
+      },
+      {
+        "second": 16,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              265,
+              241
+            ]
+          }
+        ]
+      },
+      {
+        "second": 18,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              271,
+              267
+            ]
+          }
+        ]
+      },
+      {
+        "second": 20,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              273,
+              294
+            ]
+          },
+          {
+            "kind": "giant",
+            "xy": [
+              227,
+              378
+            ]
+          }
+        ]
+      },
+      {
+        "second": 22,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              277,
+              325
+            ]
+          }
+        ]
+      },
+      {
+        "second": 24,
+        "correct": [],
+        "calls": []
+      },
+      {
+        "second": 26,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              237,
+              391
+            ]
+          },
+          {
+            "kind": "giant",
+            "xy": [
+              274,
+              372
+            ]
+          }
+        ]
+      },
+      {
+        "second": 28,
+        "correct": [
+          "balloon",
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "balloon",
+            "xy": [
+              320,
+              287
+            ]
+          },
+          {
+            "kind": "giant",
+            "xy": [
+              271,
+              393
+            ]
+          }
+        ]
+      },
+      {
+        "second": 30,
+        "correct": [
+          "balloon",
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "balloon",
+            "xy": [
+              314,
+              326
+            ]
+          },
+          {
+            "kind": "giant",
+            "xy": [
+              271,
+              415
+            ]
+          }
+        ]
+      },
+      {
+        "second": 32,
+        "correct": [
+          "balloon",
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              271,
+              424
+            ]
+          },
+          {
+            "kind": "balloon",
+            "xy": [
+              307,
+              352
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "2": {
+    "summary": {
+      "giant": 9,
+      "balloon": 3,
+      "joint": 3,
+      "false": 2
+    },
+    "frames": [
+      {
+        "second": 14,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              269,
+              214
+            ]
+          }
+        ]
+      },
+      {
+        "second": 16,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              265,
+              241
+            ]
+          }
+        ]
+      },
+      {
+        "second": 18,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              271,
+              267
+            ]
+          }
+        ]
+      },
+      {
+        "second": 20,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              273,
+              294
+            ]
+          },
+          {
+            "kind": "giant",
+            "xy": [
+              227,
+              378
+            ]
+          }
+        ]
+      },
+      {
+        "second": 22,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              277,
+              325
+            ]
+          }
+        ]
+      },
+      {
+        "second": 24,
+        "correct": [],
+        "calls": []
+      },
+      {
+        "second": 26,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              237,
+              391
+            ]
+          },
+          {
+            "kind": "giant",
+            "xy": [
+              274,
+              372
+            ]
+          }
+        ]
+      },
+      {
+        "second": 28,
+        "correct": [
+          "balloon",
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "balloon",
+            "xy": [
+              320,
+              287
+            ]
+          },
+          {
+            "kind": "giant",
+            "xy": [
+              271,
+              393
+            ]
+          }
+        ]
+      },
+      {
+        "second": 30,
+        "correct": [
+          "balloon",
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "balloon",
+            "xy": [
+              314,
+              326
+            ]
+          },
+          {
+            "kind": "giant",
+            "xy": [
+              271,
+              415
+            ]
+          }
+        ]
+      },
+      {
+        "second": 32,
+        "correct": [
+          "balloon",
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              271,
+              424
+            ]
+          },
+          {
+            "kind": "balloon",
+            "xy": [
+              307,
+              352
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "3": {
+    "summary": {
+      "giant": 6,
+      "balloon": 3,
+      "joint": 1,
+      "false": 1
+    },
+    "frames": [
+      {
+        "second": 14,
+        "correct": [],
+        "calls": []
+      },
+      {
+        "second": 16,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              265,
+              241
+            ]
+          }
+        ]
+      },
+      {
+        "second": 18,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              271,
+              267
+            ]
+          }
+        ]
+      },
+      {
+        "second": 20,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              273,
+              294
+            ]
+          }
+        ]
+      },
+      {
+        "second": 22,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              277,
+              325
+            ]
+          }
+        ]
+      },
+      {
+        "second": 24,
+        "correct": [],
+        "calls": []
+      },
+      {
+        "second": 26,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              237,
+              391
+            ]
+          },
+          {
+            "kind": "giant",
+            "xy": [
+              274,
+              372
+            ]
+          }
+        ]
+      },
+      {
+        "second": 28,
+        "correct": [
+          "balloon"
+        ],
+        "calls": [
+          {
+            "kind": "balloon",
+            "xy": [
+              320,
+              287
+            ]
+          }
+        ]
+      },
+      {
+        "second": 30,
+        "correct": [
+          "balloon",
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "balloon",
+            "xy": [
+              314,
+              326
+            ]
+          },
+          {
+            "kind": "giant",
+            "xy": [
+              271,
+              415
+            ]
+          }
+        ]
+      },
+      {
+        "second": 32,
+        "correct": [
+          "balloon"
+        ],
+        "calls": [
+          {
+            "kind": "balloon",
+            "xy": [
+              307,
+              352
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "4": {
+    "summary": {
+      "giant": 6,
+      "balloon": 3,
+      "joint": 1,
+      "false": 0
+    },
+    "frames": [
+      {
+        "second": 14,
+        "correct": [],
+        "calls": []
+      },
+      {
+        "second": 16,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              265,
+              241
+            ]
+          }
+        ]
+      },
+      {
+        "second": 18,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              271,
+              267
+            ]
+          }
+        ]
+      },
+      {
+        "second": 20,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              273,
+              294
+            ]
+          }
+        ]
+      },
+      {
+        "second": 22,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              277,
+              325
+            ]
+          }
+        ]
+      },
+      {
+        "second": 24,
+        "correct": [],
+        "calls": []
+      },
+      {
+        "second": 26,
+        "correct": [
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "giant",
+            "xy": [
+              274,
+              372
+            ]
+          }
+        ]
+      },
+      {
+        "second": 28,
+        "correct": [
+          "balloon"
+        ],
+        "calls": [
+          {
+            "kind": "balloon",
+            "xy": [
+              320,
+              287
+            ]
+          }
+        ]
+      },
+      {
+        "second": 30,
+        "correct": [
+          "balloon",
+          "giant"
+        ],
+        "calls": [
+          {
+            "kind": "balloon",
+            "xy": [
+              314,
+              326
+            ]
+          },
+          {
+            "kind": "giant",
+            "xy": [
+              271,
+              415
+            ]
+          }
+        ]
+      },
+      {
+        "second": 32,
+        "correct": [
+          "balloon"
+        ],
+        "calls": [
+          {
+            "kind": "balloon",
+            "xy": [
+              307,
+              352
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
