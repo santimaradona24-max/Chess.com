@@ -122,7 +122,63 @@ def find_words(data,label):
                 b=max(int(w['top'])+int(w['height']) for w in part)
                 return l,t,r,b
         return None
+def immersive_confirmation_button(screen):
+    # API 35 can place a first-run full-screen tutorial above a resumed
+    # fixture. Recognize the dialog and the button in the actual pixels;
+    # a generic popup or an unrelated "Got it" is never accepted.
+    w,h=screen.size
+    region=screen.crop((0,0,w,round(h*.43)))
+    data=io.BytesIO()
+    region.save(data,format='PNG')
+    ocr=subprocess.check_output(['tesseract','stdin','stdout','--psm','11','tsv'],
+        input=data.getvalue(),timeout=10).decode(errors='replace')
+    title_box=find_words(ocr,'Viewing full screen')
+    if not title_box:return None
+    bounds=find_words(ocr,'Got it')
+    if bounds:
+        l,t,r,b=bounds
+        if 0<l<r<w and title_box[3]<t<b<round(h*.43):return (l+r)//2,(t+b)//2
+    # OCR's sparse layout sometimes sees the pill but misses white-on-blue
+    # letters. Check the actual pill extent and OCR the contrast restored text.
+    targets=[]
+    for y in range(title_box[3],round(h*.43)):
+        for x in range(round(.5*w),w):
+            px=screen.getpixel((x,y))
+            if max(abs(a-b) for a,b in zip(px,(73,93,146)))<=10:targets.append((x,y))
+    if not targets:return None
+    l,r=min(x for x,_ in targets),max(x for x,_ in targets)+1
+    t,b=min(y for _,y in targets),max(y for _,y in targets)+1
+    if not (.13*w<=r-l<=.32*w and .10*w<=b-t<=.20*w):return None
+    block=screen.crop((l+(r-l)//6,t+(b-t)//4,r-(r-l)//6,b-(b-t)//4))
+    letters=Image.new('L',block.size)
+    letters.putdata([0 if min(rgb)>=194 else 255 for rgb in block.getdata()])
+    payload=io.BytesIO()
+    letters.resize((letters.width*3,letters.height*3)).save(payload,format='PNG')
+    label=subprocess.check_output(['tesseract','stdin','stdout','--psm','7'],
+        input=payload.getvalue(),timeout=8).decode(errors='replace').strip().casefold()
+    return ((l+r)//2,(t+b)//2) if " ".join(label.split())=='got it' else None
+
+def dismiss_immersive_confirmation(screen):
+    button=immersive_confirmation_button(screen)
+    if not button:return False
+    screen.save(root/'android-fullscreen-tutorial.png')
+    sh('input','tap',str(button[0]),str(button[1]))
+    time.sleep(.26)
+    print("Acknowledged Android's visible Viewing full screen tutorial",flush=True)
+    return True
+
+def settle_immersive_fixture(name):
+    # On older OS versions, retain the original test cadence. AOSP 35
+    # sometimes opens the onboarding overlay a frame after resume.
+    if os.environ.get('ARENA_CI_API')!='35':return
+    for attempt in range(4):
+        time.sleep(.28)
+        if dismiss_immersive_confirmation(shot(name)):
+            return
+
 def clear_systemui_anr(screen):
+    if os.environ.get('ARENA_CI_API')=='35' and dismiss_immersive_confirmation(screen):
+        return True
     # System UI in the TCG lab can stall after switching immersive windows.
     # Screenshot confirmation is independent of the unreliable focus field.
     w,h=screen.size
@@ -309,9 +365,16 @@ def float_smoke(production=False):
     poll(lambda:'FLOAT_READY' in logs() and 'PREPARED ' in logs())
     sh('am','start','-W','-n','org.arena.fixture/.MainActivity','--ez','redmi_scene' if redmi else 'coach_scene','true')
     poll(foreground)
+    settle_immersive_fixture('float-system-ui-after-resume')
     off=button('idle-in-fixture','idle')
     assert 'FIRST_FRAME' not in logs(), 'capture started while prepared and paused'
     press(off)
+    if os.environ.get('ARENA_CI_API')=='35':
+        try:
+            poll(lambda:'FLOAT_START_TAP' in logs(),seconds=6)
+        except AssertionError:
+            if dismiss_immersive_confirmation(shot('float-start-blocked')):
+                press(button('idle-after-system-tutorial','idle'))
     poll(lambda:'FIRST_FRAME' in logs(),seconds=70)
     assert foreground(), 'the game-equivalent app lost foreground on start'
     on=button('active-in-fixture','active')
@@ -435,6 +498,7 @@ def moving_smoke():
     poll(lambda:'FLOAT_READY' in logs() and 'PREPARED ' in logs())
     sh('am','start','-W','-n','org.arena.fixture/.MainActivity','--ez','moving_starter_scene','true')
     poll(lambda:'MOTION_READY' in logs(),seconds=35)
+    settle_immersive_fixture('motion-system-ui-after-resume')
     # Locate the actual idle control using the verified border color.
     frame=shot('motion-before')
     hits=[(x,y) for y in range(58,270) for x in range(frame.width*3//5,frame.width)
@@ -446,6 +510,7 @@ def moving_smoke():
     poll(lambda:'FIRST_FRAME' in logs(),seconds=40)
     sh('input','tap',str(frame.width//2),str(frame.height//2))
     poll(lambda:'MOTION_START' in logs(),seconds=20)
+    settle_immersive_fixture('motion-system-ui-after-play')
     px,py=round(frame.width*162/384),round(frame.height*452/806)
     probe_at=time.monotonic()
     samples=[1.7,4.5,8.5]
@@ -563,6 +628,7 @@ def large_floating_control_smoke():
     except AssertionError:
         clear_systemui_anr(shot('large-control-fixture-wait'))
         poll(fixture_front,seconds=30)
+    settle_immersive_fixture('large-system-ui-after-resume')
     # Exercise this scale change while the separate control service is already
     # running. This test targets app glyphs, not System UI's scaled consent.
     sh('settings','put','system','font_scale','2.0')
@@ -780,6 +846,7 @@ try:
     assert not errors,errors
 finally:
     (root/'logcat.txt').write_text(logs())
+
 
 
 
