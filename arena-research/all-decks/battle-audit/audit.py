@@ -126,11 +126,15 @@ def rolls(out, cards, points, modes, delays):
                                                     result=run,wait=wait),sort_keys=True)+'\n')
     return dict(tot)
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('kind',choices=['geometry','sample','cannon','air','counter']);p.add_argument('output')
+    p=argparse.ArgumentParser();p.add_argument('kind',choices=['geometry','sample','cannon','air','counter','opening-grid','hog-grid','air-grid','counter-grid']);p.add_argument('output')
     p.add_argument('--shard',type=int,default=0);p.add_argument('--shards',type=int,default=1);a=p.parse_args()
     if a.kind=='geometry':result=geometry(a.output)
     elif a.kind=='sample':result=rolls(a.output,PLAYABLE[a.shard::a.shards],POINTS,MODES,(0,))
     elif a.kind=='air':result=rolls(a.output,PLAYABLE[a.shard::a.shards],POINTS,['vs-balloon'],(0,))
     elif a.kind=='counter':result=rolls(a.output,PLAYABLE[a.shard::a.shards],POINTS,['counterattack'],(0,))
+    elif a.kind=='opening-grid':result=rolls(a.output,PLAYABLE[a.shard::a.shards],[(x,y)for y in range(32)for x in range(18)],['opening'],(0,))
+    elif a.kind in {'hog-grid','air-grid','counter-grid'}:
+        mode={'hog-grid':'vs-hog','air-grid':'vs-balloon','counter-grid':'counterattack'}[a.kind]
+        result=rolls(a.output,PLAYABLE[a.shard::a.shards],[(x,y)for y in range(32)for x in range(18)],[mode],(0,))
     else:result=rolls(a.output,['cannon'],[(x,y)for y in range(32)for x in range(18)],['vs-hog'],(0,16))
     print(json.dumps(result,sort_keys=True))

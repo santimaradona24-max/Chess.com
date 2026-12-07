@@ -71,7 +71,7 @@ class ArenaMassAuditTest {
     }
     int h=slot(e,seat,0); if(h<0)throw new AssertionError("candidate not actually in hand");
     int[] before=obs(e,seat);
-    int horizon=210-s.extra();
+    int horizon=(s.prior()==null?500:210)-s.extra();
     int[] wait=env.lookahead(new int[]{0},new int[]{seat},new int[]{Schema.WAIT},horizon);
     if(wait[Schema.SEAT_INTS+Schema.I_FAULT]!=0)throw new AssertionError("wait fault");
     var candidates=new ArrayList<Integer>();

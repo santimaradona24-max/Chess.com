@@ -1,0 +1,92 @@
+{
+  "source_ci": 47842606797,
+  "source_artifact_sha256": "817071afdae37be15c314af4660c6f4364959bcba1be557f027a307df3de2315",
+  "modern_case_grid": {
+    "Cannon/HogRider/0/0": {
+      "queried": 576,
+      "opened": 116,
+      "cycled": 116,
+      "faults": 0,
+      "hp_saved": 70,
+      "pressure": 0
+    },
+    "Cannon/HogRider/15/0": {
+      "queried": 576,
+      "opened": 116,
+      "cycled": 116,
+      "faults": 0,
+      "hp_saved": 69,
+      "pressure": 0
+    },
+    "Tesla/Balloon/0/0": {
+      "queried": 576,
+      "opened": 167,
+      "cycled": 167,
+      "faults": 0,
+      "hp_saved": 68,
+      "pressure": 0
+    },
+    "Giant/none/0/0": {
+      "queried": 576,
+      "opened": 222,
+      "cycled": 222,
+      "faults": 0,
+      "hp_saved": 0,
+      "pressure": 0
+    },
+    "Musketeer/Knight/0/0": {
+      "queried": 576,
+      "opened": 222,
+      "cycled": 222,
+      "faults": 0,
+      "hp_saved": 0,
+      "pressure": 92
+    },
+    "Cannon/HogRider/0/1": {
+      "queried": 576,
+      "opened": 116,
+      "cycled": 116,
+      "faults": 0,
+      "hp_saved": 70,
+      "pressure": 0
+    },
+    "Cannon/HogRider/15/1": {
+      "queried": 576,
+      "opened": 116,
+      "cycled": 116,
+      "faults": 0,
+      "hp_saved": 69,
+      "pressure": 0
+    },
+    "Tesla/Balloon/0/1": {
+      "queried": 576,
+      "opened": 167,
+      "cycled": 167,
+      "faults": 0,
+      "hp_saved": 68,
+      "pressure": 0
+    },
+    "Giant/none/0/1": {
+      "queried": 576,
+      "opened": 222,
+      "cycled": 222,
+      "faults": 0,
+      "hp_saved": 0,
+      "pressure": 0
+    },
+    "Musketeer/Knight/0/1": {
+      "queried": 576,
+      "opened": 222,
+      "cycled": 222,
+      "faults": 0,
+      "hp_saved": 0,
+      "pressure": 92
+    }
+  },
+  "candidate_cells": 5760,
+  "rollouts_completed": 1686,
+  "cannon_timing_change_per_side": [
+    19,
+    18
+  ]
+}
