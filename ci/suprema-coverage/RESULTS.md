@@ -1,0 +1,11 @@
+# Arena Suprema: current coverage audit
+
+Uses the actual Java fallback (FreePlay) and separate tactics policy (DeckDecision). Cards, pressure masks, measured-cell flags and elapsed facts are inputs, not captured matches. This suite explicitly records unsupported decisions instead of counting no-ring as correct defense. It does not establish every game card, evolution, alternate art, deck, legality, reaction window or phone behavior.
+
+- 1,182,720 starter fallback cases (all orders of 4 among 8 catalog entries, all levels of elixir, 16 coarse pressure masks and 4 combinations of measured opening slots). Quiet-field marks covered only Knight, Giant and Musketeer, two distinct measured coordinates; 6,744 marks total.
+- 295,680 cases with both of the player's lanes active; the fallback produced **zero** marks. Coarse pressure does not identify count, type or arrival of enemy troops within a lane.
+- 336,000 partial/cost-conflicting inputs with HUD evidence artificially supplied. No point was drawn for a missing or price-conflicting card. The raw fallback can still emit a text hint for contradictory synthetic data (26,400); the current readLoose integration filters mismatch cards out upstream, so this is a standalone interface gap, not 26,400 observed app failures.
+- 3,548,160 offline two-lane Archers placement checks: the policy only accepts a proven, timely central own-side split with Archers in hand, enough elixir and a separate witness that it protects both sides. This does not mean the current live observer can construct that witness.
+- Separately verified: specific Android emulated replays (Wizard, Miner, Bats, measured starter placements), not a gameplay census. Bats duration on the fixed API36 replay 3201–3646 ms. Physical Redmi not yet verified.
+
+Next acceptance stage: versioned visual reference bank for card + variant, tiered scenes with single, same-lane stacked and split-lane threats, ground truth including HUD/cost, legal placement and opening/closing timestamps from the replay itself. Keep recorded examples independent of training references. A recommendation is correct only if its identity, tile, timing and removal all match the independently labeled scene. Synthetic cases never count as app recognition or real-time PvP.
