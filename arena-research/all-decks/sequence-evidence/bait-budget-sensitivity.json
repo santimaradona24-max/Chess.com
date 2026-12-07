@@ -1,0 +1,1570 @@
+[
+  {
+    "side": 0,
+    "reserve": 4,
+    "tile": [
+      4,
+      13
+    ],
+    "hp_early": 9728,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 2428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 4,
+    "tile": [
+      4,
+      17
+    ],
+    "hp_early": 9728,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 2428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 4,
+    "tile": [
+      4,
+      21
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 2428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 4,
+    "tile": [
+      4,
+      24
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 2428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 4,
+    "tile": [
+      8,
+      15
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 2428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 4,
+    "tile": [
+      13,
+      15
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 2428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 4,
+    "tile": [
+      14,
+      6
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 2428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 5,
+    "tile": [
+      4,
+      13
+    ],
+    "hp_early": 9728,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 3428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 6428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 5,
+    "tile": [
+      4,
+      17
+    ],
+    "hp_early": 9728,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 3428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 6428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 5,
+    "tile": [
+      4,
+      21
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 3428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 6428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 5,
+    "tile": [
+      4,
+      24
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 3428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 6428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 5,
+    "tile": [
+      8,
+      15
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 3428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 6428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 5,
+    "tile": [
+      13,
+      15
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 3428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 6428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 5,
+    "tile": [
+      14,
+      6
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 3428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 6428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 6,
+    "tile": [
+      4,
+      13
+    ],
+    "hp_early": 10328,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 4428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 7428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 6,
+    "tile": [
+      4,
+      17
+    ],
+    "hp_early": 10328,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 4428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 7428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 6,
+    "tile": [
+      4,
+      21
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 4428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 7428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 6,
+    "tile": [
+      4,
+      24
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 4428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 7428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 6,
+    "tile": [
+      8,
+      15
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 4428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 7428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 6,
+    "tile": [
+      13,
+      15
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 4428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 7428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 6,
+    "tile": [
+      14,
+      6
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 4428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 7428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 7,
+    "tile": [
+      4,
+      13
+    ],
+    "hp_early": 10328,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 8428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 7,
+    "tile": [
+      4,
+      17
+    ],
+    "hp_early": 10328,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 8428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 7,
+    "tile": [
+      4,
+      21
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 8428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 7,
+    "tile": [
+      4,
+      24
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 8428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 7,
+    "tile": [
+      8,
+      15
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 8428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 7,
+    "tile": [
+      13,
+      15
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 8428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 0,
+    "reserve": 7,
+    "tile": [
+      14,
+      6
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 8428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 4,
+    "tile": [
+      4,
+      13
+    ],
+    "hp_early": 9728,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 2428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 4,
+    "tile": [
+      4,
+      17
+    ],
+    "hp_early": 9728,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 2428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 4,
+    "tile": [
+      4,
+      21
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 2428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 4,
+    "tile": [
+      4,
+      24
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 2428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 4,
+    "tile": [
+      8,
+      15
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 2428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 4,
+    "tile": [
+      13,
+      15
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 2428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 4,
+    "tile": [
+      14,
+      6
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 2428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 5,
+    "tile": [
+      4,
+      13
+    ],
+    "hp_early": 9728,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 3428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 6428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 5,
+    "tile": [
+      4,
+      17
+    ],
+    "hp_early": 9728,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 3428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 6428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 5,
+    "tile": [
+      4,
+      21
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 3428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 6428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 5,
+    "tile": [
+      4,
+      24
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 3428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 6428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 5,
+    "tile": [
+      8,
+      15
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 3428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 6428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 5,
+    "tile": [
+      13,
+      15
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 3428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 6428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 5,
+    "tile": [
+      14,
+      6
+    ],
+    "hp_early": 8888,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": false,
+      "why": "insufficient_elixir",
+      "before": 3428,
+      "spent": 0
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 6428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 6,
+    "tile": [
+      4,
+      13
+    ],
+    "hp_early": 10328,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 4428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 7428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 6,
+    "tile": [
+      4,
+      17
+    ],
+    "hp_early": 10328,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 4428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 7428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 6,
+    "tile": [
+      4,
+      21
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 4428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 7428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 6,
+    "tile": [
+      4,
+      24
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 4428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 7428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 6,
+    "tile": [
+      8,
+      15
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 4428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 7428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 6,
+    "tile": [
+      13,
+      15
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 4428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 7428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 6,
+    "tile": [
+      14,
+      6
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 4428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 7428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 7,
+    "tile": [
+      4,
+      13
+    ],
+    "hp_early": 10328,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 8428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 7,
+    "tile": [
+      4,
+      17
+    ],
+    "hp_early": 10328,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 8428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 7,
+    "tile": [
+      4,
+      21
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 8428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 7,
+    "tile": [
+      4,
+      24
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 8428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 7,
+    "tile": [
+      8,
+      15
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 8428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 7,
+    "tile": [
+      13,
+      15
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 8428,
+      "spent": 4000
+    }
+  },
+  {
+    "side": 1,
+    "reserve": 7,
+    "tile": [
+      14,
+      6
+    ],
+    "hp_early": 9488,
+    "hp_hold": 9488,
+    "second_early": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 5428,
+      "spent": 4000
+    },
+    "second_hold": {
+      "tick": 80,
+      "seat": "ours",
+      "card": "musketeer",
+      "accepted": true,
+      "why": "",
+      "before": 8428,
+      "spent": 4000
+    }
+  }
+]

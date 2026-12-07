@@ -1,0 +1,13 @@
+{
+  "giant_rollouts": 444,
+  "giant_positive": [
+    188,
+    189
+  ],
+  "giant_best": 2530,
+  "form_rows_status": {
+    "played": 1664,
+    "rollout-fault": 56,
+    "mask-empty": 6
+  }
+}

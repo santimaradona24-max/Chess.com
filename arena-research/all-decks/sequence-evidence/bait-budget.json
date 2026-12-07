@@ -1,0 +1,950 @@
+[
+  {
+    "reserve": 3,
+    "side": 0,
+    "reacted_early": false,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": true,
+        "why": "",
+        "before": 4428,
+        "spent": 4000
+      }
+    ],
+    "tower_hp_ours": 9488
+  },
+  {
+    "reserve": 3,
+    "side": 0,
+    "reacted_early": true,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 26,
+        "seat": "ours",
+        "card": "arrows",
+        "accepted": true,
+        "why": "",
+        "before": 3464,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": false,
+        "why": "insufficient_elixir",
+        "before": 1428,
+        "spent": 0
+      }
+    ],
+    "tower_hp_ours": 9728
+  },
+  {
+    "reserve": 4,
+    "side": 0,
+    "reacted_early": false,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": true,
+        "why": "",
+        "before": 5428,
+        "spent": 4000
+      }
+    ],
+    "tower_hp_ours": 9488
+  },
+  {
+    "reserve": 4,
+    "side": 0,
+    "reacted_early": true,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 26,
+        "seat": "ours",
+        "card": "arrows",
+        "accepted": true,
+        "why": "",
+        "before": 4464,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": false,
+        "why": "insufficient_elixir",
+        "before": 2428,
+        "spent": 0
+      }
+    ],
+    "tower_hp_ours": 9728
+  },
+  {
+    "reserve": 5,
+    "side": 0,
+    "reacted_early": false,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": true,
+        "why": "",
+        "before": 6428,
+        "spent": 4000
+      }
+    ],
+    "tower_hp_ours": 9488
+  },
+  {
+    "reserve": 5,
+    "side": 0,
+    "reacted_early": true,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 26,
+        "seat": "ours",
+        "card": "arrows",
+        "accepted": true,
+        "why": "",
+        "before": 5464,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": false,
+        "why": "insufficient_elixir",
+        "before": 3428,
+        "spent": 0
+      }
+    ],
+    "tower_hp_ours": 9728
+  },
+  {
+    "reserve": 6,
+    "side": 0,
+    "reacted_early": false,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": true,
+        "why": "",
+        "before": 7428,
+        "spent": 4000
+      }
+    ],
+    "tower_hp_ours": 9488
+  },
+  {
+    "reserve": 6,
+    "side": 0,
+    "reacted_early": true,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 26,
+        "seat": "ours",
+        "card": "arrows",
+        "accepted": true,
+        "why": "",
+        "before": 6464,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": true,
+        "why": "",
+        "before": 4428,
+        "spent": 4000
+      }
+    ],
+    "tower_hp_ours": 10328
+  },
+  {
+    "reserve": 7,
+    "side": 0,
+    "reacted_early": false,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": true,
+        "why": "",
+        "before": 8428,
+        "spent": 4000
+      }
+    ],
+    "tower_hp_ours": 9488
+  },
+  {
+    "reserve": 7,
+    "side": 0,
+    "reacted_early": true,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 26,
+        "seat": "ours",
+        "card": "arrows",
+        "accepted": true,
+        "why": "",
+        "before": 7464,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": true,
+        "why": "",
+        "before": 5428,
+        "spent": 4000
+      }
+    ],
+    "tower_hp_ours": 10328
+  },
+  {
+    "reserve": 8,
+    "side": 0,
+    "reacted_early": false,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": true,
+        "why": "",
+        "before": 9428,
+        "spent": 4000
+      }
+    ],
+    "tower_hp_ours": 9488
+  },
+  {
+    "reserve": 8,
+    "side": 0,
+    "reacted_early": true,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 26,
+        "seat": "ours",
+        "card": "arrows",
+        "accepted": true,
+        "why": "",
+        "before": 8464,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": true,
+        "why": "",
+        "before": 6428,
+        "spent": 4000
+      }
+    ],
+    "tower_hp_ours": 10328
+  },
+  {
+    "reserve": 3,
+    "side": 1,
+    "reacted_early": false,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": true,
+        "why": "",
+        "before": 4428,
+        "spent": 4000
+      }
+    ],
+    "tower_hp_ours": 9488
+  },
+  {
+    "reserve": 3,
+    "side": 1,
+    "reacted_early": true,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 26,
+        "seat": "ours",
+        "card": "arrows",
+        "accepted": true,
+        "why": "",
+        "before": 3464,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": false,
+        "why": "insufficient_elixir",
+        "before": 1428,
+        "spent": 0
+      }
+    ],
+    "tower_hp_ours": 9728
+  },
+  {
+    "reserve": 4,
+    "side": 1,
+    "reacted_early": false,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": true,
+        "why": "",
+        "before": 5428,
+        "spent": 4000
+      }
+    ],
+    "tower_hp_ours": 9488
+  },
+  {
+    "reserve": 4,
+    "side": 1,
+    "reacted_early": true,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 26,
+        "seat": "ours",
+        "card": "arrows",
+        "accepted": true,
+        "why": "",
+        "before": 4464,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": false,
+        "why": "insufficient_elixir",
+        "before": 2428,
+        "spent": 0
+      }
+    ],
+    "tower_hp_ours": 9728
+  },
+  {
+    "reserve": 5,
+    "side": 1,
+    "reacted_early": false,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": true,
+        "why": "",
+        "before": 6428,
+        "spent": 4000
+      }
+    ],
+    "tower_hp_ours": 9488
+  },
+  {
+    "reserve": 5,
+    "side": 1,
+    "reacted_early": true,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 26,
+        "seat": "ours",
+        "card": "arrows",
+        "accepted": true,
+        "why": "",
+        "before": 5464,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": false,
+        "why": "insufficient_elixir",
+        "before": 3428,
+        "spent": 0
+      }
+    ],
+    "tower_hp_ours": 9728
+  },
+  {
+    "reserve": 6,
+    "side": 1,
+    "reacted_early": false,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": true,
+        "why": "",
+        "before": 7428,
+        "spent": 4000
+      }
+    ],
+    "tower_hp_ours": 9488
+  },
+  {
+    "reserve": 6,
+    "side": 1,
+    "reacted_early": true,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 26,
+        "seat": "ours",
+        "card": "arrows",
+        "accepted": true,
+        "why": "",
+        "before": 6464,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": true,
+        "why": "",
+        "before": 4428,
+        "spent": 4000
+      }
+    ],
+    "tower_hp_ours": 10328
+  },
+  {
+    "reserve": 7,
+    "side": 1,
+    "reacted_early": false,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": true,
+        "why": "",
+        "before": 8428,
+        "spent": 4000
+      }
+    ],
+    "tower_hp_ours": 9488
+  },
+  {
+    "reserve": 7,
+    "side": 1,
+    "reacted_early": true,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 26,
+        "seat": "ours",
+        "card": "arrows",
+        "accepted": true,
+        "why": "",
+        "before": 7464,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": true,
+        "why": "",
+        "before": 5428,
+        "spent": 4000
+      }
+    ],
+    "tower_hp_ours": 10328
+  },
+  {
+    "reserve": 8,
+    "side": 1,
+    "reacted_early": false,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": true,
+        "why": "",
+        "before": 9428,
+        "spent": 4000
+      }
+    ],
+    "tower_hp_ours": 9488
+  },
+  {
+    "reserve": 8,
+    "side": 1,
+    "reacted_early": true,
+    "events": [
+      {
+        "tick": 0,
+        "seat": "rival",
+        "card": "princess",
+        "accepted": true,
+        "why": "",
+        "before": 10000,
+        "spent": 3000
+      },
+      {
+        "tick": 26,
+        "seat": "ours",
+        "card": "arrows",
+        "accepted": true,
+        "why": "",
+        "before": 8464,
+        "spent": 3000
+      },
+      {
+        "tick": 50,
+        "seat": "rival",
+        "card": "goblin-barrel",
+        "accepted": true,
+        "why": "",
+        "before": 7892,
+        "spent": 3000
+      },
+      {
+        "tick": 80,
+        "seat": "ours",
+        "card": "musketeer",
+        "accepted": true,
+        "why": "",
+        "before": 6428,
+        "spent": 4000
+      }
+    ],
+    "tower_hp_ours": 10328
+  }
+]
