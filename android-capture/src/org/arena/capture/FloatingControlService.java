@@ -193,8 +193,8 @@ public final class FloatingControlService extends Service {
         enabled=false;requested=false;
         if(attachedControls==this)attachedControls=null;
         handler.removeCallbacks(refresh);
-        if(panel!=null&&panel.isAttachedToWindow())windows.removeViewImmediate(panel);
-        if(button!=null&&button.isAttachedToWindow())windows.removeViewImmediate(button);
+        if(panel!=null&&windows!=null){try{windows.removeViewImmediate(panel);}catch(RuntimeException ignored){}}
+        if(button!=null&&windows!=null){try{windows.removeViewImmediate(button);}catch(RuntimeException ignored){}}
         button=null;panel=null;
         // Hiding the control also releases any active capture.
         if(CaptureService.prepared)stopService(new Intent(this,CaptureService.class));
@@ -203,4 +203,3 @@ public final class FloatingControlService extends Service {
         super.onDestroy();
     }
 }
-

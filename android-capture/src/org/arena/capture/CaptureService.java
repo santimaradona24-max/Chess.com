@@ -41,11 +41,19 @@ public final class CaptureService extends Service {
     private Handler camera;
     private WindowManager wm;
     private View ring;
-    private boolean ringIsAdvice;
+    private boolean ringIsAdvice,ringCompact;
     private WindowManager.LayoutParams adviceParams;
     private String ringLabel;
     private CastleCoach.Advice displayedAdvice;
     private long markerDrawnAt=-1;
+    // Our own marker is mirrored by MediaProjection; see OwnMark.
+    private volatile OwnMark.Window mark=OwnMark.Window.NONE;
+    private volatile CastleCoach.Advice anchorAdvice;
+    private volatile long anchorAt=-1;
+    private int shownElixir=-1;
+    private float ringWantX,ringWantY;
+    private int ringShiftX,ringShiftY;
+    private String lastGate="";
     private static volatile long startedAt,lastPixelsAt,lastCheckAt,adviceUntil;
     private static volatile String liveCaption="",livePlace="";
     private final Readiness.Stabilizer captionState=new Readiness.Stabilizer();
@@ -83,7 +91,8 @@ public final class CaptureService extends Service {
     private volatile int epoch;
     private boolean showingFixture;
     private boolean localWasMatched;
-    private long lastSample,lastFieldScan;
+    private long lastSample;
+    private volatile long lastFieldScan;
     private int[] scanPixels,hudPixels;
     private final FieldSampler fieldSampler=new FieldSampler();
     private HudEvidence hand;
@@ -111,6 +120,7 @@ public final class CaptureService extends Service {
     private final Runnable hideStale=()->{
         boolean wasAdvice=ringIsAdvice;
         hideRing();
+        this.lastFieldScan=0; // next sample is taken without our own marker in view
         if((wasAdvice||adviceUntil>0)&&active&&!finished){
             status="Captura activa · esperando una jugada verificada";
             liveCaption=Readiness.READING;
@@ -198,6 +208,7 @@ public final class CaptureService extends Service {
             lastPixelsAt=0;lastCheckAt=0;liveCaption="";livePlace="";adviceUntil=0;displayedAdvice=null;epoch++;
             atlasTracker.observe(null,startedAt);
             lastFieldScan=0;
+            anchorAdvice=null;anchorAt=-1;
             active=true;
             int round=++captureRound;
             status="Captura iniciada";
@@ -406,7 +417,14 @@ public final class CaptureService extends Service {
                     Log.i(TAG,"STARTER_DECISION_GATE "+gate);
                 }
             }
-            final CastleCoach.Advice advice=adviceLatch.observe(candidate,currentEpoch,frameTime);
+            // A frame that includes our own marker can confirm what is already shown,
+            // but its silence is not evidence that the advice is gone.
+            final boolean ownMark=mark.includes(frameTime);
+            final CastleCoach.Advice shown=anchorAdvice;
+            final long shownAt=anchorAt;
+            final CastleCoach.Advice advice=ownMark
+                ?(candidate!=null&&frameTime>shownAt&&PresentationLease.same(shown,candidate)?candidate:null)
+                :adviceLatch.observe(candidate,currentEpoch,frameTime);
             final boolean candidateSeen=candidate!=null;
             final AdviceScreenPoint point=advice==null?null:AdviceScreenPoint.of(advice.x,advice.y,
                 viewport,frameW,frameH,inputWidth,inputHeight);
@@ -427,6 +445,13 @@ public final class CaptureService extends Service {
                     return;
                 }
                 lastStaleMask=-1;
+                if(ownMark&&candidate==null&&ringIsAdvice&&OwnMark.mayKeep(
+                    frameTime,now,anchorAt,adviceUntil,markerDrawnAt)
+                    && (elixir<0||elixir>=shownElixir) && getSystemService(PowerManager.class).isInteractive()){
+                    lastCheckAt=frameTime;
+                    noteGate("own-mark",frameTime,entered,computed,now);
+                    return;
+                }
                 ArenaAtlas.Vote stable=atlasTracker.observe(vote,frameTime);
                 boolean overlayAllowed=android.provider.Settings.canDrawOverlays(this);
                 status=Readiness.caption(stable==null?null:stable.arena,hudRegistered,elixir,
@@ -434,6 +459,10 @@ public final class CaptureService extends Service {
                 boolean present=stable!=null&&point!=null
                     &&PresentationLease.canPresent(frameTime,now,currentEpoch,epoch,contentVisible,
                         CastleCoach.MAX_AGE_MS,ringIsAdvice&&markerDrawnAt>=0?displayedAdvice:null,adviceUntil,advice);
+                noteGate(stable==null?"scene":!hudRegistered?"hud":elixir<0?"elixir"
+                    :!candidateSeen?"no-candidate":advice==null?"latch":point==null?"point"
+                    :!present?"lease rem="+(CastleCoach.MAX_AGE_MS-(now-frameTime)):"ok",
+                    frameTime,entered,computed,now);
                 livePlace="";adviceUntil=0;displayedAdvice=null;
                 liveCaption=captionState.observe(Readiness.shortCaption(stable==null?null:stable.arena,hudRegistered,elixir,candidateSeen,overlayAllowed),
                     currentEpoch,frameTime);
@@ -458,19 +487,24 @@ public final class CaptureService extends Service {
                     Log.i(TAG,"RECORDED_SPEND_PROOF "+Integer.bitCount(affordable));
                 lastSpendMask=affordable;
                 if(!showingFixture&&present&&getSystemService(PowerManager.class).isInteractive()){
-                    boolean drawn=showAdviceRing(point,advice.label,
-                        "starter".equals(stable.arena)&&FloatingControlService.enabled);
+                    // Budget and advice are set before the window exists, so the first
+                    // onDraw can never see an already-expired lease.
                     adviceUntil=frameTime+CastleCoach.MAX_AGE_MS;
                     displayedAdvice=advice;
+                    boolean drawn=showAdviceRing(point,advice.label,
+                        "starter".equals(stable.arena)&&FloatingControlService.enabled);
+                    if(drawn){anchorAdvice=advice;anchorAt=frameTime;shownElixir=elixir;}
                     livePlace=Readiness.placement(stable.arena,advice);
                     liveCaption=("starter".equals(stable.arena)?"Apertura":"Carta "+(advice.slot+1))+" · "+advice.label;
                     ui.removeCallbacks(hideStale);
                     ui.postDelayed(hideStale,adviceUntil-now);
                     if(!drawn){
+                        noteGate("overlay-refused",frameTime,entered,computed,now);
+                        displayedAdvice=null;
                         status="Jugada detectada, pero Android no mostró el aro.";
                         return;
                     }
-                    status=(advice.offense?"Ataque sugerido · ":"Defensa sugerida · ")+advice.label;
+                    status=markerDrawnAt<0?"Jugada detectada · preparando el aro":adviceStatus(advice);
 
                 }else if(ringIsAdvice)hideRing();
             }))ui.post(this::applyLatestAnalysis);
@@ -486,6 +520,7 @@ public final class CaptureService extends Service {
     private void invalidateVisibleAdvice(String nonActionable){
         ui.removeCallbacks(hideStale);
         hideRing();
+        anchorAdvice=null;anchorAt=-1;
         displayedAdvice=null;livePlace="";adviceUntil=0;liveCaption=nonActionable;
         FloatingControlService.renderCaptureState();
     }
@@ -493,6 +528,34 @@ public final class CaptureService extends Service {
         Image.Plane plane=im.getPlanes()[0];
         return FrameStamp.fixture(plane.getBuffer(),im.getWidth(),im.getHeight(),
                                   plane.getRowStride(),plane.getPixelStride());
+    }
+    private static String adviceStatus(CastleCoach.Advice advice){
+        return (advice.offense?"Ataque sugerido · ":"Defensa sugerida · ")+advice.label;
+    }
+    /** Reason the marker is (not) shown, as a state transition with timings. No frames, no player data. */
+    private void noteGate(String gate,long frameTime,long entered,long computed,long now){
+        if(!ReleaseChannel.ENABLE_FIXTURE)return;
+        int space=gate.indexOf(' ');
+        String kind=space<0?gate:gate.substring(0,space);
+        if(kind.equals(lastGate))return;
+        lastGate=kind;
+        Log.i(TAG,"RING_GATE "+gate+" ageMs="+(now-frameTime)+" sampleMs="+(entered-frameTime)
+            +" workerMs="+(computed-entered)+" uiMs="+(now-computed));
+    }
+    private static void allowCutout(WindowManager.LayoutParams lp){
+        if(Build.VERSION.SDK_INT>=30)lp.layoutInDisplayCutoutMode=WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+        else if(Build.VERSION.SDK_INT>=28)lp.layoutInDisplayCutoutMode=WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+    }
+    /** First draw reported a different screen position than requested (cutout, insets): correct it once. */
+    private void calibrateRing(View view,float dx,float dy){
+        if(view!=ring||adviceParams==null||wm==null)return;
+        int sx=Math.round(dx),sy=Math.round(dy);
+        int limit=Math.max(1,inputWidth/6);
+        if(Math.abs(sx)>limit||Math.abs(sy)>limit){Log.w(TAG,"COACH_RING_OFFSET_IMPLAUSIBLE "+sx+","+sy);return;}
+        ringShiftX+=sx;ringShiftY+=sy;
+        adviceParams.x+=sx;adviceParams.y+=sy;
+        try{wm.updateViewLayout(ring,adviceParams);Log.i(TAG,"COACH_RING_CALIBRATED "+sx+","+sy);}
+        catch(IllegalArgumentException|SecurityException error){hideRing();}
     }
     private float ringOpacity(){
         if(!Settings.canDrawOverlays(this))return 0;
@@ -529,10 +592,14 @@ public final class CaptureService extends Service {
     private boolean showAdviceRing(AdviceScreenPoint point,String label,boolean compact){
         float opacity=ringOpacity();
         if(!Float.isFinite(opacity)||opacity<=0){hideRing();return false;}
-        if(ring!=null&&(!ringIsAdvice||!label.equals(ringLabel)))hideRing();
+        if(ring!=null&&(!ringIsAdvice||!label.equals(ringLabel)||ringCompact!=compact
+                ||Math.abs(ringWantX-point.x)>4||Math.abs(ringWantY-point.y)>4))hideRing();
+        ringWantX=point.x;ringWantY=point.y;
         if(ringIsAdvice&&adviceParams!=null){
-            int x=Math.round(point.x-adviceParams.width*.5f);
-            int y=Math.round(point.y-adviceParams.height*.72f);
+            int x=Math.round(point.x-adviceParams.width*.5f)+ringShiftX;
+            int y=Math.round(point.y-adviceParams.height*.72f)+ringShiftY;
+            // The lease was renewed: repaint even if the position did not change.
+            ring.invalidate();
             if(x==adviceParams.x&&y==adviceParams.y)return true;
             adviceParams.x=x;adviceParams.y=y;
             try{wm.updateViewLayout(ring,adviceParams);return true;}
@@ -546,16 +613,25 @@ public final class CaptureService extends Service {
                 |WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN|WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT);
         if(Build.VERSION.SDK_INT>=30)lp.setFitInsetsTypes(0);
+        allowCutout(lp);
         lp.alpha=opacity;lp.gravity=Gravity.TOP|Gravity.LEFT;
-        lp.x=Math.round(point.x-width*.5f);lp.y=Math.round(point.y-height*.72f);
+        lp.x=Math.round(point.x-width*.5f)+ringShiftX;lp.y=Math.round(point.y-height*.72f)+ringShiftY;
+        lp.setTitle("Arena: aro");
         View v=new View(this){
             private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
-            private boolean drew;
+            private boolean drew,skipLogged;
             @Override protected void onDraw(Canvas canvas){
                 long paintedAt=SystemClock.elapsedRealtime();
-                if(!active||!contentVisible||adviceUntil<=paintedAt)return;
+                if(!active||!contentVisible||adviceUntil<=paintedAt){
+                    if(!drew&&!skipLogged){
+                        skipLogged=true;
+                        Log.w(TAG,"COACH_RING_DRAW_SKIPPED active="+active+" visible="+contentVisible
+                            +" lateMs="+(paintedAt-adviceUntil));
+                    }
+                    return;
+                }
                 float x=getWidth()*.5f,y=getHeight()*.72f;
-                p.setStyle(Paint.Style.STROKE);p.setColor(0xff101522);p.setStrokeWidth((compact?3.1f:5f)*density);
+                p.setStyle(Paint.Style.STROKE);p.setColor(0xff101522);p.setStrokeWidth((compact?4.4f:5f)*density);
                 // Avoid covering the off-center floor witnesses below/right of the tile
                 // when the capture includes our own marker.
                 // The starter terrain guard compares even the deployment tile.
@@ -563,13 +639,13 @@ public final class CaptureService extends Service {
                 // by the floating control, not on the board we are reading.
                 float r=compact?Math.max(10*density,16.5f*inputWidth/384f):11*density;
                 if(compact){
-                    canvas.drawArc(x-r,y-r,x+r,y+r,198,38,false,p);
-                    canvas.drawArc(x-r,y-r,x+r,y+r,304,38,false,p);
+                    canvas.drawArc(x-r,y-r,x+r,y+r,196,44,false,p);
+                    canvas.drawArc(x-r,y-r,x+r,y+r,302,44,false,p);
                 }else canvas.drawArc(x-r,y-r,x+r,y+r,180,180,false,p);
-                p.setColor(compact?0xff4dff91:0xff67ff86);p.setStrokeWidth((compact?1.8f:2f)*density);
+                p.setColor(compact?0xff4dff91:0xff67ff86);p.setStrokeWidth((compact?2.6f:2f)*density);
                 if(compact){
-                    canvas.drawArc(x-r,y-r,x+r,y+r,198,38,false,p);
-                    canvas.drawArc(x-r,y-r,x+r,y+r,304,38,false,p);
+                    canvas.drawArc(x-r,y-r,x+r,y+r,196,44,false,p);
+                    canvas.drawArc(x-r,y-r,x+r,y+r,302,44,false,p);
                 }else canvas.drawArc(x-r,y-r,x+r,y+r,180,180,false,p);
                 if(!compact){
                     p.setStyle(Paint.Style.FILL);p.setTextAlign(Paint.Align.CENTER);
@@ -580,23 +656,44 @@ public final class CaptureService extends Service {
                 }
                 if(!drew){
                     drew=true;
+                    if(this!=ring||!ringIsAdvice)return;
                     markerDrawnAt=paintedAt;
+                    mark=new OwnMark.Window(paintedAt,-1);
+                    CastleCoach.Advice painted=displayedAdvice;
+                    if(painted!=null)status=adviceStatus(painted);
                     if(ReleaseChannel.ENABLE_FIXTURE)
                         Log.i(TAG,"ADVICE_DRAW_BUDGET "+(adviceUntil-paintedAt));
                     int[] where=new int[2];
                     getLocationOnScreen(where);
-                    Log.i(TAG,"COACH_RING_DRAW "+Math.round(where[0]+x)+","+Math.round(where[1]+y)+" "+label);
+                    float seenX=where[0]+x,seenY=where[1]+y;
+                    Log.i(TAG,"COACH_RING_DRAW "+Math.round(seenX)+","+Math.round(seenY)+" "+label);
+                    final View self=this;
+                    final float offX=ringWantX-seenX,offY=ringWantY-seenY;
+                    final float wantX=ringWantX,wantY=ringWantY;
+                    if(Math.abs(offX)>3||Math.abs(offY)>3)ui.post(()->{
+                        if(ringWantX==wantX&&ringWantY==wantY)calibrateRing(self,offX,offY);
+                    });
                 }
             }
         };
         try{
             wm.addView(v,lp);ring=v;ringIsAdvice=true;adviceParams=lp;ringLabel=label;
+            ringCompact=compact;
             Log.i(TAG,"COACH_RING_ON "+Math.round(point.x)+","+Math.round(point.y));return true;
-        }catch(SecurityException|WindowManager.BadTokenException error){return false;}
+        }catch(RuntimeException error){
+            Log.w(TAG,"COACH_RING_REFUSED "+error.getClass().getSimpleName());
+            return false;
+        }
     }
     private void hideRing(){
         if(ring==null)return;
-        if(ring.isAttachedToWindow())wm.removeViewImmediate(ring);
+        // addView registers the window at once; isAttachedToWindow only turns true on the
+        // first traversal, so guarding on it could leave an orphan window behind.
+        try{wm.removeViewImmediate(ring);}catch(RuntimeException ignored){}
+        if(ringIsAdvice){
+            mark=mark.closedAt(SystemClock.elapsedRealtime());
+            anchorAdvice=null;anchorAt=-1;shownElixir=-1;
+        }
         ring=null;adviceParams=null;ringLabel=null;
         if(ringIsAdvice&&markerDrawnAt>=0&&ReleaseChannel.ENABLE_FIXTURE)
             Log.i(TAG,"ADVICE_DRAW_DURATION "+(SystemClock.elapsedRealtime()-markerDrawnAt));
@@ -658,5 +755,3 @@ public final class CaptureService extends Service {
     }
     @Override public void onDestroy(){release("destroy");super.onDestroy();}
 }
-
-
