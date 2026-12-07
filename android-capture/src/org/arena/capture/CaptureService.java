@@ -884,7 +884,8 @@ public final class CaptureService extends Service {
         if(ringIsAdvice&&markerDrawnAt>=0&&ReleaseChannel.ENABLE_FIXTURE)
             Log.i(TAG,"ADVICE_DRAW_DURATION "+(SystemClock.elapsedRealtime()-markerDrawnAt));
         markerDrawnAt=-1;
-        Log.i(TAG,ringIsAdvice?"COACH_RING_OFF":"FIXTURE_RING_OFF");
+        if(ringIsAdvice)Log.i(TAG,"COACH_RING_OFF");
+        else if(ReleaseChannel.ENABLE_FIXTURE)Log.i(TAG,"FIXTURE_RING_OFF");
         ringIsAdvice=false;
     }
     private Rect physicalBounds(){

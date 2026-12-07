@@ -163,7 +163,29 @@ PYKEY
   fi
   java -jar "$ARENA_ECJ" -source 8 -target 8 -proc:none -bootclasspath "$JAR:$TOOLS/core-lambda-stubs.jar" -d "$d/classes" src/org/arena/"$mode"/*.java "${extra[@]}"
   mapfile -t classes < <(find "$d/classes" -name '*.class')
-  "$TOOLS/d8" --lib "$JAR" --min-api 26 --output "$d/dex" "${classes[@]}"
+  if [[ "$distribution" == 1 ]]; then
+    # No obfuscation or optimization in this pass: only remove unreachable
+    # diagnostic classes/methods. The visual fixture remains a separate lab APK.
+    java -cp "$TOOLS/lib/d8.jar" com.android.tools.r8.R8 --release --lib "$JAR" \
+      --min-api 26 --pg-conf release-shrink.pro --output "$d/dex" "${classes[@]}"
+    python3 - "$d/dex" <<'CHECK_RELEASE_DEX'
+from pathlib import Path
+import sys
+files=list(Path(sys.argv[1]).glob("classes*.dex"))
+assert files, "distribution build did not produce DEX"
+blob=b"".join(p.read_bytes() for p in files)
+for descriptor in ("org/arena/capture/MainActivity", "org/arena/capture/CaptureService",
+                   "org/arena/capture/FloatingControlService", "org/arena/update/UpdateActivity",
+                   "org/arena/update/UpdateResult"):
+    assert ("L"+descriptor+";").encode() in blob, descriptor
+for marker in ("showFixtureRing", "matchesFixture", "applyLatestPattern", "FIXTURE_RING_ON",
+               "FIXTURE_RING_OFF", "known-starter-1v1-pilot", "STARTER_DECISION_GATE",
+               "GUIDANCE_RENEWAL", "Lorg/arena/fixture/MainActivity;"):
+    assert marker.encode() not in blob, "diagnostic residue in distribution: "+marker
+CHECK_RELEASE_DEX
+  else
+    "$TOOLS/d8" --lib "$JAR" --min-api 26 --output "$d/dex" "${classes[@]}"
+  fi
   icon_resources=()
   if [[ "$mode" == capture ]]; then
     mkdir -p "$d/icon-res"

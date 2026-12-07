@@ -16,7 +16,7 @@ if url:
     host=u.hostname
 with open(sys.argv[1],'w',encoding='utf-8') as out:
     diagnostic='false' if os.environ.get('ARENA_DISTRIBUTION')=='1' else 'true'
-    opening='true' if os.environ.get('ARENA_STARTER_DECK_HAND') else 'false'
+    opening='true' if diagnostic=='true' and os.environ.get('ARENA_STARTER_DECK_HAND') else 'false'
     out.write('package org.arena.capture;\nfinal class ReleaseChannel {\n'
               f'  static final String URL="{url}", HOST="{host}";\n'
               f'  static final boolean ENABLE_FIXTURE={diagnostic};\n'
