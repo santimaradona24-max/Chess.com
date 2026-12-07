@@ -1,0 +1,149 @@
+enemy_sim_id	form	sim_name	model_outcome	suggested_sim_card_id_or_none	pressurized_states_out_of_four
+0	base	Knight	robust_pick	0	4
+1	base	Archers	robust_pick	0	4
+2	base	Giant	robust_pick	5	4
+4	base	Goblins	robust_pick	0	4
+5	base	Mini PEKKA	robust_pick	2	4
+6	base	Musketeer	robust_pick	0	4
+8	base	Barbarians	robust_pick	7	4
+9	base	Bomber	robust_pick	0	2
+10	base	Valkyrie	robust_pick	0	4
+11	base	Wizard	robust_pick	0	4
+12	base	Skeleton Army	robust_pick	3	4
+13	base	P.E.K.K.A.	robust_pick	2	4
+14	base	Prince	robust_pick	5	4
+15	base	Hog Rider	robust_pick	5	4
+17	base	Elite Barbarians	robust_pick	2	4
+18	base	Royal Giant	robust_pick	5	4
+19	base	Golem	robust_pick	5	4
+20	base	Dart Goblin	robust_pick	0	4
+21	base	Lumberjack	robust_pick	0	4
+22	base	Bowler	robust_pick	0	4
+23	base	Spear Goblins	robust_pick	0	4
+24	base	Skeletons	no_pressure		0
+25	base	Cannon	no_pressure		0
+26	base	Tesla	no_pressure		0
+27	base	Bomb Tower	no_pressure		0
+28	base	Inferno Tower	no_pressure		0
+34	base	Ice Wizard	robust_pick	0	4
+35	base	Electro Wizard	robust_pick	1	4
+36	base	Executioner	robust_pick	0	4
+39	base	Giant Skeleton	robust_pick	0	4
+40	base	Ice Golem	robust_pick	0	4
+41	base	Minions	robust_pick	1	4
+42	base	Minion Horde	robust_pick	3	4
+43	base	Mega Minion	robust_pick	0	4
+44	base	Baby Dragon	robust_pick	0	4
+45	base	Balloon	robust_pick	1	4
+46	base	Dark Prince	robust_pick	0	4
+47	base	Royal Ghost	robust_pick	0	4
+48	base	Mega Knight	robust_pick	5	4
+49	base	Battle Healer	robust_pick	0	4
+50	base	Bandit	robust_pick	0	4
+51	base	Berserker	robust_pick	0	4
+52	base	Miner	robust_pick	0	4
+53	base	Fisherman	robust_pick	0	2
+54	base	Ronin	robust_pick	5	4
+55	base	Goblin Machine	robust_pick	2	4
+56	base	Inferno Dragon	robust_pick	41	4
+57	base	Electro Dragon	robust_pick	1	4
+58	base	Night Witch	robust_pick	0	4
+59	base	Phoenix	robust_pick	0	4
+60	base	Sparky	robust_pick	5	4
+61	base	Princess	robust_pick	0	4
+62	base	Hunter	robust_pick	0	4
+63	base	Magic Archer	robust_pick	0	4
+64	base	Firecracker	robust_pick	0	4
+65	base	Skeleton Dragons	robust_pick	7	4
+66	base	Goblin Demolisher	robust_pick	6	4
+67	base	Flying Machine	robust_pick	7	4
+68	base	Mother Witch	robust_pick	0	4
+69	base	Cannon Cart	robust_pick	0	4
+70	base	Furnace	robust_pick	0	4
+71	base	Witch	robust_pick	0	4
+72	base	Ice Spirit	robust_pick	0	2
+73	base	Fire Spirit	robust_pick	0	2
+74	base	Heal Spirit	robust_pick	0	2
+75	base	Electro Spirit	robust_pick	1	2
+76	base	Guards	robust_pick	0	4
+77	base	Royal Recruits	robust_pick	2	4
+78	base	Bats	robust_pick	0	4
+79	base	Zappies	robust_pick	0	4
+80	base	Three Musketeers	robust_pick	7	4
+81	base	Battle Ram	robust_pick	41	4
+82	base	Royal Hogs	robust_pick	7	4
+83	base	Wall Breakers	robust_pick	41	4
+84	base	Electro Giant	robust_pick	5	4
+85	base	Suspicious Bush	no_robust_pick		4
+86	base	Rune Giant	robust_pick	5	4
+87	base	Ram Rider	robust_pick	5	4
+88	base	Goblin Giant	robust_pick	5	4
+89	base	Skeleton Barrel	robust_pick	1	4
+90	base	Elixir Golem	robust_pick	5	4
+91	base	Lava Hound	robust_pick	41	4
+92	base	X-Bow	robust_pick	5	4
+93	base	Mortar	robust_pick	1	4
+94	base	Barbarian Hut	no_pressure		0
+95	base	Goblin Hut	no_pressure		0
+96	base	Tombstone	no_pressure		0
+97	base	Goblin Cage	no_pressure		0
+98	base	Goblin Drill	robust_pick	0	2
+99	base	Elixir Collector	no_pressure		0
+112	base	Goblin Gang	robust_pick	0	4
+113	base	Rascals	robust_pick	5	4
+115	champion	Mighty Miner	robust_pick	41	4
+116	champion	Golden Knight	robust_pick	0	4
+117	champion	Skeleton King	robust_pick	0	4
+118	champion	Archer Queen	robust_pick	0	4
+119	champion	Monk	robust_pick	0	4
+120	champion	Little Prince	robust_pick	0	4
+121	champion	Goblinstein	robust_pick	5	4
+122	champion	Boss Bandit	robust_pick	2	4
+123	evolution	Wall Breakers	robust_pick	41	4
+125	evolution	Skeletons	no_pressure		0
+126	evolution	Bats	robust_pick	0	4
+127	evolution	Bomber	robust_pick	0	2
+128	evolution	Archers	robust_pick	0	4
+129	evolution	Cannon	no_pressure		0
+130	evolution	Firecracker	robust_pick	0	4
+131	evolution	Dart Goblin	robust_pick	0	4
+133	evolution	Skeleton Army	robust_pick	3	4
+134	evolution	Skeleton Barrel	robust_pick	1	4
+135	evolution	Knight	robust_pick	0	4
+136	evolution	Royal Ghost	robust_pick	0	4
+137	evolution	Baby Dragon	robust_pick	0	4
+138	evolution	Furnace	robust_pick	0	4
+139	evolution	Goblin Cage	no_pressure		0
+140	evolution	Musketeer	robust_pick	0	4
+141	evolution	Wizard	robust_pick	0	4
+142	evolution	Witch	robust_pick	0	4
+143	evolution	Royal Giant	robust_pick	5	4
+144	evolution	Ice Spirit	robust_pick	0	2
+145	evolution	Princess	robust_pick	0	4
+146	evolution	Hunter	robust_pick	0	4
+147	evolution	Valkyrie	robust_pick	0	4
+148	evolution	P.E.K.K.A.	robust_pick	2	4
+149	evolution	Minion Horde	robust_pick	3	4
+150	evolution	Royal Recruits	robust_pick	2	4
+151	evolution	Electro Dragon	robust_pick	1	4
+152	evolution	Mortar	robust_pick	1	4
+153	evolution	Goblin Drill	robust_pick	0	2
+154	evolution	Tesla	no_pressure		0
+155	evolution	Barbarians	robust_pick	7	4
+156	evolution	Lumberjack	robust_pick	0	4
+157	evolution	Executioner	robust_pick	0	4
+159	evolution	Goblin Giant	robust_pick	5	4
+160	evolution	Mega Knight	robust_pick	5	4
+161	evolution	Battle Ram	robust_pick	41	4
+162	evolution	Royal Hogs	robust_pick	7	4
+163	evolution	Inferno Dragon	robust_pick	41	4
+165	base	Spirit Empress	robust_pick	0	4
+166	hero	Hero Knight	robust_pick	0	4
+167	hero	Hero Wizard	robust_pick	0	4
+168	hero	Hero Musketeer	robust_pick	0	4
+169	hero	Hero Giant	robust_pick	5	4
+170	hero	Hero Mini P.E.K.K.A.	robust_pick	2	4
+171	hero	Hero Magic Archer	robust_pick	0	4
+172	hero	Hero Goblins	robust_pick	0	4
+173	hero	Hero Mega Minion	robust_pick	0	4
+175	hero	Hero Ice Golem	robust_pick	0	4

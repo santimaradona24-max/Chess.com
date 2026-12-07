@@ -1,0 +1,13 @@
+# Cinco despliegues defensivos observados en Arena 1
+
+Los ejemplos se registraron a partir de tres partidas públicas de julio de 2026. Para cada jugada se ven el elixir, el slot anterior, y la aparición de la ficha y su cronómetro. Los puntos son del visor de repeticiones, no casillas lógicas ni coordenadas de toque.
+
+- **170725, derecha:** Mini P.E.K.K.A. se colocó frente a un ataque con Caballero, Mosquetera y Gigante, con aliados ya presentes. En otra secuencia de la misma partida el defensor jugó primero Caballero a la izquierda, frente a un Mini rival, y luego Mini a la derecha, donde venía el Gigante. Es una prueba de acciones distintas por carril, no de que una sola carta frene toda la oleada.
+- **170926, izquierda:** el Mini ya era pagable en 11,750 s de video; el primer cuadro con su cronómetro que encontré fue 12,125 s. Para entonces la torre había bajado de 1.624 a 1.493. Sirve para rechazar una conclusión de defensa a tiempo o sin golpes.
+- **165708, defensa del Rey:** Caballero azul se desplegó contra Caballero rojo cuando ya no quedaba la Princesa derecha. La vida del Rey seguía en 1.203 hasta el fin de la ventana observada. No trasladar esta situación a dos torres intactas.
+
+La comparación independiente de anclas de pantalla, sin usar las unidades, encontró un ajuste vertical aproximado entre 3 cuadros del dispositivo y 101 de 105 cuadros del visor (se rechazaron 4 sin río verificable). En la proyección auxiliar, yTV ≈ 1,085526 × yJugador + 82,638, con error absoluto medio de 0,79 px sobre un segundo borde inferior. La prueba no mide x, bordes de captura, ventanas visibles ni permiso de tocar. No usarla para encender un aro de defensa. El alcance del ajuste es comparar dónde se mueve una amenaza en estas grabaciones.
+
+La receta es reescalar el visor a 384×854 y extraer a 8 fps. Ventanas: 170725 desde 19,25 s y 39,8 s; 170926 desde 10,875 s; 165708 desde 56,25 s. Los videos del manifiesto tienen SHA-256 comprobado. Las fichas, cuadros y nombres de cuenta no se distribuyen. La herramienta grid/compare_starter_views.py solo lee los cuadros locales que se le pasan.
+
+Para una validación física aislada se puede conseguir un caso genuino sin afectar puntuación ni recursos usando el [campo de entrenamiento o el modo de práctica oficiales](https://support.supercell.com/clash-royale/es/articles/training-camp-practice-mode.html). Son controles separados: el modo práctica usa el mazo y nivel del rival anterior, mientras que [una batalla amistosa aplica reglas de torneo](https://support.supercell.com/clash-royale/en/articles/friendly-battles-3.html). Ninguno sustituye una verificación en el modo objetivo.

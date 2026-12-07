@@ -12,7 +12,13 @@
     "august": "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
     "september_balance": "https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/",
     "september": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-minion-academy/",
-    "june": "https://supercell.com/en/games/clashroyale/blog/release-notes/june-update-2026/"
+    "june": "https://supercell.com/en/games/clashroyale/blog/release-notes/june-update-2026/",
+    "training_practice": "https://support.supercell.com/clash-royale/en/articles/training-camp-practice-mode.html",
+    "friendly": "https://support.supercell.com/clash-royale/en/articles/friendly-battles-3.html",
+    "private_tournaments": "https://support.supercell.com/clash-royale/en/articles/private-tournaments-3.html",
+    "trophy_battle": "https://support.supercell.com/clash-royale/en/articles/1v1-battle-2.html",
+    "march_2026": "https://supercell.com/en/games/clashroyale/blog/release-notes/march-update-2026/",
+    "april_2017": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-coming-3/"
   },
   "additional_identities": [
     {"key":"minion-giant", "form":"base", "sources":["september","september_balance"]},
@@ -40,6 +46,13 @@
     {"key":"archers","mode":"standard","epoch":"2026-08","role":"evolution","field":"power-shot-damage","value":{"from":168,"to":140,"level":11},"sources":["august"],"condition":"Patch value, not a current override for another level or form."},
     {"key":"goblin-cage","mode":"standard","epoch":"2026-08","role":"evolution","field":"cycles-change","value":{"from":1,"to":2},"sources":["august"],"condition":"Preserve a dated change, not a timeless constant."},
     {"key":"princess-gambit","mode":"princess-gambit","epoch":"2026-06","role":"mode-rule","field":"board-and-cycle","value":{"princess-towers":2,"sudden-death":true,"evo-ready-at-start":true},"sources":["june"],"condition":"Do not copy standard timers or tower geometry."},
-    {"key":"chaos","mode":"chaos-draft","epoch":"2026-12","role":"mode-rule","field":"legendary-modifier","value":{"choice":1,"upgrade-round":4},"sources":["december"],"condition":"Modifiers belong to the mode, not to the normal card balance or unlockable evolution catalog."}
+    {"key":"chaos","mode":"chaos-draft","epoch":"2026-12","role":"mode-rule","field":"legendary-modifier","value":{"choice":1,"upgrade-round":4},"sources":["december"],"condition":"Modifiers belong to the mode, not to the normal card balance or unlockable evolution catalog."},
+    {"key":"deck-source","mode":"training-camp","epoch":"2026-12-07","role":"mode-rule","field":"deck-and-rewards","value":{"own_deck":"current","opponent":"bot","wins_or_losses_of_resources":false},"sources":["training_practice"],"condition":"Not a competitive or physical Starter validation merely by matching art."},
+    {"key":"deck-source","mode":"practice-rematch","epoch":"2026-12-07","role":"mode-rule","field":"opponent-deck-and-levels","value":"previous-opponent-copied-by-bot","sources":["training_practice"],"condition":"Previous match levels, not a universal cap; no resources earned/lost."},
+    {"key":"level-policy","mode":"friendly-battle","epoch":"2026-12-07","role":"mode-rule","field":"tournament-level-policy","value":"tournament-rules-with-upscaling","sources":["friendly"],"condition":"Do not inherit observed level distributions from Trophy Road."},
+    {"key":"level-policy","mode":"private-tournament","epoch":"2026-12-07","role":"mode-rule","field":"customizable-level-caps","value":true,"sources":["private_tournaments"],"condition":"Mode, length and cap depend on the tournament; do not infer from the familiar deck."},
+    {"key":"level-policy","mode":"trophy-road","epoch":"2026-12-07","role":"mode-rule","field":"tournament-level-cap","value":false,"sources":["trophy_battle"],"condition":"Requires observed player/tower/card levels, not level-11 balance values."},
+    {"key":"deployment","mode":"historical-standard","epoch":"2017-04","role":"board-rule","field":"pocket-after-tower-destruction","value":"royal-giant-documented","sources":["april_2017"],"condition":"Establishes existence in that patch, not a current coordinate mask."},
+    {"key":"troop-pathing","mode":"announced-standard-update","epoch":"2026-03","role":"board-rule","field":"lane-switch-after-opponent-princess-falls","value":false,"sources":["march_2026"],"condition":"This movement change is distinct from the allowed deployment area. Do not infer it for earlier replays or variants."}
   ]
 }

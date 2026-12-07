@@ -1,0 +1,180 @@
+{
+  "kind": "historical-public-tv-only",
+  "basis": "same-view preceding HUD and new stopwatch plus troop, optionally a follow-up frame verifies species/HP",
+  "frames_scaled_px": [
+    384,
+    854
+  ],
+  "display_coordinates": "Approximate stopwatch center in cropped spectator frame; not a touch point, logical tile or live calibration.",
+  "towers_order": "own left then own right; standing HP at after frame unless prior transition noted",
+  "does_not_prove": [
+    "optimal action",
+    "causal saved damage",
+    "current balance or legal tile mask",
+    "Redmi overlay validation",
+    "permission to recommend after matching one condition"
+  ],
+  "sources": {
+    "170725": {
+      "path": "replays/shard-0000/20260730-170725_0101010101011101.mp4",
+      "sha256": "639bccba4ca2bdba6d76e0fd650bd9135d3cf735e511ac0f8e1ed0fcd00a27b5",
+      "observed_arena": "arena1"
+    },
+    "170926": {
+      "path": "replays/shard-0000/20260730-170926_0101010101011101.mp4",
+      "sha256": "1af2ed62534f0891fa030d67e727b7f7b01b911088badd9bd0461dc1fa475882",
+      "observed_arena": "arena1"
+    },
+    "165708": {
+      "path": "replays/shard-0000/20260730-165708_0101010101011101.mp4",
+      "sha256": "f996339342f7ec3573779587b71cec3aaa0e1d0cc85a619dbdde68e5155a6ddc",
+      "observed_arena": "arena1"
+    }
+  },
+  "witnesses": [
+    {
+      "id": "right-bridge-three-enemies",
+      "source": "170725",
+      "capture_before_s": 20.375,
+      "capture_after_s": 20.5,
+      "watched_side": "blue",
+      "visible_elixir": [
+        6,
+        2
+      ],
+      "previous_held_slot_1_based": 4,
+      "observed_deployed_base_card": "mini-pekka",
+      "deployed_level": 4,
+      "new_deployment_stopwatch_px": [
+        306,
+        492
+      ],
+      "opposing_actors_visible": [
+        "knight-r4-right-blue-half",
+        "musketeer-r4-right-bridge",
+        "giant-r3-right-red-half"
+      ],
+      "own_princess_towers": [
+        "standing-1512",
+        "standing-1115"
+      ],
+      "context": "A blue Giant and blue Archers are already involved. The Mini is at the front where the enemy Knight is closest. Later Fireball overlaps the right tower; no attribution to one defender.",
+      "printed_card_cost": 4
+    },
+    {
+      "id": "left-mini-shield",
+      "source": "170725",
+      "capture_before_s": 40.3,
+      "capture_after_s": 40.425,
+      "watched_side": "blue",
+      "visible_elixir": [
+        9,
+        6
+      ],
+      "previous_held_slot_1_based": 4,
+      "observed_deployed_base_card": "knight",
+      "deployed_level": 2,
+      "new_deployment_stopwatch_px": [
+        162,
+        575
+      ],
+      "opposing_actors_visible": [
+        "mini-pekka-r5-left-blue-half",
+        "knight-r4-left-red-half",
+        "giant-r3-right-bridge"
+      ],
+      "own_princess_towers": [
+        "standing-1512",
+        "standing-793"
+      ],
+      "context": "Not an isolated Knight-on-Knight defense. Blue Knight appears centrally to the left against an already advancing Mini. Right-side pressure is also visible.",
+      "printed_card_cost": 3
+    },
+    {
+      "id": "right-giant-second-response",
+      "source": "170725",
+      "capture_before_s": 40.8,
+      "capture_after_s": 40.925,
+      "watched_side": "blue",
+      "visible_elixir": [
+        7,
+        4
+      ],
+      "previous_held_slot_1_based": 4,
+      "observed_deployed_base_card": "mini-pekka",
+      "deployed_level": 4,
+      "new_deployment_stopwatch_px": [
+        305,
+        559
+      ],
+      "opposing_actors_visible": [
+        "giant-r3-right-bridge",
+        "mini-pekka-r5-left-blue-half",
+        "knight-r4-left-red-half"
+      ],
+      "own_princess_towers": [
+        "standing-1512",
+        "standing-793"
+      ],
+      "context": "Blue Knight and enemy Mini are fighting on the other side. No tower loss is visible by 41.675; this interval does not prove a zero-hit counter. Elixir values are displayed counts, not exact spend events; the selected card visibly costs 4.",
+      "printed_card_cost": 4
+    },
+    {
+      "id": "left-giant-late-reply",
+      "source": "170926",
+      "capture_before_s": 12.0,
+      "capture_after_s": 12.125,
+      "watched_side": "blue",
+      "visible_elixir": [
+        4,
+        0
+      ],
+      "previous_held_slot_1_based": 1,
+      "observed_deployed_base_card": "mini-pekka",
+      "deployed_level": 4,
+      "new_deployment_stopwatch_px": [
+        100,
+        510
+      ],
+      "opposing_actors_visible": [
+        "giant-r4-at-own-left-tower",
+        "minions-r4-over-left-bridge",
+        "musketeer-r3-red-half"
+      ],
+      "own_princess_towers": [
+        "standing-1493",
+        "standing-1624"
+      ],
+      "context": "At 11.750, Mini is payable but has not spawned. The left tower is already down from 1624 to 1493 when the stopwatch first appears. This is a late-defense negative for a no-damage goal.",
+      "printed_card_cost": 4
+    },
+    {
+      "id": "redirect-knight-after-own-tower-loss",
+      "source": "165708",
+      "capture_before_s": 57.25,
+      "capture_after_s": 57.375,
+      "watched_side": "blue",
+      "visible_elixir": [
+        4,
+        1
+      ],
+      "previous_held_slot_1_based": 3,
+      "observed_deployed_base_card": "knight",
+      "deployed_level": 4,
+      "new_deployment_stopwatch_px": [
+        203,
+        592
+      ],
+      "opposing_actors_visible": [
+        "knight-r4-right-blue-half",
+        "goblins-r5-far-red-half"
+      ],
+      "own_princess_towers": [
+        "standing-825",
+        "destroyed"
+      ],
+      "context": "Recipient is the King lane after the right Princess Tower has fallen. Blue Knight engaged the red Knight above the King at 57.5–58.25, with visible King HP 1203 throughout that short window. Not applicable with two intact towers by analogy.",
+      "printed_card_cost": 3
+    }
+  ]
+}
