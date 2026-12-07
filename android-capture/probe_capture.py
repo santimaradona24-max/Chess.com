@@ -295,7 +295,7 @@ def float_smoke():
             return (abs(x-frame.width*162/384)<=6 and abs(y-frame.height*452/806)<=7
                     and pixels_near(frame,x,y)>20)
         poll(visible_knight,seconds=55)
-        poll(lambda:'FLOAT_HINT Apertura · Caballero' in logs(),seconds=30)
+        poll(lambda:re.search(r'FLOAT_HINT (?:Ataque|Defensa): tirá Caballero',logs()),seconds=30)
         poll(lambda:'FLOAT_PLACE Río ↓ 6 filas · Eje de tu rey ← 2 casillas' in logs(),seconds=30)
         # Independent stability check: if the marker affects its own capture,
         # a stationary verified field would cause OFF and DRAW to alternate.
