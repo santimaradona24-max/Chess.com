@@ -8,7 +8,7 @@ import time
 import subprocess
 import xml.etree.ElementTree as ET
 from PIL import Image
-from overlay_trace import drops as overlay_drops
+from overlay_trace import after_touch_removed, drops as overlay_drops
 
 root=Path(os.environ['ARENA_EVIDENCE'])
 serial=os.environ['ARENA_SERIAL']
@@ -334,10 +334,14 @@ def float_smoke():
             f'Capture/analysis/presentation delays before the clean window: {len(seen_stalls)}\n')
         steady=shot('float-redmi-steady')
         expected=(round(steady.width*162/384),round(steady.height*452/806))
+        pre_touch=logs()
         press((expected[0]+8,expected[1]))
-        poll(lambda:'TOUCH ' in logs() and 'COACH_RING_OFF' in logs(),seconds=25)
-        invalid=shot('float-redmi-cleared')
-        assert pixels_near(invalid,*expected)<20, 'placement persisted on incompatible live board'
+        def invalid_board_cleared():
+            current=logs()
+            if not after_touch_removed(pre_touch,current):return False
+            invalid=shot('float-redmi-cleared')
+            return pixels_near(invalid,*expected)<20
+        poll(invalid_board_cleared,seconds=8)
         draws=logs().count('COACH_RING_DRAW ')
         press((expected[0]+8,expected[1]))
         poll(lambda:logs().count('COACH_RING_DRAW ')>draws and visible_knight(),seconds=35)

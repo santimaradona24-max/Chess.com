@@ -33,6 +33,12 @@ def drops(trace):
             lease = None
     return states
 
+def after_touch_removed(before,after):
+    if not after.startswith(before):return False
+    delta=after[len(before):]
+    i=delta.find("ArenaFixture: TOUCH ")
+    return i>=0 and "COACH_RING_OFF" in delta[i:]
+
 if __name__ == "__main__":
     def check(expected,s):
         actual=[state for state,_ in drops(s)]
@@ -52,4 +58,10 @@ if __name__ == "__main__":
     check(["late-result"],p+slow+o)
     check(["regression"],p+slow+"RING_GATE no-candidate ageMs=17\n"+o)
     check(["regression"],p+"RING_GATE lease rem=580 ageMs=100 sampleMs=40 workerMs=45 uiMs=15\n"+o)
-    print("Eleven overlay trace checks including fresh-frame failures and measured capture/analysis stalls")
+    baseline=p+o+p
+    touch="ArenaFixture: TOUCH 203.0,614.0\n"
+    assert not after_touch_removed(baseline,baseline+touch)
+    assert not after_touch_removed(baseline,baseline+o+touch)
+    assert not after_touch_removed(baseline,touch+o)
+    assert after_touch_removed(baseline,baseline+touch+o)
+    print("Fifteen overlay trace checks: lifecycle ordering, real stalls, and regressions")
