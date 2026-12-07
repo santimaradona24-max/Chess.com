@@ -25,6 +25,8 @@
 - En tus videos, [la casilla de césped enfocada](geometria-casilla-inicial.md) mide x=89–109, y=384–398 en el tablero registrado y su centro es (99,391). No forcé esa posición en la app: reconocer los bordes no demuestra que el juego acepte colocar Mini P.E.K.K.A. ahí en esa defensa.
 - La transformación experimental de la imagen del tablero bajó de 1,735 a 0,713 ms de CPU por recorte en el entorno de desarrollo. Permaneció idéntica byte a byte en 191 cuadros exportados y 64 sintéticos, y dio las mismas salidas del lector en las tres secuencias originales. [Ensayo aislado](projection-lab/). No es una medición de latencia en el Redmi.
 
+- En la [auditoría de mano propia](lectura-mano-inicial.md), Caballero y Esbirros perdían a veces la lectura del número aun con arte reconocible. Ese corte ocurre antes del aro. Encontré referencias propias de siete cartas, no de Arqueras en estos tramos; eso tampoco verifica jugadas para las siete.
+
 ## Qué aporta el motor y qué todavía no
 
 En 18.432 pares del simulador, agregar Esbirros podía salvar daño si el Caballero y la Mosquetera aliados estaban en **el otro carril**. Cuando ambos ya defendían el carril atacado y no había una segunda presión, esperar conservó la torre igual en el modelo. La propuesta no debería ser “jugá Esbirros” por reconocer una sola amenaza, ni “esperá” por ver dos aliados sin confirmar dónde están. [Resultados y código reproducible](starter-air-support-sensitivity.md).
