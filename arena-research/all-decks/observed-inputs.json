@@ -1,0 +1,32 @@
+{
+  "sourceCommit": "81c05ce30c02180c3a03234ce6f77a3ea40e15cd",
+  "scope": "public examples, commands not counterfactual outcomes",
+  "real_ladder": {
+    "version": null,
+    "recordedCommands": 18,
+    "placementRequests": 18,
+    "cardsUsed": 12,
+    "assignedCards": 16,
+    "cardSideWithMultipleCoordinates": 5,
+    "minLevel": 6,
+    "maxLevel": 15,
+    "delta": [
+      20
+    ],
+    "commandsWithoutPlacement": 0
+  },
+  "scripted_ladder": {
+    "version": null,
+    "recordedCommands": 35,
+    "placementRequests": 32,
+    "cardsUsed": 12,
+    "assignedCards": 14,
+    "cardSideWithMultipleCoordinates": 4,
+    "minLevel": 2,
+    "maxLevel": 10,
+    "delta": [
+      20
+    ],
+    "commandsWithoutPlacement": 3
+  }
+}

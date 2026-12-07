@@ -1,0 +1,172 @@
+{
+  "sourceCommit": "81c05ce30c02180c3a03234ce6f77a3ea40e15cd",
+  "dataVersion": "17.456.261209",
+  "referencesInPinnedFile": 1185,
+  "cases": [
+    {
+      "id": "pull-hog",
+      "ours": "cannon:base",
+      "rival": "hog-rider:base",
+      "ref": "troop-interaction-v2/troops_cannon_pulls_hog",
+      "question": "Barrer centro y desplazamientos de una casilla hacia el carril. Medir a qué objetivo fija, golpes y daño en torre. Comparar Montapuercos solo/con apoyo.",
+      "sourceStatus": "diagnostic_match",
+      "ourReplayStatus": "not-run",
+      "coordinates": null,
+      "verdict": null
+    },
+    {
+      "id": "giant-route",
+      "ours": "giant:base",
+      "rival": null,
+      "ref": "troop-interaction-v2/troops_giant_passes_defenders",
+      "question": "No modelar como duelo de daño: su objetivo y la ruta son parte del ensayo. Comparar presión por el mismo carril y el opuesto.",
+      "sourceStatus": "diagnostic_match",
+      "ourReplayStatus": "not-run",
+      "coordinates": null,
+      "verdict": null
+    },
+    {
+      "id": "evo-cannon-giant",
+      "ours": "cannon:evolution",
+      "rival": "giant:base",
+      "ref": "evo-sweep-v2/evo_cannon_vs_giant",
+      "question": "No trasladar los efectos del Cañón Evo al Cañón normal. Barrer distancia y tiempo previo a cruzar.",
+      "sourceStatus": "diagnostic_match",
+      "ourReplayStatus": "not-run",
+      "coordinates": null,
+      "verdict": null
+    },
+    {
+      "id": "skeletons-kite",
+      "ours": "skeletons:base",
+      "rival": "knight:base",
+      "ref": "troop-interaction-v2/troops_skeletons_pull_knight",
+      "question": "Medir distracción y ruta en lugar de marcar counter por nombre. Repetir con un hechizo rival disponible.",
+      "sourceStatus": "diagnostic_match",
+      "ourReplayStatus": "not-run",
+      "coordinates": null,
+      "verdict": null
+    },
+    {
+      "id": "splash-ground",
+      "ours": "valkyrie:base",
+      "rival": "skeleton-army:base",
+      "ref": "troop-interaction-v2/troops_valkyrie_into_skeleton_army",
+      "question": "Barrer rodeo, despliegue antes y después de fijar objetivo. Evaluar tropas sobrevivientes para contraatacar.",
+      "sourceStatus": "diagnostic_match",
+      "ourReplayStatus": "not-run",
+      "coordinates": null,
+      "verdict": null
+    },
+    {
+      "id": "splash-mixed",
+      "ours": "wizard:base",
+      "rival": "minions:base",
+      "ref": "troop-interaction-v2/troops_wizard_into_gang_and_minions",
+      "question": "Amenazas de aire y tierra juntas. Comparar distancia, dispersión, corredor secundario y apoyo aliado.",
+      "sourceStatus": "diagnostic_match",
+      "ourReplayStatus": "not-run",
+      "coordinates": null,
+      "verdict": null
+    },
+    {
+      "id": "fireball-goblins",
+      "ours": "fireball:base",
+      "rival": "goblins:base",
+      "ref": "smoke-c1/fireball_on_goblins",
+      "question": "Medir valor de hechizo con objetivos separados, agrupados y junto a torre. Registrar si conviene conservarlo para el ciclo rival.",
+      "sourceStatus": "diagnostic_match",
+      "ourReplayStatus": "not-run",
+      "coordinates": null,
+      "verdict": null
+    },
+    {
+      "id": "fireball-deflect",
+      "ours": "fireball:base",
+      "rival": "monk:champion",
+      "ref": "spell-deflect-v1/spell_deflect_fireball_t440",
+      "question": "Correr con habilidad disponible, activa y en enfriamiento. No premiar el mismo lanzamiento como si una de las tres fuera segura.",
+      "sourceStatus": "diagnostic_match",
+      "ourReplayStatus": "not-run",
+      "coordinates": null,
+      "verdict": null
+    },
+    {
+      "id": "earthquake-miner",
+      "ours": "earthquake:base",
+      "rival": "miner:base",
+      "ref": "filter-underground-v1/filter_earthquake_over_miner_tunnel",
+      "question": "Separar el blanco subterráneo, el blanco visible y la zona de objetivo antes de declarar daño.",
+      "sourceStatus": "diagnostic_match",
+      "ourReplayStatus": "not-run",
+      "coordinates": null,
+      "verdict": null
+    },
+    {
+      "id": "musketeer-projectile",
+      "ours": "musketeer:evolution",
+      "rival": null,
+      "ref": "musketeer-snipe-v1/evo_musketeer_snipe_zapped",
+      "question": "Verificar alcance, objetivo y estado de disparos especiales con interrupción; repetir con la carta base.",
+      "sourceStatus": "diagnostic_match",
+      "ourReplayStatus": "not-run",
+      "coordinates": null,
+      "verdict": null
+    },
+    {
+      "id": "mini-pekka-ground",
+      "ours": "mini-pekka:base",
+      "rival": "pekka:base",
+      "ref": "troop-interaction-v2/troops_minipekka_vs_pekka",
+      "question": "Separar daño propio, apoyo de torre y reserva de elixir; no asumir victoria por daño por segundo.",
+      "sourceStatus": "diagnostic_match",
+      "ourReplayStatus": "not-run",
+      "coordinates": null,
+      "verdict": null
+    },
+    {
+      "id": "evo-pekka-chain",
+      "ours": "pekka:evolution",
+      "rival": "giant:base",
+      "ref": "pekka-resurrect-v2/evo_pekka_kills_giant_knight_musketeer",
+      "question": "La secuencia de bajas puede cambiar el valor de agregar tropa de apoyo. Comparar separar apoyo frente a agrupar.",
+      "sourceStatus": "diagnostic_match",
+      "ourReplayStatus": "not-run",
+      "coordinates": null,
+      "verdict": null
+    },
+    {
+      "id": "hunter-net",
+      "ours": "hunter:evolution",
+      "rival": "hog-rider:base",
+      "ref": "content-gaps-v2/cg_hunter_evo_net_hogrider_giant",
+      "question": "Medir a qué blanco y en qué orden se aplica la red; incluir señuelo y segunda amenaza.",
+      "sourceStatus": "diagnostic_match",
+      "ourReplayStatus": "not-run",
+      "coordinates": null,
+      "verdict": null
+    },
+    {
+      "id": "hero-giant-support",
+      "ours": "giant:hero",
+      "rival": null,
+      "ref": "ability-v2/ability_hero_giant_slap",
+      "question": "En ataque, comparar cambiar de carril con habilidad, jugar otra carta o esperar; gastar habilidad no es desplegar otra copia.",
+      "sourceStatus": "diagnostic_match",
+      "ourReplayStatus": "not-run",
+      "coordinates": null,
+      "verdict": null
+    },
+    {
+      "id": "tiebreak",
+      "ours": "arrows:base",
+      "rival": null,
+      "ref": "match-timeline-v2/timeline_tiebreak_equal_arrows",
+      "question": "No priorizar daño sin comparar salud de torres, reloj, coste futuro y respuesta.",
+      "sourceStatus": "diagnostic_match",
+      "ourReplayStatus": "not-run",
+      "coordinates": null,
+      "verdict": null
+    }
+  ]
+}
