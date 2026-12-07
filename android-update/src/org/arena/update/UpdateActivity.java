@@ -93,6 +93,7 @@ public final class UpdateActivity extends Activity {
         }catch(android.content.pm.PackageManager.NameNotFoundException e){return "—";}
     }
     private void refreshInstaller(){
+        UpdateResult.reconcile(this);
         UpdateResult.Snapshot state=UpdateResult.snapshot();
         if(!shownResult.equals(state.text)){
             shownResult=state.text;
@@ -144,7 +145,11 @@ public final class UpdateActivity extends Activity {
             if(lastPromptAt!=0&&now-lastPromptAt<1000)return;
             lastPromptAt=now;
             try{startActivity(state.prompt);}
-            catch(android.content.ActivityNotFoundException|SecurityException e){status.setText("No se pudo abrir el instalador");}
+            catch(android.content.ActivityNotFoundException|SecurityException e){
+                lastPromptAt=0;
+                UpdateResult.promptFailed(state.id,state.prompt);
+                refreshInstaller();
+            }
             return;
         }
         if(state.orphan){
@@ -284,4 +289,5 @@ public final class UpdateActivity extends Activity {
         }
     }
 }
+
 
