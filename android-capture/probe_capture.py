@@ -263,7 +263,9 @@ def float_smoke():
                    if 'topResumedActivity' in line or 'mResumedActivity' in line)
     redmi=os.environ.get('ARENA_FLOAT_REDMI')=='1'
     if redmi:
-        sh('wm','size','480x1093')
+        display=os.environ.get('ARENA_FLOAT_SIZE','480x1093')
+        assert display in {'480x1093','720x1640'},display
+        sh('wm','size',display)
     tap('Activar botón flotante',capture)
     try:
         poll(consent_ui,seconds=65)
@@ -543,5 +545,6 @@ try:
     assert not errors,errors
 finally:
     (root/'logcat.txt').write_text(logs())
+
 
 

@@ -103,11 +103,16 @@ if [[ "$api" == 34 ]]; then
   wired=0
   mkdir -p ci-out/wired
   ARENA_WIRED_MOTION=1 ARENA_MOTION_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/wired" python android-capture/probe_capture.py || wired=$?
+  physical=0
+  mkdir -p ci-out/float-720
+  ARENA_FLOAT_SMOKE=1 ARENA_FLOAT_REDMI=1 ARENA_FLOAT_SIZE=720x1640 ARENA_EVIDENCE="$C/ci-out/float-720" python android-capture/probe_capture.py || physical=$?
+  "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm size 480x1093
   home=0
   mkdir -p ci-out/rework-home
   ARENA_REWORK_HOME=1 ARENA_EVIDENCE="$C/ci-out/rework-home" python android-capture/probe_capture.py || home=$?
-  [[ "$float" == 0 && "$motion" == 0 && "$wired" == 0 && "$home" == 0 && "$install_update" == 0 ]]
+  [[ "$float" == 0 && "$motion" == 0 && "$wired" == 0 && "$home" == 0 && "$install_update" == 0 && "$physical" == 0 ]]
   test -s ci-out/updates/verified.json
+  test -s ci-out/float-720/float-verified.txt
   test -s ci-out/wired/motion-verified.txt
   test -s ci-out/float/float-verified.txt
   test -s ci-out/motion/motion-verified.txt
