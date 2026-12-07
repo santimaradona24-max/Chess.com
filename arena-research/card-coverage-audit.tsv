@@ -1,0 +1,188 @@
+key	form	identity_coverage	simulator_id	simulator_cost	sources	current_combat	current_tile
+archer-queen	champion	official-and-simulator	118	5	https://support.supercell.com/clash-royale/en/articles/champions-10.html	not-certified	not-certified
+archer-queen	evolution	official-only			https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fight-the-holiday-spirit/	not-certified	not-certified
+archers	base	simulator-only	1	3		not-certified	not-certified
+archers	evolution	official-and-simulator	128	3	https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/ https://supercell.com/en/games/clashroyale/blog/release-notes/august-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-dec-13/ https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/november-update-2/	not-certified	not-certified
+arrows	base	simulator-only	3	3		not-certified	not-certified
+baby-dragon	base	simulator-only	44	4		not-certified	not-certified
+baby-dragon	evolution	official-and-simulator	137	4	https://supercell.com/en/games/clashroyale/blog/release-notes/december-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-back-to-drool/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2/	not-certified	not-certified
+balloon	base	simulator-only	45	5		not-certified	not-certified
+balloon	hero	official-only			https://supercell.com/en/games/clashroyale/blog/release-notes/july-balance-changes-2026/ https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/ https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/	not-certified	not-certified
+bandit	base	simulator-only	50	3		not-certified	not-certified
+barbarian-barrel	base	simulator-only	101	2		not-certified	not-certified
+barbarian-barrel	hero	official-and-simulator	174	2	https://supercell.com/en/games/clashroyale/blog/release-notes/march-update-2026/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2026/	not-certified	not-certified
+barbarian-hut	base	simulator-only	94	6		not-certified	not-certified
+barbarian-king	champion	official-only			https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fight-the-holiday-spirit/	not-certified	not-certified
+barbarians	base	simulator-only	8	5		not-certified	not-certified
+barbarians	evolution	official-and-simulator	155	5	https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/ https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-october-2023/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/	not-certified	not-certified
+bats	base	simulator-only	78	2		not-certified	not-certified
+bats	evolution	official-and-simulator	126	2	https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-nov-2023/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/	not-certified	not-certified
+battle-healer	base	simulator-only	49	4		not-certified	not-certified
+battle-ram	base	simulator-only	81	4		not-certified	not-certified
+battle-ram	evolution	official-and-simulator	161	4	https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/	not-certified	not-certified
+berserker	base	simulator-only	51	2		not-certified	not-certified
+berserker	hero	official-only			https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/	not-certified	not-certified
+bomb-tower	base	simulator-only	27	4		not-certified	not-certified
+bomber	base	simulator-only	9	2		not-certified	not-certified
+bomber	evolution	official-and-simulator	127	2	https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/	not-certified	not-certified
+boss-bandit	champion	official-and-simulator	122	6	https://support.supercell.com/clash-royale/en/articles/champions-10.html	not-certified	not-certified
+bowler	base	simulator-only	22	5		not-certified	not-certified
+bowler	hero	official-only			https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/	not-certified	not-certified
+cannon	base	simulator-only	25	3		not-certified	not-certified
+cannon	evolution	official-and-simulator	129	3	https://supercell.com/en/games/clashroyale/blog/release-notes/december-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2026/	not-certified	not-certified
+cannon-cart	base	simulator-only	69	5		not-certified	not-certified
+clone	base	simulator-only	114	3		not-certified	not-certified
+dark-prince	base	simulator-only	46	4		not-certified	not-certified
+dark-prince	hero	official-only			https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/	not-certified	not-certified
+dart-goblin	base	simulator-only	20	3		not-certified	not-certified
+dart-goblin	evolution	official-and-simulator	131	3	https://supercell.com/en/games/clashroyale/blog/release-notes/august-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/	not-certified	not-certified
+earthquake	base	simulator-only	103	3		not-certified	not-certified
+electro-dragon	base	simulator-only	57	5		not-certified	not-certified
+electro-dragon	evolution	official-and-simulator	151	5	https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes-2026/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-events-challenges/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-update/	not-certified	not-certified
+electro-giant	base	simulator-only	84	7		not-certified	not-certified
+electro-giant	evolution	official-only			https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-shocktober/	not-certified	not-certified
+electro-spirit	base	simulator-only	75	1		not-certified	not-certified
+electro-wizard	base	simulator-only	35	4		not-certified	not-certified
+electro-wizard	hero	official-only			https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-shocktober/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2026/	not-certified	not-certified
+elite-barbarians	base	simulator-only	17	6		not-certified	not-certified
+elite-barbarians	evolution	official-only			https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2026/ https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/	not-certified	not-certified
+elixir-collector	base	simulator-only	99	6		not-certified	not-certified
+elixir-golem	base	simulator-only	90	3		not-certified	not-certified
+executioner	base	simulator-only	36	5		not-certified	not-certified
+executioner	evolution	official-and-simulator	157	5	https://supercell.com/en/games/clashroyale/blog/release-notes/december-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/july-balance-changes-2026/ https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes-2026/	not-certified	not-certified
+fire-spirit	base	simulator-only	73	1		not-certified	not-certified
+fireball	base	simulator-only	7	4		not-certified	not-certified
+firecracker	base	simulator-only	64	3		not-certified	not-certified
+firecracker	evolution	official-and-simulator	130	3	https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-august-2023-/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/	not-certified	not-certified
+fisherman	base	simulator-only	53	3		not-certified	not-certified
+flying-machine	base	simulator-only	67	4		not-certified	not-certified
+freeze	base	simulator-only	107	4		not-certified	not-certified
+furnace	base	simulator-only	70	4		not-certified	not-certified
+furnace	evolution	official-and-simulator	138	4	https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fired-up/ https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes/	not-certified	not-certified
+giant	base	simulator-only	2	5		not-certified	not-certified
+giant	evolution	official-only			https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-king-vs-king/	not-certified	not-certified
+giant	hero	official-and-simulator	169	5	https://supercell.com/en/games/clashroyale/blog/release-notes/december-update-2025/	not-certified	not-certified
+giant-skeleton	base	simulator-only	39	6		not-certified	not-certified
+giant-snowball	base	simulator-only	100	2		not-certified	not-certified
+giant-snowball	evolution	official-and-simulator	158	2	https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/ https://supercell.com/en/games/clashroyale/blog/release-notes/august-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/february-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2026/	not-certified	not-certified
+goblin-barrel	base	simulator-only	109	3		not-certified	not-certified
+goblin-barrel	evolution	official-and-simulator	132	3	https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/ https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/july-balance-changes-2/	not-certified	not-certified
+goblin-cage	base	simulator-only	97	4		not-certified	not-certified
+goblin-cage	evolution	official-and-simulator	139	4	https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes/	not-certified	not-certified
+goblin-curse	base	simulator-only	102	2		not-certified	not-certified
+goblin-demolisher	base	simulator-only	66	4		not-certified	not-certified
+goblin-drill	base	simulator-only	98	4		not-certified	not-certified
+goblin-drill	evolution	official-and-simulator	153	4	https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes/ https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2026/ https://supercell.com/en/games/clashroyale/blog/release-notes/november-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes/	not-certified	not-certified
+goblin-gang	base	simulator-only	112	3		not-certified	not-certified
+goblin-giant	base	simulator-only	88	6		not-certified	not-certified
+goblin-giant	evolution	official-and-simulator	159	6	https://supercell.com/en/games/clashroyale/blog/release-notes/february-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/vines-and-goblin-giant-evolution-nerfs/	not-certified	not-certified
+goblin-hut	base	simulator-only	95	4		not-certified	not-certified
+goblin-machine	base	simulator-only	55	5		not-certified	not-certified
+goblins	base	simulator-only	4	2		not-certified	not-certified
+goblins	hero	official-and-simulator	172	2	https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/ https://supercell.com/en/games/clashroyale/blog/release-notes/april26-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/july-balance-changes-2026/	not-certified	not-certified
+goblinstein	champion	official-and-simulator	121	5	https://support.supercell.com/clash-royale/en/articles/champions-10.html	not-certified	not-certified
+golden-knight	champion	official-and-simulator	116	4	https://support.supercell.com/clash-royale/en/articles/champions-10.html	not-certified	not-certified
+golem	base	simulator-only	19	8		not-certified	not-certified
+graveyard	base	simulator-only	110	5		not-certified	not-certified
+guards	base	simulator-only	76	3		not-certified	not-certified
+heal-spirit	base	simulator-only	74	1		not-certified	not-certified
+hog-rider	base	simulator-only	15	4		not-certified	not-certified
+hunter	base	simulator-only	62	4		not-certified	not-certified
+hunter	evolution	official-and-simulator	146	4	https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/royales-9th-birthday-season/	not-certified	not-certified
+ice-golem	base	simulator-only	40	2		not-certified	not-certified
+ice-golem	hero	official-and-simulator	175	2	https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/ https://supercell.com/en/games/clashroyale/blog/release-notes/april26-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes-2026/	not-certified	not-certified
+ice-spirit	base	simulator-only	72	1		not-certified	not-certified
+ice-spirit	evolution	official-and-simulator	144	1	https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-dec-13/ https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2/	not-certified	not-certified
+ice-wizard	base	simulator-only	34	3		not-certified	not-certified
+ice-wizard	hero	official-only			https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-minion-academy/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2026/ https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/	not-certified	not-certified
+inferno-dragon	base	simulator-only	56	4		not-certified	not-certified
+inferno-dragon	evolution	official-and-simulator	163	4	https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/	not-certified	not-certified
+inferno-tower	base	simulator-only	28	5		not-certified	not-certified
+knight	base	simulator-only	0	3		not-certified	not-certified
+knight	evolution	official-and-simulator	135	3	https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-nov-2023/ https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-october-2023/ https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/	not-certified	not-certified
+knight	hero	official-and-simulator	166	3	https://supercell.com/en/games/clashroyale/blog/release-notes/april26-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/december-update-2025/ https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/release-notes/july-balance-changes-2026/ https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes-2026/	not-certified	not-certified
+lava-hound	base	simulator-only	91	7		not-certified	not-certified
+lightning	base	simulator-only	31	6		not-certified	not-certified
+little-prince	champion	official-and-simulator	120	3	https://support.supercell.com/clash-royale/en/articles/champions-10.html	not-certified	not-certified
+lumberjack	base	simulator-only	21	4		not-certified	not-certified
+lumberjack	evolution	official-and-simulator	156	4	https://supercell.com/en/games/clashroyale/blog/release-notes/april-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-and-2v2-ladder-bug-fix/ https://supercell.com/en/games/clashroyale/blog/release-notes/february-events-challenges-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/	not-certified	not-certified
+magic-archer	base	simulator-only	63	4		not-certified	not-certified
+magic-archer	hero	official-and-simulator	171	4	https://supercell.com/en/games/clashroyale/blog/release-notes/april26-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/july-balance-changes-2026/ https://supercell.com/en/games/clashroyale/blog/release-notes/march-update-2026/	not-certified	not-certified
+mega-knight	base	simulator-only	48	7		not-certified	not-certified
+mega-knight	evolution	official-and-simulator	160	7	https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/ https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/	not-certified	not-certified
+mega-minion	base	simulator-only	43	3		not-certified	not-certified
+mega-minion	hero	official-and-simulator	173	3	https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/ https://supercell.com/en/games/clashroyale/blog/release-notes/april26-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes-2026/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2026/ https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/	not-certified	not-certified
+mighty-miner	champion	official-and-simulator	115	4	https://support.supercell.com/clash-royale/en/articles/champions-10.html	not-certified	not-certified
+miner	base	simulator-only	52	3		not-certified	not-certified
+mini-pekka	base	simulator-only	5	4		not-certified	not-certified
+mini-pekka	hero	official-and-simulator	170	4	https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/release-notes/december-update-2025/ https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-26/	not-certified	not-certified
+minion-giant	base	official-only			https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-minion-academy/ https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/	not-certified	not-certified
+minion-horde	base	simulator-only	42	5		not-certified	not-certified
+minion-horde	evolution	official-and-simulator	149	5	https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/	not-certified	not-certified
+minions	base	simulator-only	41	3		not-certified	not-certified
+mirror	base	simulator-only	164	3		not-certified	not-certified
+mirror	evolution	official-only			https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-king-vs-king/	not-certified	not-certified
+monk	champion	official-and-simulator	119	4	https://support.supercell.com/clash-royale/en/articles/champions-10.html	not-certified	not-certified
+mortar	base	simulator-only	93	4		not-certified	not-certified
+mortar	evolution	official-and-simulator	152	4	https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/ https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes/	not-certified	not-certified
+mother-witch	base	simulator-only	68	4		not-certified	not-certified
+musketeer	base	simulator-only	6	4		not-certified	not-certified
+musketeer	evolution	official-and-simulator	140	4	https://supercell.com/en/games/clashroyale/blog/release-notes/november-balance-changes/	not-certified	not-certified
+musketeer	hero	official-and-simulator	168	4	https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/release-notes/december-update-2025/ https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes-2026/	not-certified	not-certified
+night-witch	base	simulator-only	58	4		not-certified	not-certified
+pekka	base	simulator-only	13	7		not-certified	not-certified
+pekka	evolution	official-and-simulator	148	7	https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/november-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/rune-giant-balance-change-and-p-e-k-k-a-evolution-fix/	not-certified	not-certified
+phoenix	base	simulator-only	59	4		not-certified	not-certified
+poison	base	simulator-only	32	4		not-certified	not-certified
+prince	base	simulator-only	14	5		not-certified	not-certified
+princess	base	simulator-only	61	3		not-certified	not-certified
+princess	evolution	official-and-simulator	145	3	https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/ https://supercell.com/en/games/clashroyale/blog/release-notes/june-update-2026/	not-certified	not-certified
+rage	base	simulator-only	108	2		not-certified	not-certified
+ram-rider	base	simulator-only	87	5		not-certified	not-certified
+rascals	base	simulator-only	113	5		not-certified	not-certified
+rocket	base	simulator-only	30	6		not-certified	not-certified
+ronin	base	simulator-only	54	5		not-certified	not-certified
+royal-delivery	base	simulator-only	111	3		not-certified	not-certified
+royal-ghost	base	simulator-only	47	3		not-certified	not-certified
+royal-ghost	evolution	official-and-simulator	136	3	https://supercell.com/en/games/clashroyale/blog/release-notes/april26-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/december-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/november-balance-changes-2/	not-certified	not-certified
+royal-giant	base	simulator-only	18	6		not-certified	not-certified
+royal-giant	evolution	official-and-simulator	143	6	https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-august-2023-/	not-certified	not-certified
+royal-hogs	base	simulator-only	82	5		not-certified	not-certified
+royal-hogs	evolution	official-and-simulator	162	5	https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes-2026/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2026/	not-certified	not-certified
+royal-recruits	base	simulator-only	77	7		not-certified	not-certified
+royal-recruits	evolution	official-and-simulator	150	7	https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-nov-2023/ https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes/	not-certified	not-certified
+rune-giant	base	simulator-only	86	4		not-certified	not-certified
+skeleton-army	base	simulator-only	12	3		not-certified	not-certified
+skeleton-army	evolution	official-and-simulator	133	3	https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-26/	not-certified	not-certified
+skeleton-barrel	base	simulator-only	89	3		not-certified	not-certified
+skeleton-barrel	evolution	official-and-simulator	134	3	https://supercell.com/en/games/clashroyale/blog/release-notes/april26-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/august-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2026/	not-certified	not-certified
+skeleton-dragons	base	simulator-only	65	4		not-certified	not-certified
+skeleton-king	champion	official-and-simulator	117	4	https://support.supercell.com/clash-royale/en/articles/champions-10.html	not-certified	not-certified
+skeletons	base	simulator-only	24	1		not-certified	not-certified
+skeletons	evolution	official-and-simulator	125	1	https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-august-2023-/ https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-nov-2023/ https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-october-2023/ https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/	not-certified	not-certified
+sparky	base	simulator-only	60	6		not-certified	not-certified
+spear-goblins	base	simulator-only	23	2		not-certified	not-certified
+spirit-empress	base	simulator-only	165	3		not-certified	not-certified
+suspicious-bush	base	simulator-only	85	2		not-certified	not-certified
+tesla	base	simulator-only	26	4		not-certified	not-certified
+tesla	evolution	official-and-simulator	154	4	https://supercell.com/en/games/clashroyale/blog/release-notes/april-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2026/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/	not-certified	not-certified
+the-log	base	simulator-only	33	2		not-certified	not-certified
+three-musketeers	base	simulator-only	80	9		not-certified	not-certified
+tombstone	base	simulator-only	96	3		not-certified	not-certified
+tombstone	hero	official-only			https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/ https://supercell.com/en/games/clashroyale/blog/release-notes/july-balance-changes-2026/ https://supercell.com/en/games/clashroyale/blog/release-notes/june-update-2026/	not-certified	not-certified
+tornado	base	simulator-only	106	3		not-certified	not-certified
+valkyrie	base	simulator-only	10	4		not-certified	not-certified
+valkyrie	evolution	official-and-simulator	147	4	https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/ https://supercell.com/en/games/clashroyale/blog/release-notes/december-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2/	not-certified	not-certified
+vines	base	simulator-only	105	3		not-certified	not-certified
+void	base	simulator-only	104	3		not-certified	not-certified
+wall-breakers	base	simulator-only	83	2		not-certified	not-certified
+wall-breakers	evolution	official-and-simulator	123	2	https://supercell.com/en/games/clashroyale/blog/release-notes/april26-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/november-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2/	not-certified	not-certified
+witch	base	simulator-only	71	5		not-certified	not-certified
+witch	evolution	official-and-simulator	142	5	https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/ https://supercell.com/en/games/clashroyale/blog/release-notes/august-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/july-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2/	not-certified	not-certified
+wizard	base	simulator-only	11	5		not-certified	not-certified
+wizard	evolution	official-and-simulator	141	5	https://supercell.com/en/games/clashroyale/blog/news/july-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/	not-certified	not-certified
+wizard	hero	official-and-simulator	167	5	https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/	not-certified	not-certified
+x-bow	base	simulator-only	92	6		not-certified	not-certified
+zap	base	simulator-only	29	2		not-certified	not-certified
+zap	evolution	official-and-simulator	124	2	https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes/	not-certified	not-certified
+zappies	base	simulator-only	79	4		not-certified	not-certified

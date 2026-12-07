@@ -1,0 +1,45 @@
+{
+  "checked": "2026-12-07",
+  "scope": "Rule evidence for research only. Historical simulator geometry never authorizes a live deployment.",
+  "sources": {
+    "slots": "https://support.supercell.com/clash-royale/en/articles/cards-and-decks-6.html",
+    "evolution": "https://support.supercell.com/clash-royale/en/articles/card-evolution-8.html",
+    "heroes": "https://support.supercell.com/clash-royale/en/articles/heroes-4.html",
+    "champions": "https://support.supercell.com/clash-royale/en/articles/champions-10.html",
+    "november": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-king-vs-king/",
+    "november_support": "https://support.supercell.com/clash-royale/en/articles/whats-new-november-2026.html",
+    "december": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fight-the-holiday-spirit/",
+    "august": "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+    "september_balance": "https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/",
+    "september": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-minion-academy/",
+    "june": "https://supercell.com/en/games/clashroyale/blog/release-notes/june-update-2026/"
+  },
+  "additional_identities": [
+    {"key":"minion-giant", "form":"base", "sources":["september","september_balance"]},
+    {"key":"archer-queen", "form":"champion", "sources":["champions"]},
+    {"key":"boss-bandit", "form":"champion", "sources":["champions"]},
+    {"key":"goblinstein", "form":"champion", "sources":["champions"]},
+    {"key":"golden-knight", "form":"champion", "sources":["champions"]},
+    {"key":"little-prince", "form":"champion", "sources":["champions"]},
+    {"key":"mighty-miner", "form":"champion", "sources":["champions"]},
+    {"key":"monk", "form":"champion", "sources":["champions"]},
+    {"key":"skeleton-king", "form":"champion", "sources":["champions"]}
+  ],
+  "rules": [
+    {"key":"deck-slots","mode":"trophy-road","epoch":"2026-12-07","role":"deck-rule","field":"unlock-arena","value":{"evolution":3,"hero-or-champion":5,"wild":10},"sources":["slots","heroes","champions"],"condition":"Unlocking a slot and unlocking the corresponding card form are independent."},
+    {"key":"deck-slots","mode":"friendly-battle/private-tournament","epoch":"2026-12-07","role":"deck-rule","field":"deck-source","value":"trophy-road-deck","sources":["slots"],"condition":"Does not prove mode balance settings."},
+    {"key":"hero","mode":"standard","epoch":"2026-12-07","role":"form-rule","field":"ability-cost","value":"visible-on-ability-button","sources":["heroes"],"condition":"Do not mistake the ability button for a playable hand slot; its permitted screen position is configurable."},
+    {"key":"champion","mode":"standard","epoch":"2026-12-07","role":"form-rule","field":"same-card-ability-source","value":"most-recent-active-of-type","sources":["champions"],"condition":"Does not select the target or ability timing."},
+    {"key":"giant","mode":"standard","epoch":"2026-11","role":"evolution","field":"cycles","value":1,"sources":["november_support"],"condition":"Only when active in a compatible slot."},
+    {"key":"giant","mode":"standard","epoch":"2026-11","role":"evolution","field":"rage-trigger-hp-percent","value":50,"sources":["november_support","november"],"condition":"Remains building-targeting; boost and trail differ from base or Hero Giant."},
+    {"key":"mirror","mode":"standard","epoch":"2026-11","role":"evolution","field":"cycles","value":2,"sources":["november_support"],"condition":"Only when active in a compatible slot."},
+    {"key":"mirror","mode":"standard","epoch":"2026-11","role":"evolution","field":"mirrored-form","value":{"when-evolution-exists":"evolution","otherwise":"base","level-offset":1},"sources":["november","november_support"],"condition":"It can produce a form not owned or slotted. Do not infer a threat form from the rival slots alone."},
+    {"key":"archer-queen","mode":"standard","epoch":"2026-12","role":"evolution","field":"cycles","value":1,"sources":["december"],"condition":"First Champion Evolution, not the Archers Evolution."},
+    {"key":"archer-queen","mode":"standard","epoch":"2026-12","role":"evolution","field":"occupied-slots","value":{"required":"wild","remaining":"one-wild"},"sources":["december"],"condition":"While equipped; not a global slot-system change."},
+    {"key":"barbarian-king","mode":"standard","epoch":"2026-12","role":"champion","field":"ability","value":{"name":"Gauntlet Grab","rage-source":"opponent-card-plays","rage-persists-until":"defeated","gather":"nearby-enemy-troops"},"sources":["december"],"condition":"The cited article does not specify activation price, range, or number of plays; those fields are not set."},
+    {"key":"archers","mode":"standard","epoch":"2026-08","role":"evolution","field":"power-shot-damage","value":{"from":168,"to":140,"level":11},"sources":["august"],"condition":"Patch value, not a current override for another level or form."},
+    {"key":"goblin-cage","mode":"standard","epoch":"2026-08","role":"evolution","field":"cycles-change","value":{"from":1,"to":2},"sources":["august"],"condition":"Preserve a dated change, not a timeless constant."},
+    {"key":"princess-gambit","mode":"princess-gambit","epoch":"2026-06","role":"mode-rule","field":"board-and-cycle","value":{"princess-towers":2,"sudden-death":true,"evo-ready-at-start":true},"sources":["june"],"condition":"Do not copy standard timers or tower geometry."},
+    {"key":"chaos","mode":"chaos-draft","epoch":"2026-12","role":"mode-rule","field":"legendary-modifier","value":{"choice":1,"upgrade-round":4},"sources":["december"],"condition":"Modifiers belong to the mode, not to the normal card balance or unlockable evolution catalog."}
+  ]
+}
