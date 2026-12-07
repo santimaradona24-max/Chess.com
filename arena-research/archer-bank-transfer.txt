@@ -1,0 +1,35 @@
+fit (0, 9.1, 'red', 3, 'knight') (1, 8, 22, 34) 0.959
+fit (0, 9.1, 'red', 2, 'arrows') (0, 7, 22, 34) 0.949
+fit (0, 9.1, 'red', 1, 'fireball') (-1, 7, 22, 34) 0.981
+fit (1, 6.9, 'red', 1, 'mini') (-1, 9, 22, 31) 0.95
+fit (1, 6.9, 'red', 3, 'knight') (1, 8, 22, 34) 0.96
+fit (1, 6.9, 'red', 4, 'musketeer') (2, 14, 20, 38) 0.702
+fit (2, 6.9, 'blue', 1, 'giant') (-1, 0, 20, 28) 0.56
+fit (2, 6.9, 'blue', 2, 'arrows') (0, 5, 22, 34) 0.95
+fit (2, 6.9, 'blue', 3, 'minions') (0, 7, 22, 31) 0.95
+fit (2, 12.0, 'red', 1, 'minions') (-1, 9, 22, 31) 0.952
+fit (2, 12.0, 'red', 2, 'giant') (0, 8, 20, 34) 0.955
+fit (2, 12.0, 'red', 3, 'musketeer') (1, 9, 22, 31) 0.954
+top geometry only using other cards [((0, 9, 22, 31), np.float64(0.737)), ((0, 9, 20, 31), np.float64(0.736)), ((-1, 9, 22, 31), np.float64(0.735)), ((-1, 8, 22, 34), np.float64(0.73)), ((0, 8, 20, 34), np.float64(0.728)), ((0, 8, 22, 34), np.float64(0.726)), ((-1, 9, 20, 31), np.float64(0.725)), ((0, 7, 20, 34), np.float64(0.725)), ((-1, 8, 20, 34), np.float64(0.725)), ((0, 7, 22, 34), np.float64(0.723)), ((-1, 9, 24, 31), np.float64(0.721)), ((0, 9, 24, 31), np.float64(0.716))]
+test (0, 9.1, 'red', 4, 'archers') archer 0.906 best [('archers', np.float64(0.906)), ('musketeer', np.float64(0.487))]
+test (1, 6.9, 'red', 2, 'archers') archer 1.0 best [('archers', np.float64(1.0)), ('musketeer', np.float64(0.42))]
+test (1, 9.1, 'red', 2, 'archers') archer 0.998 best [('archers', np.float64(0.998)), ('musketeer', np.float64(0.425))]
+test (2, 6.9, 'blue', 4, 'archers') archer 0.939 best [('archers', np.float64(0.939)), ('musketeer', np.float64(0.458))]
+test (2, 9.1, 'blue', 4, 'archers') archer 0.931 best [('archers', np.float64(0.931)), ('musketeer', np.float64(0.458))]
+test (2, 9.1, 'red', 4, 'archers') archer 0.941 best [('archers', np.float64(0.941)), ('musketeer', np.float64(0.465))]
+test (2, 10.5, 'red', 4, 'archers') archer 0.94 best [('archers', np.float64(0.94)), ('musketeer', np.float64(0.471))]
+test (2, 12.0, 'red', 4, 'archers') archer 0.902 best [('archers', np.float64(0.902)), ('musketeer', np.float64(0.488))]
+test (2, 10.5, 'blue', 4, 'archers_dimmed') archer 0.398 best [('archers', np.float64(0.398)), ('minions', np.float64(0.384))]
+test (0, 12.0, 'blue', 2, 'archers_dimmed') archer 0.735 best [('archers', np.float64(0.735)), ('minions', np.float64(0.395))]
+test (0, 9.1, 'red', 3, 'knight') archer 0.334 best [('knight', np.float64(0.957)), ('archers', np.float64(0.334))]
+test (0, 9.1, 'red', 2, 'arrows') archer 0.073 best [('arrows', np.float64(0.938)), ('giant', np.float64(0.194))]
+test (0, 9.1, 'red', 1, 'fireball') archer 0.253 best [('fireball', np.float64(0.946)), ('knight', np.float64(0.39))]
+test (1, 6.9, 'red', 1, 'mini') archer 0.033 best [('mini', np.float64(0.95)), ('minions', np.float64(0.277))]
+test (1, 6.9, 'red', 3, 'knight') archer 0.335 best [('knight', np.float64(0.956)), ('archers', np.float64(0.335))]
+test (1, 6.9, 'red', 4, 'musketeer') archer 0.29 best [('musketeer', np.float64(0.873)), ('minions', np.float64(0.452))]
+test (2, 6.9, 'blue', 1, 'giant') archer -0.128 best [('arrows', np.float64(0.266)), ('minions', np.float64(0.118))]
+test (2, 6.9, 'blue', 2, 'arrows') archer 0.076 best [('arrows', np.float64(0.941)), ('giant', np.float64(0.157))]
+test (2, 6.9, 'blue', 3, 'minions') archer 0.127 best [('minions', np.float64(0.95)), ('musketeer', np.float64(0.292))]
+test (2, 12.0, 'red', 1, 'minions') archer 0.115 best [('minions', np.float64(0.952)), ('mini', np.float64(0.286))]
+test (2, 12.0, 'red', 2, 'giant') archer 0.027 best [('giant', np.float64(0.941)), ('mini', np.float64(0.157))]
+test (2, 12.0, 'red', 3, 'musketeer') archer 0.351 best [('musketeer', np.float64(0.954)), ('fireball', np.float64(0.352))]
