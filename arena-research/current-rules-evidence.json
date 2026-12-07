@@ -26,7 +26,13 @@
     "epic_quests_2017": "https://supercell.com/en/games/clashroyale/blog/release-notes/epic-quests-update/",
     "champions_2021": "https://supercell.com/en/games/clashroyale/blog/release-notes/champions-update-article/",
     "merge_tactics": "https://support.supercell.com/clash-royale/en/articles/whats-new-merge-tactics-3.html",
-    "device_floor_december": "https://supercell.com/en/games/clashroyale/blog/news/end-of-support-ios-14-and-android-7/"
+    "device_floor_december": "https://supercell.com/en/games/clashroyale/blog/news/end-of-support-ios-14-and-android-7/",
+    "hero_launch": "https://supercell.com/en/games/clashroyale/blog/release-notes/december-update-2025/",
+    "january_2026": "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-26/",
+    "february_2026": "https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/",
+    "march_mid_2026": "https://supercell.com/en/games/clashroyale/blog/news/mid-march-update/",
+    "knight_shield_2023": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-24-08/",
+    "musketeer_2024": "https://supercell.com/en/games/clashroyale/blog/release-notes/november-balance-changes/"
   },
   "additional_identities": [
     {"key":"minion-giant", "form":"base", "sources":["september","september_balance"]},
@@ -84,6 +90,22 @@
     {"key":"musketeer","mode":"chaos-draft","epoch":"2026-12","role":"epic-modifier","field":"elite-musketeer-count","value":{"before":2,"after":3},"sources":["december"],"condition":"Different from Three Musketeers and normal Musketeer deployment."},
     {"key":"daily-puzzles","mode":"daily-puzzles","epoch":"2026-11","role":"mode-rule","field":"scripted-repeat-and-card-limit","value":{"premadeCardsMinimum":1,"premadeCardsMaximum":4,"perCardPlays":1,"retriesReplaySamePlacements":true},"sources":["november","november_support"],"condition":"Bound to the first announced November batch. Useful repeatable practice but not Trophy Road rules or proof of live app compatibility."},
     {"key":"replay-selection","mode":"battle-replay","epoch":"2026-12","role":"interface-rule","field":"emote-mute-selection-visible","value":true,"sources":["december"],"condition":"Documented December fix. Pre-fix replay timing without a raised card does not prove that the player had not selected one. Doesn't change the actual player HUD."},
-    {"key":"os-support","mode":"client-platform","epoch":"2026-12-01","role":"compatibility-rule","field":"minimum-android-major-declared","value":8,"sources":["device_floor_december"],"condition":"Clash Royale minimum required by Supercell; not proof about Arena, Android overlays, HyperOS, or device-level lag."}
+    {"key":"os-support","mode":"client-platform","epoch":"2026-12-01","role":"compatibility-rule","field":"minimum-android-major-declared","value":8,"sources":["device_floor_december"],"condition":"Clash Royale minimum required by Supercell; not proof about Arena, Android overlays, HyperOS, or device-level lag."},
+    {"key":"knight","mode":"historical-standard","epoch":"2023-08-24","role":"evolution","field":"shield-reduction-pct","value":{"before":80,"after":60},"sources":["knight_shield_2023"],"condition":"Historical August patch; does not apply to base or Hero Knight. No December duration or shield state inferred."},
+    {"key":"knight","mode":"historical-standard","epoch":"2025-11-21","role":"hero","field":"taunt-targets","value":["nearby-troops","crown-towers"],"sources":["hero_launch"],"condition":"Ability and shield on Hero form, not the Evolution mitigation."},
+    {"key":"knight","mode":"standard-balance-patch","epoch":"2026-01-12","role":"hero","field":"shield-hp-declared","value":{"before":819,"after":768},"sources":["january_2026"],"condition":"Official patch number; not an inferred actual player slot level."},
+    {"key":"mini-pekka","mode":"historical-standard","epoch":"2025-11-21","role":"hero","field":"pancake-level-ups","value":{"levelsPerPancake":1,"announcedMaxPancakes":5},"sources":["hero_launch"],"condition":"Historic introduction; active hero ability, not the level of the base card read in Starter."},
+    {"key":"mini-pekka","mode":"standard-balance-patch","epoch":"2026-01-12","role":"hero","field":"damage-healed-percent","value":{"before":40,"after":30},"sources":["january_2026"],"condition":"Historical patch value, distinct from base HP change."},
+    {"key":"mini-pekka","mode":"standard-balance-patch","epoch":"2026-01-12","role":"base","field":"hp-declared","value":{"before":1433,"after":1390},"sources":["january_2026"],"condition":"Official patch table; do not transfer to the player's level 4."},
+    {"key":"mini-pekka","mode":"standard-balance-patch","epoch":"2026-02-02","role":"hero","field":"cooking-time-sec","value":{"before":20,"after":22},"sources":["february_2026"],"condition":"Published patch timing, not a live elixir or spawns clock."},
+    {"key":"musketeer","mode":"historical-standard","epoch":"2024-11-14","role":"evolution","field":"sniper-damage-declared","value":{"before":326,"after":392},"sources":["musketeer_2024"],"condition":"Historical value; not the Hero turret or regular ranged attack."},
+    {"key":"musketeer","mode":"announced-standard-update","epoch":"2026-03-16","role":"evolution","field":"can-snipe-towers","value":false,"sources":["march_mid_2026"],"condition":"Publisher explicitly described this bug fix; does not preclude regular attacks or special modifiers."},
+    {"key":"musketeer","mode":"historical-standard","epoch":"2025-11-21","role":"hero","field":"turret-ability","value":{"placement":"in-front","deployDamage":"area","targets":["air","ground"]},"sources":["hero_launch"],"condition":"Hero turret identity distinct from Evolution, no generic rule for base Musketeer."},
+    {"key":"musketeer","mode":"standard-balance-patch","epoch":"2026-01-12","role":"hero","field":"turret-deploy-sec","value":{"before":1,"after":2},"sources":["january_2026"],"condition":"January value was subsequently reverted in February; historical only."},
+    {"key":"musketeer","mode":"standard-balance-patch","epoch":"2026-02-02","role":"hero","field":"turret-range-and-deploy","value":{"rangeTiles":{"before":5.5,"after":3.5},"deploySec":{"before":2,"after":1}},"sources":["february_2026"],"condition":"Hero ability, not standard Musketeer range or Crown attack guarantee."},
+    {"key":"giant","mode":"historical-standard","epoch":"2025-11-21","role":"hero","field":"ability-displacement","value":{"result":["opposite-lane","stun","landing-damage"]},"sources":["hero_launch"],"condition":"Not the Evolution rage trail or a placement for base Giant."},
+    {"key":"giant","mode":"standard-balance-patch","epoch":"2026-02-02","role":"base","field":"hp-declared","value":{"before":4090,"after":3968},"sources":["february_2026"],"condition":"Source patch HP, not Redmi level 3 HP."},
+    {"key":"minions","mode":"standard-balance-patch","epoch":"2026-02-02","role":"base","field":"hit-interval-sec","value":{"before":1.1,"after":1.2},"sources":["february_2026"],"condition":"Separate from Minion Horde and Hero Mega Minion. Not a count of units."},
+    {"key":"arrows","mode":"announced-standard-update","epoch":"2026-03-16","role":"base","field":"damage-waves","value":3,"sources":["march_mid_2026"],"condition":"UI stats correction confirms three waves, not three independent casts or current exact damage per wave."}
   ]
 }
