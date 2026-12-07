@@ -9,10 +9,16 @@ final class SpendEvidence {
     private static final int W=PlayerHud.WIDTH;
     private static final int[] CX={149,240,330,421};
     private static final class Glyph{
-        final int number,count;final byte[] mask;
-        Glyph(int n,byte[] m){
-            number=n;mask=m;
-            int s=0;for(byte b:m){if(b!=0&&b!=1)throw new IllegalArgumentException();s+=b;}
+        final int number,count;
+        final int[] rows;
+        Glyph(int n,byte[] m,int w,int h){
+            number=n;rows=new int[h];
+            int s=0;
+            for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+                byte b=m[y*w+x];
+                if(b!=0&&b!=1)throw new IllegalArgumentException();
+                rows[y]|=b<<x;s+=b;
+            }
             count=s;
         }
     }
@@ -22,20 +28,20 @@ final class SpendEvidence {
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(bank))){
             if(in.readInt()!=0x41535031)throw new IOException("bad spend bank");
             SpendEvidence proof=new SpendEvidence();
-            load(in,proof.levels,23*21);
-            load(in,proof.costs,15*19);
+            load(in,proof.levels,23,21);
+            load(in,proof.costs,15,19);
             if(in.read()!=-1)throw new IOException("trailing spend data");
             return proof;
         }catch(IllegalArgumentException ex){throw new IOException("invalid mask",ex);}
     }
-    private static void load(DataInputStream in,List<Glyph> bank,int length)throws IOException{
+    private static void load(DataInputStream in,List<Glyph> bank,int width,int height)throws IOException{
         int n=in.readUnsignedByte(),seen=0;
         if(n<2||n>32)throw new IOException("bad glyph count");
         for(int i=0;i<n;i++){
             int label=in.readUnsignedByte();
             if(label<1||label>10)throw new IOException("bad glyph number");
-            byte[] m=new byte[length];in.readFully(m);
-            Glyph g=new Glyph(label,m);
+            byte[] m=new byte[width*height];in.readFully(m);
+            Glyph g=new Glyph(label,m,width,height);
             if(g.count<25)throw new IOException("bad glyph coverage");
             bank.add(g);seen|=1<<label;
         }
@@ -86,21 +92,21 @@ final class SpendEvidence {
     }
     private static int best(int[] hud,List<Glyph> bank,int left,int top,int rw,int rh,
                             int w,int h,int min,int range,boolean cost,double threshold,double margin){
-        boolean[] region=new boolean[rw*rh];
+        int[] region=new int[rh];
         for(int j=0;j<rh;j++)for(int i=0;i<rw;i++){
             int p=hud[(top+j)*W+left+i],r=(p>>16)&255,g=(p>>8)&255,b=p&255;
             int low=Math.min(r,Math.min(g,b)),high=Math.max(r,Math.max(g,b));
-            region[j*rw+i]=low>min&&high-low<range;
+            if(low>min&&high-low<range)region[j]|=1<<i;
         }
+        int rowMask=(1<<w)-1;
         double[] scores=new double[11];
         for(int y=cost?0:1;y<=(cost?rh-h:3);y++)for(int x=cost?0:1;x<=(cost?rw-w:3);x++){
             int count=0;
-            for(int j=0;j<h;j++)for(int i=0;i<w;i++)if(region[(y+j)*rw+x+i])count++;
+            for(int j=0;j<h;j++)count+=Integer.bitCount((region[y+j]>>>x)&rowMask);
             if(count==0||(cost&&(count<24||count>120)))continue;
             for(Glyph ref:bank){
                 int both=0;
-                for(int j=0;j<h;j++)for(int i=0;i<w;i++)
-                    if(region[(y+j)*rw+x+i]&&ref.mask[j*w+i]==1)both++;
+                for(int j=0;j<h;j++)both+=Integer.bitCount((region[y+j]>>>x)&ref.rows[j]);
                 scores[ref.number]=Math.max(scores[ref.number],both/(double)(count+ref.count-both));
             }
         }
