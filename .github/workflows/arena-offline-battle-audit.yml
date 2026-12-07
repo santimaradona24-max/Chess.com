@@ -30,9 +30,22 @@ jobs:
           cd "$base"
           chmod +x gradlew
           ./gradlew --no-daemon --console=plain :conformance:coverageScore -Pcrforge.assetSource=cdn -Pcrforge.dataVersion=17.456.261209 -Pcrforge.coverage="$base/examples/17.456.261209"
+      - name: Sweep each cell through opening, defense and support decisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/crforge"
+          cp arena-research/all-decks/battle-audit/ArenaMassAuditTest.java "$base/env/src/test/java/org/crforge/env/"
+          export ARENA_MASS_REPORT="$RUNNER_TEMP/arena-current-grid.csv"
+          cd "$base"
+          ./gradlew --no-daemon --console=plain :env:test --tests org.crforge.env.ArenaMassAuditTest -Pcrforge.assetSource=cdn -Pcrforge.dataVersion=17.456.261209
+          test "$(wc -l < "$ARENA_MASS_REPORT")" -eq 5761
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Arena-offline-conformance
-          path: "${{ runner.temp }}/crforge/conformance/build/coverage/score-17.456.261209.json"
+          path: |
+            ${{ runner.temp }}/crforge/conformance/build/coverage/score-17.456.261209.json
+            ${{ runner.temp }}/arena-current-grid.csv
+            ${{ runner.temp }}/crforge/env/build/test-results/test/TEST-org.crforge.env.ArenaMassAuditTest.xml
           if-no-files-found: warn
