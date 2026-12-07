@@ -419,7 +419,7 @@ public final class CaptureService extends Service {
                 ||(starter&&starterTactics!=null&&starterTactics.selectionTint(vote,pixels,wideStarter));
             CastleCoach.Advice candidate=null;
             final int referenceWizard=CastleCoach.wizardFromReferenceHand(cards);
-            if(supported&&referenceWizard>=0&&elixir>=4&&CastleGiant.rightTowerStanding(pixels,vote.dx,vote.dy)){
+            if(supported&&!dragging&&referenceWizard>=0&&elixir>=4&&CastleGiant.rightTowerStanding(pixels,vote.dx,vote.dy)){
                 CastleGiant.Seen threat=giant.read(pixels,vote.dx,vote.dy);
                 if(threat!=null){
                     MeasuredPlacement.Target place=MeasuredPlacement.locate(pixels,vote);
@@ -487,10 +487,9 @@ public final class CaptureService extends Service {
                 &&freeHand!=null&&hud!=null&&shownSlotCost>0&&candidate==null&&!bridgeSeen&&!dragging
                 ?freeHand.confirmedSlot(hud,shown.slot,shownSlotCost):null;
 
-            final CastleCoach.Advice advice=ownMark
-                ?(candidate!=null&&frameTime>shownAt&&PresentationLease.same(shown,candidate)?candidate:null)
-                :adviceLatch.observe(candidate,currentEpoch,frameTime);
-            final boolean candidateSeen=candidate!=null;
+            final CastleCoach.Advice advice=adviceLatch.forFrame(candidate,currentEpoch,frameTime,
+                dragging,ownMark,shown,shownAt);
+            final boolean candidateSeen=!dragging&&candidate!=null;
             final FreePlay.Plan hint=freePlan!=null&&!freePlan.ring()?freePlan:null;
             final AdviceScreenPoint point=advice==null?null:AdviceScreenPoint.of(advice.x,advice.y,
                 viewport,frameW,frameH,inputWidth,inputHeight);
@@ -538,7 +537,7 @@ public final class CaptureService extends Service {
                 adviceUntil=0;displayedAdvice=null;
                 ui.removeCallbacks(hideStale);
                 String shortText=Readiness.shortCaption(stable==null?null:stable.arena,hudRegistered,elixir,candidateSeen,overlayAllowed);
-                if(dragging&&starter&&overlayAllowed&&stable!=null&&stable.arena.equals(vote.arena)&&now<deadline){
+                if(dragging&&overlayAllowed&&stable!=null&&vote!=null&&stable.arena.equals(vote.arena)&&now<deadline){
                     guidance=GuidanceFrame.note("Carta seleccionada","",deadline);
                     status="Carta seleccionada";
                 }else if(hint!=null&&!candidateSeen&&overlayAllowed&&stable!=null&&vote!=null

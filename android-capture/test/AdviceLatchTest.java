@@ -17,6 +17,18 @@ public final class AdviceLatchTest {
         yes(a.observe(good,2,2300)==good);
         yes(a.observe(new CastleCoach.Advice(2,275,416),2,2400)==null);
         yes(a.observe(new CastleCoach.Advice(0,275,416),2,2600)==null);
-        System.out.println("12 advice continuity checks passed");
+        for(boolean ownMark:new boolean[]{false,true}){
+            AdviceLatch selected=new AdviceLatch();
+            yes(selected.forFrame(good,5,100,false,false,null,-1)==null);
+            yes(selected.forFrame(near,5,270,true,ownMark,good,100)==null);
+            yes(selected.forFrame(good,5,420,false,false,null,-1)==null);
+            yes(selected.forFrame(near,5,610,false,false,null,-1)==near);
+        }
+        AdviceLatch own=new AdviceLatch();
+        yes(own.forFrame(good,6,100,false,true,near,100)==null);
+        yes(own.forFrame(near,6,115,false,true,good,100)==near);
+        yes(own.forFrame(new CastleCoach.Advice(1,283,418),6,125,false,true,good,100)==null);
+        yes(own.forFrame(good,6,145,false,true,null,-1)==null);
+        System.out.println("24 advice continuity checks passed (including selection and own overlay)");
     }
 }
