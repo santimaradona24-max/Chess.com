@@ -18,6 +18,14 @@ final class Readiness {
             return shown;
         }
     }
+    /** Explicit projection visibility is stronger than missing pixels. */
+    static String captureCaption(boolean visible,long now,long started,long pixels,long checked){
+        if(!visible)return "Volvé a Clash";
+        if(pixels<started||pixels==0||now-pixels>2200)
+            return now-started<2200?"Iniciando captura…":"No llegan imágenes";
+        if(checked<started||checked==0||now-checked>2200)return "Llegan imágenes · leyendo";
+        return null;
+    }
     static String placement(String arena,CastleCoach.Advice advice){
         if("starter".equals(arena)){
             if("Caballero".equals(advice.label))return "Río ↓ 6 filas · Eje de tu rey ← 2 casillas";

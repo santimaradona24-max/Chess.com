@@ -56,6 +56,7 @@ public final class CaptureService extends Service {
     private int ringShiftX,ringShiftY;
     private String lastGate="",lastProof="";
     private static volatile long startedAt,lastPixelsAt,lastCheckAt,adviceUntil;
+    private static volatile boolean guidanceVisible=true;
     private static volatile GuidanceFrame guidance=GuidanceFrame.EMPTY;
     private GuidanceFrame pendingGuidance;
     private final Readiness.Stabilizer captionState=new Readiness.Stabilizer();
@@ -117,11 +118,8 @@ public final class CaptureService extends Service {
     }
     static GuidanceFrame liveGuidance(long now){
         if(!active)return GuidanceFrame.EMPTY;
-        if(lastPixelsAt<startedAt||lastPixelsAt==0||now-lastPixelsAt>2200)
-            return GuidanceFrame.status(now-startedAt<2200?"Iniciando captura…":"No llegan imágenes");
-        if(lastCheckAt<startedAt||lastCheckAt==0||now-lastCheckAt>2200)
-            return GuidanceFrame.status("Llegan imágenes · leyendo");
-        return guidance.at(now);
+        String caption=Readiness.captureCaption(guidanceVisible,now,startedAt,lastPixelsAt,lastCheckAt);
+        return caption==null?guidance.at(now):GuidanceFrame.status(caption);
     }
     private final Runnable hideStale=()->{
         boolean wasAdvice=ringIsAdvice;
@@ -149,14 +147,28 @@ public final class CaptureService extends Service {
             }
         }
         @Override public void onCapturedContentVisibilityChanged(boolean visible){
-            contentVisible=visible;
+            if(finished||visible==contentVisible)return;
             if(!visible){
+                contentVisible=false;
+                guidanceVisible=false;
                 status="La app compartida no está visible. Volvé a Clash.";
                 epoch++;
                 profiles.invalidate();lastProfile=null;
                 atlasTracker.observe(null,SystemClock.elapsedRealtime());
                 invalidateVisibleAdvice("Volvé a Clash");
+                return;
             }
+            // The previous frame and its checks belonged to a different
+            // visibility epoch. A return always starts with new evidence.
+            epoch++;
+            startedAt=SystemClock.elapsedRealtime();
+            lastPixelsAt=0;lastCheckAt=0;lastFieldScan=0;
+            atlasTracker.observe(null,startedAt);
+            status=active?"Captura retomada · esperando imágenes":"Captura pausada";
+            guidance=GuidanceFrame.EMPTY;
+            guidanceVisible=true;
+            contentVisible=true;
+            FloatingControlService.renderCaptureState();
         }
     };
     @Override public IBinder onBind(Intent i){return null;}
@@ -185,6 +197,7 @@ public final class CaptureService extends Service {
             if(prepareControl&&!FloatingControlService.requested){finish("control-hidden");return START_NOT_STICKY;}
             projection=getSystemService(MediaProjectionManager.class).getMediaProjection(Activity.RESULT_OK,token);
             if(projection==null){finish("missing-projection");return START_NOT_STICKY;}
+            guidanceVisible=contentVisible;
             projection.registerCallback(consent,ui);
             wm=getSystemService(WindowManager.class);
             Rect size=physicalBounds();
