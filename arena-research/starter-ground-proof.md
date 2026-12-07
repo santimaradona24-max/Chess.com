@@ -1,0 +1,10 @@
+# Qué demuestra una casilla de Arena inicial
+
+Se reprodujo el camino de lectura del tablero sobre dos tramos originales del Redmi, con muestreo de 12 fps, anclas del campo, HUD propio reconocido y verificación de selección. No se movió ninguna carta desde el programa.
+
+- Para **113 cuadros** registrados con HUD, sin recubrimiento de selección, el detector de semejanza del terreno aprobó exactamente el centro de una Princesa propia. Diferenció textura conocida, **no** suelo habilitado. También aprobó una muestra en la mitad contraria en **37 cuadros** sin recubrimiento. Una ausencia de color rojo no es permiso de desplegar.
+- La función que usa la app queda limitada a las dos aperturas medidas. La repetición del ensayo rechaza las ubicaciones de prueba en la torre y en la mitad contraria, sin alterar la lectura de la apertura central. No habilita ninguna defensa nueva.
+- En el tramo donde el usuario seleccionó Esbirros en la izquierda, el HUD y el cambio de selección ocurrieron antes que la primera señal genérica del puente. Se vio el despliegue de Esbirros de nivel 1, con Caballero y Mosquetera propias activos. Eso prueba una posición aceptada en ese estado, no la eficacia aislada de los Esbirros ni un centro de casilla transferible a otro estado.
+- La prueba de actividad por imagen también es sensible a la referencia: en la otra sesión, la referencia principal marcaba varias regiones alteradas cuando el tablero estaba vacío en la fase previa. La alternativa coincidió con el vacío en parte del tramo y separó mejor la izquierda al aparecer Caballero. En una prueba con parches estáticos, ambas referencias empataron en la mayoría de los cuadros de esa sesión. No alcanza con escoger la que recuerde la menor cantidad de actividad para autorizar un ataque.
+
+Para un futuro aro de defensa hacen falta tres pruebas distintas: 1) amenaza y mano visibles en el cuadro vigente; 2) elegibilidad actual de esa casilla para esa carta, incluidas restricciones de la torre, selección, modo y geometría; 3) una respuesta comparada en ese contexto. Ni el simulador ni un cambio de color pueden reemplazar las tres.
