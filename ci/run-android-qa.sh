@@ -42,6 +42,7 @@ java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.CaptureCadenceTest
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.TileGeometryTest > ci-out/tile-geometry-tests.txt
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.StarterSelectionTest > ci-out/starter-selection-tests.txt
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.MarkerAlignmentTest > ci-out/marker-alignment-tests.txt
+python android-capture/overlay_trace.py > ci-out/overlay-trace-tests.txt
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.StarterRechargeTest   "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin" "$assets/starter/elixir/redmi-recharge.rgb.gz"
 javac -d "$RUNNER_TEMP/arena-unit" android-update/{src/org/arena/update/UpdatePolicy.java,test/UpdatePolicyTest.java}
 java -cp "$RUNNER_TEMP/arena-unit" org.arena.update.UpdatePolicyTest > ci-out/update-policy-tests.txt

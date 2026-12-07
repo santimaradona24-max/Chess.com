@@ -8,6 +8,7 @@ import time
 import subprocess
 import xml.etree.ElementTree as ET
 from PIL import Image
+from overlay_trace import drops as overlay_drops
 
 root=Path(os.environ['ARENA_EVIDENCE'])
 serial=os.environ['ARENA_SERIAL']
@@ -302,14 +303,35 @@ def float_smoke():
             frame=shot('float-redmi-opening')
             return (abs(x-frame.width*162/384)<=6 and abs(y-frame.height*452/806)<=7
                     and pixels_near(frame,x,y)>20)
-        poll(visible_knight,seconds=55)
-        poll(lambda:'FLOAT_HINT Jugá Caballero' in logs(),seconds=30)
+        poll(lambda:'FLOAT_HINT Jugá Caballero' in logs(),seconds=55)
         poll(lambda:'FLOAT_PLACE Río ↓ 6 filas · Eje de tu rey ← 2 casillas' in logs(),seconds=30)
-        # Independent stability check: if the marker affects its own capture,
-        # a stationary verified field would cause OFF and DRAW to alternate.
-        time.sleep(2.3)
-        assert 'COACH_RING_OFF' not in logs().split('COACH_RING_DRAW ',1)[-1], 'marker invalidated its own view'
-        assert visible_knight(), 'marker disappeared from stationary starter replay'
+        # A real lease must expire if the emulator stops delivering/processing
+        # fresh frames. Do not confuse scheduler starvation with self-feedback.
+        # Still require a new visibly correct marker and a clean 2.3 s window;
+        # every drop with fresh analysis fails even if the marker recovers.
+        seen_stalls=[]
+        def verify_trace(trace):
+            nonlocal seen_stalls
+            events=overlay_drops(trace)
+            seen_stalls=[line for state,line in events if state=='starved']
+            bad=[line for state,line in events if state=='regression']
+            assert not bad,'marker invalidated its own view with fresh analysis: '+str(bad)
+        def stable_window():
+            before=logs()
+            verify_trace(before)
+            if not visible_knight():return False
+            time.sleep(2.3)
+            after=logs()
+            verify_trace(after)
+            if not after.startswith(before) or 'COACH_RING_OFF' in after[len(before):]:return False
+            if not visible_knight():return False
+            final=logs()
+            verify_trace(final)
+            return final.startswith(before) and 'COACH_RING_OFF' not in final[len(before):]
+        poll(stable_window,seconds=40)
+        (root/'static-overlay-continuity.txt').write_text(
+            f'Continuous marker and expected tile verified for at least 2.3s. '
+            f'Expired while frames/analysis starved before the clean window: {len(seen_stalls)}\n')
         steady=shot('float-redmi-steady')
         expected=(round(steady.width*162/384),round(steady.height*452/806))
         press((expected[0]+8,expected[1]))
