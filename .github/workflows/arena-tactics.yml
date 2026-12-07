@@ -4,6 +4,8 @@ on:
     branches: [arena-ci]
     paths:
       - android-capture/src/org/arena/capture/DeckDecision.java
+      - android-capture/src/org/arena/capture/FreePlay.java
+      - android-capture/test/FreePlayTest.java
       - android-capture/test/DeckDecisionTest.java
       - .github/workflows/arena-tactics.yml
   workflow_dispatch:
@@ -25,5 +27,6 @@ jobs:
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/arena-decision"
-          javac -encoding UTF-8 -d "$RUNNER_TEMP/arena-decision" android-capture/src/org/arena/capture/DeckDecision.java android-capture/test/DeckDecisionTest.java
+          javac -encoding UTF-8 -d "$RUNNER_TEMP/arena-decision" android-capture/src/org/arena/capture/DeckDecision.java android-capture/src/org/arena/capture/FreePlay.java android-capture/test/DeckDecisionTest.java android-capture/test/FreePlayTest.java
           java -cp "$RUNNER_TEMP/arena-decision" org.arena.capture.DeckDecisionTest
+          java -cp "$RUNNER_TEMP/arena-decision" org.arena.capture.FreePlayTest

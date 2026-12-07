@@ -56,6 +56,43 @@ final class StarterDeckHand {
         }
         return answer;
     }
+    /**
+     * Arena 10. Como read, pero una posición que no se reconoce queda en null en
+     * lugar de anular toda la mano (por ejemplo Arqueras, que este banco no trae).
+     * Dos posiciones con la misma carta, o un costo leído que la contradice, se
+     * descartan; nunca se completa una carta por suposición.
+     */
+    Card[] readLoose(int[] hud,SpendEvidence price){
+        if(hud==null||hud.length!=W*H||price==null)return null;
+        float[] f=new float[K*3];
+        double[] best=new double[refs.length];
+        Card[] answer=new Card[4];
+        EnumSet<Card> seen=EnumSet.noneOf(Card.class);
+        Card[] cards=Card.values();
+        int known=0;
+        for(int slot=0;slot<4;slot++){
+            Arrays.fill(best,-1);
+            for(int dx=-2;dx<=2;dx+=2)for(int dy=-24;dy<=24;dy+=4){
+                if(!feature(hud,W,CENTERS[slot]-20+dx,TOP+dy,f))continue;
+                for(int k=0;k<refs.length;k++)if(refs[k]!=null)for(float[] ref:refs[k]){
+                    double sum=0.;for(int m=0;m<f.length;m++)sum+=f[m]*ref[m];
+                    if(sum>best[k])best[k]=sum;
+                }
+            }
+            int winner=-1;double top=-1,runner=-1;
+            for(int k=0;k<refs.length;k++){
+                if(best[k]>top){runner=top;top=best[k];winner=k;}
+                else if(best[k]>runner)runner=best[k];
+            }
+            if(winner<0||top<.91||top-runner<.12)continue;
+            Card id=cards[winner];
+            int observed=price.cost(hud,slot);
+            if(observed>=0&&observed!=id.cost)continue;
+            if(!seen.add(id))return null;
+            answer[slot]=id;known++;
+        }
+        return known>=2?answer:null;
+    }
     private static boolean feature(int[] rgb,int stride,int left,int top,float[] out){
         int k=0;
         double lsum=0,rsum=0,gsum=0,variance=0;

@@ -20,17 +20,18 @@ export ARENA_STARTER_DECK_HAND="$assets/starter/bank/starter-deck-hand.bin.gz"
 export ARENA_MOTION_FIXTURE="$assets/starter/motion/moving-starter.mp4"
 export ARENA_STARTER_GIANT_REPLAY_DIR="$assets/starter/giant-frames"
 export ARENA_SPEND_BANK="$assets/spend-three.bin"
-ARENA_QA_VERSION=9 bash android-capture/build.sh
+ARENA_QA_VERSION=10 bash android-capture/build.sh
 unzip -p "$ARENA_OUT/capture.apk" assets/diagnostic-spend.bin | cmp - "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin"
 unzip -p "$ARENA_OUT/capture.apk" assets/starter-giant-opening.bin.gz | cmp - "$ARENA_STARTER_BANK_DIR/starter-giant-opening.bin.gz"
 classes=$(find "$ARENA_OUT" -maxdepth 2 -type d -path '*/build-capture.*/classes' -print -quit)
 mkdir -p "$RUNNER_TEMP/arena-unit"
-javac -cp "$classes" -d "$RUNNER_TEMP/arena-unit" android-capture/test/{ReadinessTest,AdviceLatchTest,OwnMarkTest,StarterRechargeTest,ArenaAcceptance100,DeckDecisionTest}.java
+javac -cp "$classes" -d "$RUNNER_TEMP/arena-unit" android-capture/test/{ReadinessTest,AdviceLatchTest,OwnMarkTest,StarterRechargeTest,ArenaAcceptance100,DeckDecisionTest,FreePlayTest}.java
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.ReadinessTest
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.AdviceLatchTest
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.OwnMarkTest
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.ArenaAcceptance100 > ci-out/acceptance-100.csv
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.DeckDecisionTest > ci-out/deck-decision-tests.txt
+java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.FreePlayTest > ci-out/free-play-tests.txt
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.StarterRechargeTest   "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin" "$assets/starter/elixir/redmi-recharge.rgb.gz"
 python -m unittest discover -s android-update/test -q
 python - <<'PY'

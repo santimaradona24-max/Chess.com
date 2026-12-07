@@ -66,6 +66,29 @@ final class StarterTactics {
         gate="candidate";
         return new CastleCoach.Advice(slot[0],targetX+pose.dx,targetY+pose.dy,giant?"Gigante":"Caballero",true);
     }
+    /**
+     * Arena 10. Mitad rival/propia y lado izquierdo/derecho donde el campo ya no
+     * coincide con el campo vacío registrado (bits 1, 2, 4, 8 como en FreePlay).
+     * Devuelve -1 si la escena no permite comparar. No identifica qué tropa es.
+     */
+    int fieldActivity(ArenaAtlas.Vote pose,int[] pitch,boolean wide){
+        if(!wide||pose==null||!"starter".equals(pose.arena)
+            ||Math.abs(pose.dx)>6||Math.abs(pose.dy)>6||pitch==null||pitch.length!=384*806)return -1;
+        boolean normalize=coherentTerrainTone(pitch,pose);
+        int bits=0;
+        if(!unchanged(pitch,pose,20,192,238,341,38,90,normalize))bits|=1;
+        if(!unchanged(pitch,pose,192,364,238,341,38,90,normalize))bits|=2;
+        if(!unchanged(pitch,pose,20,192,376,566,38,278,normalize))bits|=4;
+        if(!unchanged(pitch,pose,192,364,376,566,38,278,normalize))bits|=8;
+        return bits;
+    }
+    /** Arena 10. La casilla medida sigue como en el campo vacío. */
+    boolean tileClear(ArenaAtlas.Vote pose,int[] pitch,boolean wide,int x,int y){
+        if(!wide||pose==null||!"starter".equals(pose.arena)
+            ||Math.abs(pose.dx)>6||Math.abs(pose.dy)>6||pitch==null||pitch.length!=384*806)return false;
+        boolean normalize=coherentTerrainTone(pitch,pose);
+        return unchanged(pitch,pose,x-8,x+9,y-8,y+9,35,25,normalize);
+    }
     static boolean affordable(int elixir,int knownCost,int visibleCost){
         if((knownCost!=3&&knownCost!=5)||elixir<knownCost||elixir>10)return false;
         // Only the starter policy calls this after strong unique card-art

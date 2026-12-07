@@ -4,6 +4,7 @@ package org.arena.capture;
 final class Readiness {
     private Readiness(){}
     static final String READING="Leyendo partida";
+    static final String NO_PLAY="Leyendo · sin jugada";
     static final class Stabilizer {
         private int epoch=Integer.MIN_VALUE;
         private String shown=READING,pending="";
@@ -20,7 +21,7 @@ final class Readiness {
     static String placement(String arena,CastleCoach.Advice advice){
         if("starter".equals(arena)){
             if("Caballero".equals(advice.label))return "Río ↓ 6 filas · Eje de tu rey ← 2 casillas";
-            if("Gigante".equals(advice.label))return "Detrás de tu rey · →";
+            if("Gigante".equals(advice.label)||"Mosquetera".equals(advice.label))return "Detrás de tu rey · →";
         }
         if("metal".equals(arena)){
             if("Minero".equals(advice.label))return "Carril ← · lado rival";
@@ -37,7 +38,7 @@ final class Readiness {
         if(!hud)return "Buscando cartas";
         if(elixir<0)return "Leyendo elixir";
         if(candidate)return "Confirmando jugada";
-        return "Leyendo · sin jugada";
+        return NO_PLAY;
     }
     static String caption(String arena,boolean hud,int elixir,boolean candidate,boolean overlayPermitted){
         if(!overlayPermitted)return "Captura activa, pero falta el permiso para mostrar el aro.";

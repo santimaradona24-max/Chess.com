@@ -69,6 +69,7 @@ public final class CaptureService extends Service {
     private MetalTactics metalTactics;
     private StarterTactics starterTactics,starterGiant;
     private StarterLiveWire starterWire;
+    private StarterDeckHand freeHand; // Arena 10: lectura de las cartas de la mano en producción
     private boolean labStandardPilot;
     private String lastStarterWire="";
     private byte[] rawFrameCopy;
@@ -275,6 +276,9 @@ public final class CaptureService extends Service {
         }catch(IOException ignored){starterGiant=null;}
         // The current opt-in pilot is only enabled on explicitly annotated
         // 1v1 QA playback. A stadium image alone does not prove the mode.
+        try(InputStream bank=getAssets().open("starter-deck-hand.bin.gz")){
+            freeHand=new StarterDeckHand(bank);
+        }catch(IOException ignored){freeHand=null;}
         if(labStandardPilot){
             try(InputStream bank=getAssets().open("starter-deck-hand.bin.gz")){
                 starterWire=new StarterLiveWire(bank);
@@ -409,6 +413,14 @@ public final class CaptureService extends Service {
                     }
                 }
             }
+            // Arena 10: sin apertura verificada, cualquier mano del mazo recibe una orientación.
+            FreePlay.Plan freePlan=null;
+            if(candidate==null&&starterInView&&starterTactics!=null&&freeHand!=null&&!labStandardPilot
+               &&hud!=null&&spend!=null&&elixir>=0&&!MetalTactics.selectedCard(hud))
+                freePlan=freePlanFor(vote,pixels,hud,elixir,wideStarter);
+            if(freePlan!=null&&freePlan.ring())
+                candidate=new CastleCoach.Advice(freePlan.slot,freePlan.x+vote.dx,freePlan.y+vote.dy,
+                    freePlan.card.name,true);
             if(ReleaseChannel.ENABLE_FIXTURE&&starterInView&&starterTactics!=null){
                 String gate=starterTactics.diagnosticGate()+"/"
                         +(starterGiant==null?"-":starterGiant.diagnosticGate())+" e="+elixir;
@@ -426,6 +438,7 @@ public final class CaptureService extends Service {
                 ?(candidate!=null&&frameTime>shownAt&&PresentationLease.same(shown,candidate)?candidate:null)
                 :adviceLatch.observe(candidate,currentEpoch,frameTime);
             final boolean candidateSeen=candidate!=null;
+            final FreePlay.Plan hint=freePlan!=null&&!freePlan.ring()?freePlan:null;
             final AdviceScreenPoint point=advice==null?null:AdviceScreenPoint.of(advice.x,advice.y,
                 viewport,frameW,frameH,inputWidth,inputHeight);
             final long computed=SystemClock.elapsedRealtime();
@@ -464,8 +477,13 @@ public final class CaptureService extends Service {
                     :!present?"lease rem="+(CastleCoach.MAX_AGE_MS-(now-frameTime)):"ok",
                     frameTime,entered,computed,now);
                 livePlace="";adviceUntil=0;displayedAdvice=null;
-                liveCaption=captionState.observe(Readiness.shortCaption(stable==null?null:stable.arena,hudRegistered,elixir,candidateSeen,overlayAllowed),
-                    currentEpoch,frameTime);
+                String shortText=Readiness.shortCaption(stable==null?null:stable.arena,hudRegistered,elixir,candidateSeen,overlayAllowed);
+                if(hint!=null&&Readiness.NO_PLAY.equals(shortText)){
+                    shortText=hint.caption;
+                    livePlace=hint.place;
+                    status="Arena reconocida · "+hint.caption;
+                }
+                liveCaption=captionState.observe(shortText,currentEpoch,frameTime);
                 lastCheckAt=frameTime;
                 if(ringIsAdvice&&!present)hideRing();
                 if(stable!=null||local!=null){
@@ -510,6 +528,17 @@ public final class CaptureService extends Service {
             }))ui.post(this::applyLatestAnalysis);
             }finally{scanning=false;}
         });}catch(java.util.concurrent.RejectedExecutionException e){scanning=false;}
+    }
+    private FreePlay.Plan freePlanFor(ArenaAtlas.Vote vote,int[] pixels,int[] hud,int elixir,boolean wide){
+        DeckDecision.Card[] hand=freeHand.readLoose(hud,spend);
+        if(hand==null)return null;
+        int[] cost=new int[4];
+        for(int i=0;i<4;i++)cost[i]=spend.cost(hud,i);
+        int activity=starterTactics.fieldActivity(vote,pixels,wide);
+        if(activity<0)return null;
+        boolean center=activity==0&&starterTactics.tileClear(vote,pixels,wide,(int)FreePlay.CENTER_X,(int)FreePlay.CENTER_Y);
+        boolean back=activity==0&&starterTactics.tileClear(vote,pixels,wide,(int)FreePlay.BACK_X,(int)FreePlay.BACK_Y);
+        return FreePlay.choose(hand,cost,elixir,activity,center,back);
     }
     private void applyLatestAnalysis(){
         Runnable newest=analysisUpdates.take();
