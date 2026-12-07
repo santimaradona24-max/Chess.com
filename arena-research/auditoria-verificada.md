@@ -2,6 +2,8 @@
 
 **Arena 10 sigue siendo la versión disponible en Actualizaciones.** El candidato 11 no está publicado. Los ensayos de Android pasaron, pero no acreditan lo que falta: que Arena, en el Redmi, sugiera la carta correcta ante una amenaza, marque la casilla y que el juego acepte esa colocación.
 
+**Alcance del motor:** en la arena inicial el candidato sólo publica una apertura de Caballero. Los ensayos de defensa con Mini P.E.K.K.A. y Esbirros siguen fuera de la versión. Las pruebas positivas de defensa en otros escenarios de Android no cambian ese alcance.
+
 ## Candidato probado
 
 [GitHub Actions: Android 12 y 14](https://github.com/santimaradona24-max/Chess.com/actions/runs/47774202633) pasó en las dos versiones sobre el código de la rama privada. El paquete de distribución se comprobó por separado, con firma temporal sólo dentro del emulador.
@@ -23,4 +25,4 @@ En 18.432 pares del simulador, agregar Esbirros podía salvar daño si el Caball
 
 El historial de cartas, formas y modos está separado en [el índice de Supercell](official-history/). Un modificador de C.H.A.O.S no se usa como regla del juego normal. Una repetición con ambas manos visibles tampoco cuenta como partida en la que Arena acertó. [Control de repeticiones](starter-spectator-hud.md).
 
-**Prueba pendiente:** una sola defensa completa con el candidato instalado de forma privada: captura activa, carta y elixir verificados antes del toque, aro centrado y carta aceptada por el juego. No sirve mandar otra grabación de Arena 10 para verificar una versión que todavía no está en el teléfono.
+**Prueba pendiente:** conectar primero un ensayo de defensa de la arena inicial, separado de la distribución, y validar una sola jugada completa en el Redmi con ese ensayo: captura activa, carta y elixir verificados antes del toque, aro centrado y carta aceptada por el juego. No sirve mandar otra grabación de Arena 10 para verificar una versión que todavía no está en el teléfono.
