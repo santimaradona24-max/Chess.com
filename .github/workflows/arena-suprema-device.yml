@@ -1,0 +1,59 @@
+name: Arena Suprema Android device gate
+on:
+  push:
+    branches: [arena-suprema-android-qa]
+    paths:
+      - '.github/workflows/arena-suprema-device.yml'
+      - 'android-capture/**'
+      - 'ci/run-android-qa.sh'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: arena-suprema-device-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qa:
+    if: github.event.repository.private == true && github.ref == 'refs/heads/arena-suprema-android-qa'
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [36, 31, 34]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: SDK de Android y compilador
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+          curl -fLsS https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.38.0/ecj-3.38.0.jar -o "$RUNNER_TEMP/ecj.jar"
+          echo '97c566b120009c203a2fc8b291f4a9adbc171cf1ccb70f06f6b4e1828c00ce8e  ecj.jar' | (cd "$RUNNER_TEMP"; sha256sum -c)
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr
+          python -m pip install --disable-pip-version-check Pillow numpy
+      - name: Compilar y verificar carta, casilla y aro
+        env:
+          ARENA_ECJ: ${{ runner.temp }}/ecj.jar
+          ARENA_CI_API: ${{ matrix.api }}
+        run: bash ci/run-android-qa.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-suprema-device-api${{ matrix.api }}
+          path: ci-out/
+          if-no-files-found: warn
+          retention-days: 14
