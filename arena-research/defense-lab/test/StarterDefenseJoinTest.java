@@ -30,6 +30,11 @@ public final class StarterDefenseJoinTest {
         need(TrialSequence.run(same,Example.POSITIVE,10000,0,0).result==Result.LAB_MARKER,"first positive");
         need(TrialSequence.run(same,Example.POSITIVE,10000,0,0).result==Result.CLOCK_UNCERTAIN,"duplicate sequence");
         need(TrialSequence.run(same,Example.POSITIVE,9000,0,0).result==Result.CLOCK_UNCERTAIN,"rewound sequence");
+        Key future=TrialSequence.key(500000,18);
+        Answer bad=same.observe(new Frame(future,Mode.STARTER_CONFIRMED,Source.SYNTHETIC_FIXTURE,true,true,false,0,0),
+            null,null,null,10021);
+        need(bad.result==Result.OUT_OF_TIME,"future frame rejected");
+        need(TrialSequence.run(same,Example.POSITIVE,11000,0,0).result==Result.LAB_MARKER,"future frame did not freeze later work");
         System.out.printf("%d cases; %d lab-only paints; defects, replays and outdated rows withheld.%n",trials,paint);
     }
 }

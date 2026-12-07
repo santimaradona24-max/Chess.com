@@ -23,13 +23,15 @@ sudo chmod a+rw /dev/kvm
 image='system-images;android-34;default;x86_64'
 sdkmanager emulator "$image"
 printf 'no\n' | avdmanager create avd -f -n ArenaDefenseStandalone -k "$image"
-emulator -avd ArenaDefenseStandalone -port 5572 -accel on -no-window -no-audio -gpu swiftshader_indirect     -no-snapshot -no-boot-anim > "$job/evidence/emulator.log" 2>&1 &
+export ARENA_LAB_SERIAL=emulator-5572 ARENA_LAB_DIR="$job/evidence" ARENA_LAB_ADB="$ANDROID_HOME/platform-tools/adb"
+"$ARENA_LAB_ADB" start-server
+"$ANDROID_HOME/emulator/emulator" -avd ArenaDefenseStandalone -port 5572 -no-window -no-audio -gpu swiftshader -memory 2048 -no-metrics -no-snapshot -no-boot-anim > "$job/evidence/emulator.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
-export ARENA_LAB_SERIAL=emulator-5572 ARENA_LAB_DIR="$job/evidence" ARENA_LAB_ADB="$ANDROID_HOME/platform-tools/adb"
 adbx() { "$ARENA_LAB_ADB" -s "$ARENA_LAB_SERIAL" "$@"; }
 for n in $(seq 1 90); do
     if [[ "$(timeout 4 "$ARENA_LAB_ADB" -s "$ARENA_LAB_SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
+    kill -0 "$pid" 2>/dev/null || { tail -45 "$job/evidence/emulator.log" >&2; exit 1; }
     sleep 2
 done
 [[ "$(adbx shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]

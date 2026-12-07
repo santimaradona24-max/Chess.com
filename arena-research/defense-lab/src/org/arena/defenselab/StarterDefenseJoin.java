@@ -92,6 +92,9 @@ public final class StarterDefenseJoin {
     public Answer observe(Frame f,Hand h,Rival r,Floor floor,long now){
         if(f==null||f.key==null||!f.key.valid()||f.source==null)return clear(Result.NO_FRAME);
         final Key k=f.key;
+        // A corrupt future receipt must not push the monotonic watermark
+        // forward and make every following genuine capture look out of order.
+        if(now<k.ms||k.ms>Long.MAX_VALUE-MAX_AGE)return clear(Result.OUT_OF_TIME);
         if(k.epoch<highWaterEpoch||(k.epoch==highWaterEpoch&&k.ms<=highWaterTime))
             return clear(Result.CLOCK_UNCERTAIN);
         highWaterEpoch=k.epoch;
@@ -100,7 +103,7 @@ public final class StarterDefenseJoin {
             return clear(Result.WRONG_SCENE);
         if(!f.active||!f.visible)return clear(Result.CAPTURE_INACTIVE);
         if(f.selecting)return clear(Result.HOLDING_CARD);
-        if(now<k.ms||now-k.ms>MAX_AGE-MIN_VISIBLE||k.ms>Long.MAX_VALUE-MAX_AGE)
+        if(now-k.ms>MAX_AGE-MIN_VISIBLE)
             return clear(Result.OUT_OF_TIME);
         if((h!=null&&!k.same(h.key))||(r!=null&&!k.same(r.key))||(floor!=null&&!k.same(floor.key)))
             return clear(Result.EVIDENCE_MISMATCH);
