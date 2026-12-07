@@ -250,6 +250,63 @@ def coach_smoke(mode='castle'):
     assert 'COACH_RING_ON ' not in tail,'unexpected advisory after the incompatible frame'
     (root/(stem+'-logcat.txt')).write_text(logs())
     print(f'Verified Android screen → live capture → {target[2]} marker at measured tile → touch passes and marker clears',flush=True)
+    if mode=='defense' and os.environ.get('ARENA_CI_API')=='36':
+        measure_defense_cycles(x,y,stem)
+def measure_defense_cycles(x,y,stem):
+    # Switch between two captured states with known ground truth, not a fake
+    # recommendation injected into Arena. Fixture touch is the clock origin.
+    def events():
+        data=adb('logcat','-d','-v','epoch','-s','ArenaCapture:I','ArenaFixture:I')
+        rows=[]
+        for line in data.splitlines():
+            m=re.match(r'^\s*(\d+\.\d+)\s+\d+\s+\d+\s+\w\s+(ArenaFixture|ArenaCapture)\s*:\s*(.*)$',line)
+            if m:
+                rows.append((float(m[1]),m[3]))
+        return rows
+    cases=[]
+    for i in range(3):
+        adb('logcat','-c')
+        sh('input','tap',str(x+12),str(y)) # Threat enters.
+        expires=time.monotonic()+3.8
+        seen=0
+        while time.monotonic()<expires:
+            screen=shot(f'{stem}-timing-{i}-sample-{seen}')
+            seen+=1
+            time.sleep(.25)
+        sh('input','tap',str(x+12),str(y)) # Threat leaves.
+        time.sleep(1.0)
+        end=shot(f'{stem}-timing-{i}-cleared')
+        trail=events()
+        touches=[t for t,s in trail if s.startswith('TOUCH ')]
+        assert len(touches)==2,('fixture did not capture two transitions',touches)
+        entered,left=touches
+        starts=[]; intervals=[]; active=None; wrong=[]
+        for at,msg in trail:
+            if at<entered:continue
+            if msg.startswith('COACH_RING_DRAW '):
+                if not re.fullmatch(r'COACH_RING_DRAW \d+,\d+ Murciélagos',msg):
+                    wrong.append(msg)
+                if at<left:
+                    starts.append(at)
+                active=at
+            if msg=='COACH_RING_OFF' and active is not None:
+                if active<left:
+                    intervals.append((active,at))
+                active=None
+        ms=lambda t:round(t*1000)
+        reaction=ms(starts[0]-entered) if starts else None
+        continuous=max((ms(min(b,left)-a) for a,b in intervals),default=0)
+        cleared=(active is None and pixels_near(end,x,y)<20 and
+                 not any(t>=left+.75 and m.startswith('COACH_RING_DRAW ') for t,m in trail))
+        cases.append(dict(cycle=i+1,reaction_ms=reaction,continuous_ms=continuous,
+                          cleared=cleared,wrong=wrong))
+        (root/f'{stem}-timing-{i}-events.txt').write_text('\n'.join(f'{t} {m}' for t,m in trail))
+        (root/(stem+'-timings.json')).write_text(__import__('json').dumps(cases,indent=2)+'\n')
+        assert not wrong and cleared,('false or stale advice',cases[-1])
+    # Flag duration separately; a green positioning smoke does not make this
+    # timing gate green. Preserve all records even if duration fails.
+    assert all(c['reaction_ms'] is not None and c['reaction_ms']<=1400 and c['continuous_ms']>=1200
+               for c in cases),('defense timing gate',cases)
 def consent_ui():
     current=focus()
     resumed=[line for line in sh('dumpsys','activity','activities').splitlines()
@@ -492,8 +549,10 @@ try:
         if starter and os.environ.get('ARENA_STARTER_GIANT_SMOKE')=='1':
             coach_smoke('starter-giant')
         if os.environ.get('ARENA_METAL_SMOKE')=='1':
-            coach_smoke('defense')
-            coach_smoke('attack')
+            # On Android 16 the dedicated durability check can fail after
+            # collecting evidence; run the separate attack check first.
+            order=('attack','defense') if os.environ.get('ARENA_CI_API')=='36' else ('defense','attack')
+            for mode in order:coach_smoke(mode)
         # The capture service is private. Exercise the caller's real button
         # instead of asking the shell to call a non-exported component.
         start('capture')
