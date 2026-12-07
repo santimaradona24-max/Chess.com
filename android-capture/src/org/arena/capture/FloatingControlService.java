@@ -30,7 +30,7 @@ public final class FloatingControlService extends Service {
     /** Capture dispatch and the floating controls share Android's main looper. */
     static void renderCaptureState(){
         FloatingControlService service=attachedControls;
-        if(service!=null)service.paint();
+        if(service!=null)CaptureBoundary.run(service::paint,service::lostControl);
     }
     private static final String HIDE="hide-float", CHANNEL="arena_controls";
     private static final int NOTIFICATION=22;
@@ -41,18 +41,20 @@ public final class FloatingControlService extends Service {
     private Boolean paintedRunning;
     private final Runnable refresh=new Runnable(){
         @Override public void run(){
-            if(!Settings.canDrawOverlays(FloatingControlService.this)){stopSelf();return;}
-            paint();
-            handler.postDelayed(this,CaptureService.active?250:450);
+            CaptureBoundary.run(()->{
+                if(!Settings.canDrawOverlays(FloatingControlService.this)){stopSelf();return;}
+                paint();
+                handler.postDelayed(this,CaptureService.active?250:450);
+            },FloatingControlService.this::lostControl);
         }
     };
     @Override public IBinder onBind(Intent intent){return null;}
     @Override public int onStartCommand(Intent intent,int flags,int id){
-        if(intent==null||HIDE.equals(intent.getAction())||!Settings.canDrawOverlays(this)){
-            stopSelf();return START_NOT_STICKY;
-        }
-        if(button!=null)return START_NOT_STICKY;
         try{
+            if(intent==null||HIDE.equals(intent.getAction())||!Settings.canDrawOverlays(this)){
+                stopSelf();return START_NOT_STICKY;
+            }
+            if(button!=null)return START_NOT_STICKY;
             Intent open=new Intent(this,MainActivity.class);
             Intent hide=new Intent(this,FloatingControlService.class).setAction(HIDE);
             NotificationManager manager=getSystemService(NotificationManager.class);
@@ -150,11 +152,18 @@ public final class FloatingControlService extends Service {
             handler.post(refresh);
             Log.i("ArenaCapture","FLOAT_READY");
         }catch(RuntimeException e){
-            Log.e("ArenaCapture","FLOAT_FAILED "+e.getClass().getSimpleName());
-            CaptureService.status="No se pudo mostrar el botón flotante";
-            stopSelf();
+            lostControl(e);
         }
         return START_NOT_STICKY;
+    }
+    private void lostControl(RuntimeException error){
+        Log.w("ArenaCapture","FLOAT_FAILED "+error.getClass().getSimpleName());
+        if(attachedControls==this)attachedControls=null;
+        requested=false;
+        enabled=false;
+        handler.removeCallbacks(refresh);
+        CaptureService.status="No se pudo mostrar el botón flotante";
+        stopSelf();
     }
     private void toggle(){
         try{
@@ -212,9 +221,13 @@ public final class FloatingControlService extends Service {
         if(button!=null&&windows!=null){try{windows.removeViewImmediate(button);}catch(RuntimeException ignored){}}
         button=null;panel=null;
         // Hiding the control also releases any active capture.
-        if(CaptureService.prepared)stopService(new Intent(this,CaptureService.class));
-        stopForeground(STOP_FOREGROUND_REMOVE);
+        CaptureBoundary.run(()->{
+            if(CaptureService.prepared)stopService(new Intent(this,CaptureService.class));
+        },error->Log.w("ArenaCapture","FLOAT_STOP_CAPTURE "+error.getClass().getSimpleName()));
+        CaptureBoundary.run(()->stopForeground(STOP_FOREGROUND_REMOVE),
+            error->Log.w("ArenaCapture","FLOAT_STOP_FOREGROUND "+error.getClass().getSimpleName()));
         Log.i("ArenaCapture","FLOAT_HIDDEN");
         super.onDestroy();
     }
 }
+

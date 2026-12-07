@@ -85,6 +85,9 @@ public final class CaptureService extends Service {
         job.run();
     },"Arena análisis"));
     private volatile boolean scanning,modelsReady;
+    private long lastRecoverableLog=-1;
+    private static final String RETRYING="Lectura interrumpida · reintentando";
+    private static final String OVERLAY_UNAVAILABLE="Android no mostró el aro · revisá ventanas flotantes";
     private final DeckResolver deckResolver=DeckResolver.diagnostics();
     private final DeckResolver.Tracker profiles=new DeckResolver.Tracker(deckResolver,1400);
     private String lastProfile;
@@ -159,9 +162,9 @@ public final class CaptureService extends Service {
         if(prepared)return START_NOT_STICKY;
         labStandardPilot=ReleaseChannel.ENABLE_OPENING_PILOT&&request!=null
             &&request.getBooleanExtra("known-starter-1v1-pilot",false);
-        Intent token=request==null?null:request.getParcelableExtra("consent");
-        if(token==null){finish("missing-consent");return START_NOT_STICKY;}
         try{
+            Intent token=request==null?null:request.getParcelableExtra("consent");
+            if(token==null){finish("missing-consent");return START_NOT_STICKY;}
             NotificationManager nm=getSystemService(NotificationManager.class);
             nm.createNotificationChannel(new NotificationChannel("arena_capture","Captura de Arena",NotificationManager.IMPORTANCE_LOW));
             Intent stop=new Intent(this,CaptureService.class).setAction("stop");
@@ -193,10 +196,13 @@ public final class CaptureService extends Service {
                 getResources().getDisplayMetrics().densityDpi,DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
                 null,null,ui);
             if(display==null){finish("missing-display");return START_NOT_STICKY;}
-            vision.execute(()->{
+            vision.execute(()->CaptureBoundary.run(()->{
                 loadModels();
                 if(!finished)modelsReady=true;
-            });
+            },error->{
+                Log.e(TAG,"MODEL_INITIALIZATION_FAILED "+error.getClass().getSimpleName());
+                ui.post(()->finish("models-unavailable"));
+            }));
             prepared=true;status="Permiso listo. Iniciá desde el botón.";
             Log.i(TAG,"PREPARED "+width+"x"+height+" without surface");
             if(!prepareControl)resumeCapture();
@@ -206,6 +212,10 @@ public final class CaptureService extends Service {
     private void resumeCapture(){
         if(!prepared||finished||reader==null)return;
         try{
+            if(!geometryMatches()){
+                finish("configuration-geometry-change");
+                return;
+            }
             startedAt=SystemClock.elapsedRealtime();
             lastPixelsAt=0;lastCheckAt=0;guidance=GuidanceFrame.EMPTY;adviceUntil=0;displayedAdvice=null;epoch++;
             atlasTracker.observe(null,startedAt);
@@ -233,58 +243,60 @@ public final class CaptureService extends Service {
         camera.postDelayed(()->{
             ImageReader source=reader;
             if(!active||finished||round!=captureRound||source==null)return;
-            // Never run an image callback at display refresh rate. Drop the first
-            // queued frame on reconnect so a pre-pause image cannot drive advice.
-            if(first&&frames>0){
-                try(Image old=source.acquireLatestImage()){}
-                catch(IllegalStateException ignored){}
-            }else onFrame(source,round);
-            if(active&&!finished&&round==captureRound)
-                scheduleRead(round,ReleaseChannel.ENABLE_FIXTURE?150:170,false);
+            final int token=epoch;
+            CaptureBoundary.poll(()->{
+                // Drop the first queued frame on reconnect so a pre-pause image cannot drive advice.
+                if(first&&frames>0){
+                    try(Image old=source.acquireLatestImage()){}
+                }else onFrame(source,round);
+            },()->{
+                if(active&&!finished&&round==captureRound)
+                    scheduleRead(round,ReleaseChannel.ENABLE_FIXTURE?150:170,false);
+            },error->ui.post(()->recoverRead("image",error,round,token)));
         },delay);
     }
+    @FunctionalInterface private interface ModelRead<T>{T open(InputStream source)throws IOException;}
+    private <T> T model(String name,ModelRead<T> decode){
+        try(InputStream bank=getAssets().open(name)){return decode.open(bank);}
+        catch(IOException|RuntimeException error){
+            Log.w(TAG,"MODEL_UNAVAILABLE "+name+" "+error.getClass().getSimpleName());
+            return null;
+        }
+    }
     private void loadModels(){
-        try(InputStream bank=getAssets().open("diagnostic-anchors.bin")){
-            localAnchor=new LocalAnchor(bank);
-        }catch(IOException ignored){localAnchor=null;}
-        Map<String,LocalAnchor> profiles=new LinkedHashMap<>();
+        localAnchor=model("diagnostic-anchors.bin",LocalAnchor::new);
+        Map<String,LocalAnchor> sources=new LinkedHashMap<>();
         for(String sceneId:new String[]{"castle","dungeon","metal","starter"}){
-            try(InputStream bank=getAssets().open("scene-"+sceneId+".bin")){
-                profiles.put(sceneId,new LocalAnchor(bank));
-            }catch(IOException ignored){}
+            LocalAnchor anchor=model("scene-"+sceneId+".bin",LocalAnchor::new);
+            if(anchor!=null)sources.put(sceneId,anchor);
         }
-        if(!profiles.isEmpty())atlas=new ArenaAtlas(profiles);
-        try(InputStream bank=getAssets().open("diagnostic-hud.bin.gz")){
-            hand=HudEvidence.open(bank);
-        }catch(IOException ignored){hand=null;}
-        try(InputStream bank=getAssets().open("diagnostic-spend.bin")){
-            spend=SpendEvidence.open(bank);
-        }catch(IOException ignored){spend=null;}
-        try(InputStream bank=getAssets().open("castle-giant.bin")){
-            giant=new CastleGiant(bank);
-        }catch(IOException ignored){giant=null;}
-        try(InputStream bank=getAssets().open("castle-quick-hand.bin")){
-            castleHand=new CastleQuickHand(bank);
-        }catch(IOException ignored){castleHand=null;}
-        try(InputStream bank=getAssets().open("metal-tactics.bin.gz")){
-            metalTactics=new MetalTactics(bank);
-        }catch(IOException ignored){metalTactics=null;}
-        try(InputStream bank=getAssets().open("starter-tactics.bin.gz")){
-            starterTactics=new StarterTactics(bank);
-        }catch(IOException ignored){starterTactics=null;}
-        try(InputStream bank=getAssets().open("starter-giant-opening.bin.gz")){
-            starterGiant=new StarterTactics(bank,true);
-        }catch(IOException ignored){starterGiant=null;}
-        // The current opt-in pilot is only enabled on explicitly annotated
-        // 1v1 QA playback. A stadium image alone does not prove the mode.
-        try(InputStream bank=getAssets().open("starter-deck-hand.bin.gz")){
-            freeHand=new StarterDeckHand(bank);
-        }catch(IOException ignored){freeHand=null;}
-        if(labStandardPilot){
-            try(InputStream bank=getAssets().open("starter-deck-hand.bin.gz")){
-                starterWire=new StarterLiveWire(bank);
-            }catch(IOException ignored){starterWire=null;}
+        if(!sources.isEmpty())atlas=new ArenaAtlas(sources);
+        hand=model("diagnostic-hud.bin.gz",HudEvidence::open);
+        spend=model("diagnostic-spend.bin",SpendEvidence::open);
+        giant=model("castle-giant.bin",CastleGiant::new);
+        castleHand=model("castle-quick-hand.bin",CastleQuickHand::new);
+        metalTactics=model("metal-tactics.bin.gz",MetalTactics::new);
+        starterTactics=model("starter-tactics.bin.gz",StarterTactics::new);
+        starterGiant=model("starter-giant-opening.bin.gz",bank->new StarterTactics(bank,true));
+        freeHand=model("starter-deck-hand.bin.gz",StarterDeckHand::new);
+        if(labStandardPilot)starterWire=model("starter-deck-hand.bin.gz",StarterLiveWire::new);
+        if((atlas==null&&localAnchor==null)||spend==null)
+            throw new IllegalStateException("Required capture models missing");
+    }
+    private void recoverRead(String stage,RuntimeException error,int round,int token){
+        if(!CaptureBoundary.current(round,captureRound,token,epoch,active,finished,contentVisible))return;
+        final long now=SystemClock.elapsedRealtime();
+        if(lastRecoverableLog<0||now-lastRecoverableLog>=3000){
+            lastRecoverableLog=now;
+            Log.w(TAG,"CAPTURE_RETRY "+stage+" "+error.getClass().getSimpleName());
         }
+        epoch++;
+        lastCheckAt=now;
+        status=RETRYING;
+        showingFixture=false;
+        profiles.invalidate();lastProfile=null;
+        atlasTracker.observe(null,now);
+        invalidateVisibleAdvice(RETRYING);
     }
     private void offerPattern(boolean seen,int snapshotEpoch,long now){
         if(patterns.offer(new Pattern(seen,snapshotEpoch,now)))ui.post(this::applyLatestPattern);
@@ -349,13 +361,11 @@ public final class CaptureService extends Service {
             if(hasMap){
                 if((hand!=null||castleHand!=null)&&hudPixels==null)hudPixels=new int[PlayerHud.WIDTH*PlayerHud.HEIGHT];
                 boolean hasHud=hudPixels!=null&&PlayerHud.crop(raw,row,px,hudPixels,true,viewport);
-                analyze(now,hasHud,snapshotEpoch,viewport,w,h,wideMetal,wideStarter);
+                analyze(now,hasHud,snapshotEpoch,round,viewport,w,h,wideMetal,wideStarter);
             }
-        }catch(IllegalStateException|IndexOutOfBoundsException e){
-            offerPattern(false,epoch,SystemClock.elapsedRealtime());
         }
     }
-    private void analyze(long frameTime,boolean hasHud,int currentEpoch,
+    private void analyze(long frameTime,boolean hasHud,int currentEpoch,int round,
                          PlayerHud.Viewport viewport,int frameW,int frameH,boolean wideMetal,boolean wideStarter){
         final int[] pixels=scanPixels;
         final int[] hud=hasHud?hudPixels:null;
@@ -459,7 +469,7 @@ public final class CaptureService extends Service {
             final boolean hudRegistered=hud!=null;
             if(analysisUpdates.offer(()->{
                 long now=SystemClock.elapsedRealtime();
-                if(finished||!active||epoch!=currentEpoch||!contentVisible)return;
+                if(!CaptureBoundary.current(round,captureRound,currentEpoch,epoch,active,finished,contentVisible))return;
                 if(!Freshness.accept(frameTime,now,currentEpoch,epoch,contentVisible,1500)){
                     invalidateVisibleAdvice(Readiness.READING);
                     int mask=(complete?1:0)|((vote!=null||local!=null)?2:0);
@@ -536,15 +546,15 @@ public final class CaptureService extends Service {
                         if(thisAdviceCost>=0||!PresentationLease.same(anchorAdvice,advice))shownCardCost=thisAdviceCost;
                         anchorAdvice=advice;anchorAt=frameTime;shownElixir=elixir;shownArena=stable.arena;
                     }
+                    if(!drawn){
+                        noteGate("overlay-refused",frameTime,entered,computed,now);
+                        status=OVERLAY_UNAVAILABLE;
+                        invalidateVisibleAdvice(OVERLAY_UNAVAILABLE);
+                        return;
+                    }
                     guidance=play;
                     ui.removeCallbacks(hideStale);
                     ui.postDelayed(hideStale,adviceUntil-now);
-                    if(!drawn){
-                        noteGate("overlay-refused",frameTime,entered,computed,now);
-                        displayedAdvice=null;
-                        status="Jugada detectada, pero Android no mostró el aro.";
-                        return;
-                    }
                     if(ReleaseChannel.ENABLE_FIXTURE){
                         String proof=play.action+" | "+play.context+" | "+play.place;
                         if(!proof.equals(lastProof)){lastProof=proof;Log.i(TAG,"GUIDANCE "+proof);}
@@ -553,6 +563,8 @@ public final class CaptureService extends Service {
 
                 }else if(ringIsAdvice)hideRing();
             }))ui.post(this::applyLatestAnalysis);
+            }catch(RuntimeException error){
+                ui.post(()->recoverRead("analysis",error,round,currentEpoch));
             }finally{scanning=false;}
         });}catch(java.util.concurrent.RejectedExecutionException e){scanning=false;}
     }
@@ -576,8 +588,9 @@ public final class CaptureService extends Service {
     private void applyLatestAnalysis(){
         Runnable newest=analysisUpdates.take();
         if(newest==null||finished)return;
-        try{newest.run();}
-        finally{FloatingControlService.renderCaptureState();}
+        int round=captureRound,token=epoch;
+        CaptureBoundary.run(newest,error->recoverRead("presentation",error,round,token));
+        FloatingControlService.renderCaptureState();
     }
     private void invalidateVisibleAdvice(String nonActionable){
         ui.removeCallbacks(hideStale);
@@ -769,16 +782,19 @@ public final class CaptureService extends Service {
         wm.getDefaultDisplay().getRealMetrics(metrics);
         return new Rect(0,0,metrics.widthPixels,metrics.heightPixels);
     }
+    private boolean geometryMatches(){
+        Rect current=physicalBounds();
+        return FrameStamp.sameGeometry(inputWidth,inputHeight,inputRotation,current.width(),current.height(),
+            wm.getDefaultDisplay().getRotation());
+    }
     @Override public void onConfigurationChanged(Configuration cfg){
         super.onConfigurationChanged(cfg);
-        if(finished||!active||wm==null)return;
-        Rect current=physicalBounds();
-        int rotation=wm.getDefaultDisplay().getRotation();
-        if(!FrameStamp.sameGeometry(inputWidth,inputHeight,inputRotation,
-                                    current.width(),current.height(),rotation)){
+        if(finished||!prepared||wm==null)return;
+        if(!geometryMatches()){
             finish("configuration-geometry-change");
             return;
         }
+        if(!active)return;
         // Android also dispatches configuration events for insets/immersive changes
         // without resizing the capture. Clear prior reads, but keep the same consent.
         epoch++;
@@ -801,23 +817,30 @@ public final class CaptureService extends Service {
             :"portrait-required".equals(reason)?"Volvé a compartir la pantalla en vertical."
             :"control-hidden".equals(reason)?"No se pudo mostrar el botón. Revisá el permiso de ventanas flotantes."
             :"revoked".equals(reason)?"Volvé a compartir la pantalla para seguir."
+            :"models-unavailable".equals(reason)?"Faltan datos de lectura. Revisá la instalación de Arena."
             :"error".equals(reason)||"missing-display".equals(reason)||"missing-projection".equals(reason)
                 ?"No se pudo iniciar la captura. Volvé a autorizar la pantalla completa.":"Captura detenida";
-        invalidateVisibleAdvice("");
-        if(display!=null){display.release();display=null;}
-        final ImageReader toClose=reader;
-        final HandlerThread thread=cameraThread;
-        reader=null;
-        if(camera!=null&&thread!=null){
-            camera.post(()->{
-                if(toClose!=null)toClose.close();
-                thread.quitSafely();
-            });
-        }else if(toClose!=null)toClose.close();
-        vision.shutdownNow();
-        if(projection!=null){projection.unregisterCallback(consent);projection.stop();projection=null;}
-        stopForeground(STOP_FOREGROUND_REMOVE);
+        cleanup("advice",()->invalidateVisibleAdvice(""));
+        final VirtualDisplay previousDisplay=display;display=null;
+        if(previousDisplay!=null)cleanup("display",previousDisplay::release);
+        final ImageReader toClose=reader;reader=null;
+        final HandlerThread thread=cameraThread;cameraThread=null;
+        Runnable closeReader=()->{
+            if(toClose!=null)cleanup("reader",toClose::close);
+            if(thread!=null)cleanup("reader-thread",thread::quitSafely);
+        };
+        if(camera==null||thread==null||!camera.post(closeReader))closeReader.run();
+        cleanup("worker",vision::shutdownNow);
+        final MediaProjection previousProjection=projection;projection=null;
+        if(previousProjection!=null){
+            cleanup("projection-callback",()->previousProjection.unregisterCallback(consent));
+            if(!"revoked".equals(reason))cleanup("projection",previousProjection::stop);
+        }
+        cleanup("foreground",()->stopForeground(STOP_FOREGROUND_REMOVE));
         Log.i(TAG,"STOP "+reason+" frames="+frames);
+    }
+    private static void cleanup(String stage,Runnable release){
+        CaptureBoundary.run(release,error->Log.w(TAG,"CAPTURE_CLEANUP "+stage+" "+error.getClass().getSimpleName()));
     }
     @Override public void onDestroy(){release("destroy");super.onDestroy();}
 }
