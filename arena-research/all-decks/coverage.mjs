@@ -44,3 +44,15 @@ export function report(catalog) {
     pendingByStatus:statuses, completeOutcomes:0,
     deckSubsets2to4:[2,3,4].map(k=>[k,[...subsets([...Array(8).keys()],k)].length])};
 }
+
+/** Every nonempty subset of a valid eight-family deck, including the whole deck. */
+export function* deckGroups(deck){
+  if(!Array.isArray(deck)||deck.length!==8||deck.some(c=>!c?.id||!c.key)
+      ||new Set(deck.map(c=>c.key)).size!==8) throw new Error("deck must contain eight distinct families");
+  for(let size=1;size<=8;size++) yield* subsets(deck,size);
+}
+/** Cross-deck groups as candidate inputs; this does not assert availability in hand or legal order. */
+export function* groupMatchups(ours,rival){
+  const left=[...deckGroups(ours)],right=[...deckGroups(rival)];
+  for(const a of left) for(const b of right) yield [a,b];
+}

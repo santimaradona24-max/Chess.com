@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {parseCatalog,cross,report,subsets} from "./coverage.mjs";
+import {parseCatalog,cross,report,subsets,deckGroups,groupMatchups} from "./coverage.mjs";
 import {rankFromRollouts} from "./initiative.mjs";
 import {profiles} from "./profiles.mjs";
 const text=readFileSync(new URL("../card-coverage-audit.tsv",import.meta.url),"utf8").trimEnd();
@@ -24,3 +24,10 @@ const prof=profiles(cards,json("../current-rules-evidence.json"),json("./referen
 assert.deepEqual(prof,json("./card-profiles.json"));
 assert.equal(prof.filter(x=>x.exactFormRuleRefs.length).length,26);
 assert(prof.every(x=>!x.usageCertified&&!x.counterCertified&&!x.placementCertified));
+
+const distinct=[...new Map(cards.map(c=>[c.key,c])).values()];
+const ours=distinct.slice(0,8), rival=distinct.slice(-8);
+assert.equal([...deckGroups(ours)].length,255);
+assert.equal([...deckGroups(rival)].filter(g=>g.length===4).length,70);
+assert.throws(()=>[...deckGroups([...ours.slice(0,7),ours[0]])],/eight distinct/);
+assert.equal([...groupMatchups(ours,rival)].length,65025);

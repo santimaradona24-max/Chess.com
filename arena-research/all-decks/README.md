@@ -4,7 +4,7 @@
 
 ## Cuántos estados hay que comparar
 
-De 8 cartas salen 28 pares, 56 tríos y 70 grupos de cuatro sin importar el orden. Eso aún no incluye rival, ciclo, elixir, variantes, posición, momento ni orden de las jugadas. La fotografía actual del catálogo interno es de **124 familias y 188 formas**, incluidas 46 evoluciones. No es una certificación del catálogo del juego.
+De 8 cartas salen 28 pares, 56 tríos y 70 grupos de cuatro sin importar el orden. El generador también enumera las 255 selecciones no vacías de cualquier mazo de ocho familias y los 65.025 pares de selecciones entre dos mazos. No se consideran todas jugables: si no están en mano hace falta recorrer el ciclo y si el orden cambia el combate hay que ensayar secuencias separadas. Esto todavía no incluye elixir, variantes, posición, momento ni orden. La fotografía actual del catálogo interno es de **124 familias y 188 formas**, incluidas 46 evoluciones. No es una certificación del catálogo del juego.
 
 El [generador](coverage.mjs) produce **35.344 cruces dirigidos** sobre esas 188 identidades, incluyendo espejos en los que ambos tienen la misma forma. Cada cruce se instancia en seis situaciones: abrir al tope de elixir, castigar un gasto rival, construir un ataque, defender, convertir una defensa en ataque y proteger una ventaja. Resultado: **212.064 casos iniciales**. De ellos, **179.574** tienen ambos identificadores en el simulador histórico (no implica precisión) y **32.490** necesitan al menos una correspondencia nueva. **Cero** se cuentan como simulados por aparecer aquí. Es una cuadrícula de entrada, no todos los estados de Clash.
 
