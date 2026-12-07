@@ -152,14 +152,15 @@ public final class MainActivity extends Activity {
         boolean ready=CaptureService.prepared&&FloatingControlService.enabled;
         boolean preparing=!ready&&android.os.SystemClock.elapsedRealtime()<preparingUntil;
         String detail=CaptureService.status;
-        boolean issue=detail.startsWith("No se pudo")||detail.startsWith("Cambió el tamaño")||detail.startsWith("Volvé a compartir");
+        boolean issue=detail.startsWith("No se pudo")||detail.startsWith("Cambió el tamaño")
+            ||detail.startsWith("Volvé a compartir")||detail.startsWith("Faltan datos");
         boolean allowed=Settings.canDrawOverlays(this);
         boolean denied="Permiso no concedido".equals(CaptureService.status);
         setIfChanged(status,CaptureService.active?"Analizando partida":ready?"Botón flotante listo":
             requesting?"Esperando a Android":preparing?"Preparando el botón…":denied?"Pantalla no compartida":issue?"La captura no está disponible":"Listo para preparar");
         setIfChanged(overlayState,ready?"Usá Iniciar o Detener en el botón sobre el juego.":
-            !allowed?"Concedé el permiso para mostrar el aro y el botón sobre el juego.":
-            issue?detail:"Autorizá la pantalla completa antes de abrir Clash.");
+            issue?detail:!allowed?"Concedé el permiso para mostrar el aro y el botón sobre el juego.":
+            "Autorizá la pantalla completa antes de abrir Clash.");
         setIfChanged(primary,ready?"Retirar botón flotante":"Preparar partida");
         primary.setEnabled(!requesting&&!requestingOverlay&&!preparing);
     }
@@ -175,7 +176,11 @@ public final class MainActivity extends Activity {
             try{
                 startActivityForResult(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     Uri.parse("package:"+getPackageName())),REQUEST_OVERLAY);
-            }catch(android.content.ActivityNotFoundException e){requestingOverlay=false;renderHome();}
+            }catch(RuntimeException error){
+                requestingOverlay=false;
+                CaptureService.status="No se pudo abrir el permiso de ventanas flotantes. Buscalo en Ajustes de Android.";
+                renderHome();
+            }
             return;
         }
         if(CaptureService.prepared){
@@ -243,13 +248,22 @@ public final class MainActivity extends Activity {
                 new Intent(this,CaptureService.class).setAction("resume"));
             return;
         }
-        MediaProjectionManager manager=getSystemService(MediaProjectionManager.class);
-        if(manager==null)return;
         requesting=true;prepareControl=forControl;
-        Intent permission=Build.VERSION.SDK_INT>=34
-            ?manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
-            :manager.createScreenCaptureIntent();
-        startActivityForResult(permission,REQUEST_CAPTURE);
+        if(primary!=null)renderHome();
+        CaptureBoundary.run(()->{
+            MediaProjectionManager manager=getSystemService(MediaProjectionManager.class);
+            if(manager==null)throw new IllegalStateException("Media projection unavailable");
+            Intent permission=Build.VERSION.SDK_INT>=34
+                ?manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+                :manager.createScreenCaptureIntent();
+            startActivityForResult(permission,REQUEST_CAPTURE);
+        },error->{
+            // Android or the OEM may refuse to resolve this activity. Do
+            // not leave preparation or the update screen stuck behind it.
+            requesting=false;prepareControl=false;preparingUntil=0;
+            CaptureService.status="No se pudo abrir el permiso de captura. Probá preparar la partida otra vez.";
+            if(primary!=null)renderHome();
+        });
     }
     @Override protected void onActivityResult(int code,int result,Intent payload){
         super.onActivityResult(code,result,payload);
@@ -263,7 +277,12 @@ public final class MainActivity extends Activity {
         }
         if(code!=REQUEST_CAPTURE)return;
         requesting=false;
-        if(result!=RESULT_OK||payload==null){CaptureService.status="Permiso no concedido";return;}
+        if(result!=RESULT_OK||payload==null){
+            prepareControl=false;preparingUntil=0;
+            CaptureService.status="Permiso no concedido";
+            if(primary!=null)renderHome();
+            return;
+        }
         Intent work=new Intent(this,CaptureService.class);
         work.putExtra("consent",payload);
         if(ReleaseChannel.ENABLE_OPENING_PILOT&&openingPilot!=null&&openingPilot.isChecked())
@@ -294,4 +313,5 @@ public final class MainActivity extends Activity {
     @Override protected void onStart(){super.onStart();ui.post(refresh);}
     @Override protected void onStop(){ui.removeCallbacks(refresh);super.onStop();}
 }
+
 
