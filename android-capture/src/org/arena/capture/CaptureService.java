@@ -125,6 +125,11 @@ public final class CaptureService extends Service {
     }
     private final Runnable hideStale=()->{
         boolean wasAdvice=ringIsAdvice;
+        if(wasAdvice&&adviceUntil>0){
+            long now=SystemClock.elapsedRealtime();
+            Log.i(TAG,"RING_LEASE_END overdueMs="+(now-adviceUntil)
+                +" lastImageMs="+(now-lastPixelsAt)+" lastAnalysisMs="+(now-lastCheckAt));
+        }
         hideRing();
         this.lastFieldScan=0; // next sample is taken without our own marker in view
         if((wasAdvice||adviceUntil>0)&&active&&!finished){
@@ -245,14 +250,18 @@ public final class CaptureService extends Service {
             ImageReader source=reader;
             if(!active||finished||round!=captureRound||source==null)return;
             final int token=epoch;
+            final long entered=SystemClock.elapsedRealtime();
             CaptureBoundary.poll(()->{
                 // Drop the first queued frame on reconnect so a pre-pause image cannot drive advice.
                 if(first&&frames>0){
                     try(Image old=source.acquireLatestImage()){}
                 }else onFrame(source,round);
             },()->{
-                if(active&&!finished&&round==captureRound)
-                    scheduleRead(round,ReleaseChannel.ENABLE_FIXTURE?150:170,false);
+                if(active&&!finished&&round==captureRound){
+                    long now=SystemClock.elapsedRealtime();
+                    boolean renewing=coachingScene&&adviceUntil>now&&contentVisible;
+                    scheduleRead(round,CaptureCadence.pollDelay(ReleaseChannel.ENABLE_FIXTURE,renewing,now-entered),false);
+                }
             },error->ui.post(()->recoverRead("image",error,round,token)));
         },delay);
     }
@@ -333,7 +342,8 @@ public final class CaptureService extends Service {
             if(!contentVisible)return;
             boolean pattern=ReleaseChannel.ENABLE_FIXTURE&&matchesFixture(image);
             if(ReleaseChannel.ENABLE_FIXTURE)offerPattern(pattern,snapshotEpoch,now);
-            if(pattern||scanning||now-lastFieldScan<(coachingScene?300:900))return;
+            long scanInterval=CaptureCadence.scanInterval(coachingScene,now,adviceUntil);
+            if(pattern||scanning||now-lastFieldScan<scanInterval)return;
             lastFieldScan=now;
             if(scanPixels==null)scanPixels=new int[384*806];
             Image.Plane plane=image.getPlanes()[0];
@@ -859,3 +869,4 @@ public final class CaptureService extends Service {
     }
     @Override public void onDestroy(){release("destroy");super.onDestroy();}
 }
+
