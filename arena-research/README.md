@@ -43,6 +43,8 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 
 - **Ventana antes de congelarse el cuadro:** [cadencia real y lectura adicional acotada](starter-real-cadence.md), con código JVM de investigación y sin recomendar una casilla en vivo.
 
+- **Video con el botón Detener a la vista:** [auditoría de la apertura del Caballero con Arena activa](starter-opening-active-recording.md). No confundir con el último frame de defensa de la otra grabación, tomada en pausa.
+
 ## Cómo se usa cada resultado
 
 1. `sync_official_index.py`, `sync_sitemap.py` y `sync_mechanics_history.py`: índice reproducible de fechas, enlaces y categorías; no copia textos ni declara cada regla leída.

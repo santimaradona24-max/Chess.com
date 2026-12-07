@@ -1,0 +1,104 @@
+{
+  "frames": 172,
+  "original_visible_control": {
+    "running": 149,
+    "stopped": 22,
+    "unproven": 1
+  },
+  "windows": [
+    {
+      "range_ms": [
+        8000,
+        11350
+      ],
+      "frames": 41,
+      "control": {
+        "running": 41
+      },
+      "tested_action_count": 25,
+      "first_last_host_pts": [
+        9000,
+        11333
+      ]
+    },
+    {
+      "range_ms": [
+        11400,
+        12833
+      ],
+      "frames": 18,
+      "control": {
+        "stopped": 10,
+        "unproven": 1,
+        "running": 7
+      },
+      "tested_action_count": 5,
+      "first_last_host_pts": [
+        12500,
+        12833
+      ]
+    },
+    {
+      "range_ms": [
+        12900,
+        19500
+      ],
+      "frames": 80,
+      "control": {
+        "running": 74,
+        "stopped": 6
+      },
+      "tested_action_count": 63,
+      "first_last_host_pts": [
+        12917,
+        19500
+      ]
+    },
+    {
+      "range_ms": [
+        19833,
+        21167
+      ],
+      "frames": 17,
+      "control": {
+        "running": 12,
+        "stopped": 5
+      },
+      "tested_action_count": 2,
+      "first_last_host_pts": [
+        19833,
+        19917
+      ]
+    }
+  ],
+  "phases_after_restart": [
+    {
+      "poll_ms": 170,
+      "phases": 170,
+      "accepted_phase_count": 170,
+      "earliest_latest_host_pts": [
+        13167,
+        13333
+      ]
+    },
+    {
+      "poll_ms": 178,
+      "phases": 178,
+      "accepted_phase_count": 178,
+      "earliest_latest_host_pts": [
+        13167,
+        13333
+      ]
+    },
+    {
+      "poll_ms": 195,
+      "phases": 195,
+      "accepted_phase_count": 195,
+      "earliest_latest_host_pts": [
+        13167,
+        13417
+      ]
+    }
+  ],
+  "limit": "Host-only calculations on older recording, not rendering or timing on physical phone."
+}
