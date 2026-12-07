@@ -10,7 +10,7 @@ import subprocess
 import time
 import unicodedata
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 root = Path(os.environ['ARENA_UPDATE_EVIDENCE'])
 pair = Path(os.environ['ARENA_UPDATE_PAIR'])
@@ -55,6 +55,43 @@ def frozen_dialog(lines):
     txt=' '.join(v[0] for v in lines)
     return ('system ui' in txt or 'arena qa update' in txt) and 'responding' in txt
 
+def package_installer_visible(focus):
+    if any(installer.search(x) for x in focus.splitlines() if 'mCurrentFocus=' in x):
+        return True
+    activities=sh('dumpsys','activity','activities')
+    return any(installer.search(x) for x in activities.splitlines()
+               if 'mResumedActivity' in x or 'topResumedActivity' in x)
+
+def buttons_in_prompt(im, lines):
+    # Sparse whole-screen OCR misses the teal labels on Android 12. Locate the
+    # dialog body first so OCR cannot select an unrelated app or control.
+    header=' '.join(row[0] for row in lines if row[2]<im.height*.61)
+    if 'arena qa update' not in header or (
+        'do you want to update this app' not in header and 'quieres actualizar' not in header
+        and 'do you want to install this app' not in header):
+        return None
+    ys=[row[2] for row in lines if row[0] in ('want','quieres') and im.height*.3<row[2]<im.height*.7]
+    if not ys:return None
+    y0=int(ys[-1]+im.height*.066)
+    y1=min(im.height,int(ys[-1]+im.height*.16))
+    x0=im.width//3
+    crop=ImageOps.autocontrast(ImageOps.grayscale(im.crop((x0,y0,im.width-14,y1))))
+    buf=io.BytesIO()
+    crop.resize((crop.width*3,crop.height*3)).save(buf,format='PNG')
+    result=subprocess.check_output(['tesseract','stdin','stdout','--psm','7','tsv'],
+        input=buf.getvalue(),stderr=subprocess.DEVNULL,timeout=12).decode()
+    choices={}
+    for r in csv.DictReader(io.StringIO(result),delimiter='\t'):
+        k=norm(r['text'])
+        if k:
+            choices[k]=(x0+(int(r['left'])+int(r['width'])//2)//3,
+                        y0+(int(r['top'])+int(r['height'])//2)//3)
+    cancel=choices.get('cancel') or choices.get('cancelar')
+    accept=next((choices[k] for k in ('update','install','actualizar','instalar') if k in choices),None)
+    if not (cancel and accept and abs(accept[1]-cancel[1])<=10 and accept[0]-cancel[0]>=25):
+        return None
+    return accept
+
 def press_confirm():
     deadline=time.monotonic()+160
     last_click=0
@@ -74,19 +111,19 @@ def press_confirm():
             time.sleep(.7)
             continue
         focus=sh('dumpsys','window','displays')
-        focused_installer=any(installer.search(x) for x in focus.splitlines() if 'mCurrentFocus=' in x)
+        focused_installer=package_installer_visible(focus)
         # Do not tap a similarly named control on any other screen. PackageInstaller
         # must have focus, and the actual dialog must identify the QA application.
         content=' '.join(row[0] for row in lines)
         cancel=next((row for row in lines if row[0] in ('cancel','cancelar')),None)
-        if focused_installer and 'arena qa update' in content and cancel:
+        if focused_installer and 'arena qa update' in content:
             candidates=[row for row in lines if row[0] in ('update','install','actualizar','instalar')
-                        and abs(row[2]-cancel[2])<=18 and abs(row[1]-cancel[1])>=25]
-            if candidates:
-                button=max(candidates,key=lambda row:row[2])
+                        and cancel and abs(row[2]-cancel[2])<=18 and row[1]-cancel[1]>=25]
+            point=max(candidates,key=lambda row:row[2])[1:] if candidates else buttons_in_prompt(im,lines)
+            if point is not None:
                 im.save(root/'android-confirmation.png')
                 (root/'confirmation-window.txt').write_text(focus)
-                sh('input','tap',str(button[1]),str(button[2]))
+                sh('input','tap',str(point[0]),str(point[1]))
                 print('Confirmed the visible Android PackageInstaller dialog',flush=True)
                 last_click=time.monotonic()
                 click_count+=1
