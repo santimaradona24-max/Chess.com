@@ -12,11 +12,19 @@ por el puente. Había otro Gigante, rojo y nivel 3, cerca del puente
 derecho: no se mezclaron sus dos placas. La torre rival izquierda seguía
 en pie. Coordenadas visuales en 384×854, no coordenadas de toque.
 
-La [ficha](starter-tower-pocket-evidence.json) fija fuente y hash. Es
-un testigo de que existe **al menos una** colocación de tropa normal
-que cruza la restricción de mitad propia en ese estado. No certifica toda
-la nueva zona, el caso con la torre contraria todavía en pie ni el parche
-de diciembre. No se mete en la app.
+El segundo partido confirma la excepción desde el otro lado con un
+**edificio**, no con una tropa: la Princesa azul izquierda ya era ruina.
+A 27.25 s el rojo tenía 6 y levantaba Choza de Duendes de coste 4 en su
+slot 2. A 27.42 s tiene 2, ese slot pasa a Gigante y aparece una Choza roja
+nivel 6 con reloj cerca de (142,510), en la hierba del campo azul del lado
+de la torre destruida. El río termina cerca de y=480. No es el mismo
+despliegue, grabación ni familia: un edificio no camina después de cruzar.
+
+La [ficha](starter-tower-pocket-evidence.json) fija las fuentes y hashes.
+Son dos testigos de colocaciones más allá de la mitad propia cuando ya
+cayó la correspondiente Princesa rival. No certifican toda la zona, el
+caso con ambas torres en pie ni la geometría del parche de diciembre.
+No se meten en la app.
 
 Repetí la comprobación desde el otro lado: **1.482.264 consultas** al
 motor abierto usado antes, 173 entradas, 612 centros, ambos equipos,

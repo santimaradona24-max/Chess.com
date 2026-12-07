@@ -1,10 +1,16 @@
 {
-  "scope": "One published historical Arena 1 replay, observed normal Giant deployment; not legal-mask coverage, preferred cell, or Arena app output.",
+  "scope": "Two independent published historical Arena 1 replays: a normal Giant troop and a Goblin Hut building. No legal-mask coverage, preferred cell, or Arena app output.",
   "source": {
     "path": "replays/shard-0000/20260730-170725_0101010101011101.mp4",
     "sha256": "639bccba4ca2bdba6d76e0fd650bd9135d3cf735e511ac0f8e1ed0fcd00a27b5",
-    "video_size": [720, 1600],
-    "review_normalized_size": [384, 854],
+    "video_size": [
+      720,
+      1600
+    ],
+    "review_normalized_size": [
+      384,
+      854
+    ],
     "speed_multiplier_during_sequence": 4,
     "time_units": "video seconds from ffmpeg seeking; not elapsed game time"
   },
@@ -32,5 +38,31 @@
     "giant_additional_centers_when_enemy_princess_removed": 0,
     "new_beyond_river_centers_for_normal_bodies": 0,
     "canonical_table_sha256": "64db4e1b25fb9d238217b663d81008207a1acf7281a0cfa84b76aa977772a3ae"
+  },
+  "second_witness": {
+    "source": {
+      "path": "replays/shard-0001/20260730-171130_0101010101011101.mp4",
+      "sha256": "31b791f7eac071c1337c15486e330ba223b3ec06732a920c2570dca040152715",
+      "review_normalized_size": [
+        384,
+        854
+      ],
+      "speed_multiplier_during_sequence": 4
+    },
+    "before": {
+      "t": 27.25,
+      "visible_red_elixir": 6,
+      "red_slot": 2,
+      "raised_card": "GOBLIN_HUT_BASE",
+      "printed_cost": 4,
+      "conditions": "Blue left Princess tower already rubble. Blue right Princess and King, and all three red towers, standing. Target patch on blue side empty."
+    },
+    "after": {
+      "t": 27.42,
+      "visible_red_elixir": 2,
+      "red_slot_two_now": "GIANT_BASE",
+      "conditions": "A red level 6 Goblin Hut appeared with a red deploy countdown at approximately (142,510), on green ground south of the river (y≈452–480) on the side of the lost Blue left Princess. A new building cannot have walked across the river."
+    },
+    "uncertainty": "Rendered countdown, not a tap. Building and troop footprints still require separate masks. These July 2026 clips do not establish exact December geometry."
   }
 }
