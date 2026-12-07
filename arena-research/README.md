@@ -25,6 +25,8 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 
 - **Las ocho cartas base del mazo:** [jugadas humanas observadas](starter-eight-replay-witnesses.json) en dos repeticiones auténticas de Arena 1. No fueron indicaciones de Arena ni pruebas de casilla óptima.
 
+- **HUD y elixir:** [una oclusión real de Android y la optimización comprobada](starter-hud-occlusion-and-cost.md), con pruebas de equivalencia y un detector experimental fuera de la app.
+
 ## Cómo se usa cada resultado
 
 1. `sync_official_index.py`, `sync_sitemap.py` y `sync_mechanics_history.py`: índice reproducible de fechas, enlaces y categorías; no copia textos ni declara cada regla leída.
