@@ -55,6 +55,8 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 
 - **Repeticiones:** [la mano rival arriba como veto de una vista jugable](starter-spectator-hud.md), comprobado con 39 muestras públicas y negativos de jugador.
 
+- **Defensa manual observada:** [Esbirros en el puente ← y una colocación no simétrica en TV](starter-air-interception.md). No acredita una recomendación del APK.
+
 ## Cómo se usa cada resultado
 
 1. `sync_official_index.py`, `sync_sitemap.py` y `sync_mechanics_history.py`: índice reproducible de fechas, enlaces y categorías; no copia textos ni declara cada regla leída.

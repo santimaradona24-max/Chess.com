@@ -1,0 +1,13 @@
+# Defensa manual observada: Esbirros cerca del puente ←
+
+Es evidencia nueva de cómo atacó y defendió el jugador original: **no la produjo Arena**. El Caballero rival de nivel 2 aparece frente al puente ←. La persona selecciona sus Esbirros de nivel 1 (tercer hueco, coste 3); el lector independiente ve 4 de elixir cerca de 58,34 s y 1 a 58,84 s. Se ven su nombre, los tres Esbirros azules y un reloj azul debajo del puente, alrededor de **(78,5; 377,5)** en el tablero normalizado a 384×806. El reloj es un testigo visual, no la coordenada exacta del toque; el centro de los cuerpos voladores está más arriba y no debe fijar el aro.
+
+Cuatro cuadros consecutivos del reloj entre 60,00 y 60,75 s dieron el mismo centro por ajuste de su borde dorado; cuando el reloj termina, el quinto queda sin confirmar. En 19 muestras de 57,50–62,00 s, la torre de princesa de ese lado seguía mostrando **1400**. Su zona de texto cambia en promedio como máximo 1,34 valores RGB sobre 255 respecto de la primera muestra; es un contraste con un rótulo verificado visualmente, no una lectura automática perfecta de cada dígito. El Caballero propio y la Mosquetera propia también estaban presentes. El rival sigue visible cuando se interrumpe la grabación: **no** atribuí todo el resultado a los Esbirros ni di la defensa por cerrada.
+
+## La otra orilla no se obtiene reflejando esta casilla
+
+Una [repetición pública de Arena 1](https://huggingface.co/datasets/josefbednar/alphaclash-replays) del 30 de julio (171130), con el mismo mazo de ocho cartas en la perspectiva azul, muestra Esbirros propios debajo del puente →. El reloj de TV de cinco imágenes entre 11,75 y 12,08 s cae aproximadamente en x=284–286 e y=506–513. Al transferir la cámara al tablero del jugador, da **x≈284–285, y≈390–396**. Un reflejo automático de la casilla izquierda daría **x=305,5, y=377,5**: aproximadamente una casilla de diferencia y otra fila. Esto acredita **dos despliegues observados**, no un mapa universal ni un contragolpe simétrico. Una carta aérea aceptada no valida la misma ubicación para Mini P.E.K.K.A. ni para una estructura.
+
+## Verificador fuera del APK
+
+`audit_air_interception.py` vuelve a medir el reloj y la zona de vida sobre cuadros locales sin publicar imágenes. `StarterAirInterceptionGate` y sus 14.085 combinaciones sintéticas protegen el ensayo limitado: carta propia, elixir y casilla; dos observaciones del Caballero rival de forma base avanzando; apoyo propio en tierra; ni otro carril ni hechizo; resultado fresco. No califica este video como recomendación: la persona ya había arrastrado la carta mientras estaba el reloj de aparición rival. No hay comprobación de Arena activa, aro pintado y toque aceptado en el Redmi con el candidato nuevo.
