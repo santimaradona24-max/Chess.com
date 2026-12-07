@@ -1,0 +1,42 @@
+{
+  "as_of": "2026-12-07",
+  "scope": "Date anchors for the launch era. No imported game-balance values or release-day tile rules.",
+  "records": [
+    {
+      "at": "2016-01-03",
+      "kind": "first-gameplay-video-publication",
+      "source": "https://www.youtube.com/watch?v=_hNxfiXmeAE",
+      "publisher": "Clash Royale",
+      "confidence": "publisher video metadata, corroborated by a later exhibitor statement",
+      "limitation": "Not the available-to-players date."
+    },
+    {
+      "at": "2016-01-04",
+      "kind": "soft-launch-availability",
+      "source": "https://supercell.com/en/games/clashroyale/blog/news/clash-royales-2nd-birthday/",
+      "support": "https://ptacts.uspto.gov/ptacts/public-informations/petitions/1534183/download-documents?artifactId=pxcJdx77Y97FqN4fto6WauW6GR-OdJEFELhvfgoKMvwiOeeSu9J9dEo#page=4",
+      "limitation": "Separate from the Jan 1 date printed on announcement exhibit 1027 and Jan 3 upload of first look."
+    },
+    {
+      "at": "2016-02-07",
+      "kind": "global-launch-video-announcement",
+      "source": "https://www.youtube.com/watch?v=G6iursoHQ1k",
+      "publisher": "Clash Royale",
+      "limitation": "YouTube's publication date; the global release was not in February."
+    },
+    {
+      "at": "2016-03-02",
+      "kind": "global-launch",
+      "source": "https://supercell.com/en/games/clashroyale/blog/news/clash-royales-2nd-birthday/",
+      "support": "https://ptacts.uspto.gov/ptacts/public-informations/petitions/1534183/download-documents?artifactId=t4-O_znaHMQGO4oUwBc-JfcHQnmHlpLdeM_bg1vkp9_ti4mrVInHPcU#page=4",
+      "original_reference": "https://web.archive.org/web/20160305080410/https://clashroyale.com/blog/news/clash-royale-global-launch",
+      "limitation": "Exhibit list locates Supercell's original site artifact; the archive copy was not independently recoverable here."
+    },
+    {
+      "at": "2016-12-14",
+      "kind": "earliest-visible-english-dated-post-in-current-sitemap-snapshot",
+      "source": "https://supercell.com/en/games/clashroyale/blog/news/update-sneak-peeks/",
+      "limitation": "It is only the earliest English link recovered in the modern official index. Missing months in that index are not months without updates."
+    }
+  ]
+}

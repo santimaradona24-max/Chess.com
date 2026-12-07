@@ -19,7 +19,7 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 
 - **Control negativo de terreno:** [comparación temporal en el Redmi](starter-temporal-ground.md). Detectó falsos avisos en 64 de 96 fotogramas con referencia limpia de un tablero vacío. El brazo experimental no se incorporó a la app.
 - **Geometría comparada:** [registro entre RoyaleTV y el Redmi](starter-view-transfer.md), con control independiente por torres; no es una prueba de toque o casilla legal.
-- **Reglas con alcance explícito:** [cruce de 187 identidades y formas](card-coverage-audit.md), con 77 reglas fechadas y verificación de la tabla versionada.
+- **Reglas con alcance explícito:** [cruce de 188 identidades y formas](card-coverage-audit.md), con 83 reglas fechadas y verificación de la tabla versionada.
 
 - **Réplicas tardías:** [46.656 pares controlados](starter-delayed-response.md) muestran cómo cambia una defensa si aparece otra jugada después del Caballero.
 
@@ -34,6 +34,10 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 - **Clasificador rival en casos no usados para ajuste:** [nueve repeticiones nuevas y estado de torres](starter-knight-new-holdout.md). Un falso Caballero en otra arena impide ampliar el alcance.
 
 - **Forma del aro:** [huella medida en capturas compuestas de Android](starter-ring-render-verification.md), separada de la primera defensa aún no confirmada en el teléfono.
+
+- **Ensayos de todas las coordenadas del modelo:** [ocho cartas, 612 centros y diez amenazas](starter-all-cells.md) con ramas emparejadas y horizonte prolongado. No se exporta una máscara legal de Clash.
+- **Paridad del clasificador:** [puerto JVM en repeticiones independientes](starter-knight-jvm-parity.md) con los mismos falsos positivos y negativos, y coste aislado de transformación.
+- **Fuentes primarias por fecha y carta:** [inventario de 485 artículos](official-history/README.md), palabras clave separadas de encabezados explícitos y de las reglas que realmente se verificaron.
 
 ## Cómo se usa cada resultado
 

@@ -1,0 +1,1236 @@
+{
+  "cutoff_inclusive": "2026-12-07",
+  "archives": 24,
+  "rows": 485,
+  "counts": {
+    "community": 34,
+    "esports": 31,
+    "fun": 33,
+    "highlights": 1,
+    "news": 194,
+    "release-notes": 191,
+    "strategy": 1
+  },
+  "local_source_digests": {
+    "sitemap-0.xml": "ef75e438dea5e0a23fc4e58f9436c32b8a232f331ac3441e9242149c40b93ebb",
+    "sitemap-1.xml": "787e44045305f6ed5519381969283659a35b2ed49692260073d1ee27cd111daf",
+    "sitemap-2.xml": "b6ff2d9a8689310fc9798a99ab2b1ae558f023f68bd465e43a83495fe6b74ff4",
+    "sitemap-3.xml": "15e33ecc5ecd89d4f87ef0b904e03da66e6b78cb40241d4af00517979b2289b7",
+    "sitemap.xml": "47dd7ff4ad6ba4710d4f159b34e296388cf15eb693921e3a0273217d54d027b9"
+  },
+  "archive_slug_collisions": {
+    "https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes/": [
+      [
+        "2025-03-04T08:44:55.762Z",
+        15,
+        "March Balance Changes"
+      ],
+      [
+        "2024-03-04T11:06:28.582Z",
+        22,
+        "MARCH BALANCE CHANGES"
+      ]
+    ]
+  },
+  "dates_checked": 485,
+  "archive_dates_only": 0,
+  "title_balance_candidates": 181,
+  "lexical_hits_not_rules": [
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/community/capture-party-mode-vote-is-live-2/",
+      "date_utc": "2021-09-15",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/community/creator-spotlight-3/",
+      "date_utc": "2021-09-29",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/community/creator-spotlight-8/",
+      "date_utc": "2022-04-13",
+      "matches": {
+        "knight": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/community/creator-spotlight-cwa/",
+      "date_utc": "2021-10-16",
+      "matches": {
+        "fireball": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/community/creator-spotlight-kashman-and-namh-sak/",
+      "date_utc": "2022-05-21",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/community/creator-spotlight-orange-juice/",
+      "date_utc": "2022-08-24",
+      "matches": {
+        "giant": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/community/pekka-vs-mega-knight-creator-showdown/",
+      "date_utc": "2024-09-10",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/community/vote-to-ban-cards-in-the-next-royal-tournament-2/",
+      "date_utc": "2023-01-16",
+      "matches": {
+        "fireball": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/fun/archetype-deck-challenge/",
+      "date_utc": "2018-06-08",
+      "matches": {
+        "giant": 2,
+        "minions": 1,
+        "fireball": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/fun/list-of-classic-decks-in-the-challenge/",
+      "date_utc": "2021-07-25",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/fun/your-perfect-resort/",
+      "date_utc": "2023-10-08",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/",
+      "date_utc": "2026-07-22",
+      "matches": {
+        "knight": 1,
+        "mini_pekka": 1,
+        "musketeer": 1,
+        "archers": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes/",
+      "date_utc": "2024-08-06",
+      "matches": {
+        "arrows": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/august-gold-festival/",
+      "date_utc": "2024-08-04",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/chest-experiment-king-tower-levels-1-9/",
+      "date_utc": "2025-01-15",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/clash-a-rama-season/",
+      "date_utc": "2023-08-07",
+      "matches": {
+        "knight": 2,
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/coming-in-the-next-update/",
+      "date_utc": "2025-11-10",
+      "matches": {
+        "knight": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/developer-blog-reverting-executioner-witch/",
+      "date_utc": "2019-11-21",
+      "matches": {
+        "musketeer": 1,
+        "arrows": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/",
+      "date_utc": "2026-02-02",
+      "matches": {
+        "giant": 1,
+        "mini_pekka": 1,
+        "musketeer": 1,
+        "minions": 1,
+        "fireball": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+      "date_utc": "2026-08-04",
+      "matches": {
+        "knight": 1,
+        "mini_pekka": 1,
+        "musketeer": 1,
+        "archers": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/frostfire-lucky-chest/",
+      "date_utc": "2026-01-18",
+      "matches": {
+        "archers": 1,
+        "fireball": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/get-ready-for-the-cc-challenge/",
+      "date_utc": "2017-08-15",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/gingerbread-lucky-chest/",
+      "date_utc": "2025-12-14",
+      "matches": {
+        "knight": 3,
+        "giant": 1,
+        "mini_pekka": 1,
+        "musketeer": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/ironheart-lucky-chest/",
+      "date_utc": "2026-02-13",
+      "matches": {
+        "minions": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/july-balance-changes/",
+      "date_utc": "2024-07-02",
+      "matches": {
+        "arrows": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/june-season-2022/",
+      "date_utc": "2022-06-06",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/merge-tactics-december-balance/",
+      "date_utc": "2025-11-24",
+      "matches": {
+        "musketeer": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/merge-tactics-january-balance/",
+      "date_utc": "2026-01-02",
+      "matches": {
+        "knight": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/merge-tactics-november-balance-changes/",
+      "date_utc": "2025-11-03",
+      "matches": {
+        "knight": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/merge-tactics-season-7-balance/",
+      "date_utc": "2026-04-02",
+      "matches": {
+        "giant": 3
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/merge-tactics-season-8/",
+      "date_utc": "2026-04-13",
+      "matches": {
+        "arrows": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/mid-march-update/",
+      "date_utc": "2026-03-16",
+      "matches": {
+        "musketeer": 1,
+        "arrows": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/new-collection-day-game-mode/",
+      "date_utc": "2018-06-16",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/new-season-10th-anniversary/",
+      "date_utc": "2026-03-02",
+      "matches": {
+        "arrows": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/new-season-heroic-holidays/",
+      "date_utc": "2025-12-01",
+      "matches": {
+        "knight": 2,
+        "giant": 2,
+        "mini_pekka": 2,
+        "musketeer": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/new-season-k-h-a-o-s/",
+      "date_utc": "2026-08-03",
+      "matches": {
+        "knight": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/new-season-when-hogs-fly/",
+      "date_utc": "2025-11-26",
+      "matches": {
+        "musketeer": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/november-season-2021-breakdown-rewards-1-2/",
+      "date_utc": "2022-01-03",
+      "matches": {
+        "knight": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/pass-royale-price-changes-2/",
+      "date_utc": "2023-03-24",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/pass-royale-season-11/",
+      "date_utc": "2020-05-04",
+      "matches": {
+        "knight": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/stone-cold/",
+      "date_utc": "2026-06-01",
+      "matches": {
+        "arrows": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/the-arena-challenge-is-back-2/",
+      "date_utc": "2022-01-07",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/triple-threat-lucky-chest-arrives-next-season/",
+      "date_utc": "2025-10-28",
+      "matches": {
+        "knight": 1,
+        "giant": 2,
+        "musketeer": 3,
+        "arrows": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/what-is-heal-draft-challenge/",
+      "date_utc": "2017-04-28",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/what-is-ramp-up-challenge/",
+      "date_utc": "2017-09-01",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/news/whats-skeleton-barrel-in-finnish/",
+      "date_utc": "2017-12-15",
+      "matches": {
+        "mini_pekka": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/an-update-for-losers-2/",
+      "date_utc": "2023-03-24",
+      "matches": {
+        "giant": 1,
+        "arrows": 1,
+        "fireball": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/april-update/",
+      "date_utc": "2025-03-31",
+      "matches": {
+        "minions": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/april26-balance-changes/",
+      "date_utc": "2026-04-07",
+      "matches": {
+        "knight": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/august-balance-changes-2/",
+      "date_utc": "2025-08-04",
+      "matches": {
+        "archers": 1,
+        "minions": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-2/",
+      "date_utc": "2022-12-07",
+      "matches": {
+        "minions": 3
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-24-08/",
+      "date_utc": "2023-08-24",
+      "matches": {
+        "knight": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-april-2022/",
+      "date_utc": "2022-04-04",
+      "matches": {
+        "knight": 1,
+        "giant": 3,
+        "archers": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-april-2023-2/",
+      "date_utc": "2023-04-04",
+      "matches": {
+        "knight": 1,
+        "archers": 2,
+        "fireball": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-august-2022-2/",
+      "date_utc": "2022-08-02",
+      "matches": {
+        "knight": 1,
+        "fireball": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-august-2023-/",
+      "date_utc": "2023-08-08",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-coming-1/",
+      "date_utc": "2017-02-13",
+      "matches": {
+        "fireball": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-coming-2/",
+      "date_utc": "2017-03-13",
+      "matches": {
+        "giant": 1,
+        "arrows": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-coming/",
+      "date_utc": "2017-01-23",
+      "matches": {
+        "archers": 3,
+        "minions": 1,
+        "arrows": 1,
+        "fireball": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-dec-13/",
+      "date_utc": "2023-12-13",
+      "matches": {
+        "archers": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-dec-2020/",
+      "date_utc": "2020-12-09",
+      "matches": {
+        "archers": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-december-2021-2/",
+      "date_utc": "2021-12-06",
+      "matches": {
+        "giant": 1,
+        "arrows": 1,
+        "fireball": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-feb-2022-2/",
+      "date_utc": "2022-02-03",
+      "matches": {
+        "knight": 2,
+        "giant": 1,
+        "mini_pekka": 1,
+        "musketeer": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-february-2023-2/",
+      "date_utc": "2023-02-04",
+      "matches": {
+        "knight": 1,
+        "archers": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-june-2022-2/",
+      "date_utc": "2022-06-07",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-live/",
+      "date_utc": "2016-12-15",
+      "matches": {
+        "giant": 1,
+        "archers": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-nov-2023/",
+      "date_utc": "2023-11-13",
+      "matches": {
+        "knight": 3
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-october-2023/",
+      "date_utc": "2023-10-03",
+      "matches": {
+        "knight": 2,
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-update-coming-1-24/",
+      "date_utc": "2018-01-24",
+      "matches": {
+        "mini_pekka": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-update-coming-10-9/",
+      "date_utc": "2017-10-09",
+      "matches": {
+        "minions": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-update-coming-11-5-2/",
+      "date_utc": "2018-11-05",
+      "matches": {
+        "giant": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-update-coming-12-12/",
+      "date_utc": "2017-12-12",
+      "matches": {
+        "knight": 2,
+        "giant": 1,
+        "arrows": 1,
+        "fireball": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-update-coming-12-3-2/",
+      "date_utc": "2018-12-03",
+      "matches": {
+        "archers": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-update-coming-2-12/",
+      "date_utc": "2018-02-12",
+      "matches": {
+        "knight": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-update-coming-2-4-2/",
+      "date_utc": "2019-02-04",
+      "matches": {
+        "knight": 1,
+        "musketeer": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-update-coming-4-1-2/",
+      "date_utc": "2019-04-01",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-update-coming-4-23/",
+      "date_utc": "2018-04-25",
+      "matches": {
+        "knight": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-update-coming-6-20/",
+      "date_utc": "2018-06-20",
+      "matches": {
+        "minions": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-update-coming-8-11/",
+      "date_utc": "2017-08-11",
+      "matches": {
+        "mini_pekka": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-update-coming-8-6-2/",
+      "date_utc": "2018-08-06",
+      "matches": {
+        "knight": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-update-coming-june-3rd-2/",
+      "date_utc": "2019-06-03",
+      "matches": {
+        "arrows": 4
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/birthday-event/",
+      "date_utc": "2024-02-29",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/card-evolution-2/",
+      "date_utc": "2023-06-18",
+      "matches": {
+        "musketeer": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/champions-update-article/",
+      "date_utc": "2021-10-25",
+      "matches": {
+        "knight": 1,
+        "arrows": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/clash-royale-summer-update-2/",
+      "date_utc": "2022-06-24",
+      "matches": {
+        "arrows": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/december-balance-changes/",
+      "date_utc": "2025-12-01",
+      "matches": {
+        "archers": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/december-update-2025/",
+      "date_utc": "2025-11-21",
+      "matches": {
+        "knight": 1,
+        "giant": 2,
+        "mini_pekka": 2,
+        "musketeer": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/february-balance-changes/",
+      "date_utc": "2025-02-04",
+      "matches": {
+        "musketeer": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/free-evolution-event/",
+      "date_utc": "2024-08-24",
+      "matches": {
+        "knight": 1,
+        "archers": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/game-update-new-tower-troop-royal-chef/",
+      "date_utc": "2024-12-16",
+      "matches": {
+        "knight": 1,
+        "musketeer": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/",
+      "date_utc": "2025-01-07",
+      "matches": {
+        "giant": 1,
+        "mini_pekka": 1,
+        "fireball": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-26/",
+      "date_utc": "2026-01-12",
+      "matches": {
+        "knight": 2,
+        "giant": 1,
+        "mini_pekka": 1,
+        "musketeer": 1,
+        "minions": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes/",
+      "date_utc": "2024-01-05",
+      "matches": {
+        "knight": 3,
+        "giant": 2,
+        "arrows": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/july-1st-balance-update-2/",
+      "date_utc": "2019-07-03",
+      "matches": {
+        "knight": 1,
+        "mini_pekka": 1,
+        "archers": 1,
+        "minions": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/july-balance-changes-2/",
+      "date_utc": "2025-07-08",
+      "matches": {
+        "giant": 1,
+        "mini_pekka": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/july-update-patch-notes-2/",
+      "date_utc": "2019-07-01",
+      "matches": {
+        "knight": 1,
+        "giant": 1,
+        "mini_pekka": 1,
+        "minions": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/",
+      "date_utc": "2026-06-01",
+      "matches": {
+        "arrows": 1,
+        "fireball": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes/",
+      "date_utc": "2024-06-16",
+      "matches": {
+        "knight": 1,
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/june-update-2025/",
+      "date_utc": "2025-06-28",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/june-update-2026/",
+      "date_utc": "2026-05-21",
+      "matches": {
+        "arrows": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes-2026/",
+      "date_utc": "2026-03-04",
+      "matches": {
+        "knight": 1,
+        "musketeer": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes/",
+      "date_utc": "2025-03-04",
+      "matches": {
+        "arrows": 3
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/march-update-2026/",
+      "date_utc": "2026-02-23",
+      "matches": {
+        "knight": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2026/",
+      "date_utc": "2026-05-04",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/",
+      "date_utc": "2024-05-07",
+      "matches": {
+        "knight": 2,
+        "archers": 1,
+        "fireball": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/mega-knigh-3/",
+      "date_utc": "2024-09-11",
+      "matches": {
+        "knight": 4
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/merge-tactics-july-balance-changes/",
+      "date_utc": "2025-07-31",
+      "matches": {
+        "knight": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/merge-tactics-mid-season-10-balance-changes/",
+      "date_utc": "2026-08-05",
+      "matches": {
+        "knight": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/merge-tactics-season-10/",
+      "date_utc": "2026-07-01",
+      "matches": {
+        "knight": 1,
+        "giant": 1,
+        "mini_pekka": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/merge-tactics-season-11-balance-changes/",
+      "date_utc": "2026-10-27",
+      "matches": {
+        "mini_pekka": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/merge-tactics-season-11-november-changes/",
+      "date_utc": "2026-10-27",
+      "matches": {
+        "knight": 1,
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/merge-tactics-season-11/",
+      "date_utc": "2026-08-28",
+      "matches": {
+        "arrows": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/merge-tactics-season-12/",
+      "date_utc": "2026-11-30",
+      "matches": {
+        "giant": 3
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/merge-tactics-season-9-balance-changes/",
+      "date_utc": "2026-06-01",
+      "matches": {
+        "giant": 1,
+        "mini_pekka": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/merge-tactics-season-9/",
+      "date_utc": "2026-05-22",
+      "matches": {
+        "giant": 1,
+        "mini_pekka": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/merge-tactics-update-december-2025/",
+      "date_utc": "2025-11-20",
+      "matches": {
+        "knight": 1,
+        "giant": 3,
+        "mini_pekka": 2,
+        "musketeer": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/merge-tactics-update-october-2025/",
+      "date_utc": "2025-09-26",
+      "matches": {
+        "musketeer": 1,
+        "fireball": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/merge-tactics-update-season-7/",
+      "date_utc": "2026-02-23",
+      "matches": {
+        "knight": 1,
+        "giant": 3,
+        "musketeer": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-balance-changes-2/",
+      "date_utc": "2021-03-30",
+      "matches": {
+        "knight": 3,
+        "giant": 4
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-game-mode-merge-tactics/",
+      "date_utc": "2025-06-29",
+      "matches": {
+        "archers": 1,
+        "arrows": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fight-the-holiday-spirit/",
+      "date_utc": "2026-12-01",
+      "matches": {
+        "knight": 2,
+        "giant": 3,
+        "musketeer": 1,
+        "archers": 2,
+        "arrows": 1,
+        "fireball": 4
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-fired-up/",
+      "date_utc": "2025-08-04",
+      "matches": {
+        "archers": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-king-vs-king/",
+      "date_utc": "2026-10-27",
+      "matches": {
+        "giant": 5
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-minion-academy/",
+      "date_utc": "2026-09-07",
+      "matches": {
+        "knight": 2,
+        "giant": 7,
+        "minions": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-treasures-of-the-old-king/",
+      "date_utc": "2020-11-02",
+      "matches": {
+        "knight": 2,
+        "mini_pekka": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-update-2-2/",
+      "date_utc": "2017-06-12",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-update-october-2022/",
+      "date_utc": "2022-10-26",
+      "matches": {
+        "knight": 2,
+        "mini_pekka": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/november-balance-changes-2/",
+      "date_utc": "2025-11-03",
+      "matches": {
+        "knight": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/november-balance-changes/",
+      "date_utc": "2024-11-14",
+      "matches": {
+        "musketeer": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/november-events-and-challenges/",
+      "date_utc": "2023-11-08",
+      "matches": {
+        "archers": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/november-events-challenges/",
+      "date_utc": "2024-11-04",
+      "matches": {
+        "musketeer": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/november-update-2/",
+      "date_utc": "2023-11-06",
+      "matches": {
+        "archers": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/november-update/",
+      "date_utc": "2019-11-26",
+      "matches": {
+        "arrows": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2/",
+      "date_utc": "2025-10-24",
+      "matches": {
+        "archers": 1,
+        "minions": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2026/",
+      "date_utc": "2026-10-06",
+      "matches": {
+        "knight": 1,
+        "giant": 5,
+        "archers": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes/",
+      "date_utc": "2024-10-08",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/october-update-2025/",
+      "date_utc": "2025-09-26",
+      "matches": {
+        "arrows": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/season-11-here-be-dragons-2/",
+      "date_utc": "2020-05-04",
+      "matches": {
+        "knight": 2,
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/season-12-balance-changes-2/",
+      "date_utc": "2020-06-02",
+      "matches": {
+        "archers": 1,
+        "minions": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/season-14-balance-changes/",
+      "date_utc": "2020-08-04",
+      "matches": {
+        "arrows": 1,
+        "fireball": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/season-14/",
+      "date_utc": "2020-08-03",
+      "matches": {
+        "arrows": 1,
+        "fireball": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/season-16/",
+      "date_utc": "2020-10-06",
+      "matches": {
+        "musketeer": 2,
+        "archers": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/season-3/",
+      "date_utc": "2019-09-02",
+      "matches": {
+        "giant": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/season-7/",
+      "date_utc": "2020-01-06",
+      "matches": {
+        "archers": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/season-9-balance-changes-2/",
+      "date_utc": "2020-03-03",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2027/",
+      "date_utc": "2026-09-23",
+      "matches": {
+        "archers": 1,
+        "fireball": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes/",
+      "date_utc": "2025-09-01",
+      "matches": {
+        "minions": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/september-events-challenges/",
+      "date_utc": "2024-09-02",
+      "matches": {
+        "knight": 1,
+        "mini_pekka": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/summer-update-2/",
+      "date_utc": "2018-06-20",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/summer-update-balance-changes-1-2/",
+      "date_utc": "2021-09-06",
+      "matches": {
+        "arrows": 1,
+        "fireball": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/summer-update-balance-changes-2/",
+      "date_utc": "2021-06-04",
+      "matches": {
+        "giant": 1,
+        "archers": 1,
+        "fireball": 2
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/summer-update-is-here-2/",
+      "date_utc": "2021-06-04",
+      "matches": {
+        "giant": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/the-miner-update-info-2/",
+      "date_utc": "2022-03-29",
+      "matches": {
+        "knight": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/vines-and-goblin-giant-evolution-nerfs/",
+      "date_utc": "2025-09-05",
+      "matches": {
+        "minions": 1
+      }
+    },
+    {
+      "url": "https://supercell.com/en/games/clashroyale/blog/strategy/champion-clash-deck-list-2/",
+      "date_utc": "2023-05-08",
+      "matches": {
+        "knight": 1
+      }
+    }
+  ],
+  "fetch_failures": {}
+}

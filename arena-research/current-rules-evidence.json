@@ -40,10 +40,15 @@
     "july_update_2019": "https://supercell.com/en/games/clashroyale/blog/release-notes/july-update-patch-notes-2/",
     "elixir_guide": "https://support.supercell.com/clash-royale/en/articles/elixir.html",
     "historical_november_2019": "https://supercell.com/en/games/clashroyale/blog/release-notes/november-update/",
-    "historical_june_2017": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-update-2-2/"
+    "historical_june_2017": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-update-2-2/",
+    "august_hero_valkyrie": "https://supercell.com/en/games/clashroyale/blog/news/new-season-k-h-a-o-s/",
+    "march_2017": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-coming-2/"
   },
   "additional_identities": [
     {"key":"minion-giant", "form":"base", "sources":["september","september_balance"]},
+    {"key":"valkyrie", "form":"hero", "sources":["august_hero_valkyrie"]},
+    {"key":"hog-rider", "form":"base", "sources":["trophy_battle"]},
+    {"key":"clone", "form":"base", "sources":["march_2017"]},
     {"key":"archer-queen", "form":"champion", "sources":["champions"]},
     {"key":"boss-bandit", "form":"champion", "sources":["champions"]},
     {"key":"goblinstein", "form":"champion", "sources":["champions"]},
@@ -130,6 +135,12 @@
     {"key":"arrows","mode":"historical-standard","epoch":"2019-11-26","role":"base","field":"damage-waves-and-duration","value":{"before":1,"after":3,"announcedTotalSeconds":0.4},"sources":["historical_november_2019"],"condition":"Published historical attack; later stats screen correcting wave count is separate. No current exact timing inferred."},
     {"key":"clan-2v2","mode":"historical-2v2","epoch":"2017-06-12","role":"mode-rule","field":"announced-variants","value":["friendly","draft","challenge"],"sources":["historical_june_2017"],"condition":"Original summer lineup, not interchangeable with current 1v1."},
     {"key":"quickplay","mode":"announced-quickplay","epoch":"2026-03","role":"mode-rule","field":"level-cap-and-match-types","value":{"cap":11,"examples":["1v1","triple-elixir","sudden-death"]},"sources":["march_2026"],"condition":"The route via QR and level cap do not uniquely identify a mode or Starter levels."},
-    {"key":"royale-shuffle","mode":"royale-shuffle","epoch":"2026-09","role":"mode-rule","field":"selection","value":"random-mode-and-random-deck","sources":["september"],"condition":"Original event; a familiar arena or deck portrait does not establish its active ruleset."}
+    {"key":"royale-shuffle","mode":"royale-shuffle","epoch":"2026-09","role":"mode-rule","field":"selection","value":"random-mode-and-random-deck","sources":["september"],"condition":"Original event; a familiar arena or deck portrait does not establish its active ruleset."},
+    {"key":"valkyrie","mode":"announced-standard","epoch":"2026-08-03","role":"hero","field":"published-ability-behavior","value":{"ability":"Wild Whirlwind","moves_to":"nearby enemies","can-take-damage":true},"sources":["august_hero_valkyrie"],"condition":"Announced pass/coin-unlockable hero; not a C.H.A.O.S. modifier, base Valkyrie, Evolution, blink target prediction or accepted tile."},
+    {"key":"hog-rider","mode":"standard-1v1","epoch":"2026-12-07","role":"base","field":"target-class-published","value":"buildings","sources":["trophy_battle"],"condition":"General attack strategy; not a known damage or current tower interaction."},
+    {"key":"miner","mode":"standard-1v1","epoch":"2026-12-07","role":"base","field":"allow-opponent-side-placement","value":true,"sources":["trophy_battle"],"condition":"A published placement exception, not verification of every footprint, mode or coordinate."},
+    {"key":"goblin-barrel","mode":"standard-1v1","epoch":"2026-12-07","role":"base","field":"allow-opponent-side-placement","value":true,"sources":["trophy_battle"],"condition":"Card-specific placement exception, not blanket rule for troops and not the same as an evolution's decoy."},
+    {"key":"clone","mode":"historical-standard","epoch":"2017-03-13","role":"base","field":"charging-behavior-after-cast","value":{"original_charge":"not-reset","clone_charge":"starts-fresh"},"sources":["march_2017"],"condition":"Historical patch behavior, not verification of contemporary timing."},
+    {"key":"tornado","mode":"historical-standard","epoch":"2017-03-13","role":"base","field":"landing-over-buildings-announced","value":{"allowed":true,"historical_building_damage":false},"sources":["march_2017"],"condition":"Old publication; it distinguished targeting a place, damage and pull. Do not use its old damage rule in current balance or for other spells."}
   ]
 }

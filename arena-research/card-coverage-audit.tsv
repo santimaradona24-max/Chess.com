@@ -31,7 +31,7 @@ bowler	hero	official-only			https://supercell.com/en/games/clashroyale/blog/rele
 cannon	base	simulator-only	25	3		not-certified	not-certified
 cannon	evolution	official-and-simulator	129	3	https://supercell.com/en/games/clashroyale/blog/release-notes/december-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/january-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2026/	not-certified	not-certified
 cannon-cart	base	simulator-only	69	5		not-certified	not-certified
-clone	base	simulator-only	114	3		not-certified	not-certified
+clone	base	official-and-simulator	114	3	https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-coming-2/	not-certified	not-certified
 dark-prince	base	simulator-only	46	4		not-certified	not-certified
 dark-prince	hero	official-only			https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/	not-certified	not-certified
 dart-goblin	base	simulator-only	20	3		not-certified	not-certified
@@ -86,7 +86,7 @@ golem	base	simulator-only	19	8		not-certified	not-certified
 graveyard	base	simulator-only	110	5		not-certified	not-certified
 guards	base	simulator-only	76	3		not-certified	not-certified
 heal-spirit	base	simulator-only	74	1		not-certified	not-certified
-hog-rider	base	simulator-only	15	4		not-certified	not-certified
+hog-rider	base	official-and-simulator	15	4	https://support.supercell.com/clash-royale/en/articles/1v1-battle-2.html	not-certified	not-certified
 hunter	base	simulator-only	62	4		not-certified	not-certified
 hunter	evolution	official-and-simulator	146	4	https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2/ https://supercell.com/en/games/clashroyale/blog/release-notes/royales-9th-birthday-season/	not-certified	not-certified
 ice-golem	base	simulator-only	40	2		not-certified	not-certified
@@ -173,6 +173,7 @@ tombstone	hero	official-only			https://supercell.com/en/games/clashroyale/blog/n
 tornado	base	simulator-only	106	3		not-certified	not-certified
 valkyrie	base	simulator-only	10	4		not-certified	not-certified
 valkyrie	evolution	official-and-simulator	147	4	https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/ https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/ https://supercell.com/en/games/clashroyale/blog/release-notes/december-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/may-balance-changes/ https://supercell.com/en/games/clashroyale/blog/release-notes/october-balance-changes-2/	not-certified	not-certified
+valkyrie	hero	official-only			https://supercell.com/en/games/clashroyale/blog/news/new-season-k-h-a-o-s/	not-certified	not-certified
 vines	base	simulator-only	105	3		not-certified	not-certified
 void	base	simulator-only	104	3		not-certified	not-certified
 wall-breakers	base	simulator-only	83	2		not-certified	not-certified

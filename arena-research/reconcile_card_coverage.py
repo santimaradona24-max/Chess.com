@@ -70,6 +70,10 @@ def verify(rows, rules):
     assert ("minion-giant","base") in safe and ("minions","base") in safe
     assert safe["mirror","evolution"]["identity_coverage"]=="official-only"
     assert safe["barbarian-king","champion"]["identity_coverage"]=="official-only"
+    assert safe["valkyrie","hero"]["identity_coverage"]=="official-only"
+    assert safe["valkyrie","hero"]["simulator_cost"]==""
+    assert safe["clone","base"]["identity_coverage"]=="official-and-simulator"
+    assert safe["hog-rider","base"]["identity_coverage"]=="official-and-simulator"
     assert ("zappies","evolution") not in safe   # C.H.A.O.S. modifier isn't a form.
     assert all(x["current_tile"]=="not-certified" for x in rows)
     assert len(safe)==len(rows), "duplicate card/form"
