@@ -6,7 +6,7 @@ from PIL import Image
 import numpy as np
 import io
 base=Path.cwd()
-z=runpy.run_path('/tmp/arena-next/identity/descriptor-validation.py')
+z=runpy.run_path(str(Path(__file__).resolve().parent/'archers_tv_references.py'))
 a,b,f=z['a'],z['b'],z['feature']
 folder=base/'hand-validation';folder.mkdir(exist_ok=True)
 videos=sorted(base.glob('202*.mp4'))

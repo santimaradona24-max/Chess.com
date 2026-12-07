@@ -1,0 +1,9 @@
+train one match: lowest held-one-out giant 0.9126 highest non-giant 0.7811
+threshold (no held-out tuning) 0.8469
+unmatched labels right []
+right confirmed 12 of 15 false positives 0 of 27 positive range 0.76 0.987 hardest negatives [('11:1', 0.75), ('9:1', 0.58), ('8:1', 0.563)]
+unmatched labels left ['11:1', '12:1']
+left confirmed 7 of 7 false positives 0 of 27 positive range 0.872 0.986 hardest negatives [('11:3', 0.69), ('12:0', 0.618), ('28:0', 0.588)]
+187757 64 raw Redmi frames; 15 red badge candidates; 0 admitted; 0.7000700069962679 max []
+187765 64 raw Redmi frames; 15 red badge candidates; 0 admitted; 0.7001436305593299 max []
+187767 52 raw Redmi frames; 0 red badge candidates; 0 admitted; 0 max []
