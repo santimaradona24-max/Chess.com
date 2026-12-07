@@ -13,6 +13,8 @@
 - **Portada y actualización:** se puede abrir el panel sin iniciar la captura. Pasaron el consentimiento cancelado/reintentado y una actualización de laboratorio por HTTPS, incluido el instalador nativo y la conservación de preferencias. No se cambió el canal real.
 - **Paquete:** no lleva videos ni interfaz de diagnóstico ni el banco que producía la indicación trasera errónea. La versión 11 del ensayo no se distribuyó.
 
+**Android 15:** [el ensayo adicional](https://github.com/santimaradona24-max/Chess.com/actions/runs/47779311512) también mostró la apertura de Caballero. Una comparación independiente de sus capturas (480×1093) contó 67 píxeles del marcador alrededor de (203,613) tanto al aparecer como antes de retirarse; no quedaron píxeles del marcador tras el cambio de escena. El paquete de ensayos de esa versión no quedó todo verde: el actualizador había abierto el consentimiento de Android para esa fuente y el flujo de prueba quedó detenido en esa pantalla. Esto no fue un ensayo físico en el Redmi.
+
 ## Cambios que salieron de tus grabaciones
 
 1. **El aro trasero estaba entre dos filas.** No era sólo un problema de tamaño o color. Lo dejé fuera del candidato en vez de adivinar una de las filas. La prueba de laboratorio conserva el caso aislado. [Medición y comparación](starter-marker-grid.md).
@@ -31,6 +33,6 @@
 
 En 18.432 pares del simulador, agregar Esbirros podía salvar daño si el Caballero y la Mosquetera aliados estaban en **el otro carril**. Cuando ambos ya defendían el carril atacado y no había una segunda presión, esperar conservó la torre igual en el modelo. La propuesta no debería ser “jugá Esbirros” por reconocer una sola amenaza, ni “esperá” por ver dos aliados sin confirmar dónde están. [Resultados y código reproducible](starter-air-support-sensitivity.md).
 
-El historial de cartas, formas y modos está separado en [el índice de Supercell](official-history/). Un modificador de C.H.A.O.S no se usa como regla del juego normal. Una repetición con ambas manos visibles tampoco cuenta como partida en la que Arena acertó. [Control de repeticiones](starter-spectator-hud.md).
+El [catálogo de cobertura](card-coverage-audit.tsv) distingue 124 familias y 188 formas (115 base, 9 campeones, 46 evoluciones y 18 héroes). De esas formas, 76 tienen una fuente oficial enlazada y 112 sólo una entrada del simulador. Ninguna de las 188 quedó certificada por completo en combate y casillas. El [índice de Supercell](official-history/) contiene 485 artículos, 467 con texto estructurado leído y 18 sólo con metadatos. Un modificador de C.H.A.O.S no se usa como regla del juego normal. Una repetición con ambas manos visibles tampoco cuenta como partida en la que Arena acertó. [Control de repeticiones](starter-spectator-hud.md).
 
 **Prueba pendiente:** conectar primero un ensayo de defensa de la arena inicial, separado de la distribución, y validar una sola jugada completa en el Redmi con ese ensayo: captura activa, carta y elixir verificados antes del toque, aro centrado y carta aceptada por el juego. No sirve mandar otra grabación de Arena 10 para verificar una versión que todavía no está en el teléfono.
