@@ -1,0 +1,9 @@
+# Caballero rival: evidencia de lectura, no orden de jugar
+
+Un detector basado solo en color del torso confundió al Caballero con Mini P.E.K.K.A. y Esbirros. Esta versión experimental compara una descripción espacial de la cabeza y torso con positivos y negativos de **otras repeticiones**. Cada repetición se excluye completa de su banco de referencia.
+
+- En 29 grupos previamente seleccionados como ambiguos o de alta similitud: **7/10** Caballeros y **0/19** controles admitidos. Dos grupos dudosos se excluyen. Esta muestra está sesgada y no representa la sensibilidad de una partida entera.
+- En una segunda pasada por seis repeticiones completas, a 4 fps: **1.941** marcadores de nivel encontrados y **46** cuadros admitidos, agrupados en 31 imágenes para revisión visual. Se observan al menos dos falsas detecciones aisladas bajo efectos de combate. No se certifica que los restantes sean todas las amenazas presentes, y no se considera listo para producción.
+- Como comprobación del traspaso a otra grabación real, el prototipo reconoció al Caballero alrededor de **22.50 s** en un video Redmi en el que el lector genérico indica izquierda alrededor de **23.00 s**. En otro, hubo coincidencia desde 57.75 s, pero el jugador ya había seleccionado Esbirros, y el Mini no era una jugada pagable. Una coincidencia de apariencia no equivale a carta, casilla y momento verificados. La puntuación también puede persistir en fotogramas congelados: una regresión real debe exigir el HUD actual y movimiento independiente antes de actuar.
+
+Las etiquetas (identificador, índice del fotograma y punto del marcador) están en `public-replays/replay-knight-labels.tsv`; los videos públicos se verifican contra `real-replay-witnesses.json`. Repetir el primer contraste con `python public-replays/evaluate_knight_appearance.py` desde esta carpeta. Las capturas, el material privado y los bancos experimentales no forman parte del APK ni del repositorio.
