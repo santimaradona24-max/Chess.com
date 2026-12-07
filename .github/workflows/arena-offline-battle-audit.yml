@@ -36,9 +36,11 @@ jobs:
           set -euo pipefail
           base="$RUNNER_TEMP/crforge"
           cp arena-research/all-decks/battle-audit/ArenaMassAuditTest.java "$base/env/src/test/java/org/crforge/env/"
+          cp arena-research/all-decks/battle-audit/ArenaFormsAuditTest.java "$base/env/src/test/java/org/crforge/env/"
+          export ARENA_FORMS_REPORT="$RUNNER_TEMP/arena-current-forms.csv"
           export ARENA_MASS_REPORT="$RUNNER_TEMP/arena-current-grid.csv"
           cd "$base"
-          ./gradlew --no-daemon --console=plain :env:test --tests org.crforge.env.ArenaMassAuditTest -Pcrforge.assetSource=cdn -Pcrforge.dataVersion=17.456.261209
+          ./gradlew --no-daemon --console=plain :env:test --tests org.crforge.env.ArenaMassAuditTest --tests org.crforge.env.ArenaFormsAuditTest -Pcrforge.assetSource=cdn -Pcrforge.dataVersion=17.456.261209
           test "$(wc -l < "$ARENA_MASS_REPORT")" -eq 5761
       - uses: actions/upload-artifact@v4
         if: always()
@@ -47,5 +49,7 @@ jobs:
           path: |
             ${{ runner.temp }}/crforge/conformance/build/coverage/score-17.456.261209.json
             ${{ runner.temp }}/arena-current-grid.csv
+            ${{ runner.temp }}/arena-current-forms.csv
             ${{ runner.temp }}/crforge/env/build/test-results/test/TEST-org.crforge.env.ArenaMassAuditTest.xml
+            ${{ runner.temp }}/crforge/env/build/test-results/test/TEST-org.crforge.env.ArenaFormsAuditTest.xml
           if-no-files-found: warn

@@ -1,0 +1,166 @@
+{
+  "geometry": {
+    "cards": 122,
+    "contexts": {
+      "five": 140544,
+      "full": 140544,
+      "open_both": 140544,
+      "open_left": 140544,
+      "open_right": 140544,
+      "own_left_lost": 140544,
+      "three": 140544,
+      "zero": 140544
+    },
+    "outcomes": {
+      "illegal_placement": 356512,
+      "insufficient_elixir": 246528,
+      "legal": 496612,
+      "occupied_placement": 24700
+    },
+    "rows": 1124352,
+    "tower_troops_excluded": [
+      "tower-princess",
+      "cannoneer",
+      "dagger-duchess",
+      "royal-chef"
+    ]
+  },
+  "sample_by_scenario": {
+    "counterattack": {
+      "candidates": 2684,
+      "played": 1456,
+      "rejected": 1228,
+      "own_damage_reduced": 0,
+      "extra_enemy_damage": 548,
+      "own_damage_increased": 0
+    },
+    "opening": {
+      "candidates": 2684,
+      "played": 1456,
+      "rejected": 1228,
+      "own_damage_reduced": 0,
+      "extra_enemy_damage": 498,
+      "own_damage_increased": 0
+    },
+    "supporting-knight": {
+      "candidates": 2684,
+      "played": 1456,
+      "rejected": 1228,
+      "own_damage_reduced": 0,
+      "extra_enemy_damage": 534,
+      "own_damage_increased": 0
+    },
+    "vs-balloon": {
+      "candidates": 2684,
+      "played": 1456,
+      "rejected": 1228,
+      "own_damage_reduced": 338,
+      "extra_enemy_damage": 818,
+      "own_damage_increased": 2
+    },
+    "vs-hog": {
+      "candidates": 2684,
+      "played": 1456,
+      "rejected": 1228,
+      "own_damage_reduced": 504,
+      "extra_enemy_damage": 316,
+      "own_damage_increased": 2
+    }
+  },
+  "cannon_grid": {
+    "candidates": 2304,
+    "played": 760,
+    "rejected": 1544,
+    "own_damage_reduced": 428,
+    "extra_enemy_damage": 0,
+    "own_damage_increased": 0
+  },
+  "cannon_cells_changed_by_16_ticks": {
+    "0": 28,
+    "1": 28
+  },
+  "merged_without_duplicates": {
+    "candidates": 15702,
+    "played": 8030,
+    "rejected": 7672,
+    "own_damage_reduced": 1264,
+    "extra_enemy_damage": 2714,
+    "own_damage_increased": 4
+  },
+  "public_game_trace": {
+    "knight": {
+      "ticks": 601,
+      "tower_hp_drop_events": 5,
+      "tower_hp_loss": [
+        0,
+        0,
+        0,
+        0,
+        395,
+        0
+      ],
+      "anchored_spawns": [
+        {
+          "troop": "Knight",
+          "client_issue": 200,
+          "scheduled": 220,
+          "seen": 221,
+          "x": 3499,
+          "y": 14500,
+          "side": 0,
+          "asked_x": 3500,
+          "asked_y": 14000
+        }
+      ]
+    },
+    "real_ladder": {
+      "ticks": 2430,
+      "tower_hp_drop_events": 106,
+      "tower_hp_loss": [
+        0,
+        0,
+        539,
+        7728,
+        4802,
+        4736
+      ],
+      "anchored_spawns": [
+        {
+          "troop": "Tesla",
+          "client_issue": 426,
+          "scheduled": 446,
+          "seen": 447,
+          "x": 7000,
+          "y": 21000,
+          "side": 1,
+          "asked_x": 7000,
+          "asked_y": 21000
+        },
+        {
+          "troop": "Tesla",
+          "client_issue": 793,
+          "scheduled": 813,
+          "seen": 814,
+          "x": 5000,
+          "y": 20000,
+          "side": 1,
+          "asked_x": 5000,
+          "asked_y": 20000
+        }
+      ]
+    },
+    "scripted_ladder": {
+      "ticks": 3052,
+      "tower_hp_drop_events": 115,
+      "tower_hp_loss": [
+        4824,
+        3042,
+        0,
+        0,
+        2926,
+        2037
+      ],
+      "anchored_spawns": []
+    }
+  }
+}

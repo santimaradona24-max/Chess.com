@@ -63,7 +63,7 @@ def geometry(out):
 def health(s, owner):
     return sum(max(0,t.hp) for t in s.towers(owner))
 def command_batch(e,card,owner,mode,point,advanced=0):
-    foe=1-owner; eid='balloon' if mode=='vs-balloon' else 'hog-rider'
+    foe=1-owner; eid='balloon' if mode=='vs-balloon' else 'skeletons' if mode=='counterattack' else 'hog-rider'
     s,slot=battle(e,card,owner,eid)
     if mode=='supporting-knight':
         # First place a real supporting troop where available, then choose separately.
@@ -71,6 +71,25 @@ def command_batch(e,card,owner,mode,point,advanced=0):
         support=next(c for c in ('knight','musketeer') if c in hs and c!=card)
         c=[None,None];c[owner]=cmd(hs.index(support),owner,4,10)
         if not e.step(c,ticks=55).command_results[owner].accepted:raise AssertionError('support prefix rejected')
+        slot=s.players[owner].hand.index(card)
+        s.players[owner].elixir=e.ruleset.maximum_elixir
+    if mode=='counterattack':
+        # A deliberate light test: let a surviving defender clear a real enemy wave.
+        # A candidate is evaluated only after an observed clear, not alongside the defense.
+        hand=s.players[owner].hand
+        defender=next(c for c in ('knight','musketeer') if c in hand and c!=card)
+        c=[None,None]
+        c[owner]=cmd(hand.index(defender),owner,4,14)
+        c[foe]=cmd(s.players[foe].hand.index(eid),foe,13,14)
+        if not all(q.accepted for q in e.step(c,ticks=45).command_results):
+            raise AssertionError('counterattack prefix rejected')
+        for _ in range(8):
+            live=[v for v in s.living_entities() if not v.is_tower]
+            own=any(v.owner==owner and v.card_id==defender for v in live)
+            foe_active=any(v.owner==foe for v in live)
+            if own and not foe_active:break
+            e.step((None,None),ticks=10)
+        else:return {'accepted':False,'reason':'counterattack-prefix-not-proven'}
         slot=s.players[owner].hand.index(card)
         s.players[owner].elixir=e.ruleset.maximum_elixir
     if mode.startswith('vs-'):
@@ -82,7 +101,7 @@ def command_batch(e,card,owner,mode,point,advanced=0):
         c[owner]=cmd(slot,owner,*point)
         safe=e.legal_command(owner,c[owner])
         if not safe.accepted:return {'accepted':False,'reason':safe.reason}
-    q=e.step(c,ticks=220-advanced)
+    q=e.step(c,ticks=(360 if mode=='vs-balloon' else 220)-advanced)
     if not q.command_results[owner].accepted: raise AssertionError('legal action refused at commitment')
     live=s.living_entities()
     return {'accepted':True,'own_loss':h[0]-health(s,owner),'rival_loss':h[1]-health(s,foe),
@@ -107,9 +126,11 @@ def rolls(out, cards, points, modes, delays):
                                                     result=run,wait=wait),sort_keys=True)+'\n')
     return dict(tot)
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('kind',choices=['geometry','sample','cannon']);p.add_argument('output')
+    p=argparse.ArgumentParser();p.add_argument('kind',choices=['geometry','sample','cannon','air','counter']);p.add_argument('output')
     p.add_argument('--shard',type=int,default=0);p.add_argument('--shards',type=int,default=1);a=p.parse_args()
     if a.kind=='geometry':result=geometry(a.output)
     elif a.kind=='sample':result=rolls(a.output,PLAYABLE[a.shard::a.shards],POINTS,MODES,(0,))
+    elif a.kind=='air':result=rolls(a.output,PLAYABLE[a.shard::a.shards],POINTS,['vs-balloon'],(0,))
+    elif a.kind=='counter':result=rolls(a.output,PLAYABLE[a.shard::a.shards],POINTS,['counterattack'],(0,))
     else:result=rolls(a.output,['cannon'],[(x,y)for y in range(32)for x in range(18)],['vs-hog'],(0,16))
     print(json.dumps(result,sort_keys=True))
