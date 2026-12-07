@@ -416,16 +416,22 @@ try:
         raise SystemExit(0)
     if not coach:
         tap('Compartir pantalla',capture)
-        poll(lambda:'MediaProjection' in focus(),seconds=65)
+        poll(consent_ui,seconds=65)
         shot('permission-prompt')
         sh('input','keyevent','KEYCODE_BACK')
         poll(lambda:capture in focus())
         assert 'FIRST_FRAME' not in logs()
         print('Consent cancelled: no frame acquired',flush=True)
     tap('Compartir pantalla',capture)
-    poll(lambda:'MediaProjection' in focus(),seconds=65)
+    try:
+        poll(consent_ui,seconds=65)
+    except (AssertionError, subprocess.SubprocessError):
+        shot('permission-unrecognized')
+        (root/'permission-focus.txt').write_text(focus())
+        (root/'permission-activity.txt').write_text(sh('dumpsys','activity','activities'))
+        raise
     shot('permission-prompt-allow')
-    tap('Start now','com.android.systemui')
+    confirm_consent()
     poll(lambda:'FIRST_FRAME' in logs(),seconds=65)
     print('Real MediaProjection frame acquired',flush=True)
     if coach:
