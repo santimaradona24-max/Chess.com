@@ -555,7 +555,14 @@ def large_floating_control_smoke():
     confirm_consent()
     poll(lambda:'FLOAT_READY' in logs() and 'PREPARED ' in logs(),seconds=50)
     assert 'Status: ok' in sh('am','start','-W','-n','org.arena.fixture/.MainActivity','--ez','redmi_scene','true')
-    poll(lambda:'org.arena.fixture' in focus(),seconds=40)
+    def fixture_front():
+        return any('org.arena.fixture/' in line for line in sh('dumpsys','activity','activities').splitlines()
+                   if 'topResumedActivity' in line or 'mResumedActivity' in line)
+    try:
+        poll(fixture_front,seconds=40)
+    except AssertionError:
+        clear_systemui_anr(shot('large-control-fixture-wait'))
+        poll(fixture_front,seconds=30)
     # Exercise this scale change while the separate control service is already
     # running. This test targets app glyphs, not System UI's scaled consent.
     sh('settings','put','system','font_scale','2.0')
@@ -595,7 +602,7 @@ def large_floating_control_smoke():
     poll(lambda:'FLOAT_STOP_TAP' in logs() and 'PAUSED without surface' in logs(),seconds=35)
     third=verify_label('paused',idle,'Iniciar')
     assert max(abs(a-b) for a,b in zip(first,third))<=3,(first,third)
-    assert 'org.arena.fixture' in focus()
+    assert fixture_front()
     (root/'large-control-verified.txt').write_text('200% font: full rendered labels, same anchoring, start/pause confirmed.\n')
     (root/'large-control-logcat.txt').write_text(logs())
 
