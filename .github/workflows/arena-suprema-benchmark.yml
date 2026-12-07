@@ -1,0 +1,108 @@
+name: Arena Suprema deck benchmark
+on:
+  push:
+    branches: [arena-research]
+    paths: ['.github/workflows/arena-suprema-benchmark.yml','arena-research/suprema/**']
+permissions:
+  contents: read
+concurrency:
+  group: arena-suprema-deck-benchmark
+  cancel-in-progress: false
+jobs:
+  anchors:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Run isolated deck rollouts
+        shell: bash
+        env:
+          ARENA_DECK_SHARD: "${{ matrix.shard }}"
+          ARENA_DECK_SHARDS: "4"
+          ARENA_DECK_PHASE: "${{ github.job }}"
+        run: |
+          set -euo pipefail
+          src="$PWD/arena-research/suprema"
+          dst="$RUNNER_TEMP/crforge"
+          git init -q "$dst"
+          git -C "$dst" fetch --depth=1 https://github.com/voonhous/crforge.git 81c05ce30c02180c3a03234ce6f77a3ea40e15cd
+          git -C "$dst" checkout -q --detach FETCH_HEAD
+          cp "$src/ArenaSupremaDeckTest.java" "$dst/env/src/test/java/org/crforge/env/"
+          export ARENA_DECK_CORPUS="$src/deck-cohorts.tsv"
+          export ARENA_DECK_RESULT="$RUNNER_TEMP/suprema-${ARENA_DECK_PHASE}-${ARENA_DECK_SHARD}.csv"
+          cd "$dst"
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain :env:test --tests org.crforge.env.ArenaSupremaDeckTest -Pcrforge.assetSource=cdn -Pcrforge.dataVersion=17.456.261209
+          test -s "$ARENA_DECK_RESULT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: suprema-${{ github.job }}-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/suprema-*.csv
+            ${{ runner.temp }}/crforge/env/build/test-results/test/TEST-org.crforge.env.ArenaSupremaDeckTest.xml
+          if-no-files-found: warn
+          retention-days: 14
+  gate:
+    needs: anchors
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inter-stage interval
+        run: sleep 10
+  variants:
+    needs: gate
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Run isolated deck rollouts
+        shell: bash
+        env:
+          ARENA_DECK_SHARD: "${{ matrix.shard }}"
+          ARENA_DECK_SHARDS: "4"
+          ARENA_DECK_PHASE: "${{ github.job }}"
+        run: |
+          set -euo pipefail
+          src="$PWD/arena-research/suprema"
+          dst="$RUNNER_TEMP/crforge"
+          git init -q "$dst"
+          git -C "$dst" fetch --depth=1 https://github.com/voonhous/crforge.git 81c05ce30c02180c3a03234ce6f77a3ea40e15cd
+          git -C "$dst" checkout -q --detach FETCH_HEAD
+          cp "$src/ArenaSupremaDeckTest.java" "$dst/env/src/test/java/org/crforge/env/"
+          export ARENA_DECK_CORPUS="$src/deck-cohorts.tsv"
+          export ARENA_DECK_RESULT="$RUNNER_TEMP/suprema-${ARENA_DECK_PHASE}-${ARENA_DECK_SHARD}.csv"
+          cd "$dst"
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain :env:test --tests org.crforge.env.ArenaSupremaDeckTest -Pcrforge.assetSource=cdn -Pcrforge.dataVersion=17.456.261209
+          test -s "$ARENA_DECK_RESULT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: suprema-${{ github.job }}-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/suprema-*.csv
+            ${{ runner.temp }}/crforge/env/build/test-results/test/TEST-org.crforge.env.ArenaSupremaDeckTest.xml
+          if-no-files-found: warn
+          retention-days: 14

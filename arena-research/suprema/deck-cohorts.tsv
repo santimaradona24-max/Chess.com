@@ -1,0 +1,15 @@
+# id	cohort	crforge slots	provenance
+cementerio-horno	meta	BarbLog,FirespiritHut:E,GoblinHut,Graveyard,IceWizard:H,Knight:E,Poison,Skeletons	https://royaleapi.com/decks/stats/barbarian-barrel,furnace-ev1,goblin-hut,graveyard,ice-wizard-hero,knight-ev1,poison,skeletons
+ciclo-gigante-esbirros	meta	BarbLog,Bats:E,Cannon:E,IceWizard:H,Knight,Lightning,MinionGiant,Skeletons	https://royaleapi.com/decks/stats/barbarian-barrel,bats-ev1,cannon-ev1,ice-wizard-hero,knight,lightning,minion-giant,skeletons
+carnero-esqueleto	meta	Arrows,Assassin,BattleRam:E,Bowler:H,GiantSkeleton,RageBarbarian:E,WitchMother,ZapMachine	https://royaleapi.com/decks/stats/arrows,bandit,battle-ram-ev1,bowler-hero,giant-skeleton,lumberjack-ev1,mother-witch,zappies
+mortero-senuelo	meta	BarbLog,MovingCannon,Fireball,GoblinGang,IceWizard:H,Mortar:E,Rascals,SkeletonBalloon:E	https://royaleapi.com/decks/stats/barbarian-barrel,cannon-cart,fireball,goblin-gang,ice-wizard-hero,mortar-ev1,rascals,skeleton-barrel-ev1
+rompemuros-senuelo	meta	Cannon,BlowdartGoblin,GoblinBarrel:E,IceSpirits,Princess,SkeletonArmy:E,Valkyrie:H,Wallbreakers	https://royaleapi.com/decks/stats/cannon,dart-goblin,goblin-barrel-ev1,ice-spirit,princess,skeleton-army-ev1,valkyrie-hero,wall-breakers
+cementerio-anti-edificios	mutation	BarbLog,FirespiritHut:E,GoblinHut,Graveyard,IceWizard:H,Knight:E,Earthquake,Skeletons	derived:cementerio-horno:Poison>Earthquake
+ciclo-anti-enjambre	mutation	BarbLog,Bats:E,Cannon:E,IceWizard:H,Knight,Arrows,MinionGiant,Skeletons	derived:ciclo-gigante-esbirros:Lightning>Arrows
+carnero-anti-tanque	mutation	Arrows,Assassin,BattleRam:E,Bowler:H,GiantSkeleton,RageBarbarian:E,WitchMother,InfernoTower	derived:carnero-esqueleto:ZapMachine>InfernoTower
+mortero-anti-edificios	mutation	BarbLog,MovingCannon,Earthquake,GoblinGang,IceWizard:H,Mortar:E,Rascals,SkeletonBalloon:E	derived:mortero-senuelo:Fireball>Earthquake
+rompemuros-anti-apoyo	mutation	Cannon,BlowdartGoblin,GoblinBarrel:E,IceSpirits,Fireball,SkeletonArmy:E,Valkyrie:H,Wallbreakers	derived:rompemuros-senuelo:Princess>Fireball
+prueba-doble-presion	synthetic	Miner,Wallbreakers,RoyalHogs,Earthquake,Archer,Knight,Tesla,Zap	designed-test-not-a-player-deck
+prueba-aire-y-cebo	synthetic	Balloon,Bats,SkeletonBalloon,Poison,Musketeer,Cannon,Arrows,IceGolemite	designed-test-not-a-player-deck
+prueba-edificios	synthetic	Xbow,Tesla,Archer,Knight,Fireball,Log,Skeletons,IceSpirits	designed-test-not-a-player-deck
+prueba-contraataque	synthetic	Giant,MiniPekka,Musketeer,GoblinGang,Poison,BattleRam,Arrows,Tombstone	designed-test-not-a-player-deck
