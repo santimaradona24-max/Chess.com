@@ -47,6 +47,8 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 
 - **Qué falta para certificar una defensa:** `public-replays/StarterDefenseEvidenceGate.java` separa pausado, simulación, histórico, render de emulador y colocación aceptada en un teléfono. Sus 25 casos de prueba son sintéticos; no certifican una defensa real.
 
+- **Separación de modos:** [prueba de entrada, sesión y tablero](starter-match-scope.md), con 15 repeticiones como negativos y un verificador que no se incluye en el APK.
+
 ## Cómo se usa cada resultado
 
 1. `sync_official_index.py`, `sync_sitemap.py` y `sync_mechanics_history.py`: índice reproducible de fechas, enlaces y categorías; no copia textos ni declara cada regla leída.

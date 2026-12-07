@@ -25,16 +25,20 @@ final class StarterDefenseEvidenceGate {
     record Tile(Frame observed,Point tile,Evidence legalWitness,boolean exactUnitFootprint) {}
     record Action(Frame paint,Frame acceptance,long touchAt,Point rendered,Point deployed,
                   Evidence source,String ownCard,int verifiedSpend,boolean ringVisible,boolean gameAccepted) {}
-    record Trial(boolean controlRunning, boolean visible, boolean playerSelecting, boolean standardStarter,
+    record Trial(boolean controlRunning, boolean visible, boolean playerSelecting, StarterMatchScope.Trace matchScope,
                  Frame current,long dispatchAt,Hand hand,Threat threat,Field field,Tile tile,Action action) {}
 
     static Result verify(Trial t){
         if(t==null)return Result.MISSING;
         if(!t.controlRunning||!t.visible||t.playerSelecting)return Result.INACTIVE;
-        if(!t.standardStarter||t.field==null||!t.field.scopeExplicit||!t.field.intactOwn||!t.field.intactRival)
+        if(StarterMatchScope.check(t.matchScope)!=StarterMatchScope.Result.QUALIFIED
+                ||t.field==null||!t.field.scopeExplicit||!t.field.intactOwn||!t.field.intactRival)
             return Result.WRONG_SCOPE;
         Frame f=t.current;
         if(f==null||!f.valid()||!f.equals(t.field.observed))return Result.BAD_FRAME;
+        var qualified=t.matchScope.frame();
+        if(!f.sceneId.equals(qualified.gameId())||f.epoch!=qualified.epoch()||f.at!=qualified.atMs())
+            return Result.BAD_FRAME;
         if(t.dispatchAt<f.at||t.dispatchAt-f.at>330)return Result.EXPIRED;
         Hand h=t.hand;
         if(h==null||!f.equals(h.observed)||h.slot<0||h.slot>=4||!h.exactMiniArt||!h.uniqueSlot
