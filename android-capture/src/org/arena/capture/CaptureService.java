@@ -90,6 +90,7 @@ public final class CaptureService extends Service {
     private long lastRecoverableLog=-1;
     private static final String RETRYING="Lectura interrumpida · reintentando";
     private static final String OVERLAY_UNAVAILABLE="Android no mostró el aro · revisá ventanas flotantes";
+    private static final String NAVIGATION_COVER="La barra de Android tapa el elixir";
     private final DeckResolver deckResolver=DeckResolver.diagnostics();
     private final DeckResolver.Tracker profiles=new DeckResolver.Tracker(deckResolver,1400);
     private String lastProfile;
@@ -398,6 +399,26 @@ public final class CaptureService extends Service {
             try{
             final long entered=SystemClock.elapsedRealtime();
             final ArenaAtlas.Vote vote=atlas==null?null:atlas.read(pixels);
+            // A strong system-bars witness means the digit and card pixels
+            // are occluded. Do not try to infer elixir from a visible bar.
+            boolean starterOrRecentlyVisible=vote!=null?"starter".equals(vote.arena):
+                starterInView&&lastSceneEpoch==currentEpoch&&frameTime-lastSceneAt<=SCENE_GAP_MS;
+            if(starterOrRecentlyVisible&&NavigationOcclusion.present(hud)){
+                adviceLatch.observe(null,currentEpoch,frameTime);
+                bridgeContact.reset();
+                long computed=SystemClock.elapsedRealtime();
+                if(analysisUpdates.offer(()->{
+                    long now=SystemClock.elapsedRealtime();
+                    if(!CaptureBoundary.current(round,captureRound,currentEpoch,epoch,active,finished,contentVisible)
+                        ||!Freshness.accept(frameTime,now,currentEpoch,epoch,contentVisible,1500))return;
+                    atlasTracker.observe(null,frameTime);
+                    lastCheckAt=frameTime;
+                    status=NAVIGATION_COVER;
+                    noteGate("system-navigation",frameTime,entered,computed,now);
+                    invalidateVisibleAdvice(NAVIGATION_COVER);
+                }))ui.post(this::applyLatestAnalysis);
+                return;
+            }
             final int[] local=atlas==null&&localAnchor!=null?localAnchor.register(pixels):null;
             final boolean supported=giant!=null&&vote!=null&&"castle".equals(vote.arena);
             final String[] cards=hud==null||(!supported&&!ReleaseChannel.ENABLE_FIXTURE)?null:

@@ -26,11 +26,12 @@ unzip -p "$ARENA_OUT/capture.apk" assets/diagnostic-spend.bin | cmp - "$ARENA_ST
 unzip -p "$ARENA_OUT/capture.apk" assets/starter-giant-opening.bin.gz | cmp - "$ARENA_STARTER_BANK_DIR/starter-giant-opening.bin.gz"
 classes=$(find "$ARENA_OUT" -maxdepth 2 -type d -path '*/build-capture.*/classes' -print -quit)
 mkdir -p "$RUNNER_TEMP/arena-unit"
-javac -cp "$classes" -d "$RUNNER_TEMP/arena-unit" android-capture/test/{ReadinessTest,AdviceLatchTest,OwnMarkTest,StarterRechargeTest,SpendPackedTest,ArenaAcceptance100,DeckDecisionTest,FreePlayTest,GuidanceFrameTest,PermutationAudit,HandEvidenceTest,BridgeContactTest,CaptureBoundaryTest,CaptureCadenceTest,TileGeometryTest,StarterSelectionTest,MarkerAlignmentTest}.java
+javac -cp "$classes" -d "$RUNNER_TEMP/arena-unit" android-capture/test/{ReadinessTest,AdviceLatchTest,OwnMarkTest,StarterRechargeTest,SpendPackedTest,NavigationOcclusionTest,ArenaAcceptance100,DeckDecisionTest,FreePlayTest,GuidanceFrameTest,PermutationAudit,HandEvidenceTest,BridgeContactTest,CaptureBoundaryTest,CaptureCadenceTest,TileGeometryTest,StarterSelectionTest,MarkerAlignmentTest}.java
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.ReadinessTest
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.AdviceLatchTest
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.OwnMarkTest
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.SpendPackedTest > ci-out/spend-packed-tests.txt
+java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.NavigationOcclusionTest > ci-out/navigation-cover-tests.txt
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.ArenaAcceptance100 > ci-out/acceptance-100.csv
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.DeckDecisionTest > ci-out/deck-decision-tests.txt
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.FreePlayTest > ci-out/free-play-tests.txt
