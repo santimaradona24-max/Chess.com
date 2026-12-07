@@ -8,6 +8,7 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Color;
 import android.view.View;
+import android.view.MotionEvent;
 import android.view.WindowManager;
 import android.util.Log;
 import android.content.Context;
@@ -26,8 +27,23 @@ public final class LabActivity extends Activity {
         private final Paint brush=new Paint(Paint.ANTI_ALIAS_FLAG);
         private final TrialSequence.Example example;
         private StarterDefenseJoin.Answer answer;
-        private boolean painted,erased;
-        Board(Context c,TrialSequence.Example e){super(c);example=e;}
+        private boolean armed,painted,erased;
+        Board(Context c,TrialSequence.Example e){
+            super(c);example=e;setClickable(true);
+            setContentDescription("Tablero sintético. Tocá el panel inferior para ejecutar.");
+        }
+        @Override public boolean onTouchEvent(MotionEvent ev){
+            if(ev.getAction()==MotionEvent.ACTION_UP&&ev.getY()>getHeight()*657f/806){
+                performClick();
+                return true;
+            }
+            return super.onTouchEvent(ev);
+        }
+        @Override public boolean performClick(){
+            super.performClick();
+            armed=true;painted=false;erased=false;answer=null;invalidate();
+            return true;
+        }
         private void text(Canvas c,String label,float x,float y,float size,int color){
             brush.setStyle(Paint.Style.FILL);brush.setTextSize(size);brush.setColor(color);
             c.drawText(label,x,y,brush);
@@ -50,6 +66,13 @@ public final class LabActivity extends Activity {
             text(canvas,"LAB DE DEFENSA · ARENA INICIAL",18,38,17,0xffdce8e7);
             text(canvas,"Escena sintética, no es una partida de Clash",18,60,12,0xffb3c6c4);
             text(canvas,"Entrada: "+example.name(),18,86,12,0xffb3c6c4);
+            fill(canvas,0xff182f38,12,657,372,786);
+            if(!armed){
+                text(canvas,"Ejecutar ensayo",24,695,20,Color.WHITE);
+                text(canvas,"Tocá este panel para empezar.",24,727,13,0xffdfeae9);
+                canvas.restore();
+                return;
+            }
             if(answer==null){
                 // Two separate sample receipts, in the same fixture's clock domain.
                 final int[] origin=new int[2];
@@ -63,7 +86,6 @@ public final class LabActivity extends Activity {
                 }
             }
             final boolean show=answer.paintableAt(now);
-            fill(canvas,0xff182f38,12,657,372,786);
             if(show){
                 final float x=answer.x,y=answer.y;
                 brush.setStyle(Paint.Style.STROKE);brush.setStrokeWidth(5);brush.setColor(0xff192724);

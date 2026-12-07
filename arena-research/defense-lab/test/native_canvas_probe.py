@@ -22,7 +22,16 @@ def screenshot():
 def start(example):
     adb('shell','am','force-stop',P)
     adb('logcat','-c')
-    adb('shell','am','start','-n',P+'/.LabActivity','--es','example',example)
+    adb('shell','am','start','-W','-n',P+'/.LabActivity','--es','example',example)
+    def visible_board():
+        raw,im=screenshot()
+        (D/'last-launch.png').write_bytes(raw)
+        bg=(19,33,40)
+        pixel=im.getpixel((im.width//2,im.height//7))
+        return im.size if max(abs(a-b) for a,b in zip(pixel,bg))<10 else None
+    w,h=wait(12,visible_board)
+    assert 'RESULT ' not in log(),f'{example} fired before user action'
+    adb('shell','input','tap',str(w//2),str(round(h*710/806)))
 
 def log():
     return adb('logcat','-d','-s','ArenaStarterLab:I').decode(errors='replace')
