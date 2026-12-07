@@ -96,9 +96,8 @@ public final class InAppUpdate {
     }
     public void install(Offer update)throws Exception{
         if(update==null||!canInstall())throw new IllegalStateException("Installation permission required");
-        File staged=File.createTempFile("arena-update-",".apk",app.getCacheDir());
-        try{
-            fetchAndVerify(update,staged);
+        try(UpdateStaging stage=UpdateStaging.open(app.getCacheDir())){
+            fetchAndVerify(update,stage.apk);
             PackageInstaller installer=app.getPackageManager().getPackageInstaller();
             PackageInstaller.SessionParams p=new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
             p.setAppPackageName(app.getPackageName());p.setSize(update.bytes);
@@ -106,7 +105,7 @@ public final class InAppUpdate {
             int id=installer.createSession(p);
             boolean sent=false;
             try(PackageInstaller.Session s=installer.openSession(id)){
-                try(FileInputStream from=new FileInputStream(staged);
+                try(FileInputStream from=new FileInputStream(stage.apk);
                     OutputStream to=s.openWrite("base.apk",0,update.bytes)){
                     byte[] buf=new byte[32768];int n;
                     while((n=from.read(buf))!=-1)to.write(buf,0,n);
@@ -118,7 +117,7 @@ public final class InAppUpdate {
                 s.commit(PendingIntent.getBroadcast(app,id,reply,flags).getIntentSender());
                 sent=true;
             }finally{if(!sent)installer.abandonSession(id);}
-        }finally{staged.delete();}
+        }
     }
     private void fetchAndVerify(Offer update,File file)throws Exception{
         HttpsURLConnection c=get(update.url);

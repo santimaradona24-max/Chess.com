@@ -46,6 +46,8 @@ python android-capture/overlay_trace.py > ci-out/overlay-trace-tests.txt
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.StarterRechargeTest   "$ARENA_STARTER_BANK_DIR/spend-with-starter.bin" "$assets/starter/elixir/redmi-recharge.rgb.gz"
 javac -d "$RUNNER_TEMP/arena-unit" android-update/{src/org/arena/update/UpdatePolicy.java,test/UpdatePolicyTest.java}
 java -cp "$RUNNER_TEMP/arena-unit" org.arena.update.UpdatePolicyTest > ci-out/update-policy-tests.txt
+javac -d "$RUNNER_TEMP/arena-unit" android-update/{src/org/arena/update/UpdateStaging.java,test/UpdateStagingTest.java}
+java -cp "$RUNNER_TEMP/arena-unit" org.arena.update.UpdateStagingTest > ci-out/update-staging-tests.txt
 javac -cp "$ANDROID_HOME/platforms/android-34/android.jar" -d "$RUNNER_TEMP/arena-unit" android-update/{src/org/arena/update/UpdateResult.java,test/UpdateRecoveryTest.java}
 java -cp "$RUNNER_TEMP/arena-unit:$ANDROID_HOME/platforms/android-34/android.jar" org.arena.update.UpdateRecoveryTest > ci-out/update-recovery-tests.txt
 python -m unittest discover -s android-update/test -q

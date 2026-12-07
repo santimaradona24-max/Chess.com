@@ -57,7 +57,7 @@ assert original.count(needle)==1
 Path(sys.argv[1]).write_text(original.replace(needle,
     '(u.getPort()==-1||u.getPort()==443||("127.0.0.1".equals(host)&&u.getPort()==18443))'))
 PYQA
- java -jar "$ECD" -source 8 -target 8 -proc:none -bootclasspath "$JAR:$T/core-lambda-stubs.jar" -d "$d/classes" android-update/src/org/arena/update/{InAppUpdate,UpdateActivity,UpdateResult}.java "$d/test-source/UpdatePolicy.java" android-update/lab/{LabActivity,LabDrive}.java
+ java -jar "$ECD" -source 8 -target 8 -proc:none -bootclasspath "$JAR:$T/core-lambda-stubs.jar" -d "$d/classes" android-update/src/org/arena/update/{InAppUpdate,UpdateActivity,UpdateResult,UpdateStaging}.java "$d/test-source/UpdatePolicy.java" android-update/lab/{LabActivity,LabDrive}.java
  mapfile -t classes < <(find "$d/classes" -name '*.class')
  "$T/d8" --lib "$JAR" --min-api 26 --output "$d/dex" "${classes[@]}"
  "$T/aapt2" compile --dir "$d/res" -o "$d/res.zip"
