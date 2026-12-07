@@ -1,0 +1,50 @@
+[
+  {
+    "video": "20260730-165452_0101010101010101.mp4",
+    "arena": "arena1",
+    "speed_multiplier": 4,
+    "speed_change_at_s": 6.262633562088013,
+    "battle_start_s": 3.94,
+    "battle_end_s": 78.31
+  },
+  {
+    "video": "20260730-165708_0101010101011101.mp4",
+    "arena": "arena1",
+    "speed_multiplier": 4,
+    "speed_change_at_s": 6.266117811203003,
+    "battle_start_s": 3.88,
+    "battle_end_s": 70.56
+  },
+  {
+    "video": "20260730-170301_0101010101011101.mp4",
+    "arena": "arena1",
+    "speed_multiplier": 4,
+    "speed_change_at_s": 6.338886976242065,
+    "battle_start_s": 3.88,
+    "battle_end_s": 33.31
+  },
+  {
+    "video": "20260730-170725_0101010101011101.mp4",
+    "arena": "arena1",
+    "speed_multiplier": 4,
+    "speed_change_at_s": 6.31441330909729,
+    "battle_start_s": 3.81,
+    "battle_end_s": 45.94
+  },
+  {
+    "video": "20260730-170926_0101010101011101.mp4",
+    "arena": "arena1",
+    "speed_multiplier": 4,
+    "speed_change_at_s": 6.2868616580963135,
+    "battle_start_s": 3.81,
+    "battle_end_s": 45.81
+  },
+  {
+    "video": "20260730-171130_0101010101011101.mp4",
+    "arena": "arena1",
+    "speed_multiplier": 4,
+    "speed_change_at_s": 6.349048852920532,
+    "battle_start_s": 3.75,
+    "battle_end_s": 49.69
+  }
+]

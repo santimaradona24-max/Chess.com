@@ -27,6 +27,8 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 
 - **HUD y elixir:** [una oclusión real de Android y la optimización comprobada](starter-hud-occlusion-and-cost.md), con pruebas de equivalencia y un detector experimental fuera de la app.
 
+- **Cadena de evidencia de defensa:** [misma mano, amenaza y elixir en muestras reales](starter-defense-evidence-chain.md); separa copias de cuadros y registra por qué ninguna casilla está certificada para esa defensa.
+
 ## Cómo se usa cada resultado
 
 1. `sync_official_index.py`, `sync_sitemap.py` y `sync_mechanics_history.py`: índice reproducible de fechas, enlaces y categorías; no copia textos ni declara cada regla leída.
