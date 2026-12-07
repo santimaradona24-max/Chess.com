@@ -11,3 +11,11 @@ Una [repetición pública de Arena 1](https://huggingface.co/datasets/josefbedna
 ## Verificador fuera del APK
 
 `audit_air_interception.py` vuelve a medir el reloj y la zona de vida sobre cuadros locales sin publicar imágenes. `StarterAirInterceptionGate` y sus 14.085 combinaciones sintéticas protegen el ensayo limitado: carta propia, elixir y casilla; dos observaciones del Caballero rival de forma base avanzando; apoyo propio en tierra; ni otro carril ni hechizo; resultado fresco. No califica este video como recomendación: la persona ya había arrastrado la carta mientras estaba el reloj de aparición rival. No hay comprobación de Arena activa, aro pintado y toque aceptado en el Redmi con el candidato nuevo.
+
+## Detección independiente del rival y límite de elixir
+
+Se reconstruyó desde seis archivos públicos verificados el banco de apariencias (10 Caballeros, 19 negativos). Sin usar ninguna imagen de la persona como referencia, se ejecutó el lector JVM sobre 62 muestras con tiempo nativo de la secuencia de Esbirros (61 registradas). A dos fases alternas hubo 20 pares del Caballero izquierdo con reloj despejado. A cuatro fases hubo 19. **En todas esas lecturas el elixir estaba sin confirmar** y los pares empiezan después de que el usuario ya gastó en Esbirros; no autorizan otra defensa. Las fases se solapan, así que no se suman como rivales independientes.
+
+Como contraste, se procesaron 52 cuadros nativos de la otra secuencia (35 registrados, grabación B). A dos fases hubo tres pares en movimiento entre 22,758 y 22,923 s con elixir 10. A cuatro fases, dos de los tres pares aparecían con cero cambios locales, al congelarse la grabación. En ese tramo el botón original decía Iniciar: la evidencia es apta para estudiar la detección fuera de la app, no para certificar que Arena corrió o que el replay pide una carta nueva. El estado de captura, la casilla y el resultado siguen siendo condiciones separadas.
+
+`run_local_knight_trace.py` une la tabla CSV y el RGB sólo locales de `ForegroundNativeTimeProbe` con el banco público y la misma implementación JVM. El banco no contiene cuadros de la persona y no se subió ningún cuadro de ambos clips.
