@@ -57,6 +57,7 @@ public final class CaptureService extends Service {
     private String lastGate="",lastProof="";
     private static volatile long startedAt,lastPixelsAt,lastCheckAt,adviceUntil;
     private static volatile GuidanceFrame guidance=GuidanceFrame.EMPTY;
+    private GuidanceFrame pendingGuidance;
     private final Readiness.Stabilizer captionState=new Readiness.Stabilizer();
     private int lastSceneEpoch;
     private long lastSceneAt;
@@ -552,14 +553,11 @@ public final class CaptureService extends Service {
                         invalidateVisibleAdvice(OVERLAY_UNAVAILABLE);
                         return;
                     }
-                    guidance=play;
+                    pendingGuidance=play;
                     ui.removeCallbacks(hideStale);
                     ui.postDelayed(hideStale,adviceUntil-now);
-                    if(ReleaseChannel.ENABLE_FIXTURE){
-                        String proof=play.action+" | "+play.context+" | "+play.place;
-                        if(!proof.equals(lastProof)){lastProof=proof;Log.i(TAG,"GUIDANCE "+proof);}
-                    }
-                    status=markerDrawnAt<0?"Jugada detectada · preparando el aro":adviceStatus(advice);
+                    if(markerDrawnAt>=0)publishPainted(play,ring);
+                    else status="Jugada detectada · preparando el aro";
 
                 }else if(ringIsAdvice)hideRing();
             }))ui.post(this::applyLatestAnalysis);
@@ -598,6 +596,18 @@ public final class CaptureService extends Service {
         anchorAdvice=null;anchorAt=-1;
         displayedAdvice=null;adviceUntil=0;guidance=GuidanceFrame.status(nonActionable);
         FloatingControlService.renderCaptureState();
+    }
+    private void publishPainted(GuidanceFrame play,View paintedView){
+        if(play==null||paintedView==null||play!=pendingGuidance||paintedView!=ring
+            ||!ringIsAdvice||!active||finished||!contentVisible||markerDrawnAt<0
+            ||displayedAdvice==null||adviceUntil!=play.until||SystemClock.elapsedRealtime()>=play.until)return;
+        pendingGuidance=null;
+        guidance=play;
+        status=adviceStatus(displayedAdvice);
+        if(ReleaseChannel.ENABLE_FIXTURE){
+            String proof=play.action+" | "+play.context+" | "+play.place;
+            if(!proof.equals(lastProof)){lastProof=proof;Log.i(TAG,"GUIDANCE "+proof);}
+        }
     }
     private boolean matchesFixture(Image im){
         Image.Plane plane=im.getPlanes()[0];
@@ -734,8 +744,6 @@ public final class CaptureService extends Service {
                     if(this!=ring||!ringIsAdvice)return;
                     markerDrawnAt=paintedAt;
                     mark=new OwnMark.Window(paintedAt,-1);
-                    CastleCoach.Advice painted=displayedAdvice;
-                    if(painted!=null)status=adviceStatus(painted);
                     if(ReleaseChannel.ENABLE_FIXTURE)
                         Log.i(TAG,"ADVICE_DRAW_BUDGET "+(adviceUntil-paintedAt));
                     int[] where=new int[2];
@@ -743,6 +751,11 @@ public final class CaptureService extends Service {
                     float seenX=where[0]+x,seenY=where[1]+y;
                     Log.i(TAG,"COACH_RING_DRAW "+Math.round(seenX)+","+Math.round(seenY)+" "+label);
                     final View self=this;
+                    final GuidanceFrame paintedPlay=pendingGuidance;
+                    ui.post(()->{
+                        publishPainted(paintedPlay,self);
+                        FloatingControlService.renderCaptureState();
+                    });
                     final float offX=ringWantX-seenX,offY=ringWantY-seenY;
                     final float wantX=ringWantX,wantY=ringWantY;
                     if(Math.abs(offX)>3||Math.abs(offY)>3)ui.post(()->{
@@ -761,6 +774,7 @@ public final class CaptureService extends Service {
         }
     }
     private void hideRing(){
+        pendingGuidance=null;
         if(ring==null)return;
         // addView registers the window at once; isAttachedToWindow only turns true on the
         // first traversal, so guarding on it could leave an orphan window behind.
