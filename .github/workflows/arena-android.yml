@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: arena-android-${{ github.ref }}
+  group: arena-android-${{ github.ref }}-${{ github.ref == 'refs/heads/arena-rework' && github.sha || 'active' }}
   cancel-in-progress: true
 jobs:
   qa:
