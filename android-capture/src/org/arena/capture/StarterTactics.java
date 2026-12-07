@@ -84,6 +84,10 @@ final class StarterTactics {
         if(!unchanged(pitch,pose,272,336,341,376,38,56,false))bits|=FreePlay.BRIDGE_RIGHT;
         return bits;
     }
+    boolean selectionTint(ArenaAtlas.Vote pose,int[] pitch,boolean wide){
+        return wide&&pose!=null&&"starter".equals(pose.arena)
+            &&StarterSelection.tinted(clear,TOP,pitch,pose.dx,pose.dy);
+    }
     /** Arena 10. La casilla medida sigue como en el campo vacío. */
     boolean tileClear(ArenaAtlas.Vote pose,int[] pitch,boolean wide,int x,int y){
         if(!wide||pose==null||!"starter".equals(pose.arena)
@@ -138,5 +142,6 @@ final class StarterTactics {
         return true;
     }
 }
+
 
 

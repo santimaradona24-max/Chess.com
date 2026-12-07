@@ -402,6 +402,8 @@ public final class CaptureService extends Service {
                 lastSceneAt=frameTime;
                 lastSceneEpoch=currentEpoch;
             }
+            final boolean dragging=(hud!=null&&MetalTactics.selectedCard(hud))
+                ||(starter&&starterTactics!=null&&starterTactics.selectionTint(vote,pixels,wideStarter));
             CastleCoach.Advice candidate=null;
             final int referenceWizard=CastleCoach.wizardFromReferenceHand(cards);
             if(supported&&referenceWizard>=0&&elixir>=4&&CastleGiant.rightTowerStanding(pixels,vote.dx,vote.dy)){
@@ -418,7 +420,7 @@ public final class CaptureService extends Service {
                 CastleCoach.Advice metal=metalTactics.evaluate(vote,pixels,hud,spend,elixir,currentEpoch,frameTime,wideMetal);
                 if(metal!=null)candidate=metal;
             }
-            if(starterTactics!=null&&starterInView){
+            if(starterTactics!=null&&starterInView&&!dragging){
                 if(!labStandardPilot){
                     CastleCoach.Advice opening=starterGiant==null?null:starterGiant.evaluate(vote,pixels,hud,spend,elixir,wideStarter);
                     if(opening==null)opening=starterTactics.evaluate(vote,pixels,hud,spend,elixir,wideStarter);
@@ -437,7 +439,6 @@ public final class CaptureService extends Service {
             }
             // Arena 10: sin apertura verificada, cualquier mano del mazo recibe una orientación.
             FreePlay.Plan freePlan=null;
-            final boolean dragging=hud!=null&&MetalTactics.selectedCard(hud);
             int bridge=0;
             if(starter&&wideStarter&&hud!=null&&!dragging)
                 bridge=bridgeContact.observe(pixels,vote.dx,vote.dy,currentEpoch,frameTime);
@@ -520,7 +521,10 @@ public final class CaptureService extends Service {
                 adviceUntil=0;displayedAdvice=null;
                 ui.removeCallbacks(hideStale);
                 String shortText=Readiness.shortCaption(stable==null?null:stable.arena,hudRegistered,elixir,candidateSeen,overlayAllowed);
-                if(hint!=null&&!candidateSeen&&overlayAllowed&&stable!=null&&vote!=null
+                if(dragging&&starter&&overlayAllowed&&stable!=null&&stable.arena.equals(vote.arena)&&now<deadline){
+                    guidance=GuidanceFrame.note("Carta seleccionada","",deadline);
+                    status="Carta seleccionada";
+                }else if(hint!=null&&!candidateSeen&&overlayAllowed&&stable!=null&&vote!=null
                     &&stable.arena.equals(vote.arena)&&now<frameTime+850){
                     guidance=GuidanceFrame.note(hint.caption,elixir<0?hint.place+" · Elixir sin confirmar":hint.place,frameTime+850);
                     status=hint.caption;
@@ -876,4 +880,5 @@ public final class CaptureService extends Service {
     }
     @Override public void onDestroy(){release("destroy");super.onDestroy();}
 }
+
 
