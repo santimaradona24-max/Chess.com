@@ -353,6 +353,17 @@ def float_smoke():
             f'Capture/analysis/presentation delays before the clean window: {len(seen_stalls)}\n')
         steady=shot('float-redmi-steady')
         expected=(round(steady.width*162/384),round(steady.height*452/806))
+        # Bound the actual composited mint strokes, not just the target center.
+        x,y=expected
+        sample=steady.crop((x-32,y-30,x+33,y+31))
+        colored=[(a,b) for b in range(sample.height) for a in range(sample.width)
+                 if (lambda p:p[1]-p[0]>48 and p[1]-p[2]>32)(sample.getpixel((a,b)))]
+        assert len(colored)>20,'no usable Starter tile marker in steady screenshot'
+        width=max(a for a,b in colored)-min(a for a,b in colored)+1
+        height=max(b for a,b in colored)-min(b for a,b in colored)+1
+        assert 13*steady.width/384<=width<=21.5*steady.width/384+2,(width,height,steady.size)
+        assert 8*steady.height/806<=height<=16.5*steady.height/806+2,(width,height,steady.size)
+        (root/'tile-marker-extent.txt').write_text(f'{width} x {height} px on {steady.width} x {steady.height}\n')
         pre_touch=logs()
         press((expected[0]+8,expected[1]))
         def invalid_board_cleared():
