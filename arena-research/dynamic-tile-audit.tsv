@@ -1,0 +1,520 @@
+state	sim_id	form_name	blue_own_tower_loss_gains	red_own_tower_loss_gains	blue_enemy_tower_loss_gains	red_enemy_tower_loss_gains	ordinary_enemy_half_gains	newly_blocked
+left-down	0	Knight	9	9	0	0	0	0
+left-down	1	Archers	9	9	0	0	0	0
+left-down	2	Giant	9	9	0	0	0	0
+left-down	3	Arrows	0	0	0	0	0	0
+left-down	4	Goblins	9	9	0	0	0	0
+left-down	5	Mini PEKKA	9	9	0	0	0	0
+left-down	6	Musketeer	9	9	0	0	0	0
+left-down	7	Fireball	0	0	0	0	0	0
+left-down	8	Barbarians	9	9	0	0	0	0
+left-down	9	Bomber	9	9	0	0	0	0
+left-down	10	Valkyrie	9	9	0	0	0	0
+left-down	11	Wizard	9	9	0	0	0	0
+left-down	12	Skeleton Army	9	9	0	0	0	0
+left-down	13	P.E.K.K.A.	9	9	0	0	0	0
+left-down	14	Prince	9	9	0	0	0	0
+left-down	15	Hog Rider	9	9	0	0	0	0
+left-down	17	Elite Barbarians	9	9	0	0	0	0
+left-down	18	Royal Giant	9	9	0	0	0	0
+left-down	19	Golem	9	9	0	0	0	0
+left-down	20	Dart Goblin	9	9	0	0	0	0
+left-down	21	Lumberjack	9	9	0	0	0	0
+left-down	22	Bowler	9	9	0	0	0	0
+left-down	23	Spear Goblins	9	9	0	0	0	0
+left-down	24	Skeletons	9	9	0	0	0	0
+left-down	25	Cannon	21	21	0	0	0	0
+left-down	26	Tesla	21	21	0	0	0	0
+left-down	27	Bomb Tower	21	21	0	0	0	0
+left-down	28	Inferno Tower	21	21	0	0	0	0
+left-down	29	Zap	0	0	0	0	0	0
+left-down	30	Rocket	0	0	0	0	0	0
+left-down	31	Lightning	0	0	0	0	0	0
+left-down	32	Poison	0	0	0	0	0	0
+left-down	33	The Log	0	0	0	0	0	0
+left-down	34	Ice Wizard	9	9	0	0	0	0
+left-down	35	Electro Wizard	9	9	0	0	0	0
+left-down	36	Executioner	9	9	0	0	0	0
+left-down	39	Giant Skeleton	9	9	0	0	0	0
+left-down	40	Ice Golem	9	9	0	0	0	0
+left-down	41	Minions	9	9	0	0	0	0
+left-down	42	Minion Horde	9	9	0	0	0	0
+left-down	43	Mega Minion	9	9	0	0	0	0
+left-down	44	Baby Dragon	9	9	0	0	0	0
+left-down	45	Balloon	9	9	0	0	0	0
+left-down	46	Dark Prince	9	9	0	0	0	0
+left-down	47	Royal Ghost	9	9	0	0	0	0
+left-down	48	Mega Knight	9	9	0	0	0	0
+left-down	49	Battle Healer	9	9	0	0	0	0
+left-down	50	Bandit	9	9	0	0	0	0
+left-down	51	Berserker	9	9	0	0	0	0
+left-down	52	Miner	9	9	9	9	0	0
+left-down	53	Fisherman	9	9	0	0	0	0
+left-down	54	Ronin	9	9	0	0	0	0
+left-down	55	Goblin Machine	9	9	0	0	0	0
+left-down	56	Inferno Dragon	9	9	0	0	0	0
+left-down	57	Electro Dragon	9	9	0	0	0	0
+left-down	58	Night Witch	9	9	0	0	0	0
+left-down	59	Phoenix	9	9	0	0	0	0
+left-down	60	Sparky	9	9	0	0	0	0
+left-down	61	Princess	9	9	0	0	0	0
+left-down	62	Hunter	9	9	0	0	0	0
+left-down	63	Magic Archer	9	9	0	0	0	0
+left-down	64	Firecracker	9	9	0	0	0	0
+left-down	65	Skeleton Dragons	9	9	0	0	0	0
+left-down	66	Goblin Demolisher	9	9	0	0	0	0
+left-down	67	Flying Machine	9	9	0	0	0	0
+left-down	68	Mother Witch	9	9	0	0	0	0
+left-down	69	Cannon Cart	9	9	0	0	0	0
+left-down	70	Furnace	9	9	0	0	0	0
+left-down	71	Witch	9	9	0	0	0	0
+left-down	72	Ice Spirit	9	9	0	0	0	0
+left-down	73	Fire Spirit	9	9	0	0	0	0
+left-down	74	Heal Spirit	9	9	0	0	0	0
+left-down	75	Electro Spirit	9	9	0	0	0	0
+left-down	76	Guards	9	9	0	0	0	0
+left-down	77	Royal Recruits	9	9	0	0	0	0
+left-down	78	Bats	9	9	0	0	0	0
+left-down	79	Zappies	9	9	0	0	0	0
+left-down	80	Three Musketeers	9	9	0	0	0	0
+left-down	81	Battle Ram	9	9	0	0	0	0
+left-down	82	Royal Hogs	9	9	0	0	0	0
+left-down	83	Wall Breakers	9	9	0	0	0	0
+left-down	84	Electro Giant	9	9	0	0	0	0
+left-down	85	Suspicious Bush	9	9	0	0	0	0
+left-down	86	Rune Giant	9	9	0	0	0	0
+left-down	87	Ram Rider	9	9	0	0	0	0
+left-down	88	Goblin Giant	9	9	0	0	0	0
+left-down	89	Skeleton Barrel	9	9	0	0	0	0
+left-down	90	Elixir Golem	9	9	0	0	0	0
+left-down	91	Lava Hound	9	9	0	0	0	0
+left-down	92	X-Bow	21	21	0	0	0	0
+left-down	93	Mortar	21	21	0	0	0	0
+left-down	94	Barbarian Hut	21	21	0	0	0	0
+left-down	95	Goblin Hut	21	21	0	0	0	0
+left-down	96	Tombstone	21	21	0	0	0	0
+left-down	97	Goblin Cage	21	21	0	0	0	0
+left-down	98	Goblin Drill	21	21	21	21	0	0
+left-down	99	Elixir Collector	21	21	0	0	0	0
+left-down	100	Giant Snowball	0	0	0	0	0	0
+left-down	101	Barbarian Barrel	0	0	0	0	0	0
+left-down	102	Goblin Curse	0	0	0	0	0	0
+left-down	103	Earthquake	0	0	0	0	0	0
+left-down	104	Void	0	0	0	0	0	0
+left-down	105	Vines	0	0	0	0	0	0
+left-down	106	Tornado	0	0	0	0	0	0
+left-down	107	Freeze	0	0	0	0	0	0
+left-down	108	Rage	0	0	0	0	0	0
+left-down	109	Goblin Barrel	0	0	0	0	0	0
+left-down	110	Graveyard	0	0	0	0	0	0
+left-down	111	Royal Delivery	0	0	0	0	0	0
+left-down	112	Goblin Gang	9	9	0	0	0	0
+left-down	113	Rascals	9	9	0	0	0	0
+left-down	114	Clone	0	0	0	0	0	0
+left-down	115	Mighty Miner	9	9	0	0	0	0
+left-down	116	Golden Knight	9	9	0	0	0	0
+left-down	117	Skeleton King	9	9	0	0	0	0
+left-down	118	Archer Queen	9	9	0	0	0	0
+left-down	119	Monk	9	9	0	0	0	0
+left-down	120	Little Prince	9	9	0	0	0	0
+left-down	121	Goblinstein	9	9	0	0	0	0
+left-down	122	Boss Bandit	9	9	0	0	0	0
+left-down	123	Wall Breakers	9	9	0	0	0	0
+left-down	124	Zap	0	0	0	0	0	0
+left-down	125	Skeletons	9	9	0	0	0	0
+left-down	126	Bats	9	9	0	0	0	0
+left-down	127	Bomber	9	9	0	0	0	0
+left-down	128	Archers	9	9	0	0	0	0
+left-down	129	Cannon	21	21	0	0	0	0
+left-down	130	Firecracker	9	9	0	0	0	0
+left-down	131	Dart Goblin	9	9	0	0	0	0
+left-down	132	Goblin Barrel	0	0	0	0	0	0
+left-down	133	Skeleton Army	9	9	0	0	0	0
+left-down	134	Skeleton Barrel	9	9	0	0	0	0
+left-down	135	Knight	9	9	0	0	0	0
+left-down	136	Royal Ghost	9	9	0	0	0	0
+left-down	137	Baby Dragon	9	9	0	0	0	0
+left-down	138	Furnace	9	9	0	0	0	0
+left-down	139	Goblin Cage	21	21	0	0	0	0
+left-down	140	Musketeer	9	9	0	0	0	0
+left-down	141	Wizard	9	9	0	0	0	0
+left-down	142	Witch	9	9	0	0	0	0
+left-down	143	Royal Giant	9	9	0	0	0	0
+left-down	144	Ice Spirit	9	9	0	0	0	0
+left-down	145	Princess	9	9	0	0	0	0
+left-down	146	Hunter	9	9	0	0	0	0
+left-down	147	Valkyrie	9	9	0	0	0	0
+left-down	148	P.E.K.K.A.	9	9	0	0	0	0
+left-down	149	Minion Horde	9	9	0	0	0	0
+left-down	150	Royal Recruits	9	9	0	0	0	0
+left-down	151	Electro Dragon	9	9	0	0	0	0
+left-down	152	Mortar	21	21	0	0	0	0
+left-down	153	Goblin Drill	21	21	21	21	0	0
+left-down	154	Tesla	21	21	0	0	0	0
+left-down	155	Barbarians	9	9	0	0	0	0
+left-down	156	Lumberjack	9	9	0	0	0	0
+left-down	157	Executioner	9	9	0	0	0	0
+left-down	158	Giant Snowball	0	0	0	0	0	0
+left-down	159	Goblin Giant	9	9	0	0	0	0
+left-down	160	Mega Knight	9	9	0	0	0	0
+left-down	161	Battle Ram	9	9	0	0	0	0
+left-down	162	Royal Hogs	9	9	0	0	0	0
+left-down	163	Inferno Dragon	9	9	0	0	0	0
+left-down	164	Mirror	0	0	0	0	0	0
+left-down	165	Spirit Empress	9	9	0	0	0	0
+left-down	166	Hero Knight	9	9	0	0	0	0
+left-down	167	Hero Wizard	9	9	0	0	0	0
+left-down	168	Hero Musketeer	9	9	0	0	0	0
+left-down	169	Hero Giant	9	9	0	0	0	0
+left-down	170	Hero Mini P.E.K.K.A.	9	9	0	0	0	0
+left-down	171	Hero Magic Archer	9	9	0	0	0	0
+left-down	172	Hero Goblins	9	9	0	0	0	0
+left-down	173	Hero Mega Minion	9	9	0	0	0	0
+left-down	174	Hero Barbarian Barrel	0	0	0	0	0	0
+left-down	175	Hero Ice Golem	9	9	0	0	0	0
+right-down	0	Knight	9	9	0	0	0	0
+right-down	1	Archers	9	9	0	0	0	0
+right-down	2	Giant	9	9	0	0	0	0
+right-down	3	Arrows	0	0	0	0	0	0
+right-down	4	Goblins	9	9	0	0	0	0
+right-down	5	Mini PEKKA	9	9	0	0	0	0
+right-down	6	Musketeer	9	9	0	0	0	0
+right-down	7	Fireball	0	0	0	0	0	0
+right-down	8	Barbarians	9	9	0	0	0	0
+right-down	9	Bomber	9	9	0	0	0	0
+right-down	10	Valkyrie	9	9	0	0	0	0
+right-down	11	Wizard	9	9	0	0	0	0
+right-down	12	Skeleton Army	9	9	0	0	0	0
+right-down	13	P.E.K.K.A.	9	9	0	0	0	0
+right-down	14	Prince	9	9	0	0	0	0
+right-down	15	Hog Rider	9	9	0	0	0	0
+right-down	17	Elite Barbarians	9	9	0	0	0	0
+right-down	18	Royal Giant	9	9	0	0	0	0
+right-down	19	Golem	9	9	0	0	0	0
+right-down	20	Dart Goblin	9	9	0	0	0	0
+right-down	21	Lumberjack	9	9	0	0	0	0
+right-down	22	Bowler	9	9	0	0	0	0
+right-down	23	Spear Goblins	9	9	0	0	0	0
+right-down	24	Skeletons	9	9	0	0	0	0
+right-down	25	Cannon	21	21	0	0	0	0
+right-down	26	Tesla	21	21	0	0	0	0
+right-down	27	Bomb Tower	21	21	0	0	0	0
+right-down	28	Inferno Tower	21	21	0	0	0	0
+right-down	29	Zap	0	0	0	0	0	0
+right-down	30	Rocket	0	0	0	0	0	0
+right-down	31	Lightning	0	0	0	0	0	0
+right-down	32	Poison	0	0	0	0	0	0
+right-down	33	The Log	0	0	0	0	0	0
+right-down	34	Ice Wizard	9	9	0	0	0	0
+right-down	35	Electro Wizard	9	9	0	0	0	0
+right-down	36	Executioner	9	9	0	0	0	0
+right-down	39	Giant Skeleton	9	9	0	0	0	0
+right-down	40	Ice Golem	9	9	0	0	0	0
+right-down	41	Minions	9	9	0	0	0	0
+right-down	42	Minion Horde	9	9	0	0	0	0
+right-down	43	Mega Minion	9	9	0	0	0	0
+right-down	44	Baby Dragon	9	9	0	0	0	0
+right-down	45	Balloon	9	9	0	0	0	0
+right-down	46	Dark Prince	9	9	0	0	0	0
+right-down	47	Royal Ghost	9	9	0	0	0	0
+right-down	48	Mega Knight	9	9	0	0	0	0
+right-down	49	Battle Healer	9	9	0	0	0	0
+right-down	50	Bandit	9	9	0	0	0	0
+right-down	51	Berserker	9	9	0	0	0	0
+right-down	52	Miner	9	9	9	9	0	0
+right-down	53	Fisherman	9	9	0	0	0	0
+right-down	54	Ronin	9	9	0	0	0	0
+right-down	55	Goblin Machine	9	9	0	0	0	0
+right-down	56	Inferno Dragon	9	9	0	0	0	0
+right-down	57	Electro Dragon	9	9	0	0	0	0
+right-down	58	Night Witch	9	9	0	0	0	0
+right-down	59	Phoenix	9	9	0	0	0	0
+right-down	60	Sparky	9	9	0	0	0	0
+right-down	61	Princess	9	9	0	0	0	0
+right-down	62	Hunter	9	9	0	0	0	0
+right-down	63	Magic Archer	9	9	0	0	0	0
+right-down	64	Firecracker	9	9	0	0	0	0
+right-down	65	Skeleton Dragons	9	9	0	0	0	0
+right-down	66	Goblin Demolisher	9	9	0	0	0	0
+right-down	67	Flying Machine	9	9	0	0	0	0
+right-down	68	Mother Witch	9	9	0	0	0	0
+right-down	69	Cannon Cart	9	9	0	0	0	0
+right-down	70	Furnace	9	9	0	0	0	0
+right-down	71	Witch	9	9	0	0	0	0
+right-down	72	Ice Spirit	9	9	0	0	0	0
+right-down	73	Fire Spirit	9	9	0	0	0	0
+right-down	74	Heal Spirit	9	9	0	0	0	0
+right-down	75	Electro Spirit	9	9	0	0	0	0
+right-down	76	Guards	9	9	0	0	0	0
+right-down	77	Royal Recruits	9	9	0	0	0	0
+right-down	78	Bats	9	9	0	0	0	0
+right-down	79	Zappies	9	9	0	0	0	0
+right-down	80	Three Musketeers	9	9	0	0	0	0
+right-down	81	Battle Ram	9	9	0	0	0	0
+right-down	82	Royal Hogs	9	9	0	0	0	0
+right-down	83	Wall Breakers	9	9	0	0	0	0
+right-down	84	Electro Giant	9	9	0	0	0	0
+right-down	85	Suspicious Bush	9	9	0	0	0	0
+right-down	86	Rune Giant	9	9	0	0	0	0
+right-down	87	Ram Rider	9	9	0	0	0	0
+right-down	88	Goblin Giant	9	9	0	0	0	0
+right-down	89	Skeleton Barrel	9	9	0	0	0	0
+right-down	90	Elixir Golem	9	9	0	0	0	0
+right-down	91	Lava Hound	9	9	0	0	0	0
+right-down	92	X-Bow	21	21	0	0	0	0
+right-down	93	Mortar	21	21	0	0	0	0
+right-down	94	Barbarian Hut	21	21	0	0	0	0
+right-down	95	Goblin Hut	21	21	0	0	0	0
+right-down	96	Tombstone	21	21	0	0	0	0
+right-down	97	Goblin Cage	21	21	0	0	0	0
+right-down	98	Goblin Drill	21	21	21	21	0	0
+right-down	99	Elixir Collector	21	21	0	0	0	0
+right-down	100	Giant Snowball	0	0	0	0	0	0
+right-down	101	Barbarian Barrel	0	0	0	0	0	0
+right-down	102	Goblin Curse	0	0	0	0	0	0
+right-down	103	Earthquake	0	0	0	0	0	0
+right-down	104	Void	0	0	0	0	0	0
+right-down	105	Vines	0	0	0	0	0	0
+right-down	106	Tornado	0	0	0	0	0	0
+right-down	107	Freeze	0	0	0	0	0	0
+right-down	108	Rage	0	0	0	0	0	0
+right-down	109	Goblin Barrel	0	0	0	0	0	0
+right-down	110	Graveyard	0	0	0	0	0	0
+right-down	111	Royal Delivery	0	0	0	0	0	0
+right-down	112	Goblin Gang	9	9	0	0	0	0
+right-down	113	Rascals	9	9	0	0	0	0
+right-down	114	Clone	0	0	0	0	0	0
+right-down	115	Mighty Miner	9	9	0	0	0	0
+right-down	116	Golden Knight	9	9	0	0	0	0
+right-down	117	Skeleton King	9	9	0	0	0	0
+right-down	118	Archer Queen	9	9	0	0	0	0
+right-down	119	Monk	9	9	0	0	0	0
+right-down	120	Little Prince	9	9	0	0	0	0
+right-down	121	Goblinstein	9	9	0	0	0	0
+right-down	122	Boss Bandit	9	9	0	0	0	0
+right-down	123	Wall Breakers	9	9	0	0	0	0
+right-down	124	Zap	0	0	0	0	0	0
+right-down	125	Skeletons	9	9	0	0	0	0
+right-down	126	Bats	9	9	0	0	0	0
+right-down	127	Bomber	9	9	0	0	0	0
+right-down	128	Archers	9	9	0	0	0	0
+right-down	129	Cannon	21	21	0	0	0	0
+right-down	130	Firecracker	9	9	0	0	0	0
+right-down	131	Dart Goblin	9	9	0	0	0	0
+right-down	132	Goblin Barrel	0	0	0	0	0	0
+right-down	133	Skeleton Army	9	9	0	0	0	0
+right-down	134	Skeleton Barrel	9	9	0	0	0	0
+right-down	135	Knight	9	9	0	0	0	0
+right-down	136	Royal Ghost	9	9	0	0	0	0
+right-down	137	Baby Dragon	9	9	0	0	0	0
+right-down	138	Furnace	9	9	0	0	0	0
+right-down	139	Goblin Cage	21	21	0	0	0	0
+right-down	140	Musketeer	9	9	0	0	0	0
+right-down	141	Wizard	9	9	0	0	0	0
+right-down	142	Witch	9	9	0	0	0	0
+right-down	143	Royal Giant	9	9	0	0	0	0
+right-down	144	Ice Spirit	9	9	0	0	0	0
+right-down	145	Princess	9	9	0	0	0	0
+right-down	146	Hunter	9	9	0	0	0	0
+right-down	147	Valkyrie	9	9	0	0	0	0
+right-down	148	P.E.K.K.A.	9	9	0	0	0	0
+right-down	149	Minion Horde	9	9	0	0	0	0
+right-down	150	Royal Recruits	9	9	0	0	0	0
+right-down	151	Electro Dragon	9	9	0	0	0	0
+right-down	152	Mortar	21	21	0	0	0	0
+right-down	153	Goblin Drill	21	21	21	21	0	0
+right-down	154	Tesla	21	21	0	0	0	0
+right-down	155	Barbarians	9	9	0	0	0	0
+right-down	156	Lumberjack	9	9	0	0	0	0
+right-down	157	Executioner	9	9	0	0	0	0
+right-down	158	Giant Snowball	0	0	0	0	0	0
+right-down	159	Goblin Giant	9	9	0	0	0	0
+right-down	160	Mega Knight	9	9	0	0	0	0
+right-down	161	Battle Ram	9	9	0	0	0	0
+right-down	162	Royal Hogs	9	9	0	0	0	0
+right-down	163	Inferno Dragon	9	9	0	0	0	0
+right-down	164	Mirror	0	0	0	0	0	0
+right-down	165	Spirit Empress	9	9	0	0	0	0
+right-down	166	Hero Knight	9	9	0	0	0	0
+right-down	167	Hero Wizard	9	9	0	0	0	0
+right-down	168	Hero Musketeer	9	9	0	0	0	0
+right-down	169	Hero Giant	9	9	0	0	0	0
+right-down	170	Hero Mini P.E.K.K.A.	9	9	0	0	0	0
+right-down	171	Hero Magic Archer	9	9	0	0	0	0
+right-down	172	Hero Goblins	9	9	0	0	0	0
+right-down	173	Hero Mega Minion	9	9	0	0	0	0
+right-down	174	Hero Barbarian Barrel	0	0	0	0	0	0
+right-down	175	Hero Ice Golem	9	9	0	0	0	0
+both-down	0	Knight	18	18	0	0	0	0
+both-down	1	Archers	18	18	0	0	0	0
+both-down	2	Giant	18	18	0	0	0	0
+both-down	3	Arrows	0	0	0	0	0	0
+both-down	4	Goblins	18	18	0	0	0	0
+both-down	5	Mini PEKKA	18	18	0	0	0	0
+both-down	6	Musketeer	18	18	0	0	0	0
+both-down	7	Fireball	0	0	0	0	0	0
+both-down	8	Barbarians	18	18	0	0	0	0
+both-down	9	Bomber	18	18	0	0	0	0
+both-down	10	Valkyrie	18	18	0	0	0	0
+both-down	11	Wizard	18	18	0	0	0	0
+both-down	12	Skeleton Army	18	18	0	0	0	0
+both-down	13	P.E.K.K.A.	18	18	0	0	0	0
+both-down	14	Prince	18	18	0	0	0	0
+both-down	15	Hog Rider	18	18	0	0	0	0
+both-down	17	Elite Barbarians	18	18	0	0	0	0
+both-down	18	Royal Giant	18	18	0	0	0	0
+both-down	19	Golem	18	18	0	0	0	0
+both-down	20	Dart Goblin	18	18	0	0	0	0
+both-down	21	Lumberjack	18	18	0	0	0	0
+both-down	22	Bowler	18	18	0	0	0	0
+both-down	23	Spear Goblins	18	18	0	0	0	0
+both-down	24	Skeletons	18	18	0	0	0	0
+both-down	25	Cannon	42	42	0	0	0	0
+both-down	26	Tesla	42	42	0	0	0	0
+both-down	27	Bomb Tower	42	42	0	0	0	0
+both-down	28	Inferno Tower	42	42	0	0	0	0
+both-down	29	Zap	0	0	0	0	0	0
+both-down	30	Rocket	0	0	0	0	0	0
+both-down	31	Lightning	0	0	0	0	0	0
+both-down	32	Poison	0	0	0	0	0	0
+both-down	33	The Log	0	0	0	0	0	0
+both-down	34	Ice Wizard	18	18	0	0	0	0
+both-down	35	Electro Wizard	18	18	0	0	0	0
+both-down	36	Executioner	18	18	0	0	0	0
+both-down	39	Giant Skeleton	18	18	0	0	0	0
+both-down	40	Ice Golem	18	18	0	0	0	0
+both-down	41	Minions	18	18	0	0	0	0
+both-down	42	Minion Horde	18	18	0	0	0	0
+both-down	43	Mega Minion	18	18	0	0	0	0
+both-down	44	Baby Dragon	18	18	0	0	0	0
+both-down	45	Balloon	18	18	0	0	0	0
+both-down	46	Dark Prince	18	18	0	0	0	0
+both-down	47	Royal Ghost	18	18	0	0	0	0
+both-down	48	Mega Knight	18	18	0	0	0	0
+both-down	49	Battle Healer	18	18	0	0	0	0
+both-down	50	Bandit	18	18	0	0	0	0
+both-down	51	Berserker	18	18	0	0	0	0
+both-down	52	Miner	18	18	18	18	0	0
+both-down	53	Fisherman	18	18	0	0	0	0
+both-down	54	Ronin	18	18	0	0	0	0
+both-down	55	Goblin Machine	18	18	0	0	0	0
+both-down	56	Inferno Dragon	18	18	0	0	0	0
+both-down	57	Electro Dragon	18	18	0	0	0	0
+both-down	58	Night Witch	18	18	0	0	0	0
+both-down	59	Phoenix	18	18	0	0	0	0
+both-down	60	Sparky	18	18	0	0	0	0
+both-down	61	Princess	18	18	0	0	0	0
+both-down	62	Hunter	18	18	0	0	0	0
+both-down	63	Magic Archer	18	18	0	0	0	0
+both-down	64	Firecracker	18	18	0	0	0	0
+both-down	65	Skeleton Dragons	18	18	0	0	0	0
+both-down	66	Goblin Demolisher	18	18	0	0	0	0
+both-down	67	Flying Machine	18	18	0	0	0	0
+both-down	68	Mother Witch	18	18	0	0	0	0
+both-down	69	Cannon Cart	18	18	0	0	0	0
+both-down	70	Furnace	18	18	0	0	0	0
+both-down	71	Witch	18	18	0	0	0	0
+both-down	72	Ice Spirit	18	18	0	0	0	0
+both-down	73	Fire Spirit	18	18	0	0	0	0
+both-down	74	Heal Spirit	18	18	0	0	0	0
+both-down	75	Electro Spirit	18	18	0	0	0	0
+both-down	76	Guards	18	18	0	0	0	0
+both-down	77	Royal Recruits	18	18	0	0	0	0
+both-down	78	Bats	18	18	0	0	0	0
+both-down	79	Zappies	18	18	0	0	0	0
+both-down	80	Three Musketeers	18	18	0	0	0	0
+both-down	81	Battle Ram	18	18	0	0	0	0
+both-down	82	Royal Hogs	18	18	0	0	0	0
+both-down	83	Wall Breakers	18	18	0	0	0	0
+both-down	84	Electro Giant	18	18	0	0	0	0
+both-down	85	Suspicious Bush	18	18	0	0	0	0
+both-down	86	Rune Giant	18	18	0	0	0	0
+both-down	87	Ram Rider	18	18	0	0	0	0
+both-down	88	Goblin Giant	18	18	0	0	0	0
+both-down	89	Skeleton Barrel	18	18	0	0	0	0
+both-down	90	Elixir Golem	18	18	0	0	0	0
+both-down	91	Lava Hound	18	18	0	0	0	0
+both-down	92	X-Bow	42	42	0	0	0	0
+both-down	93	Mortar	42	42	0	0	0	0
+both-down	94	Barbarian Hut	42	42	0	0	0	0
+both-down	95	Goblin Hut	42	42	0	0	0	0
+both-down	96	Tombstone	42	42	0	0	0	0
+both-down	97	Goblin Cage	42	42	0	0	0	0
+both-down	98	Goblin Drill	42	42	42	42	0	0
+both-down	99	Elixir Collector	42	42	0	0	0	0
+both-down	100	Giant Snowball	0	0	0	0	0	0
+both-down	101	Barbarian Barrel	0	0	0	0	0	0
+both-down	102	Goblin Curse	0	0	0	0	0	0
+both-down	103	Earthquake	0	0	0	0	0	0
+both-down	104	Void	0	0	0	0	0	0
+both-down	105	Vines	0	0	0	0	0	0
+both-down	106	Tornado	0	0	0	0	0	0
+both-down	107	Freeze	0	0	0	0	0	0
+both-down	108	Rage	0	0	0	0	0	0
+both-down	109	Goblin Barrel	0	0	0	0	0	0
+both-down	110	Graveyard	0	0	0	0	0	0
+both-down	111	Royal Delivery	0	0	0	0	0	0
+both-down	112	Goblin Gang	18	18	0	0	0	0
+both-down	113	Rascals	18	18	0	0	0	0
+both-down	114	Clone	0	0	0	0	0	0
+both-down	115	Mighty Miner	18	18	0	0	0	0
+both-down	116	Golden Knight	18	18	0	0	0	0
+both-down	117	Skeleton King	18	18	0	0	0	0
+both-down	118	Archer Queen	18	18	0	0	0	0
+both-down	119	Monk	18	18	0	0	0	0
+both-down	120	Little Prince	18	18	0	0	0	0
+both-down	121	Goblinstein	18	18	0	0	0	0
+both-down	122	Boss Bandit	18	18	0	0	0	0
+both-down	123	Wall Breakers	18	18	0	0	0	0
+both-down	124	Zap	0	0	0	0	0	0
+both-down	125	Skeletons	18	18	0	0	0	0
+both-down	126	Bats	18	18	0	0	0	0
+both-down	127	Bomber	18	18	0	0	0	0
+both-down	128	Archers	18	18	0	0	0	0
+both-down	129	Cannon	42	42	0	0	0	0
+both-down	130	Firecracker	18	18	0	0	0	0
+both-down	131	Dart Goblin	18	18	0	0	0	0
+both-down	132	Goblin Barrel	0	0	0	0	0	0
+both-down	133	Skeleton Army	18	18	0	0	0	0
+both-down	134	Skeleton Barrel	18	18	0	0	0	0
+both-down	135	Knight	18	18	0	0	0	0
+both-down	136	Royal Ghost	18	18	0	0	0	0
+both-down	137	Baby Dragon	18	18	0	0	0	0
+both-down	138	Furnace	18	18	0	0	0	0
+both-down	139	Goblin Cage	42	42	0	0	0	0
+both-down	140	Musketeer	18	18	0	0	0	0
+both-down	141	Wizard	18	18	0	0	0	0
+both-down	142	Witch	18	18	0	0	0	0
+both-down	143	Royal Giant	18	18	0	0	0	0
+both-down	144	Ice Spirit	18	18	0	0	0	0
+both-down	145	Princess	18	18	0	0	0	0
+both-down	146	Hunter	18	18	0	0	0	0
+both-down	147	Valkyrie	18	18	0	0	0	0
+both-down	148	P.E.K.K.A.	18	18	0	0	0	0
+both-down	149	Minion Horde	18	18	0	0	0	0
+both-down	150	Royal Recruits	18	18	0	0	0	0
+both-down	151	Electro Dragon	18	18	0	0	0	0
+both-down	152	Mortar	42	42	0	0	0	0
+both-down	153	Goblin Drill	42	42	42	42	0	0
+both-down	154	Tesla	42	42	0	0	0	0
+both-down	155	Barbarians	18	18	0	0	0	0
+both-down	156	Lumberjack	18	18	0	0	0	0
+both-down	157	Executioner	18	18	0	0	0	0
+both-down	158	Giant Snowball	0	0	0	0	0	0
+both-down	159	Goblin Giant	18	18	0	0	0	0
+both-down	160	Mega Knight	18	18	0	0	0	0
+both-down	161	Battle Ram	18	18	0	0	0	0
+both-down	162	Royal Hogs	18	18	0	0	0	0
+both-down	163	Inferno Dragon	18	18	0	0	0	0
+both-down	164	Mirror	0	0	0	0	0	0
+both-down	165	Spirit Empress	18	18	0	0	0	0
+both-down	166	Hero Knight	18	18	0	0	0	0
+both-down	167	Hero Wizard	18	18	0	0	0	0
+both-down	168	Hero Musketeer	18	18	0	0	0	0
+both-down	169	Hero Giant	18	18	0	0	0	0
+both-down	170	Hero Mini P.E.K.K.A.	18	18	0	0	0	0
+both-down	171	Hero Magic Archer	18	18	0	0	0	0
+both-down	172	Hero Goblins	18	18	0	0	0	0
+both-down	173	Hero Mega Minion	18	18	0	0	0	0
+both-down	174	Hero Barbarian Barrel	0	0	0	0	0	0
+both-down	175	Hero Ice Golem	18	18	0	0	0	0
