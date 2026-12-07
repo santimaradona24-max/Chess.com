@@ -1,0 +1,36 @@
+name: Arena Suprema live coverage audit
+on:
+  push:
+    branches: [arena-suprema-android-qa]
+    paths:
+      - 'ci/suprema-coverage/**'
+      - '.github/workflows/arena-suprema-coverage.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  coverage:
+    if: github.event.repository.private == true && github.ref == 'refs/heads/arena-suprema-android-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Audit the actual fallback and offline validation boundary
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p ci-out/coverage/classes
+          javac --release 17 -d ci-out/coverage/classes android-capture/src/org/arena/capture/{DeckDecision,FreePlay}.java ci/suprema-coverage/LiveCoverageAudit.java
+          java -Xmx512m -cp ci-out/coverage/classes org.arena.capture.LiveCoverageAudit | tee ci-out/coverage/results.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-suprema-live-scope
+          path: ci-out/coverage/results.txt
+          if-no-files-found: error
