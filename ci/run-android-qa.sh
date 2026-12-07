@@ -169,5 +169,5 @@ test -s ci-out/capture/metal-attack-marker.png
 test -s ci-out/capture/metal-defense-marker.png
 test -s ci-out/starter/starter-marker.png
 test -s ci-out/starter/starter-giant-marker.png
-python ci/check-painted-guidance.py ci-out/wired/logcat.txt ci-out/capture/coach-logcat.txt ci-out/capture/metal-defense-logcat.txt > ci-out/painted-guidance.txt
+python ci/check-painted-guidance.py ci-out/wired/logcat.txt ci-out/capture/metal-attack-logcat.txt ci-out/capture/metal-defense-logcat.txt > ci-out/painted-guidance.txt
 
