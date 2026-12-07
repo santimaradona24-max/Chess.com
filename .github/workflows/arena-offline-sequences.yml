@@ -1,0 +1,40 @@
+name: Arena multi-card combat audit
+on:
+  push:
+    branches: [arena-research]
+    paths: ['.github/workflows/arena-offline-sequences.yml','arena-research/all-decks/sequence-audit/**']
+permissions:
+  contents: read
+jobs:
+  combos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Apply rapid combinations and compare reactions to the same two attacks
+        run: |
+          set -euo pipefail
+          root="$(pwd)/arena-research/all-decks"
+          dest="$RUNNER_TEMP/crforge"
+          git init -q "$dest"
+          git -C "$dest" fetch --depth=1 https://github.com/voonhous/crforge.git 81c05ce30c02180c3a03234ce6f77a3ea40e15cd
+          git -C "$dest" checkout -q --detach FETCH_HEAD
+          cp "$root/battle-audit/ArenaMassAuditTest.java" "$root/sequence-audit/ArenaSequencesAuditTest.java" "$dest/env/src/test/java/org/crforge/env/"
+          export ARENA_SEQUENCE_REPORT="$RUNNER_TEMP/arena-sequences.csv"
+          cd "$dest"
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain :env:test --tests org.crforge.env.ArenaSequencesAuditTest -Pcrforge.assetSource=cdn -Pcrforge.dataVersion=17.456.261209
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Arena-multi-card-results
+          path: |
+            ${{ runner.temp }}/arena-sequences.csv
+            ${{ runner.temp }}/crforge/env/build/test-results/test/TEST-org.crforge.env.ArenaSequencesAuditTest.xml
+          if-no-files-found: warn

@@ -1,0 +1,74 @@
+{
+  "source_ci": 47843239488,
+  "artifact_sha256": "646589beee59ab4d55daab2e2a5847ea273f4863c8e2ab92cfaf1bed85e6ace4",
+  "recorded_rows": 1726,
+  "statuses": {
+    "played": 1664,
+    "rollout-fault": 56,
+    "mask-empty": 6
+  },
+  "played_unique_forms": 209,
+  "played_by_form": {
+    "1": 45,
+    "0": 146,
+    "2": 18
+  },
+  "incomplete_forms": [
+    [
+      "BarbarianKing",
+      "BarbarianKing",
+      "rollout-fault"
+    ],
+    [
+      "Elixir Collector",
+      "Elixir Collector",
+      "mask-empty"
+    ],
+    [
+      "GlobalLightning",
+      "GlobalLightning",
+      "rollout-fault"
+    ],
+    [
+      "Mirror",
+      "Mirror",
+      "mask-empty"
+    ],
+    [
+      "Mirror",
+      "Mirror_EV1",
+      "mask-empty"
+    ],
+    [
+      "SuperArcher",
+      "SuperArcher",
+      "rollout-fault"
+    ],
+    [
+      "SuperEliteArcher",
+      "SuperEliteArcher",
+      "rollout-fault"
+    ],
+    [
+      "SuperHogRider",
+      "SuperHogRider",
+      "rollout-fault"
+    ],
+    [
+      "SuperKnight",
+      "SuperKnight",
+      "rollout-fault"
+    ],
+    [
+      "SuperMiniPekka",
+      "SuperMiniPekka",
+      "rollout-fault"
+    ],
+    [
+      "TriWizards",
+      "TriWizards",
+      "rollout-fault"
+    ]
+  ],
+  "scope": "Current simulator table rows; not proof of collectible cards, complete mechanics, or PvP games."
+}
