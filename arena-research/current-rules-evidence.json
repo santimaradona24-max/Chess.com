@@ -32,7 +32,12 @@
     "february_2026": "https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/",
     "march_mid_2026": "https://supercell.com/en/games/clashroyale/blog/news/mid-march-update/",
     "knight_shield_2023": "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-24-08/",
-    "musketeer_2024": "https://supercell.com/en/games/clashroyale/blog/release-notes/november-balance-changes/"
+    "musketeer_2024": "https://supercell.com/en/games/clashroyale/blog/release-notes/november-balance-changes/",
+    "second_anniversary": "https://supercell.com/en/games/clashroyale/blog/news/clash-royales-2nd-birthday/",
+    "sneak_peeks_2016": "https://supercell.com/en/games/clashroyale/blog/news/update-sneak-peeks/",
+    "new_update_2017": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-update-1/",
+    "july_2019": "https://supercell.com/en/games/clashroyale/blog/release-notes/july-1st-balance-update-2/",
+    "july_update_2019": "https://supercell.com/en/games/clashroyale/blog/release-notes/july-update-patch-notes-2/"
   },
   "additional_identities": [
     {"key":"minion-giant", "form":"base", "sources":["september","september_balance"]},
@@ -106,6 +111,13 @@
     {"key":"giant","mode":"historical-standard","epoch":"2025-11-21","role":"hero","field":"ability-displacement","value":{"result":["opposite-lane","stun","landing-damage"]},"sources":["hero_launch"],"condition":"Not the Evolution rage trail or a placement for base Giant."},
     {"key":"giant","mode":"standard-balance-patch","epoch":"2026-02-02","role":"base","field":"hp-declared","value":{"before":4090,"after":3968},"sources":["february_2026"],"condition":"Source patch HP, not Redmi level 3 HP."},
     {"key":"minions","mode":"standard-balance-patch","epoch":"2026-02-02","role":"base","field":"hit-interval-sec","value":{"before":1.1,"after":1.2},"sources":["february_2026"],"condition":"Separate from Minion Horde and Hero Mega Minion. Not a count of units."},
-    {"key":"arrows","mode":"announced-standard-update","epoch":"2026-03-16","role":"base","field":"damage-waves","value":3,"sources":["march_mid_2026"],"condition":"UI stats correction confirms three waves, not three independent casts or current exact damage per wave."}
+    {"key":"arrows","mode":"announced-standard-update","epoch":"2026-03-16","role":"base","field":"damage-waves","value":3,"sources":["march_mid_2026"],"condition":"UI stats correction confirms three waves, not three independent casts or current exact damage per wave."},
+    {"key":"game-launch","mode":"historical-standard","epoch":"2016","role":"historical-rule","field":"launch-milestones","value":{"softLaunch":"2016-01-04","globalAnniversary":"2016-03-02"},"sources":["second_anniversary"],"condition":"Derived from the publisher celebrating two years on 2018-03-02, and explicitly dating its soft-launch roster. Not an exhaustive list of starting cards or exact stats."},
+    {"key":"crown-duel","mode":"2016-crown-duel","epoch":"2016-12","role":"mode-rule","field":"hand-source","value":{"picked":4,"receivedFromRival":4},"sources":["sneak_peeks_2016"],"condition":"Historical event announced for Friendly Battles and challenges. Do not imply these are 4 live cards simultaneously in the hand."},
+    {"key":"clan-battle","mode":"2017-clan-battle","epoch":"2017-03","role":"mode-rule","field":"team-size","value":2,"sources":["new_update_2017"],"condition":"Historical two players on each side, separate from training and standard 1v1."},
+    {"key":"knight","mode":"historical-standard","epoch":"2019-07","role":"base","field":"melee-range-tiles","value":{"before":1,"after":1.2},"sources":["july_2019"],"condition":"Historic melee-medium reclassification, not a universal current radius."},
+    {"key":"mini-pekka","mode":"historical-standard","epoch":"2019-07","role":"base","field":"melee-range-tiles","value":{"before":1.05,"after":1.2},"sources":["july_2019"],"condition":"Historic melee-medium reclassification. Do not conflate with 0.8 in the pinned current model or claim the live range from this old patch."},
+    {"key":"minions","mode":"historical-standard","epoch":"2019-07","role":"base","field":"melee-range-tiles","value":{"before":2,"after":1.6},"sources":["july_2019"],"condition":"Historic melee-long reclassification; later range buffs are mentioned in February 2026, so never import 1.6 tiles into an undated model."},
+    {"key":"take-to-the-skies","mode":"2019-take-to-the-skies","epoch":"2019-07","role":"mode-rule","field":"troop-roster","value":"air-only","sources":["july_update_2019"],"condition":"Original historical mode description, not a claim about all later versions or allowed non-troop card classes."}
   ]
 }

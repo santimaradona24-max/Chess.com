@@ -19,7 +19,7 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 
 - **Control negativo de terreno:** [comparación temporal en el Redmi](starter-temporal-ground.md). Detectó falsos avisos en 64 de 96 fotogramas con referencia limpia de un tablero vacío. El brazo experimental no se incorporó a la app.
 - **Geometría comparada:** [registro entre RoyaleTV y el Redmi](starter-view-transfer.md), con control independiente por torres; no es una prueba de toque o casilla legal.
-- **Reglas con alcance explícito:** [cruce de 187 identidades y formas](card-coverage-audit.md), con 61 reglas fechadas y verificación de la tabla versionada.
+- **Reglas con alcance explícito:** [cruce de 187 identidades y formas](card-coverage-audit.md), con 68 reglas fechadas y verificación de la tabla versionada.
 
 - **Réplicas tardías:** [46.656 pares controlados](starter-delayed-response.md) muestran cómo cambia una defensa si aparece otra jugada después del Caballero.
 
