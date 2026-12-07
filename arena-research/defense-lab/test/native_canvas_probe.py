@@ -1,6 +1,7 @@
 """CI-only screenshot verification of the isolated lab's own Canvas."""
 import io
 import os
+import re
 import subprocess
 import time
 from pathlib import Path
@@ -26,9 +27,15 @@ def start(example):
 def log():
     return adb('logcat','-d','-s','ArenaStarterLab:I').decode(errors='replace')
 
-def color_points(im):
-    w,h=im.size
-    target=(round(101*w/384),round(391*h/806))
+def geometry(trace, im):
+    match=re.search(r'GEOMETRY (\d+),(\d+),(\d+),(\d+)',trace)
+    if not match:return None
+    x,y,w,h=map(int,match.groups())
+    assert w>0 and h>0 and x+w<=im.width and y+h<=im.height,(im.size,match.groups())
+    assert w>=im.width*.9 and h>=im.height*.85,(im.size,match.groups())
+    return (x+round(101*w/384),y+round(391*h/806))
+
+def color_points(im,target):
     cand=[]
     for y in range(target[1]-22,target[1]+23):
         for x in range(target[0]-24,target[0]+25):
@@ -50,9 +57,12 @@ for attempt in range(3):
     end=time.monotonic()+5
     while time.monotonic()<end:
         b,im=screenshot()
-        target,points=color_points(im)
+        trace=log()
+        target=geometry(trace,im)
+        (D/f'positive-{attempt}-last.png').write_bytes(b)
+        points=color_points(im,target)[1] if target else []
         if len(points)<25:
-            if 'ERASE_AFTER_EXPIRY' in log():break
+            if 'ERASE_AFTER_EXPIRY' in trace:break
             continue
         x=[q[0] for q in points];y=[q[1] for q in points]
         assert abs((min(x)+max(x))/2-target[0])<=4,(target,x)
@@ -66,7 +76,7 @@ for attempt in range(3):
 assert found, log()
 wait(5,lambda:'ERASE_AFTER_EXPIRY' in log())
 b,im=screenshot()
-assert not color_points(im)[1]
+assert not color_points(im,target)[1]
 (D/'lab-marker-erased.png').write_bytes(b)
 (D/'lab-positive-logcat.txt').write_text(log())
 for trial,state in {
@@ -78,7 +88,10 @@ for trial,state in {
     start(trial)
     wait(10,lambda:('RESULT '+state) in log())
     b,im=screenshot()
-    assert not color_points(im)[1],trial
+    trace=log()
+    observed=geometry(trace,im)
+    assert observed==target,(trial,observed,target)
+    assert not color_points(im,observed)[1],trial
     assert 'PAINT ' not in log(),trial
     (D/f'lab-negative-{trial.lower()}.png').write_bytes(b)
     (D/f'lab-negative-{trial.lower()}.txt').write_text(log())

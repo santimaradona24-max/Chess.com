@@ -17,7 +17,7 @@ public final class ArchiveFusionProbe {
             for(String line;(line=f.readLine())!=null;){
                 if(line.isEmpty()||line.charAt(0)=='#')continue;
                 String[] v=line.split("\t",-1);
-                if(v.length!=23)throw new IllegalArgumentException("receipt shape: "+v.length);
+                if(v.length!=24)throw new IllegalArgumentException("receipt shape: "+v.length);
                 long epoch=Long.parseLong(v[1]),at=Long.parseLong(v[2]);
                 Key frame=new Key(epoch,at,v[3],Long.parseLong(v[4]));
                 Key hand=new Key(epoch,at,v[5],Long.parseLong(v[6]));
@@ -29,7 +29,7 @@ public final class ArchiveFusionProbe {
                 Rival rival=new Rival(frame,y(v[17]),y(v[18]),true,y(v[19]),i(v,20),i(v,21),i(v,22));
                 // A verified terrain observation is NOT a license to reuse an old tile in the current game.
                 Floor floor=new Floor(frame,101,391,false,false,false);
-                Answer out=actors[i(v,0)].observe(scene,hud,rival,floor,at+20);
+                Answer out=actors[i(v,0)].observe(scene,hud,rival,floor,Long.parseLong(v[23]));
                 if(out.result==Result.LAB_MARKER||out.paintableAt(at+21))throw new AssertionError("archive painted");
                 tally.merge(out.result,1,Integer::sum);
                 if(forcedObservation&&out.result==Result.TILE_UNPROVEN)System.out.println("floor-only historical receipt at "+at+" ms");

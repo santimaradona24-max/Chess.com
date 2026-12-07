@@ -8,6 +8,7 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Color;
 import android.view.View;
+import android.view.WindowManager;
 import android.util.Log;
 import android.content.Context;
 
@@ -15,8 +16,7 @@ import android.content.Context;
 public final class LabActivity extends Activity {
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
-        getWindow().getDecorView().setSystemUiVisibility(
-            View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         String extra=getIntent().getStringExtra("example");
         TrialSequence.Example example=TrialSequence.Example.CAPTURE_PAUSED;
         try{if(extra!=null)example=TrialSequence.Example.valueOf(extra);}catch(IllegalArgumentException ignored){}
@@ -52,6 +52,9 @@ public final class LabActivity extends Activity {
             text(canvas,"Entrada: "+example.name(),18,86,12,0xffb3c6c4);
             if(answer==null){
                 // Two separate sample receipts, in the same fixture's clock domain.
+                final int[] origin=new int[2];
+                getLocationOnScreen(origin);
+                Log.i("ArenaStarterLab","GEOMETRY "+origin[0]+","+origin[1]+","+getWidth()+","+getHeight());
                 answer=TrialSequence.run(new StarterDefenseJoin(),example,now,0,0);
                 Log.i("ArenaStarterLab","RESULT "+answer.result.name());
                 if(answer.paintableAt(now)){
