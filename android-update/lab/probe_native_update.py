@@ -90,14 +90,15 @@ def buttons_in_prompt(im, lines):
     accept=next((choices[k] for k in ('update','install','actualizar','instalar') if k in choices),None)
     if not (cancel and accept and abs(accept[1]-cancel[1])<=10 and accept[0]-cancel[0]>=25):
         return None
-    return accept
+    return cancel,accept
 
 def press_confirm(cancel_first=False):
     deadline=time.monotonic()+160
     last_click=0
     click_count=0
     while time.monotonic()<deadline:
-        if click_count and version()==2 and not cancel_first: return
+        if click_count and version()==2 and not cancel_first:return
+        if cancel_first and version()!=1:raise AssertionError('The cancel test must stay on version 1')
         im=screen()
         lines=words(im)
         if frozen_dialog(lines):
@@ -119,8 +120,19 @@ def press_confirm(cancel_first=False):
         if focused_installer and 'arena qa update' in content:
             candidates=[row for row in lines if row[0] in ('update','install','actualizar','instalar')
                         and cancel and abs(row[2]-cancel[2])<=18 and row[1]-cancel[1]>=25]
-            point=max(candidates,key=lambda row:row[2])[1:] if candidates else buttons_in_prompt(im,lines)
-            if point is not None:
+            points=(cancel[1:],max(candidates,key=lambda row:row[2])[1:]) if candidates else buttons_in_prompt(im,lines)
+            if points is not None:
+                cancel_point,accept_point=points
+                assert accept_point[0]-cancel_point[0]>=25,'Ambiguous Android installer buttons'
+                point=cancel_point if cancel_first else accept_point
+                if cancel_first:
+                    im.save(root/'android-cancellation.png')
+                    (root/'cancellation-window.txt').write_text(focus)
+                    sh('input','tap',str(point[0]),str(point[1]))
+                    time.sleep(2)
+                    assert version()==1,'Cancel replaced v1'
+                    print('Cancelled the first visible Android PackageInstaller dialog',flush=True)
+                    return
                 im.save(root/'android-confirmation.png')
                 (root/'confirmation-window.txt').write_text(focus)
                 sh('input','tap',str(point[0]),str(point[1]))
@@ -129,7 +141,8 @@ def press_confirm(cancel_first=False):
                 click_count+=1
         time.sleep(.8)
     screen().save(root/'confirmation-unverified.png')
-    raise AssertionError('The native PackageInstaller confirmation did not result in version 2')
+    raise AssertionError('The native PackageInstaller cancel button was not verified' if cancel_first else
+                         'The native PackageInstaller confirmation did not result in version 2')
 
 try:
     assert version()==1, 'Clean starting package must be v1'
