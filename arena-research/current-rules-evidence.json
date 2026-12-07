@@ -25,7 +25,8 @@
     "touchdown_2017": "https://supercell.com/en/games/clashroyale/blog/news/coming-soon-touchdown",
     "epic_quests_2017": "https://supercell.com/en/games/clashroyale/blog/release-notes/epic-quests-update/",
     "champions_2021": "https://supercell.com/en/games/clashroyale/blog/release-notes/champions-update-article/",
-    "merge_tactics": "https://support.supercell.com/clash-royale/en/articles/whats-new-merge-tactics-3.html"
+    "merge_tactics": "https://support.supercell.com/clash-royale/en/articles/whats-new-merge-tactics-3.html",
+    "device_floor_december": "https://supercell.com/en/games/clashroyale/blog/news/end-of-support-ios-14-and-android-7/"
   },
   "additional_identities": [
     {"key":"minion-giant", "form":"base", "sources":["september","september_balance"]},
@@ -73,6 +74,16 @@
     {"key":"mirror-battles","mode":"mirror-battles","epoch":"2017-10","role":"mode-rule","field":"deck-pair","value":"same-deck-for-both-players","sources":["epic_quests_2017"],"condition":"Mode name does not imply Mirror was in hand or that it can be cast."},
     {"key":"champions","mode":"historical-standard","epoch":"2021-11","role":"historical-rule","field":"required-king-level","value":14,"sources":["champions_2021"],"condition":"Patch-time rule; do not combine with modern Hero and Wild slots."},
     {"key":"champions","mode":"historical-touchdown","epoch":"2021-11","role":"historical-rule","field":"return-to-cycle-after-round","value":true,"sources":["champions_2021"],"condition":"Describes a historical bug fix; does not imply Standard 1v1 cycle behavior."},
-    {"key":"merge-tactics","mode":"merge-tactics","epoch":"observed-support-2026-12-07","role":"scope-rule","field":"geometry-and-resource","value":{"board":"hex-effect-distances","resource":"rounds"},"sources":["merge_tactics"],"condition":"Document is a patch snapshot, not a current numeric resource amount. Never use 1v1 tower or deck geometry."}
+    {"key":"merge-tactics","mode":"merge-tactics","epoch":"observed-support-2026-12-07","role":"scope-rule","field":"geometry-and-resource","value":{"board":"hex-effect-distances","resource":"rounds"},"sources":["merge_tactics"],"condition":"Document is a patch snapshot, not a current numeric resource amount. Never use 1v1 tower or deck geometry."},
+    {"key":"fireball","mode":"standard-balance-patch","epoch":"2026-09-08","role":"base","field":"crown-tower-damage-declared","value":{"before":172,"after":159},"sources":["september_balance"],"condition":"The article body is dated September 2026 despite the URL suffix. Published balance table, not the local player's card level, and distinct from June and C.H.A.O.S. modifiers."},
+    {"key":"archer-queen","mode":"standard","epoch":"2026-12","role":"evolution","field":"ability-squad","value":{"escortCount":2,"abilityAffects":["invisibility","attack-speed"]},"sources":["december"],"condition":"The escort and Queen are affected. A missing visible unit is not proof it has left the board."},
+    {"key":"barbarian-king","mode":"standard","epoch":"2026-12","role":"champion","field":"rage-source-and-duration","value":{"trigger":"opponent-played-cards","until":"defeat"},"sources":["december"],"condition":"Source does not specify threshold here; don't assume damage based trigger like Evolved Giant."},
+    {"key":"giant","mode":"chaos-draft","epoch":"2026-12","role":"epic-modifier","field":"giant-barrel-damage-and-travel","value":{"before":580,"after":725,"tiles":7},"sources":["december"],"condition":"Modifier only, not base Giant, Hero Giant, or Evolution."},
+    {"key":"knight","mode":"chaos-draft","epoch":"2026-12","role":"common-modifier","field":"bonus-hp-percent","value":{"before":200,"after":100},"sources":["december"],"condition":"Different from base, Hero and Evolution Knight."},
+    {"key":"musketeer","mode":"chaos-draft","epoch":"2026-12","role":"rare-modifier","field":"bonus-range-percent","value":{"before":100,"after":50},"sources":["december"],"condition":"Different from base, Hero and Evolution Musketeer."},
+    {"key":"musketeer","mode":"chaos-draft","epoch":"2026-12","role":"epic-modifier","field":"elite-musketeer-count","value":{"before":2,"after":3},"sources":["december"],"condition":"Different from Three Musketeers and normal Musketeer deployment."},
+    {"key":"daily-puzzles","mode":"daily-puzzles","epoch":"2026-11","role":"mode-rule","field":"scripted-repeat-and-card-limit","value":{"premadeCardsMinimum":1,"premadeCardsMaximum":4,"perCardPlays":1,"retriesReplaySamePlacements":true},"sources":["november","november_support"],"condition":"Bound to the first announced November batch. Useful repeatable practice but not Trophy Road rules or proof of live app compatibility."},
+    {"key":"replay-selection","mode":"battle-replay","epoch":"2026-12","role":"interface-rule","field":"emote-mute-selection-visible","value":true,"sources":["december"],"condition":"Documented December fix. Pre-fix replay timing without a raised card does not prove that the player had not selected one. Doesn't change the actual player HUD."},
+    {"key":"os-support","mode":"client-platform","epoch":"2026-12-01","role":"compatibility-rule","field":"minimum-android-major-declared","value":8,"sources":["device_floor_december"],"condition":"Clash Royale minimum required by Supercell; not proof about Arena, Android overlays, HyperOS, or device-level lag."}
   ]
 }

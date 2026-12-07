@@ -17,6 +17,9 @@ Este trabajo vive **fuera de la app y de su APK**. Separa las reglas publicadas 
 - **Contra el catálogo simulado:** 4.225.824 ensayos pagados sobre 148 actores/formas; no certificar estadísticas ni celdas reales. Ver [barrido](roster-defense-sweep.md), [sensibilidad de una defensa](starter-counter-sensitivity.md) y [hechizos y Espejo](spell-geometry-audit.md).
 - **Puente y despliegues observados:** [comparación de señales simultáneas](bridge-motion-research.md) y [cinco acciones reales](starter-defense-play-witnesses.md), con sus límites. No mezclarlas con pruebas físicas del aro.
 
+- **Control negativo de terreno:** [comparación temporal en el Redmi](starter-temporal-ground.md). Detectó falsos avisos en 96 de 109 fotogramas de un tablero vacío. El brazo experimental no se incorporó a la app.
+- **Reglas con alcance explícito:** [cruce de 187 identidades y formas](card-coverage-audit.md), con 45 reglas fechadas y verificación de la tabla versionada.
+
 ## Cómo se usa cada resultado
 
 1. `sync_official_index.py`, `sync_sitemap.py` y `sync_mechanics_history.py`: índice reproducible de fechas, enlaces y categorías; no copia textos ni declara cada regla leída.
