@@ -25,7 +25,8 @@ unzip -p "$ARENA_OUT/capture.apk" assets/diagnostic-spend.bin | cmp - "$ARENA_ST
 unzip -p "$ARENA_OUT/capture.apk" assets/starter-giant-opening.bin.gz | cmp - "$ARENA_STARTER_BANK_DIR/starter-giant-opening.bin.gz"
 classes=$(find "$ARENA_OUT" -maxdepth 2 -type d -path '*/build-capture.*/classes' -print -quit)
 mkdir -p "$RUNNER_TEMP/arena-unit"
-javac -cp "$classes" -d "$RUNNER_TEMP/arena-unit" android-capture/test/{ReadinessTest,AdviceLatchTest,OwnMarkTest,StarterRechargeTest,ArenaAcceptance100,DeckDecisionTest,FreePlayTest}.java
+javac -cp "$classes" -d "$RUNNER_TEMP/arena-unit" android-capture/test/{ReadinessTest,AdviceLatchTest,OwnMarkTest,StarterRechargeTest,ArenaAcceptance100,DeckDecisionTest,FreePlayTest,AdviceScreenPointMatrixTest}.java
+java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.AdviceScreenPointMatrixTest > ci-out/advice-coordinate-matrix.txt
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.ReadinessTest
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.AdviceLatchTest
 java -cp "$classes:$RUNNER_TEMP/arena-unit" org.arena.capture.OwnMarkTest
@@ -48,7 +49,7 @@ sha256sum "$ARENA_OUT"/{capture,fixture}.apk > ci-out/compiled-apk-sha256.txt
 bash android-update/lab/build_pair.sh
 [[ "${ARENA_QA_BUILD_ONLY:-0}" != 1 ]] || exit 0
 api="${ARENA_CI_API:-31}"
-[[ "$api" == 31 || "$api" == 34 ]]
+[[ "$api" == 31 || "$api" == 34 || "$api" == 36 ]]
 image="system-images;android-$api;default;x86_64"
 sdkmanager emulator "$image"
 echo no | avdmanager create avd -f -n ArenaCi -k "$image"
@@ -78,10 +79,25 @@ for i in $(seq 1 100); do
   sleep 2
 done
 [[ $(timeout 10 "$ARENA_ADB" -s "$ARENA_SERIAL" shell getprop sys.boot_completed | tr -d '\r') == 1 ]]
-if [[ "$api" == 34 ]]; then
+if [[ "$api" == 34 || "$api" == 36 ]]; then
+  if [[ "$api" == 36 ]]; then
+    # Match the reference screenshot before the existing 480×1093 replay resize.
+    "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm size 720x1640
+    mkdir -p ci-out/device
+    "$ARENA_ADB" -s "$ARENA_SERIAL" shell getprop ro.build.version.sdk | tr -d '\r' > ci-out/device/sdk.txt
+    grep -Fx 36 ci-out/device/sdk.txt
+    "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm size > ci-out/device/display.txt
+    "$ARENA_ADB" -s "$ARENA_SERIAL" shell wm size reset
+  fi
   for mode in capture fixture; do
     "$ARENA_ADB" -s "$ARENA_SERIAL" install --no-incremental -r "$ARENA_OUT/$mode.apk"
   done
+  if [[ "$api" == 36 ]]; then
+    mkdir -p ci-out/capture
+    ARENA_COACH_SMOKE=1 ARENA_METAL_SMOKE=1 ARENA_EVIDENCE="$C/ci-out/capture" python android-capture/probe_capture.py
+    test -s ci-out/capture/metal-attack-marker.png
+    test -s ci-out/capture/metal-defense-marker.png
+  fi
   float=0 motion=0
   mkdir -p ci-out/float ci-out/motion
   ARENA_FLOAT_SMOKE=1 ARENA_FLOAT_REDMI=1 ARENA_EVIDENCE="$C/ci-out/float" python android-capture/probe_capture.py || float=$?
