@@ -715,6 +715,7 @@ public final class CaptureService extends Service {
         lp.setTitle("Arena: aro");
         View v=new View(this){
             private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+            private final Path tileCorners=new Path();
             private boolean drew,skipLogged;
             @Override protected void onDraw(Canvas canvas){
                 long paintedAt=SystemClock.elapsedRealtime();
@@ -727,22 +728,30 @@ public final class CaptureService extends Service {
                     return;
                 }
                 float x=getWidth()*.5f,y=getHeight()*.72f;
-                p.setStyle(Paint.Style.STROKE);p.setColor(0xff101522);p.setStrokeWidth((compact?4.4f:5f)*density);
-                // Avoid covering the off-center floor witnesses below/right of the tile
-                // when the capture includes our own marker.
-                // The starter terrain guard compares even the deployment tile.
-                // Put this arc completely outside that tile and show the card
-                // by the floating control, not on the board we are reading.
-                float r=compact?Math.max(10*density,16.5f*inputWidth/384f):11*density;
+                p.setStyle(Paint.Style.STROKE);
                 if(compact){
-                    canvas.drawArc(x-r,y-r,x+r,y+r,196,44,false,p);
-                    canvas.drawArc(x-r,y-r,x+r,y+r,302,44,false,p);
-                }else canvas.drawArc(x-r,y-r,x+r,y+r,180,180,false,p);
-                p.setColor(compact?0xff4dff91:0xff67ff86);p.setStrokeWidth((compact?2.6f:2f)*density);
-                if(compact){
-                    canvas.drawArc(x-r,y-r,x+r,y+r,196,44,false,p);
-                    canvas.drawArc(x-r,y-r,x+r,y+r,302,44,false,p);
-                }else canvas.drawArc(x-r,y-r,x+r,y+r,180,180,false,p);
+                    // The four corners outline one measured tile on this viewport,
+                    // without the old width-derived circle spanning neighbours.
+                    // Leave the tile interior clear for the terrain reader.
+                    float rx=point.starterHalfW(),ry=point.starterHalfH();
+                    tileCorners.rewind();
+                    for(int sx=-1;sx<=1;sx+=2)for(int sy=-1;sy<=1;sy+=2){
+                        tileCorners.moveTo(x+sx*rx*.55f,y+sy*ry);
+                        tileCorners.lineTo(x+sx*rx,y+sy*ry);
+                        tileCorners.lineTo(x+sx*rx,y+sy*ry*.53f);
+                    }
+                    p.setStrokeJoin(Paint.Join.ROUND);p.setStrokeCap(Paint.Cap.ROUND);
+                    p.setColor(0xff101522);p.setStrokeWidth(3.5f*density);
+                    canvas.drawPath(tileCorners,p);
+                    p.setColor(0xff4dff91);p.setStrokeWidth(2.05f*density);
+                    canvas.drawPath(tileCorners,p);
+                }else{
+                    float r=11*density;
+                    p.setColor(0xff101522);p.setStrokeWidth(5f*density);
+                    canvas.drawArc(x-r,y-r,x+r,y+r,180,180,false,p);
+                    p.setColor(0xff67ff86);p.setStrokeWidth(2f*density);
+                    canvas.drawArc(x-r,y-r,x+r,y+r,180,180,false,p);
+                }
                 if(!compact){
                     p.setStyle(Paint.Style.FILL);p.setTextAlign(Paint.Align.CENTER);
                     p.setTextSize(12*density);
