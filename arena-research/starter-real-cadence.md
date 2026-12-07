@@ -59,3 +59,18 @@ los dos perfiles a `replay_cadence_envelope.py`. `--timeline` produce sólo
 el TSV temporal local que toma `FollowUpReplayParity.java`; no se sube
 ese TSV, los cuadros RGB ni los bancos del jugador. El código de la
 máquina de estados no está enlazado por el APK.
+
+## Control: una placa sola adelanta el reloj, pero no siempre el acierto
+
+Contrasté adelantar una única pasada por encontrar cualquier placa roja
+plausible al sondear, sin tomar esa placa como identidad ni como una acción.
+En la misma secuencia esto recupera 75 de 170 fases con sondeo de 170 ms
+(donde el ritmo normal no encontraba pares frescos), pero con sondeo de
+150 ms cae de 115 a 0, y con 195 ms de 25 a 0. El adelanto cambia la fase de
+los análisis posteriores y puede gastar la única lectura extra demasiado
+pronto. No implementar «cualquier mancha roja activa el modo rápido».
+`measure-prefilter-cadence.py` reproduce la comparación sobre el TSV local.
+Su variante tipificada que observa cada sondeo es sólo una cota optimista:
+no mide ni justifica pasar el clasificador completo a todas las lecturas.
+La propuesta real a evaluar sigue siendo una sola lectura adicional tras
+la primera evidencia tipificada, no un modo rápido continuo.

@@ -1,0 +1,209 @@
+[
+  {
+    "strategy": "baseline",
+    "poll_ms": 150,
+    "phases": 150,
+    "phases_with_pair": 115,
+    "extra_reads": 0,
+    "scan_count_span": [
+      6,
+      6
+    ],
+    "first_pts_if_pair": [
+      22829,
+      22934
+    ]
+  },
+  {
+    "strategy": "plaque",
+    "poll_ms": 150,
+    "phases": 150,
+    "phases_with_pair": 0,
+    "extra_reads": 150,
+    "scan_count_span": [
+      6,
+      7
+    ],
+    "first_pts_if_pair": null
+  },
+  {
+    "strategy": "typed",
+    "poll_ms": 150,
+    "phases": 150,
+    "phases_with_pair": 117,
+    "extra_reads": 150,
+    "scan_count_span": [
+      6,
+      7
+    ],
+    "first_pts_if_pair": [
+      22678,
+      22792
+    ]
+  },
+  {
+    "strategy": "baseline",
+    "poll_ms": 170,
+    "phases": 170,
+    "phases_with_pair": 0,
+    "extra_reads": 0,
+    "scan_count_span": [
+      5,
+      6
+    ],
+    "first_pts_if_pair": null
+  },
+  {
+    "strategy": "plaque",
+    "poll_ms": 170,
+    "phases": 170,
+    "phases_with_pair": 75,
+    "extra_reads": 170,
+    "scan_count_span": [
+      6,
+      6
+    ],
+    "first_pts_if_pair": [
+      22863,
+      22934
+    ]
+  },
+  {
+    "strategy": "typed",
+    "poll_ms": 170,
+    "phases": 170,
+    "phases_with_pair": 158,
+    "extra_reads": 170,
+    "scan_count_span": [
+      6,
+      6
+    ],
+    "first_pts_if_pair": [
+      22780,
+      22934
+    ]
+  },
+  {
+    "strategy": "baseline",
+    "poll_ms": 178,
+    "phases": 178,
+    "phases_with_pair": 0,
+    "extra_reads": 0,
+    "scan_count_span": [
+      5,
+      6
+    ],
+    "first_pts_if_pair": null
+  },
+  {
+    "strategy": "plaque",
+    "poll_ms": 178,
+    "phases": 178,
+    "phases_with_pair": 59,
+    "extra_reads": 178,
+    "scan_count_span": [
+      6,
+      6
+    ],
+    "first_pts_if_pair": [
+      22887,
+      22934
+    ]
+  },
+  {
+    "strategy": "typed",
+    "poll_ms": 178,
+    "phases": 178,
+    "phases_with_pair": 102,
+    "extra_reads": 178,
+    "scan_count_span": [
+      6,
+      6
+    ],
+    "first_pts_if_pair": [
+      22840,
+      22934
+    ]
+  },
+  {
+    "strategy": "baseline",
+    "poll_ms": 195,
+    "phases": 195,
+    "phases_with_pair": 25,
+    "extra_reads": 0,
+    "scan_count_span": [
+      5,
+      5
+    ],
+    "first_pts_if_pair": [
+      22923,
+      22934
+    ]
+  },
+  {
+    "strategy": "plaque",
+    "poll_ms": 195,
+    "phases": 195,
+    "phases_with_pair": 0,
+    "extra_reads": 195,
+    "scan_count_span": [
+      5,
+      6
+    ],
+    "first_pts_if_pair": null
+  },
+  {
+    "strategy": "typed",
+    "poll_ms": 195,
+    "phases": 195,
+    "phases_with_pair": 42,
+    "extra_reads": 195,
+    "scan_count_span": [
+      5,
+      6
+    ],
+    "first_pts_if_pair": [
+      22723,
+      22769
+    ]
+  },
+  {
+    "strategy": "baseline",
+    "poll_ms": 220,
+    "phases": 220,
+    "phases_with_pair": 0,
+    "extra_reads": 0,
+    "scan_count_span": [
+      4,
+      5
+    ],
+    "first_pts_if_pair": null
+  },
+  {
+    "strategy": "plaque",
+    "poll_ms": 220,
+    "phases": 220,
+    "phases_with_pair": 0,
+    "extra_reads": 220,
+    "scan_count_span": [
+      5,
+      5
+    ],
+    "first_pts_if_pair": null
+  },
+  {
+    "strategy": "typed",
+    "poll_ms": 220,
+    "phases": 220,
+    "phases_with_pair": 167,
+    "extra_reads": 220,
+    "scan_count_span": [
+      5,
+      5
+    ],
+    "first_pts_if_pair": [
+      22745,
+      22912
+    ]
+  }
+]
