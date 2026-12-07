@@ -1,0 +1,33 @@
+name: Arena Suprema multi-object prototype
+on:
+  push:
+    branches: [arena-suprema-android-qa]
+    paths:
+      - 'ci/suprema-vision/**'
+      - '.github/workflows/arena-suprema-vision.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: github.event.repository.private == true && github.ref == 'refs/heads/arena-suprema-android-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ci/suprema-vision
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 scipy==1.17.0 Pillow==13.0.0
+      - run: python -m py_compile arena_vision.py bench_replay.py && OPENBLAS_NUM_THREADS=1 python test_replay.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arena-suprema-vision-synthetic-results
+          path: ci/suprema-vision/evidence/
+          if-no-files-found: error
+          retention-days: 14
