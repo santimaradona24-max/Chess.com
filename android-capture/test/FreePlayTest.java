@@ -30,7 +30,7 @@ final class FreePlayTest {
                 for(int side:new int[]{FreePlay.OWN_LEFT,FreePlay.OWN_RIGHT,FreePlay.OWN_LEFT|FreePlay.OWN_RIGHT}){
                     FreePlay.Plan hot=FreePlay.choose(hand,costs(hand),elixir,side,false,false);
                     check(hot!=null&&!hot.ring(),"con movimiento en tu mitad no se coloca nada a ciegas");
-                    check(hot.caption.equals("Amenaza sin confirmar")&&hot.card==null,"no elegir defensa a partir de movimiento");
+                    check(hot.caption.equals("Campo sin confirmar")&&hot.card==null,"no elegir defensa a partir de movimiento");
                 }
                 FreePlay.Plan far=FreePlay.choose(hand,costs(hand),elixir,FreePlay.FOE_LEFT,false,false);
                 check(far!=null&&!far.ring(),"movimiento solo del lado rival: no gastar");
@@ -54,10 +54,23 @@ final class FreePlayTest {
         FreePlay.Plan hold=FreePlay.choose(spells,costs(spells),10,NONE,true,true);
         check(!hold.ring()&&hold.card==null,"no indicar un hechizo sin objetivo");
         FreePlay.Plan defend=FreePlay.choose(knightHand,costs(knightHand),6,FreePlay.OWN_RIGHT,false,false);
-        check(defend.caption.equals("Amenaza sin confirmar")&&defend.place.equals("Carril →"),"actividad lateral no prueba amenaza");
+        check(defend.caption.equals("Campo sin confirmar")&&defend.place.equals("Sin objetivo verificado"),"actividad lateral no prueba amenaza");
         for(int bridge:new int[]{FreePlay.BRIDGE_LEFT,FreePlay.BRIDGE_RIGHT,FreePlay.BRIDGE_LEFT|FreePlay.BRIDGE_RIGHT}){
             check(!FreePlay.choose(knightHand,costs(knightHand),10,bridge,true,true).ring(),"un puente ocupado bloquea la apertura");
         }
+        for(int bits=1;bits<64;bits++){
+            FreePlay.Plan caution=FreePlay.noteForActivity(bits);
+            check(!caution.ring()&&caution.card==null&&caution.caption.equals("Campo sin confirmar")
+                &&caution.place.equals("Sin objetivo verificado"),"bit de textura no es un aviso lateral: "+bits);
+        }
+        String[] placement={"","Carril ←","Carril →","Carriles ← →"};
+        for(int bits=1;bits<4;bits++){
+            FreePlay.Plan visual=FreePlay.noteForBridge(bits);
+            check(!visual.ring()&&visual.card==null&&visual.place.equals(placement[bits]),
+                "placa rival en movimiento admite solo una ubicación general");
+        }
+        for(int invalid:new int[]{0,4,7,-1,32,Integer.MAX_VALUE})
+            check(FreePlay.noteForBridge(invalid)==null,"marca de puente inválida: "+invalid);
         check(!FreePlay.choose(knightHand,new int[]{-1,-1,-1,-1},10,NONE,true,true).ring(),"fallback no propone carta sin costo comprobado");
         Card[] shifted={null,Card.MUSKETEER,null,Card.KNIGHT};
         FreePlay.Plan flipped=FreePlay.choose(shifted,costs(shifted),9,NONE,true,false);

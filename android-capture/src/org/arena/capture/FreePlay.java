@@ -5,8 +5,8 @@ import org.arena.capture.DeckDecision.Card;
 /**
  * Arena 10: orientación para cualquier mano del mazo fijo de ocho cartas en la
  * arena inicial. No identifica la amenaza ni inventa casillas: solo usa las dos
- * casillas ya medidas de la apertura y, cuando el rival mueve algo en tu mitad,
- * da una pista de texto con las cartas que de verdad tenés en la mano.
+ * casillas de apertura y distingue diferencias de terreno de una placa
+ * rival observada en movimiento.
  */
 final class FreePlay {
     private FreePlay(){}
@@ -56,18 +56,15 @@ final class FreePlay {
     static Plan waitForHand(){return text("Leyendo tu mano","Faltan cartas por confirmar");}
 
     static Plan noteForBridge(int mark){
-        if(mark==0)return null;
+        if(mark==0||(mark&~(BridgeContact.LEFT|BridgeContact.RIGHT))!=0)return null;
         return text("Señal rival en el puente",direction(mark,BridgeContact.LEFT,BridgeContact.RIGHT));
     }
 
-    /** Movement notes never require a guessed hand/cost or identify an enemy. */
+    /** A texture difference blocks a quiet opening but cannot prove motion
+     * or a threat on either side: terrain animation and spells also match. */
     static Plan noteForActivity(int activity){
         if(activity<=0)return null;
-        int own=activity&(OWN_LEFT|OWN_RIGHT);
-        if(own!=0)return text("Amenaza sin confirmar",direction(own,OWN_LEFT,OWN_RIGHT));
-        int bridges=activity&(BRIDGE_LEFT|BRIDGE_RIGHT);
-        if(bridges!=0)return text("Movimiento en el puente",direction(bridges,BRIDGE_LEFT,BRIDGE_RIGHT));
-        return text("Movimiento en campo rival","Sin objetivo verificado");
+        return text("Campo sin confirmar","Sin objetivo verificado");
     }
 
     private static String direction(int mask,int left,int right){
