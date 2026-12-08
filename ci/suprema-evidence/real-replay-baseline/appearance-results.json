@@ -1,0 +1,418 @@
+{
+  "conditions": {
+    "rival=None;wide=None": {
+      "giant": 9,
+      "balloon": 3,
+      "joint": 3,
+      "false": 2
+    },
+    "rival=-0.03;wide=None": {
+      "giant": 9,
+      "balloon": 3,
+      "joint": 3,
+      "false": 2
+    },
+    "rival=0.0;wide=None": {
+      "giant": 9,
+      "balloon": 3,
+      "joint": 3,
+      "false": 2
+    },
+    "rival=0.04;wide=None": {
+      "giant": 9,
+      "balloon": 3,
+      "joint": 3,
+      "false": 2
+    },
+    "rival=0.08;wide=None": {
+      "giant": 9,
+      "balloon": 3,
+      "joint": 3,
+      "false": 2
+    },
+    "rival=0.12;wide=None": {
+      "giant": 9,
+      "balloon": 3,
+      "joint": 3,
+      "false": 2
+    },
+    "rival=None;wide=0.44": {
+      "giant": 8,
+      "balloon": 3,
+      "joint": 3,
+      "false": 2
+    },
+    "rival=None;wide=0.5": {
+      "giant": 8,
+      "balloon": 3,
+      "joint": 3,
+      "false": 1
+    },
+    "rival=None;wide=0.56": {
+      "giant": 8,
+      "balloon": 3,
+      "joint": 3,
+      "false": 0
+    },
+    "rival=None;wide=0.62": {
+      "giant": 8,
+      "balloon": 3,
+      "joint": 3,
+      "false": 0
+    },
+    "rival=None;wide=0.68": {
+      "giant": 8,
+      "balloon": 3,
+      "joint": 3,
+      "false": 0
+    }
+  },
+  "frames": [
+    {
+      "second": 14,
+      "truth": {
+        "giant": [
+          268,
+          224
+        ]
+      },
+      "calls": [
+        {
+          "kind": "giant",
+          "xy": [
+            269,
+            214
+          ],
+          "score": 0.7122029066085815,
+          "rival": [
+            0.3880305886268616,
+            "bats"
+          ],
+          "wide": 0.41506895422935486
+        }
+      ]
+    },
+    {
+      "second": 16,
+      "truth": {
+        "giant": [
+          268,
+          242
+        ]
+      },
+      "calls": [
+        {
+          "kind": "giant",
+          "xy": [
+            265,
+            241
+          ],
+          "score": 0.7675703763961792,
+          "rival": [
+            0.3767128586769104,
+            "bats"
+          ],
+          "wide": 0.7223218679428101
+        }
+      ]
+    },
+    {
+      "second": 18,
+      "truth": {
+        "giant": [
+          270,
+          270
+        ]
+      },
+      "calls": [
+        {
+          "kind": "giant",
+          "xy": [
+            271,
+            267
+          ],
+          "score": 0.7641786336898804,
+          "rival": [
+            0.3070049285888672,
+            "bats"
+          ],
+          "wide": 0.7233388423919678
+        }
+      ]
+    },
+    {
+      "second": 20,
+      "truth": {
+        "giant": [
+          272,
+          304
+        ]
+      },
+      "calls": [
+        {
+          "kind": "giant",
+          "xy": [
+            273,
+            294
+          ],
+          "score": 0.7483339309692383,
+          "rival": [
+            0.35099175572395325,
+            "bats"
+          ],
+          "wide": 0.7342868447303772
+        },
+        {
+          "kind": "giant",
+          "xy": [
+            227,
+            378
+          ],
+          "score": 0.677426278591156,
+          "rival": [
+            0.2563091516494751,
+            "night-witch"
+          ],
+          "wide": 0.49505406618118286
+        }
+      ]
+    },
+    {
+      "second": 22,
+      "truth": {
+        "giant": [
+          275,
+          325
+        ]
+      },
+      "calls": [
+        {
+          "kind": "giant",
+          "xy": [
+            277,
+            325
+          ],
+          "score": 0.7690407633781433,
+          "rival": [
+            0.36282971501350403,
+            "bats"
+          ],
+          "wide": 0.7338312864303589
+        }
+      ]
+    },
+    {
+      "second": 24,
+      "truth": {
+        "giant": [
+          276,
+          344
+        ]
+      },
+      "calls": []
+    },
+    {
+      "second": 26,
+      "truth": {
+        "giant": [
+          282,
+          366
+        ],
+        "balloon": [
+          325,
+          257
+        ]
+      },
+      "calls": [
+        {
+          "kind": "giant",
+          "xy": [
+            237,
+            391
+          ],
+          "score": 0.6804271936416626,
+          "rival": [
+            0.45293769240379333,
+            "bats"
+          ],
+          "wide": 0.5563664436340332
+        },
+        {
+          "kind": "giant",
+          "xy": [
+            274,
+            372
+          ],
+          "score": 0.6357473134994507,
+          "rival": [
+            0.2328873574733734,
+            "bats"
+          ],
+          "wide": 0.7175605893135071
+        }
+      ]
+    },
+    {
+      "second": 28,
+      "truth": {
+        "giant": [
+          270,
+          400
+        ],
+        "balloon": [
+          318,
+          291
+        ]
+      },
+      "calls": [
+        {
+          "kind": "balloon",
+          "xy": [
+            320,
+            287
+          ],
+          "score": 0.9443182349205017,
+          "rival": null,
+          "wide": null
+        },
+        {
+          "kind": "giant",
+          "xy": [
+            271,
+            393
+          ],
+          "score": 0.7285792231559753,
+          "rival": [
+            0.31488698720932007,
+            "bats"
+          ],
+          "wide": 0.7114648222923279
+        }
+      ]
+    },
+    {
+      "second": 30,
+      "truth": {
+        "giant": [
+          271,
+          418
+        ],
+        "balloon": [
+          313,
+          326
+        ]
+      },
+      "calls": [
+        {
+          "kind": "balloon",
+          "xy": [
+            314,
+            326
+          ],
+          "score": 0.9212229251861572,
+          "rival": null,
+          "wide": null
+        },
+        {
+          "kind": "giant",
+          "xy": [
+            271,
+            415
+          ],
+          "score": 0.7454818487167358,
+          "rival": [
+            0.32423609495162964,
+            "bats"
+          ],
+          "wide": 0.7411357164382935
+        }
+      ]
+    },
+    {
+      "second": 32,
+      "truth": {
+        "giant": [
+          269,
+          423
+        ],
+        "balloon": [
+          311,
+          353
+        ]
+      },
+      "calls": [
+        {
+          "kind": "giant",
+          "xy": [
+            271,
+            424
+          ],
+          "score": 0.8292330503463745,
+          "rival": [
+            0.33729028701782227,
+            "bats"
+          ],
+          "wide": 0.7201555967330933
+        },
+        {
+          "kind": "balloon",
+          "xy": [
+            307,
+            352
+          ],
+          "score": 0.800856351852417,
+          "rival": null,
+          "wide": null
+        }
+      ]
+    }
+  ],
+  "negative_frames": [
+    {
+      "source": "1-14",
+      "calls": []
+    },
+    {
+      "source": "1-17",
+      "calls": [
+        {
+          "kind": "giant",
+          "xy": [
+            71,
+            445
+          ],
+          "score": 0.6283624172210693,
+          "wide": 0.29878413677215576
+        }
+      ]
+    },
+    {
+      "source": "1-20",
+      "calls": []
+    },
+    {
+      "source": "1-24",
+      "calls": []
+    },
+    {
+      "source": "2-5",
+      "calls": []
+    },
+    {
+      "source": "2-8",
+      "calls": []
+    },
+    {
+      "source": "2-11",
+      "calls": []
+    },
+    {
+      "source": "3-16",
+      "calls": []
+    },
+    {
+      "source": "3-19",
+      "calls": []
+    }
+  ]
+}
