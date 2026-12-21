@@ -38,8 +38,9 @@ android {
 
 
     packaging {
-        // Preserve native-library packaging defaults and do not strip dependency notices.
-        jniLibs.useLegacyPackaging = false
+        // Extract the executable Stockfish binary into nativeLibraryDir for Android process launch.
+        jniLibs.useLegacyPackaging = true
+        jniLibs.keepDebugSymbols += "**/libstockfish.so"
     }
 }
 
