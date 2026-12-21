@@ -12,8 +12,8 @@ android {
         applicationId = "org.chessvision.diagnostics"
         minSdk = 26
         targetSdk = 36
-        versionCode = 16
-        versionName = "0.8.0-emerald"
+        versionCode = 17
+        versionName = "9.0.0-stockfish19"
     }
 
     // An externally provisioned keystore keeps future APK updates compatible.
@@ -34,9 +34,14 @@ android {
     }
 
 
+    ndk {
+        // Stockfish 19 is supplied as the official Android ARM64 universal executable.
+        abiFilters += "arm64-v8a"
+    }
+
     packaging {
-        // Preserve native-library packaging defaults and do not strip license/notice files.
-        jniLibs.useLegacyPackaging = false
+        // Extract the packaged UCI executable so Android can launch it as a child process.
+        jniLibs.useLegacyPackaging = true
     }
 }
 
@@ -52,5 +57,4 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     implementation("androidx.webkit:webkit:1.17.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
-    implementation("fr.axl-lvy:stockfish-multiplatform-lite:0.1.0")
 }
