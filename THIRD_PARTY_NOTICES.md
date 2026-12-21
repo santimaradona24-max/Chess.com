@@ -2,12 +2,21 @@
 
 Chess Vision Native Lab uses the following projects. Their licenses and any upstream license text remain applicable to those components. See `LICENSE` for this application's GPL-3.0 license and the linked upstream repositories for current source.
 
-## Stockfish Multiplatform Lite 0.1.0
+## Stockfish 19 (official Android ARM64 universal build)
 
-- Source: https://github.com/Axl-Lvy/Stockfish-Multiplatform
-- Artifact: `fr.axl-lvy:stockfish-multiplatform-lite:0.1.0`
-- License: GNU General Public License v3.0 (GPL-3.0)
-- This dependency bundles the Stockfish chess engine and is distributed as a native library. The app repository and releases must preserve the applicable license, notices, and corresponding source obligations.
+- Upstream source: https://github.com/official-stockfish/Stockfish/tree/sf_19
+- Official release: https://github.com/official-stockfish/Stockfish/releases/tag/sf_19
+- Android binary: `stockfish-android-arm64-universal.tar.gz`
+- License: GNU General Public License v3.0 (GPL-3.0); see the upstream `COPYING` file.
+- The binary is downloaded unchanged from the official release. Its archive SHA-256 is pinned and verified by the V9 GitHub Actions workflow.
+- The corresponding official source tag is `sf_19`; the app must retain this source link and GPL notice with every distributed binary.
+
+## Stockfish 19 NNUE network
+
+- File: `nn-1a298aa575a0.nnue`
+- Source: https://tests.stockfishchess.org/api/nn/nn-1a298aa575a0.nnue
+- SHA-256: `1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2`
+- The Stockfish networks repository identifies the network files as CC0: https://github.com/official-stockfish/networks
 
 ## Fenshot 0.1.5
 
