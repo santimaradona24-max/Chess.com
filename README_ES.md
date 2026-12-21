@@ -1,9 +1,9 @@
 # Chess Vision V9 — Stockfish 19
 
-**Versión Android:** `9.0.0-stockfish19` · **versionCode:** `17`  
+**Versión Android:** `9.0.0-stockfish19` · **versionCode:** `1`  
 **Base:** Chess Vision 0.8.0 Emerald · **rama:** `vision-v9-stockfish19`
 
-V9 conserva la aplicación y el tablero flotante de Emerald, cambia el motor a Stockfish 19 oficial y reduce el tamaño del minitablero un **10 %**. Mantiene el mismo `applicationId` (`org.chessvision.diagnostics`) para permitir la actualización sobre la instalación firmada anterior.
+V9 conserva la aplicación y el tablero flotante de Emerald, cambia el motor a Stockfish 19 oficial y reduce el tamaño del minitablero un **10 %**. Usa el paquete independiente `org.chessvision.diagnostics.v9` para instalarse en paralelo con Emerald, sin reemplazarla ni tocar sus datos.
 
 ## Cambios de V9
 
@@ -12,7 +12,7 @@ V9 conserva la aplicación y el tablero flotante de Emerald, cambia el motor a S
 - **UCI local:** el motor se ejecuta en el dispositivo; no se envían posiciones a un servicio externo.
 - **Ajustes para el teléfono:** un hilo de búsqueda, Hash de 32 MB y MultiPV 1. Cada jugada conserva el límite de búsqueda de 650 ms; la evaluación usada para las estimaciones Elo conserva 350 ms.
 - **Tablero flotante:** todos los tamaños se escalan al 90 %. El valor inicial pasa de 184 dp a 166 dp. Los tamaños guardados de la versión anterior se migran una sola vez, sin alterar la posición ni el resto de la partida.
-- **Identidad:** nombre visible Chess Vision V9, con el mismo paquete Android y contador de versión incrementado a 17.
+- **Identidad:** nombre visible Chess Vision V9, con paquete paralelo `org.chessvision.diagnostics.v9` y `versionCode` inicial 1.
 
 ## Motor y arquitectura
 
@@ -35,11 +35,11 @@ El workflow `.github/workflows/build-apk.yml` construye V9 en GitHub Actions:
 1. Descarga y verifica el ejecutable oficial de Stockfish 19 y la red NNUE.
 2. Ejecuta `testDebugUnitTest`, incluidas las pruebas del parser UCI y las reglas del tablero.
 3. Compila `assembleDebug`.
-4. Verifica la firma del APK y publica el artefacto.
+4. Comprueba que las pruebas JUnit no tengan fallos.\n5. Comprueba el identificador de paquete y la presencia del ejecutable ARM64 y la NNUE dentro del APK.\n6. Verifica la firma, calcula SHA-256 y publica el APK, su hash y el informe de firma en un Release privado.
 
-Para compilar V9, ejecutá **Actions → Build Chess Vision V9 · Stockfish 19 APK** en la rama `vision-v9-stockfish19`. Para una actualización sobre la app existente, el workflow debe disponer de los secretos persistentes de firma `CV_SIGNING_KEYSTORE_B64`, `CV_SIGNING_STORE_PASSWORD`, `CV_SIGNING_ALIAS` y `CV_SIGNING_KEY_PASSWORD`. Sin esa clave, el workflow genera un APK de prueba que no puede instalarse encima de la versión firmada anterior.
+Para compilar V9, ejecutá **Actions → Build Chess Vision V9 · Stockfish 19 APK** en la rama `vision-v9-stockfish19`. La compilación actual instala V9 como una segunda aplicación, con paquete `org.chessvision.diagnostics.v9`. Cuando no hay una clave estable configurada, el APK se firma con el certificado debug del runner y se publica como instalación independiente; no reemplaza Emerald. Para convertirla posteriormente en actualización firmada, deberán configurarse `CV_SIGNING_KEYSTORE_B64`, `CV_SIGNING_STORE_PASSWORD`, `CV_SIGNING_ALIAS` y `CV_SIGNING_KEY_PASSWORD`.
 
-El APK resultante se conserva como artefacto de GitHub Actions. No se debe considerar listo para distribución hasta comprobar la instalación y el arranque del motor en un dispositivo ARM64 real.
+El APK se publica como asset del Release privado `v9.0.0-stockfish19`, junto con su SHA-256 y el certificado. La CI verifica compilación, pruebas unitarias, identidad del paquete, presencia de las bibliotecas/assets y validez criptográfica de la firma. La instalación y el arranque en un Android ARM64 físico siguen siendo la validación final del dispositivo.
 
 ## Fuentes y licencia
 
