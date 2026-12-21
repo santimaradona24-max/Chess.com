@@ -11,6 +11,7 @@ class Stockfish19UciParserTest {
         assertEquals(18, parsed?.depth)
         assertEquals(42, parsed?.centipawns)
         assertNull(parsed?.mateIn)
+        assertEquals(listOf("e2e4"), parsed?.pv)
     }
 
     @Test
@@ -19,6 +20,7 @@ class Stockfish19UciParserTest {
         assertEquals(31, parsed?.depth)
         assertEquals(3, parsed?.mateIn)
         assertNull(parsed?.centipawns)
+        assertEquals(listOf("h7h8q"), parsed?.pv)
     }
 
     @Test
