@@ -28,9 +28,9 @@ internal object Stockfish19UciParser {
 
     fun parseInfo(line: String): Info? {
         if (!line.startsWith("info ")) return null
-        val depth = Regex("""\\bdepth (\\d+)\\b""").find(line)?.groupValues?.get(1)?.toIntOrNull() ?: 0
-        val cp = Regex("""\\bscore cp (-?\\d+)\\b""").find(line)?.groupValues?.get(1)?.toIntOrNull()
-        val mate = Regex("""\\bscore mate (-?\\d+)\\b""").find(line)?.groupValues?.get(1)?.toIntOrNull()
+        val depth = Regex("""\bdepth (\d+)\b""").find(line)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+        val cp = Regex("""\bscore cp (-?\d+)\b""").find(line)?.groupValues?.get(1)?.toIntOrNull()
+        val mate = Regex("""\bscore mate (-?\d+)\b""").find(line)?.groupValues?.get(1)?.toIntOrNull()
         if (cp == null && mate == null) return null
         return Info(cp, mate, depth)
     }
