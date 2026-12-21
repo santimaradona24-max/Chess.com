@@ -14,6 +14,9 @@ android {
         targetSdk = 36
         versionCode = 17
         versionName = "9.0.0-stockfish19"
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
 
     // An externally provisioned keystore keeps future APK updates compatible.
@@ -34,14 +37,9 @@ android {
     }
 
 
-    ndk {
-        // Stockfish 19 is supplied as the official Android ARM64 universal executable.
-        abiFilters += "arm64-v8a"
-    }
-
     packaging {
-        // Extract the packaged UCI executable so Android can launch it as a child process.
-        jniLibs.useLegacyPackaging = true
+        // Preserve native-library packaging defaults and do not strip dependency notices.
+        jniLibs.useLegacyPackaging = false
     }
 }
 
