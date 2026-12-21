@@ -24,7 +24,7 @@ La red neuronal oficial se obtiene como `nn-1a298aa575a0.nnue`, con tamaño espe
 
 `1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2`
 
-En el primer inicio de V9, la app copia el ejecutable y la red neuronal a su directorio privado, valida sus hashes y arranca el motor mediante UCI. La copia queda en caché para los inicios siguientes. El motor requiere Android ARM64 (`arm64-v8a`).
+El ejecutable se empaqueta como `lib/arm64-v8a/libstockfish.so`. Android lo extrae a `nativeLibraryDir`, desde donde el servicio lo inicia como proceso UCI; así no se ejecuta un binario copiado al directorio privado de datos, algo que Android moderno puede bloquear. El workflow fija y verifica el hash del ejecutable antes de incluirlo. En el primer inicio, V9 copia únicamente la red neuronal al directorio privado, comprueba su tamaño y SHA-256 y la reutiliza en los inicios siguientes. El motor requiere Android ARM64 (`arm64-v8a`).
 
 El motor selecciona automáticamente las instrucciones disponibles en el procesador mediante la compilación universal oficial. Se limita a un hilo y 32 MB de Hash para mantener el consumo bajo control. Stockfish busca la mejor jugada dentro del tiempo asignado y prioriza las líneas de mate forzado cuando las encuentra; no existe un botón o parámetro que garantice encontrar mate en cualquier posición dentro de un tiempo fijo.
 
