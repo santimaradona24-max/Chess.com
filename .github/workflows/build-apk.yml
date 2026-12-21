@@ -2,7 +2,7 @@ name: Build Chess Vision Lab APK
 
 on:
   push:
-    branches: [vision-manual-v1]
+    branches: [vision-manual-v1, vision-v9-stockfish19]
   pull_request:
     branches: [main, master]
   workflow_dispatch:
@@ -41,6 +41,55 @@ jobs:
           set -euo pipefail
           yes | sdkmanager --licenses || true
           sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Download and verify official Stockfish 19 for Android ARM64
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/stockfish-19-android-arm64-universal.tar.gz"
+          extracted="$RUNNER_TEMP/stockfish-19-android-arm64"
+          archive_sha="ebb24051aa4a222b4daaf049b882ecf1163d370c128fe02316602643f4d5e426"
+          network_sha="1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2"
+          network_name="nn-1a298aa575a0.nnue"
+
+          curl --fail --location --retry 3 --retry-all-errors \
+            "https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-android-arm64-universal.tar.gz" \
+            --output "$archive"
+          echo "$archive_sha  $archive" | sha256sum --check
+          mkdir -p "$extracted"
+          tar -xzf "$archive" -C "$extracted"
+
+          engine="$(find "$extracted" -type f \
+            \( -name stockfish -o -name 'stockfish-*' \) -print -quit)"
+          if [ -z "$engine" ]; then
+            while IFS= read -r candidate; do
+              if file "$candidate" | grep -Eqi 'ELF 64-bit.*(ARM aarch64|AArch64)'; then
+                engine="$candidate"
+                break
+              fi
+            done < <(find "$extracted" -type f -perm -u+x)
+          fi
+          test -n "$engine"
+          file "$engine" | tee "$RUNNER_TEMP/stockfish19-engine-file.txt"
+          file "$engine" | grep -Eqi 'ELF 64-bit.*(ARM aarch64|AArch64)'
+
+          network="$(find "$extracted" -type f -name "$network_name" -print -quit)"
+          if [ -z "$network" ]; then
+            network="$RUNNER_TEMP/$network_name"
+            curl --fail --location --retry 3 --retry-all-errors \
+              "https://tests.stockfishchess.org/api/nn/$network_name" --output "$network"
+          fi
+          echo "$network_sha  $network" | sha256sum --check
+
+          mkdir -p app/src/main/assets/stockfish19
+          install -m 0755 "$engine" app/src/main/assets/stockfish19/stockfish
+          install -m 0644 "$network" "app/src/main/assets/stockfish19/$network_name"
+          sha256sum app/src/main/assets/stockfish19/stockfish | cut -d ' ' -f 1 \
+            > app/src/main/assets/stockfish19/stockfish.sha256
+          test -s app/src/main/assets/stockfish19/stockfish
+          test -s "app/src/main/assets/stockfish19/$network_name"
+          echo "Official Stockfish 19 ARM64 engine and verified NNUE staged."
+          du -h app/src/main/assets/stockfish19/*
 
       - name: Provision persistent signing key for trusted builds
         id: signing
