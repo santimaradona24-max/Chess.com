@@ -33,9 +33,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.webkit.WebViewAssetLoader
-import fr.axl_lvy.stockfish_multiplatform.Score
-import fr.axl_lvy.stockfish_multiplatform.StockfishEngine
-import fr.axl_lvy.stockfish_multiplatform.getStockfish
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -68,7 +65,7 @@ class ScreenCaptureService : Service() {
     @Volatile private var webViewReady = false
     @Volatile private var capturedContentVisible = true
     @Volatile private var serviceAlive = true
-    @Volatile private var stockfishEngine: StockfishEngine? = null
+    @Volatile private var stockfishEngine: Stockfish19Engine? = null
     private val searchInProgress = AtomicBoolean(false)
     private var turnReceiverRegistered = false
     private var lastCaptureAt = 0L
@@ -916,38 +913,34 @@ class ScreenCaptureService : Service() {
         if (analysisStarted) return
         analysisStarted = true
         analysisScope.launch {
-            var engineReady = false
             for (request in analysisRequests) {
                 try {
-                    val engine = stockfishEngine ?: getStockfish().also { stockfishEngine=it }
-                    if (!serviceAlive) break
-                    if (!engineReady) {
-                        engine.setOption("Threads", "1")
-                        engine.setOption("Hash", "64")
-                        engine.setOption("MultiPV", "1")
-                        engineReady = true
+                    val engine = stockfishEngine ?: Stockfish19Engine(applicationContext).also {
+                        it.start()
+                        stockfishEngine = it
                     }
+                    if (!serviceAlive) break
                     val engineStart=SystemClock.elapsedRealtime()
                     SessionDiagnostics.event(JSONObject().put("state","engine-start").put("fen",request.fen).put("request_id",request.id))
-                    engine.setPosition(fen = request.fen)
                     searchInProgress.set(true)
-                    val result = try { engine.search(moveTime = SEARCH_TIME_MS) } finally { searchInProgress.set(false) }
+                    val result = try {
+                        engine.search(request.fen, SEARCH_TIME_MS.toInt())
+                    } finally {
+                        searchInProgress.set(false)
+                    }
                     if (!serviceAlive || request.id != analysisIds.get()) continue // never publish stale analysis
-                    val bestMove = result.bestMove.toString().trim().lowercase()
-                    val bestInfo = result.info.lastOrNull { it.score != null && it.pv?.firstOrNull()?.toString()?.lowercase() == bestMove }
+                    val bestMove = result.bestMove.trim().lowercase()
                     if (bestMove != "0000" && bestMove != "(none)" && !Regex("^[a-h][1-8][a-h][1-8][qrbn]?$").matches(bestMove)) {
                         throw IllegalStateException("Respuesta UCI inválida")
                     }
-                    var scoreText = "Evaluación disponible"
-                    when (val score = bestInfo?.score) {
-                        is Score.Cp -> {
-                            val pawns = score.centipawns / 100.0
-                            scoreText = String.format(java.util.Locale.US, "%+.2f peones (al turno)", pawns)
-                        }
-                        is Score.Mate -> scoreText = "Mate en ${score.moves} (al turno)"
-                        null -> Unit
+                    val scoreText = when {
+                        result.mateIn != null -> "Mate en ${result.mateIn} (al turno)"
+                        result.centipawns != null -> String.format(
+                            java.util.Locale.US, "%+.2f peones (al turno)", result.centipawns / 100.0
+                        )
+                        else -> "Evaluación disponible"
                     }
-                    val pv = bestInfo?.pv?.take(8)?.joinToString(" ") ?: result.bestMove
+                    val pv = result.principalVariation.take(8).joinToString(" ").ifBlank { result.bestMove }
                     mainHandler.post {
                         // The request can become stale after the worker's check but before
                         // this main-thread callback runs. Validate again at publication time.
@@ -963,7 +956,7 @@ class ScreenCaptureService : Service() {
                                 .put("request_id",request.id)
                                 .put("evaluation", scoreText)
                                 .put("pv", pv)
-                                .put("depth", bestInfo?.depth ?: 0)
+                                .put("depth", result.depth)
                                 .put("playerColor", detectedPlayerColor ?: "")
                         )
                     }
@@ -1160,7 +1153,7 @@ class ScreenCaptureService : Service() {
         private const val CAPTURE_INTERVAL_MS = 450L
         private const val MAX_FRAME_DIMENSION = 1_280
         private const val JPEG_QUALITY = 85
-        private const val SEARCH_TIME_MS = 1_500L
+        private const val SEARCH_TIME_MS = 1_500
         private const val RECOGNIZER_FRAME_TIMEOUT_MS = 20_000L
         private const val MAX_AUTOMATIC_RECOGNIZER_RESTARTS = 3
         private val ANALYZABLE_STATES = setOf("position", "turn-updated")
