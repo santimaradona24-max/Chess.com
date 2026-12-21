@@ -9,10 +9,10 @@ android {
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "org.chessvision.diagnostics"
+        applicationId = "org.chessvision.diagnostics.v9"
         minSdk = 26
         targetSdk = 36
-        versionCode = 17
+        versionCode = 1
         versionName = "9.0.0-stockfish19"
         ndk {
             abiFilters += "arm64-v8a"
