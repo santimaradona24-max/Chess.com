@@ -62,11 +62,36 @@ internal class Stockfish19Engine(context: Context) : Closeable {
             "Esta compilación de Chess Vision V9 requiere Android ARM64."
         }
 
-        val packagedEngine = File(app.applicationInfo.nativeLibraryDir, ENGINE_LIBRARY)
-        check(packagedEngine.isFile) { "No se encontró el ejecutable oficial de Stockfish 19." }
-
         val home = File(app.filesDir, ENGINE_DIRECTORY).apply { mkdirs() }
         check(home.isDirectory) { "No se pudo preparar el directorio del motor." }
+
+        val command = File(home, ENGINE_FILE)
+        val expectedEngineHash = app.assets.open("$ENGINE_DIRECTORY/$ENGINE_HASH_FILE")
+            .bufferedReader().use { it.readText().trim() }
+        check(Regex("[0-9a-f]{64}").matches(expectedEngineHash)) {
+            "El hash del ejecutable de Stockfish 19 no es válido."
+        }
+        if (!command.isFile || sha256(command) != expectedEngineHash) {
+            val tempEngine = File(home, "$ENGINE_FILE.tmp")
+            app.assets.open("$ENGINE_DIRECTORY/$ENGINE_FILE").use { input ->
+                tempEngine.outputStream().use { output -> input.copyTo(output, 256 * 1024) }
+            }
+            check(tempEngine.length() > 1024 && sha256(tempEngine) == expectedEngineHash) {
+                tempEngine.delete()
+                "El ejecutable de Stockfish 19 no superó la verificación SHA-256."
+            }
+            check(tempEngine.setExecutable(true, true) || tempEngine.canExecute()) {
+                tempEngine.delete()
+                "Android no permitió preparar el ejecutable de Stockfish 19."
+            }
+            check(tempEngine.renameTo(command)) {
+                tempEngine.delete()
+                "No se pudo instalar el ejecutable de Stockfish 19."
+            }
+        }
+        check(command.canExecute() || command.setExecutable(true, true)) {
+            "Android no permitió ejecutar Stockfish 19."
+        }
 
         val network = File(home, NETWORK_FILE)
         if (!network.isFile || network.length() != NETWORK_BYTES ||
@@ -83,20 +108,6 @@ internal class Stockfish19Engine(context: Context) : Closeable {
             check(temp.renameTo(network)) { temp.delete(); "No se pudo instalar la red neuronal." }
         }
 
-        val command = if (packagedEngine.canExecute()) {
-            packagedEngine
-        } else {
-            val copied = File(home, "stockfish")
-            if (!copied.isFile || copied.length() != packagedEngine.length()) {
-                packagedEngine.inputStream().use { input ->
-                    copied.outputStream().use { output -> input.copyTo(output, 256 * 1024) }
-                }
-            }
-            check(copied.setExecutable(true, true) || copied.canExecute()) {
-                "Android no permitió preparar el ejecutable de Stockfish 19."
-            }
-            copied
-        }
         executable = command
 
         val child = ProcessBuilder(command.absolutePath)
@@ -133,6 +144,7 @@ internal class Stockfish19Engine(context: Context) : Closeable {
 
         send("setoption name Threads value 1")
         send("setoption name Hash value 32")
+        send("setoption name MultiPV value 1")
         send("setoption name Ponder value false")
         send("setoption name UCI_LimitStrength value false")
         send("setoption name EvalFile value $NETWORK_FILE")
@@ -242,7 +254,8 @@ internal class Stockfish19Engine(context: Context) : Closeable {
     }
 
     private companion object {
-        const val ENGINE_LIBRARY = "libstockfish.so"
+        const val ENGINE_FILE = "stockfish"
+        const val ENGINE_HASH_FILE = "stockfish.sha256"
         const val ENGINE_DIRECTORY = "stockfish19"
         const val NETWORK_FILE = "nn-1a298aa575a0.nnue"
         const val NETWORK_BYTES = 98_511_183L
