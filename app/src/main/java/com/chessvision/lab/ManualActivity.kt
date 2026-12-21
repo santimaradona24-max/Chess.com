@@ -13,12 +13,9 @@ import com.github.bhlangonijr.chesslib.Board
 import com.github.bhlangonijr.chesslib.Side
 import com.github.bhlangonijr.chesslib.Square
 import com.github.bhlangonijr.chesslib.move.Move
-import fr.axl_lvy.stockfish_multiplatform.StockfishEngine
-import fr.axl_lvy.stockfish_multiplatform.Score
 import com.caverock.androidsvg.SVG
 import org.json.JSONArray
 import org.json.JSONObject
-import fr.axl_lvy.stockfish_multiplatform.getStockfish
 import kotlinx.coroutines.*
 import kotlin.math.abs
 
@@ -33,8 +30,8 @@ class ManualActivity : Activity() {
             orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER
             setPadding(32,32,32,32);setBackgroundColor(Color.rgb(17,25,32))
         }
-        root.addView(TextView(this).apply { text="CHESS VISION";textSize=30f;setTextColor(Color.WHITE);gravity=Gravity.CENTER })
-        root.addView(TextView(this).apply { text="Tablero manual · motor local";textSize=16f;setTextColor(0xffb8c9c6.toInt());gravity=Gravity.CENTER })
+        root.addView(TextView(this).apply { text="CHESS VISION V9";textSize=30f;setTextColor(Color.WHITE);gravity=Gravity.CENTER })
+        root.addView(TextView(this).apply { text="Stockfish 19 · motor local";textSize=16f;setTextColor(0xffb8c9c6.toInt());gravity=Gravity.CENTER })
         root.addView(TextView(this).apply { text="¿Con qué color jugás?";textSize=17f;setTextColor(Color.WHITE);gravity=Gravity.CENTER;setPadding(0,24,0,8) })
         root.addView(Button(this).apply { text="♔  Juego con blancas";setOnClickListener { open("w") } })
         root.addView(Button(this).apply { text="♚  Juego con negras";setOnClickListener { open("b") } })
@@ -85,7 +82,7 @@ class ManualBoardService : Service() {
     private var error:String?=null
     private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main)
     private val engineLock=kotlinx.coroutines.sync.Mutex()
-    private var engine:StockfishEngine?=null
+    private var engine:Stockfish19Engine?=null
     private var sizeDp=184
     private val prefs by lazy { getSharedPreferences("manual_board",MODE_PRIVATE) }
     private val moves=mutableListOf<String>()
@@ -95,7 +92,8 @@ class ManualBoardService : Service() {
     override fun onCreate(){
         super.onCreate();wm=getSystemService(WINDOW_SERVICE) as WindowManager
         restore()
-        sizeDp=prefs.getInt("size_v2",184).coerceIn(160,288)
+        sizeDp=prefs.getInt("size_v3",(prefs.getInt("size_v2",184)*9+5)/10).coerceIn(144,259)
+        prefs.edit().putInt("size_v3",sizeDp).apply()
         for(ch in "KQRBNPkqrbnp"){
             val file=(if(ch.isUpperCase())"w" else "b")+ch.uppercaseChar()+".svg"
             runCatching { assets.open("pieces/"+file).use { artwork[ch]=SVG.getFromInputStream(it).renderToPicture() } }
@@ -107,7 +105,7 @@ class ManualBoardService : Service() {
     override fun onStartCommand(i:Intent?,flags:Int,id:Int):Int {
         if(i?.action=="close"){stopSelf();return START_NOT_STICKY}
         val close=PendingIntent.getService(this,1,Intent(this,ManualBoardService::class.java).setAction("close"),PendingIntent.FLAG_IMMUTABLE)
-        val n=Notification.Builder(this,"manual").setSmallIcon(android.R.drawable.ic_menu_view).setContentTitle("Chess Vision · tablero manual").addAction(Notification.Action.Builder(null,"Cerrar",close).build()).setOngoing(true).build()
+        val n=Notification.Builder(this,"manual").setSmallIcon(android.R.drawable.ic_menu_view).setContentTitle("Chess Vision V9 · tablero manual").addAction(Notification.Action.Builder(null,"Cerrar",close).build()).setOngoing(true).build()
         if(Build.VERSION.SDK_INT>=34)startForeground(301,n,android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(301,n)
         if(!Settings.canDrawOverlays(this)){stopSelf();return START_NOT_STICKY}
         val side=i?.getStringExtra("side")
@@ -171,7 +169,7 @@ class ManualBoardService : Service() {
         root?.let{runCatching{wm.removeView(it)}}
         val r=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(5),dp(4),dp(5),dp(5));background=panel(0xff29422b.toInt(),0xff101d14.toInt(),14,gold);elevation=dp(8).toFloat()}
         val header=row()
-        val title=label(if(collapsed)"♞" else "♞  Chess Vision",if(collapsed)23f else 13f).apply{typeface=Typeface.create("serif",Typeface.BOLD);setTextColor(gold);maxLines=1;gravity=if(collapsed)Gravity.CENTER else Gravity.CENTER_VERTICAL or Gravity.START;setPadding(dp(3),0,0,0);contentDescription=if(engineSide==Side.WHITE)"Chess Vision, blancas abajo" else "Chess Vision, negras abajo"}
+        val title=label(if(collapsed)"♞" else "♞  Chess Vision V9",if(collapsed)23f else 13f).apply{typeface=Typeface.create("serif",Typeface.BOLD);setTextColor(gold);maxLines=1;gravity=if(collapsed)Gravity.CENTER else Gravity.CENTER_VERTICAL or Gravity.START;setPadding(dp(3),0,0,0);contentDescription=if(engineSide==Side.WHITE)"Chess Vision V9, blancas abajo" else "Chess Vision V9, negras abajo"}
         add(header,title,0,26)
         var sx=0;var sy=0;var dx=0f;var dy=0f;var dragged=false
         title.setOnTouchListener{_,ev->
@@ -198,7 +196,7 @@ class ManualBoardService : Service() {
             val controls=row()
             add(controls,toolbarIcon("undo","Deshacer"){undo()},h=36)
             add(controls,toolbarIcon("new","Nueva"){choosingSide=true;auto=false;epoch++;selected=null;promotions=emptyList();refresh()},h=36)
-            add(controls,toolbarIcon("resize","Tamaño"){sizeDp=when(sizeDp){160->184;184->216;216->248;248->288;else->160};prefs.edit().putInt("size_v2",sizeDp).apply();render()},h=36)
+            add(controls,toolbarIcon("resize","Tamaño"){sizeDp=when(sizeDp){144->166;166->194;194->223;223->259;else->144};prefs.edit().putInt("size_v3",sizeDp).apply();render()},h=36)
             val play=toolbarIcon(if(auto)"pause" else "play",if(auto)"Pausa" else "Iniciar"){if(!colorChosen){choosingSide=true;refresh()}else{choosingSide=false;auto=!auto;epoch++;error=null;save();render();maybeEngine()}};toolbarPlay=play;add(controls,play,h=36)
             r.addView(controls)
             val promo=row().apply{background=pill()};strip=promo;r.addView(promo)
@@ -277,8 +275,7 @@ class ManualBoardService : Service() {
                 runCatching{
                     engineLock.lock()
                     try{
-                        val e=localEngine()
-                        e.setPosition(fen=fen);e.search(moveTime=650).bestMove.toString().trim().lowercase()
+                        localEngine().search(fen,650).bestMove.trim().lowercase()
                     }finally{engineLock.unlock()}
                 }
             }
@@ -318,22 +315,15 @@ class ManualBoardService : Service() {
             }
         }
     }
-    private suspend fun localEngine():StockfishEngine=engine?:getStockfish().also{
-        it.setOption("Threads","1");it.setOption("Hash","32");it.setOption("MultiPV","1");engine=it
+    private suspend fun localEngine():Stockfish19Engine=engine?:Stockfish19Engine(applicationContext).also{
+        it.start();engine=it
     }
     private suspend fun evaluate(fen:String):Int?=withContext(Dispatchers.IO){
         engineLock.lock()
         try{
             if(evalCache.containsKey(fen))return@withContext evalCache[fen]
-            val e=localEngine();e.setPosition(fen=fen)
-            val result=e.search(moveTime=350)
-            val best=result.bestMove.toString().lowercase()
-            val info=result.info.lastOrNull{it.score!=null&&it.pv?.firstOrNull()?.toString()?.lowercase()==best}
-            val cp=when(val score=info?.score){
-                is Score.Cp->score.centipawns.coerceIn(-10000,10000)
-                is Score.Mate->if(score.moves>0)10000 else -10000
-                null->null
-            }
+            val result=localEngine().search(fen,350)
+            val cp=(result.centipawns?:result.mateIn?.let{if(it>0)10000 else -10000})?.coerceIn(-10000,10000)
             if(cp!=null)evalCache[fen]=cp
             cp
         }finally{engineLock.unlock()}
