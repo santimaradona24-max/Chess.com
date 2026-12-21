@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test-and-build:
@@ -122,39 +122,43 @@ jobs:
           CV_SIGNING_KEY_PASSWORD: ${{ secrets.CV_SIGNING_KEY_PASSWORD }}
         run: gradle --no-daemon clean testDebugUnitTest assembleDebug --stacktrace
 
-      - name: Upload unit test results
+      - name: Confirm unit test report generation
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: chess-vision-v9-stockfish19-unit-test-results
-          path: app/build/test-results/testDebugUnitTest
-          if-no-files-found: warn
-
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d app/build/test-results/testDebugUnitTest
+          find app/build/test-results/testDebugUnitTest -maxdepth 1 -type f -name '*.xml' -printf '%f\n'
+ 
       - name: Verify APK signing certificate
         shell: bash
         run: |
           set -euo pipefail
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk | tee apk-signature.txt
 
-      - name: Upload signed update APK
-        if: steps.signing.outputs.configured == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: chess-vision-v9-stockfish19-signed-apk
-          path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            apk-signature.txt
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload test-only APK (not an update)
-        if: steps.signing.outputs.configured != 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: chess-vision-v9-stockfish19-test-only-not-upgrade
-          path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            apk-signature.txt
-          if-no-files-found: error
-          retention-days: 14
+      - name: Publish V9 APK as a private GitHub Release asset
+        if: success() && steps.signing.outputs.configured == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v9.0.0-stockfish19"
+          apk="Chess-Vision-V9-Stockfish19.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+          if gh release view "$tag" --repo "$GH_REPO" >/dev/null 2>&1; then
+            gh release upload "$tag" "$apk" "$apk.sha256" apk-signature.txt --repo "$GH_REPO" --clobber
+          else
+            gh release create "$tag" "$apk" "$apk.sha256" apk-signature.txt \
+              --repo "$GH_REPO" \
+              --title "Chess Vision V9 · Stockfish 19" \
+              --notes "V9 based on Emerald 0.8.0. Official Stockfish 19 ARM64 with full NNUE. Floating board scaled to 90 percent. APK signature and SHA-256 included."
+          fi
+          gh release view "$tag" --repo "$GH_REPO" --json name,tagName,url,assets
+         
+      - name: Report test-only build
+        if: success() && steps.signing.outputs.configured != 'true'
+        run: echo "The APK compiled successfully, but no persistent signing key is configured; it is not published as an update."
 
