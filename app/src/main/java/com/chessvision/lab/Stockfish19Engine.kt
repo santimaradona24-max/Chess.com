@@ -20,11 +20,12 @@ internal data class Stockfish19SearchResult(
     val bestMove: String,
     val centipawns: Int?,
     val mateIn: Int?,
-    val depth: Int
+    val depth: Int,
+    val principalVariation: List<String>
 )
 
 internal object Stockfish19UciParser {
-    data class Info(val centipawns: Int?, val mateIn: Int?, val depth: Int)
+    data class Info(val centipawns: Int?, val mateIn: Int?, val depth: Int, val pv: List<String>)
 
     fun parseInfo(line: String): Info? {
         if (!line.startsWith("info ")) return null
@@ -32,7 +33,9 @@ internal object Stockfish19UciParser {
         val cp = Regex("""\bscore cp (-?\d+)\b""").find(line)?.groupValues?.get(1)?.toIntOrNull()
         val mate = Regex("""\bscore mate (-?\d+)\b""").find(line)?.groupValues?.get(1)?.toIntOrNull()
         if (cp == null && mate == null) return null
-        return Info(cp, mate, depth)
+        val pv = Regex("""\bpv\s+(.+)$""").find(line)?.groupValues?.get(1)
+            ?.trim()?.split(Regex("\\s+"))?.take(16).orEmpty()
+        return Info(cp, mate, depth, pv)
     }
 }
 
@@ -173,10 +176,16 @@ internal class Stockfish19Engine(context: Context) : Closeable {
             bestMove = bestMove!!,
             centipawns = info?.centipawns,
             mateIn = info?.mateIn,
-            depth = info?.depth ?: 0
+            depth = info?.depth ?: 0,
+            principalVariation = info?.pv.orEmpty()
         )
     }
 
+    fun stop() {
+        if (process?.isAlive == true) runCatching { send("stop") }
+    }
+
+    @Synchronized
     private fun send(command: String) {
         val out = writer ?: error("Canal UCI no inicializado.")
         out.write(command)
