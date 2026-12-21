@@ -65,33 +65,17 @@ internal class Stockfish19Engine(context: Context) : Closeable {
         val home = File(app.filesDir, ENGINE_DIRECTORY).apply { mkdirs() }
         check(home.isDirectory) { "No se pudo preparar el directorio del motor." }
 
-        val command = File(home, ENGINE_FILE)
+        // Android extracts this packaged executable into nativeLibraryDir with executable
+        // permissions. Do not copy an executable into filesDir: modern Android blocks it.
+        val command = File(app.applicationInfo.nativeLibraryDir, ENGINE_LIBRARY)
+        check(command.isFile && command.canExecute()) {
+            "Android no extrajo el ejecutable nativo de Stockfish 19."
+        }
         val expectedEngineHash = app.assets.open("$ENGINE_DIRECTORY/$ENGINE_HASH_FILE")
             .bufferedReader().use { it.readText().trim() }
-        check(Regex("[0-9a-f]{64}").matches(expectedEngineHash)) {
-            "El hash del ejecutable de Stockfish 19 no es válido."
-        }
-        if (!command.isFile || sha256(command) != expectedEngineHash) {
-            val tempEngine = File(home, "$ENGINE_FILE.tmp")
-            app.assets.open("$ENGINE_DIRECTORY/$ENGINE_FILE").use { input ->
-                tempEngine.outputStream().use { output -> input.copyTo(output, 256 * 1024) }
-            }
-            check(tempEngine.length() > 1024 && sha256(tempEngine) == expectedEngineHash) {
-                tempEngine.delete()
-                "El ejecutable de Stockfish 19 no superó la verificación SHA-256."
-            }
-            check(tempEngine.setExecutable(true, true) || tempEngine.canExecute()) {
-                tempEngine.delete()
-                "Android no permitió preparar el ejecutable de Stockfish 19."
-            }
-            check(tempEngine.renameTo(command)) {
-                tempEngine.delete()
-                "No se pudo instalar el ejecutable de Stockfish 19."
-            }
-        }
-        check(command.canExecute() || command.setExecutable(true, true)) {
-            "Android no permitió ejecutar Stockfish 19."
-        }
+        check(Regex("[0-9a-f]{64}").matches(expectedEngineHash) &&
+            sha256(command) == expectedEngineHash
+        ) { "El ejecutable oficial de Stockfish 19 no superó la verificación SHA-256." }
 
         val network = File(home, NETWORK_FILE)
         if (!network.isFile || network.length() != NETWORK_BYTES ||
@@ -254,7 +238,7 @@ internal class Stockfish19Engine(context: Context) : Closeable {
     }
 
     private companion object {
-        const val ENGINE_FILE = "stockfish"
+        const val ENGINE_LIBRARY = "libstockfish.so"
         const val ENGINE_HASH_FILE = "stockfish.sha256"
         const val ENGINE_DIRECTORY = "stockfish19"
         const val NETWORK_FILE = "nn-1a298aa575a0.nnue"
