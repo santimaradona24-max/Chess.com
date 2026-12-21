@@ -1,4 +1,4 @@
-name: Build Chess Vision Lab APK
+name: Build Chess Vision V9 · Stockfish 19 APK
 
 on:
   push:
@@ -126,7 +126,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: manual-unit-test-results
+          name: chess-vision-v9-stockfish19-unit-test-results
           path: app/build/test-results/testDebugUnitTest
           if-no-files-found: warn
 
@@ -140,7 +140,7 @@ jobs:
         if: steps.signing.outputs.configured == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: chess-vision-atelier-signed-update
+          name: chess-vision-v9-stockfish19-signed-apk
           path: |
             app/build/outputs/apk/debug/app-debug.apk
             apk-signature.txt
@@ -151,7 +151,7 @@ jobs:
         if: steps.signing.outputs.configured != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: chess-vision-test-only-not-upgrade
+          name: chess-vision-v9-stockfish19-test-only-not-upgrade
           path: |
             app/build/outputs/apk/debug/app-debug.apk
             apk-signature.txt
