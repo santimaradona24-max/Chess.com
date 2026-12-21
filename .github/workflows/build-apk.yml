@@ -122,25 +122,51 @@ jobs:
           CV_SIGNING_KEY_PASSWORD: ${{ secrets.CV_SIGNING_KEY_PASSWORD }}
         run: gradle --no-daemon clean testDebugUnitTest assembleDebug --stacktrace
 
-      - name: Confirm unit test report generation
-        if: always()
+      - name: Verify unit test reports
+        if: success()
         shell: bash
         run: |
           set -euo pipefail
-          test -d app/build/test-results/testDebugUnitTest
-          find app/build/test-results/testDebugUnitTest -maxdepth 1 -type f -name '*.xml' -printf '%f\n'
- 
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          files = glob.glob("app/build/test-results/testDebugUnitTest/TEST-*.xml")
+          assert files, "No JUnit XML reports were generated"
+          total = failures = errors = skipped = 0
+          for path in files:
+              root = ET.parse(path).getroot()
+              total += int(root.attrib.get("tests", 0))
+              failures += int(root.attrib.get("failures", 0))
+              errors += int(root.attrib.get("errors", 0))
+              skipped += int(root.attrib.get("skipped", 0))
+          assert total > 0, "No tests were executed"
+          assert failures == 0 and errors == 0, f"Tests failed: failures={failures}, errors={errors}"
+          print(f"JUnit verification passed: {total} tests, {skipped} skipped, 0 failures, 0 errors")
+          PY
+
+      - name: Verify APK identity and bundled Stockfish 19
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="app/build/outputs/apk/debug/app-debug.apk"
+          badging="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk")"
+          grep -F "package: name='org.chessvision.diagnostics.v9' versionCode='1' versionName='9.0.0-stockfish19'" <<< "$badging"
+          unzip -l "$apk" | grep -E 'lib/arm64-v8a/libstockfish.so|assets/stockfish19/nn-1a298aa575a0.nnue'
+          unzip -l "$apk" | grep -q 'lib/arm64-v8a/libstockfish.so'
+          unzip -l "$apk" | grep -q 'assets/stockfish19/nn-1a298aa575a0.nnue'
+          sha256sum "$apk" | tee apk-sha256.txt
+
       - name: Verify APK signing certificate
         shell: bash
         run: |
           set -euo pipefail
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk | tee apk-signature.txt
 
-      - name: Publish V9 APK as a private GitHub Release asset
-        if: success() && steps.signing.outputs.configured == 'true'
+      - name: Publish installable V9 APK as a private GitHub Release asset
+        if: success() && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          SIGNING_MODE: ${{ steps.signing.outputs.configured }}
         shell: bash
         run: |
           set -euo pipefail
@@ -148,17 +174,19 @@ jobs:
           apk="Chess-Vision-V9-Stockfish19.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$apk"
           sha256sum "$apk" > "$apk.sha256"
-          if gh release view "$tag" --repo "$GH_REPO" >/dev/null 2>&1; then
-            gh release upload "$tag" "$apk" "$apk.sha256" apk-signature.txt --repo "$GH_REPO" --clobber
+          if [ "$SIGNING_MODE" = "true" ]; then
+            notes="Chess Vision V9 parallel install. Official Stockfish 19 ARM64 + full NNUE. Overlay scaled to 90 percent. Signed with the configured persistent release key."
           else
-            gh release create "$tag" "$apk" "$apk.sha256" apk-signature.txt \
+            notes="Chess Vision V9 parallel install. Package: org.chessvision.diagnostics.v9. Official Stockfish 19 ARM64 + full NNUE. Overlay scaled to 90 percent. Standalone APK signed with the CI debug certificate; not an update to Chess Vision Emerald."
+          fi
+          if gh release view "$tag" --repo "$GH_REPO" >/dev/null 2>&1; then
+            gh release upload "$tag" "$apk" "$apk.sha256" apk-signature.txt apk-sha256.txt --repo "$GH_REPO" --clobber
+          else
+            gh release create "$tag" "$apk" "$apk.sha256" apk-signature.txt apk-sha256.txt \
               --repo "$GH_REPO" \
               --title "Chess Vision V9 · Stockfish 19" \
-              --notes "V9 based on Emerald 0.8.0. Official Stockfish 19 ARM64 with full NNUE. Floating board scaled to 90 percent. APK signature and SHA-256 included."
+              --notes "$notes"
           fi
           gh release view "$tag" --repo "$GH_REPO" --json name,tagName,url,assets
-         
-      - name: Report test-only build
-        if: success() && steps.signing.outputs.configured != 'true'
-        run: echo "The APK compiled successfully, but no persistent signing key is configured; it is not published as an update."
+
 
