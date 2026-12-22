@@ -184,13 +184,34 @@ jobs:
             notes="Chess Vision V10 parallel install. Package: org.chessvision.diagnostics.v10. Stockfish 19 ARM64 + full NNUE. adaptive 1.2–3.2 s move search, 2 threads and 64 MB hash. Move quality is reported in centipawn loss, not an uncalibrated Elo. Standalone APK signed with the CI debug certificate."
           fi
           if gh release view "$tag" --repo "$GH_REPO" >/dev/null 2>&1; then
-            gh release upload "$tag" "$apk" "$apk.sha256" apk-signature.txt apk-sha256.txt --repo "$GH_REPO" --clobber
+            gh release edit "$tag" --repo "$GH_REPO" \
+              --title "Chess Vision V10 · Stockfish 19" \
+              --notes "$notes"
           else
-            gh release create "$tag" "$apk" "$apk.sha256" apk-signature.txt apk-sha256.txt \
-              --repo "$GH_REPO" \
+            gh release create "$tag" --repo "$GH_REPO" \
               --title "Chess Vision V10 · Stockfish 19" \
               --notes "$notes"
           fi
+
+          upload_asset() {
+            local file="$1"
+            local attempt
+            for attempt in 1 2 3; do
+              if gh release upload "$tag" "$file" --repo "$GH_REPO" --clobber; then
+                return 0
+              fi
+              echo "Upload failed for $file (attempt $attempt); retrying."
+              sleep 5
+            done
+            echo "Unable to upload release asset: $file" >&2
+            return 1
+          }
+
+          # Upload individually so one transient failure cannot skip the remaining assets.
+          upload_asset "$apk"
+          upload_asset "$apk.sha256"
+          upload_asset apk-signature.txt
+          upload_asset apk-sha256.txt
           gh release view "$tag" --repo "$GH_REPO" --json name,tagName,url,assets
 
 
