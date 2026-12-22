@@ -1,9 +1,39 @@
 package com.chessvision.lab
-import org.junit.Assert.*
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotNull
 import org.junit.Test
+
 class PerformanceEstimateTest {
- @Test fun minimumSample(){assertNull(PerformanceEstimate.of(List(5){0}));assertNotNull(PerformanceEstimate.of(List(6){0}))}
- @Test fun monotonic(){assertTrue(PerformanceEstimate.of(List(8){20})!!.elo>PerformanceEstimate.of(List(8){100})!!.elo)}
- @Test fun perspectiveAndBounds(){assertEquals(80,PerformanceEstimate.loss(100,20));assertEquals(0,PerformanceEstimate.loss(20,100));assertEquals(1000,PerformanceEstimate.loss(10000,-10000))}
- @Test fun range(){val p=PerformanceEstimate.of(List(10){1000})!!;assertTrue(p.elo in 300..2800);assertTrue(p.accuracy in 0..100)}
+    @Test
+    fun requiresEightMeasuredMoves() {
+        assertNull(PerformanceEstimate.of(List(7) { 0 }))
+        assertNotNull(PerformanceEstimate.of(List(8) { 0 }))
+    }
+
+    @Test
+    fun classifiesCentipawnLossIntoTransparentBands() {
+        val result = PerformanceEstimate.of(listOf(0, 10, 25, 26, 50, 51, 100, 101, 200, 201))
+        assertEquals(3, result?.excellent)
+        assertEquals(2, result?.good)
+        assertEquals(2, result?.inaccuracy)
+        assertEquals(2, result?.mistake)
+        assertEquals(1, result?.blunder)
+        assertEquals(10, result?.totalMoves)
+    }
+
+    @Test
+    fun computesAverageLossAndErrorCount() {
+        val result = PerformanceEstimate.of(listOf(10, 20, 30, 40, 60, 80, 120, 240))
+        assertEquals(75, result?.averageLossCp)
+        assertEquals(3, result?.errors)
+    }
+
+    @Test
+    fun perspectiveAndBounds() {
+        assertEquals(80, PerformanceEstimate.loss(100, 20))
+        assertEquals(0, PerformanceEstimate.loss(20, 100))
+        assertEquals(1000, PerformanceEstimate.loss(10000, -10000))
+    }
 }
