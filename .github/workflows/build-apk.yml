@@ -2,7 +2,7 @@ name: Build Chess Vision V10 · Stockfish 19 APK
 
 on:
   push:
-    branches: [vision-manual-v1, vision-v9-stockfish19, vision-v10-engine-rework]
+    branches: [vision-v10-engine-rework]
   pull_request:
     branches: [main, master]
   workflow_dispatch:
