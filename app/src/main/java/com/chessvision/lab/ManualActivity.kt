@@ -237,7 +237,7 @@ class ManualBoardService : Service() {
         if(!board.doMove(m)){error="Movimiento inválido";refresh();return}
         moves.add(m.toString().lowercase());last=m;selected=null;promotions=emptyList();error=null;epoch++
         val idx=moves.lastIndex
-        if(idx>=8&&alternatives>1)reviewQueue.addLast(ReviewMove(gameId,idx,mover,before,board.fen,moves.joinToString(" "),if(board.isMated)10000 else if(board.isDraw)0 else null))
+        if(alternatives>1)reviewQueue.addLast(ReviewMove(gameId,idx,mover,before,board.fen,moves.joinToString(" "),if(board.isMated)10000 else if(board.isDraw)0 else null))
         save();refresh();startReview()
     }
     private fun undo(){
@@ -316,7 +316,7 @@ class ManualBoardService : Service() {
             for((idx,uci) in moves.withIndex()){
                 val legal=b.legalMoves();val m=legal.first{it.toString().lowercase()==uci}
                 val side=b.sideToMove;val before=b.fen;b.doMove(m);prefix.add(uci)
-                if(idx>=8&&legal.size>1&&idx !in reviewed)reviewQueue.addLast(ReviewMove(gameId,idx,side,before,b.fen,prefix.joinToString(" "),if(b.isMated)10000 else if(b.isDraw)0 else null))
+                if(legal.size>1&&idx !in reviewed)reviewQueue.addLast(ReviewMove(gameId,idx,side,before,b.fen,prefix.joinToString(" "),if(b.isMated)10000 else if(b.isDraw)0 else null))
             }
         }
     }
@@ -369,7 +369,7 @@ class ManualBoardService : Service() {
         }catch(e:Exception){board=Board();initialFen=board.fen;moves.clear();last=null}
         engineSide=if(prefs.getBoolean("black",false))Side.BLACK else Side.WHITE;flipped=engineSide==Side.BLACK
         colorChosen=prefs.getBoolean("colorChosen",false);choosingSide=!colorChosen;auto=colorChosen
-        runCatching{val arr=JSONArray(prefs.getString("quality","[]"));for(i in 0 until arr.length()){val o=arr.getJSONObject(i);val idx=o.getInt("i");if(idx in 8 until moves.size)reviewed[idx]=MoveQuality(Side.valueOf(o.getString("side")),o.getInt("loss").coerceIn(0,1000))}}
+        runCatching{val arr=JSONArray(prefs.getString("quality","[]"));for(i in 0 until arr.length()){val o=arr.getJSONObject(i);val idx=o.getInt("i");if(idx in moves.indices)reviewed[idx]=MoveQuality(Side.valueOf(o.getString("side")),o.getInt("loss").coerceIn(0,1000))}}
     }
     override fun onDestroy(){
         epoch++;gameId++;auto=false;root?.let{runCatching{wm.removeView(it)}};root=null
