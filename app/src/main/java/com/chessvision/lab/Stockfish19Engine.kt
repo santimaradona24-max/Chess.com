@@ -62,7 +62,7 @@ internal class Stockfish19Engine(context: Context) : Closeable {
     private fun startBlocking() {
         if (process?.isAlive == true) return
         check(Build.SUPPORTED_ABIS.any { it == "arm64-v8a" }) {
-            "Esta compilación de Chess Vision V9 requiere Android ARM64."
+            "Esta compilación de Chess Vision V10 requiere Android ARM64."
         }
 
         val home = File(app.filesDir, ENGINE_DIRECTORY).apply { mkdirs() }
@@ -129,8 +129,8 @@ internal class Stockfish19Engine(context: Context) : Closeable {
             "El ejecutable cargado no se identificó como Stockfish 19: ${engineId.ifBlank { "sin identificación" }}"
         }
 
-        send("setoption name Threads value 1")
-        send("setoption name Hash value 32")
+        send("setoption name Threads value 2")
+        send("setoption name Hash value 64")
         send("setoption name MultiPV value 1")
         send("setoption name Ponder value false")
         send("setoption name UCI_LimitStrength value false")
@@ -145,7 +145,7 @@ internal class Stockfish19Engine(context: Context) : Closeable {
     private fun searchBlocking(fen: String, moveTimeMs: Int): Stockfish19SearchResult {
         check(process?.isAlive == true) { "Stockfish 19 no está iniciado." }
         require(fen.isNotBlank() && !fen.contains('\n') && !fen.contains('\r')) { "FEN inválido." }
-        val duration = moveTimeMs.coerceIn(100, 5000)
+        val duration = moveTimeMs.coerceIn(100, 7000)
         send("position fen $fen")
         send("go movetime $duration")
 
@@ -254,7 +254,7 @@ internal class Stockfish19Engine(context: Context) : Closeable {
         const val NETWORK_BYTES = 98_511_183L
         const val NETWORK_SHA256 = "1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2"
         const val START_TIMEOUT_MS = 30_000L
-        const val SEARCH_GRACE_MS = 12_000L
+        const val SEARCH_GRACE_MS = 15_000L
         const val END_OF_STREAM = "\u0000<stockfish-eof>"
     }
 }
