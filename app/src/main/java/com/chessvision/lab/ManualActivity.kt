@@ -299,12 +299,12 @@ class ManualBoardService : Service() {
             return when {
                 est==null && analysisUnavailable && values.isEmpty() -> "Análisis no disponible"
                 est==null -> "Calidad — ("+values.size+"/"+PerformanceEstimate.MIN_MOVES+")"
-                else -> "Pérdida "+est.averageLossCp+" cp/mov · "+est.errors+" errores"
+                else -> est.averageLossCp+" cp · "+est.errors+" err
             }
         }
         val rival=if(engineSide==Side.WHITE)Side.BLACK else Side.WHITE
-        rivalRating?.text=if(colorChosen)"Rival · "+describe(rival) else "Rival"
-        playerRating?.text=if(colorChosen)"Tu lado · "+describe(engineSide) else "Tu lado"
+        rivalRating?.text=if(colorChosen)"Riv. · "+describe(rival) else "Rival"
+        playerRating?.text=if(colorChosen)"Tú · "+describe(engineSide) else "Tu lado"
         rivalRating?.contentDescription="Resumen de pérdida en centipeones por jugada del rival. "+rivalRating?.text
         playerRating?.contentDescription="Resumen de pérdida en centipeones por jugada de tu lado. "+playerRating?.text
     }
