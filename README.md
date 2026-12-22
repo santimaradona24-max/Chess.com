@@ -1,5 +1,12 @@
-# Chess Vision Native Lab
+# Chess Vision V10
 
-Proyecto Android nativo de investigación para captura continua de pantalla, reconocimiento de tableros de ajedrez y análisis local con Stockfish. Código fuente y flujo de compilación APK en GitHub Actions.
+Android practice board with a local Stockfish 19 opponent.
 
-> Estado inicial: el repositorio se está poblando con el paquete de fuentes. La primera compilación remota determinará si el APK compila correctamente.
+- Package: `org.chessvision.diagnostics.v10`
+- Version: `10.0.0-stockfish19`
+- Engine: official Stockfish 19 ARM64 + full NNUE
+- Adaptive move search: 1.2–3.2 seconds
+- Move quality: centipawn loss summary, not fabricated Elo
+- Build and release: GitHub Actions
+
+See [README_ES.md](README_ES.md) for details.
