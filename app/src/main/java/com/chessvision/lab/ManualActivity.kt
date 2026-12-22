@@ -299,7 +299,7 @@ class ManualBoardService : Service() {
             return when {
                 est==null && analysisUnavailable && values.isEmpty() -> "Análisis no disponible"
                 est==null -> "Calidad — ("+values.size+"/"+PerformanceEstimate.MIN_MOVES+")"
-                else -> est.averageLossCp+" cp · "+est.errors+" err
+                else -> est.averageLossCp.toString()+" cp · "+est.errors+" err"
             }
         }
         val rival=if(engineSide==Side.WHITE)Side.BLACK else Side.WHITE
