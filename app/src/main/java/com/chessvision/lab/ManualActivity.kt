@@ -86,7 +86,6 @@ class ManualBoardService : Service() {
     private var sizeDp=184
     private val prefs by lazy { getSharedPreferences("manual_board",MODE_PRIVATE) }
     private companion object {
-        const val MOVE_SEARCH_TIME_MS = 4_500
         const val REVIEW_SEARCH_TIME_MS = 1_400
     }
     private val moves=mutableListOf<String>()
@@ -273,13 +272,13 @@ class ManualBoardService : Service() {
     }
     private fun maybeEngine(){
         if(!colorChosen||choosingSide||!auto||busy||board.sideToMove!=engineSide||board.isMated||board.isDraw||promotions.isNotEmpty())return
-        val token=epoch;val fen=board.fen;busy=true;refresh()
+        val token=epoch;val fen=board.fen;val searchTimeMs=EngineSearchPolicy.moveTimeMs(board.legalMoves().size);busy=true;refresh()
         scope.launch{
             val outcome=withContext(Dispatchers.IO){
                 runCatching{
                     engineLock.lock()
                     try{
-                        localEngine().search(fen,MOVE_SEARCH_TIME_MS).bestMove.trim().lowercase()
+                        localEngine().search(fen,searchTimeMs).bestMove.trim().lowercase()
                     }finally{engineLock.unlock()}
                 }
             }
