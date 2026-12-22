@@ -145,7 +145,7 @@ internal class Stockfish19Engine(context: Context) : Closeable {
     private fun searchBlocking(fen: String, moveTimeMs: Int): Stockfish19SearchResult {
         check(process?.isAlive == true) { "Stockfish 19 no está iniciado." }
         require(fen.isNotBlank() && !fen.contains('\n') && !fen.contains('\r')) { "FEN inválido." }
-        val duration = moveTimeMs.coerceIn(100, 7000)
+        val duration = moveTimeMs.coerceIn(100, 3200)
         send("position fen $fen")
         send("go movetime $duration")
 
