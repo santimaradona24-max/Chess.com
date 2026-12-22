@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <application android:allowBackup="false" android:extractNativeLibs="true" android:icon="@drawable/vision_studio_icon" android:label="Chess Vision V9" android:supportsRtl="true" android:theme="@style/AppTheme">
+    <application android:allowBackup="false" android:extractNativeLibs="true" android:icon="@drawable/vision_studio_icon" android:label="Chess Vision V10" android:supportsRtl="true" android:theme="@style/AppTheme">
         <activity android:name=".ManualActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
         <service android:name=".ManualBoardService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-started manual chess practice board"/></service>
     </application>
