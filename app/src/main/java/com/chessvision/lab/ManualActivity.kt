@@ -95,7 +95,7 @@ class ManualBoardService : Service() {
     override fun onCreate(){
         super.onCreate();wm=getSystemService(WINDOW_SERVICE) as WindowManager
         restore()
-        sizeDp=prefs.getInt("size_v3",(prefs.getInt("size_v2",184)*9+5)/10).coerceIn(144,259)
+        sizeDp=144
         prefs.edit().putInt("size_v3",sizeDp).apply()
         for(ch in "KQRBNPkqrbnp"){
             val file=(if(ch.isUpperCase())"w" else "b")+ch.uppercaseChar()+".svg"
@@ -170,9 +170,22 @@ class ManualBoardService : Service() {
     }
     private fun render(){
         root?.let{runCatching{wm.removeView(it)}}
-        val r=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(5),dp(4),dp(5),dp(5));background=panel(0xff29422b.toInt(),0xff101d14.toInt(),14,gold);elevation=dp(8).toFloat()}
+        // Diseño apaisado: tablero a la izquierda y controles en una columna lateral.
+        val r=LinearLayout(this).apply{
+            orientation=LinearLayout.HORIZONTAL
+            setPadding(dp(5),dp(4),dp(5),dp(5))
+            background=panel(0xff29422b.toInt(),0xff101d14.toInt(),14,gold)
+            elevation=dp(8).toFloat()
+            gravity=Gravity.CENTER_VERTICAL
+        }
+        val content=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;layoutParams=LinearLayout.LayoutParams(dp(sizeDp),-2)}
         val header=row()
-        val title=label(if(collapsed)"♞" else "♞  Chess Vision V10",if(collapsed)23f else 13f).apply{typeface=Typeface.create("serif",Typeface.BOLD);setTextColor(gold);maxLines=1;gravity=if(collapsed)Gravity.CENTER else Gravity.CENTER_VERTICAL or Gravity.START;setPadding(dp(3),0,0,0);contentDescription=if(engineSide==Side.WHITE)"Chess Vision V10, blancas abajo" else "Chess Vision V10, negras abajo"}
+        val title=label(if(collapsed)"♞" else "♞  Chess Vision V10",if(collapsed)23f else 13f).apply{
+            typeface=Typeface.create("serif",Typeface.BOLD);setTextColor(gold);maxLines=1
+            gravity=if(collapsed)Gravity.CENTER else Gravity.CENTER_VERTICAL or Gravity.START
+            setPadding(dp(3),0,0,0)
+            contentDescription=if(engineSide==Side.WHITE)"Chess Vision V10, blancas abajo" else "Chess Vision V10, negras abajo"
+        }
         add(header,title,0,26)
         var sx=0;var sy=0;var dx=0f;var dy=0f;var dragged=false
         title.setOnTouchListener{_,ev->
@@ -188,25 +201,51 @@ class ManualBoardService : Service() {
             add(header,button("−","Minimizar"){collapsed=true;render()},26,26)
             add(header,button("×","Cerrar"){stopSelf()},26,26)
         }
-        r.addView(header)
+        content.addView(header,LinearLayout.LayoutParams(-1,dp(26)))
         if(!collapsed){
-            val top=styledRating()
-            rivalRating=top;r.addView(top,LinearLayout.LayoutParams(-1,dp(21)).apply{bottomMargin=dp(3)})
-            val bv=MiniBoard();boardView=bv;r.addView(bv,LinearLayout.LayoutParams(-1,dp(sizeDp-10)))
-            val bottom=styledRating()
-            playerRating=bottom;r.addView(bottom,LinearLayout.LayoutParams(-1,dp(21)).apply{topMargin=dp(3)})
-            val st=label("",9f).apply{background=pill();setTextColor(gold);maxLines=1};status=st;r.addView(st,LinearLayout.LayoutParams(-1,dp(20)).apply{topMargin=dp(3);bottomMargin=dp(2)})
-            val controls=row()
-            add(controls,toolbarIcon("undo","Deshacer"){undo()},h=36)
-            add(controls,toolbarIcon("new","Nueva"){choosingSide=true;auto=false;epoch++;selected=null;promotions=emptyList();refresh()},h=36)
-            add(controls,toolbarIcon("resize","Tamaño"){sizeDp=when(sizeDp){144->166;166->194;194->223;223->259;else->144};prefs.edit().putInt("size_v3",sizeDp).apply();render()},h=36)
-            val play=toolbarIcon(if(auto)"pause" else "play",if(auto)"Pausa" else "Iniciar"){if(!colorChosen){choosingSide=true;refresh()}else{choosingSide=false;auto=!auto;epoch++;error=null;save();render();maybeEngine()}};toolbarPlay=play;add(controls,play,h=36)
-            r.addView(controls)
-            val promo=row().apply{background=pill()};strip=promo;r.addView(promo)
-        }else{boardView=null;status=null;strip=null;rivalRating=null;playerRating=null;toolbarPlay=null}
+            val top=styledRating();rivalRating=top
+            content.addView(top,LinearLayout.LayoutParams(-1,dp(19)).apply{bottomMargin=dp(2)})
+            val bv=MiniBoard();boardView=bv
+            content.addView(bv,LinearLayout.LayoutParams(-1,dp(sizeDp-10)))
+            val bottom=styledRating();playerRating=bottom
+            content.addView(bottom,LinearLayout.LayoutParams(-1,dp(19)).apply{topMargin=dp(2)})
+            val st=label("",9f).apply{background=pill();setTextColor(gold);maxLines=1}
+            status=st;content.addView(st,LinearLayout.LayoutParams(-1,dp(18)).apply{topMargin=dp(2)})
+            val promo=row().apply{background=pill()};strip=promo
+            content.addView(promo,LinearLayout.LayoutParams(-1,dp(28)).apply{topMargin=dp(2)})
+        }else{
+            boardView=null;status=null;strip=null;rivalRating=null;playerRating=null;toolbarPlay=null
+        }
+        r.addView(content,LinearLayout.LayoutParams(dp(if(collapsed)44 else sizeDp),-2))
+        if(!collapsed){
+            val controls=LinearLayout(this).apply{
+                orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER
+                setPadding(dp(3),dp(22),dp(1),0)
+            }
+            fun control(v:View){
+                controls.addView(v,LinearLayout.LayoutParams(dp(43),dp(45)).apply{
+                    gravity=Gravity.CENTER_HORIZONTAL
+                    setMargins(dp(1),dp(2),dp(1),dp(3))
+                })
+            }
+            control(toolbarIcon("undo","Deshacer"){undo()})
+            control(toolbarIcon("new","Nueva"){choosingSide=true;auto=false;epoch++;selected=null;promotions=emptyList();refresh()})
+            control(toolbarIcon("resize","Tamaño"){
+                sizeDp=when(sizeDp){144->166;166->194;194->223;223->259;else->144}
+                prefs.edit().putInt("size_v3",sizeDp).apply();render()
+            })
+            val play=toolbarIcon(if(auto)"pause" else "play",if(auto)"Pausa" else "Iniciar"){
+                if(!colorChosen){choosingSide=true;refresh()}else{
+                    choosingSide=false;auto=!auto;epoch++;error=null;save();render();maybeEngine()
+                }
+            }
+            toolbarPlay=play;control(play)
+            r.addView(controls,LinearLayout.LayoutParams(dp(47),-1))
+        }else{root=r}
         root=r
-        params.width=dp(if(collapsed)44 else sizeDp)
-        try{wm.addView(r,params);r.post{clamp();runCatching{wm.updateViewLayout(r,params)}}}catch(e:Exception){stopSelf();return}
+        params.width=dp(if(collapsed)44 else sizeDp+47)
+        try{wm.addView(r,params);r.post{clamp();runCatching{wm.updateViewLayout(r,params)}}}
+        catch(e:Exception){stopSelf();return}
         refresh()
     }
     private fun clamp(){
