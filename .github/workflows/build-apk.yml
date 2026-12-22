@@ -179,9 +179,9 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk "$apk"
           sha256sum "$apk" > "$apk.sha256"
           if [ "$SIGNING_MODE" = "true" ]; then
-            notes="Chess Vision V10 parallel install. Stockfish 19 ARM64 + full NNUE. 4.5 s move search, 2 threads and 64 MB hash. Elo heuristic removed; move quality is reported in centipawn loss."
+            notes="Chess Vision V10 parallel install. Stockfish 19 ARM64 + full NNUE. adaptive 1.2–3.2 s move search, 2 threads and 64 MB hash. Elo heuristic removed; move quality is reported in centipawn loss."
           else
-            notes="Chess Vision V10 parallel install. Package: org.chessvision.diagnostics.v10. Stockfish 19 ARM64 + full NNUE. 4.5 s move search, 2 threads and 64 MB hash. Move quality is reported in centipawn loss, not an uncalibrated Elo. Standalone APK signed with the CI debug certificate."
+            notes="Chess Vision V10 parallel install. Package: org.chessvision.diagnostics.v10. Stockfish 19 ARM64 + full NNUE. adaptive 1.2–3.2 s move search, 2 threads and 64 MB hash. Move quality is reported in centipawn loss, not an uncalibrated Elo. Standalone APK signed with the CI debug certificate."
           fi
           if gh release view "$tag" --repo "$GH_REPO" >/dev/null 2>&1; then
             gh release upload "$tag" "$apk" "$apk.sha256" apk-signature.txt apk-sha256.txt --repo "$GH_REPO" --clobber
