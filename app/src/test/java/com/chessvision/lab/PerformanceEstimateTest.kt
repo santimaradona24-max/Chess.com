@@ -20,6 +20,7 @@ class PerformanceEstimateTest {
         assertEquals(2, result?.inaccuracy)
         assertEquals(2, result?.mistake)
         assertEquals(1, result?.blunder)
+        assertEquals(5, result?.errors)
         assertEquals(10, result?.totalMoves)
     }
 
