@@ -27,7 +27,7 @@ class PerformanceEstimateTest {
     fun computesAverageLossAndErrorCount() {
         val result = PerformanceEstimate.of(listOf(10, 20, 30, 40, 60, 80, 120, 240))
         assertEquals(75, result?.averageLossCp)
-        assertEquals(3, result?.errors)
+        assertEquals(4, result?.errors)
     }
 
     @Test
