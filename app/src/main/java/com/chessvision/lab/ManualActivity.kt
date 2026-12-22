@@ -30,7 +30,7 @@ class ManualActivity : Activity() {
             orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER
             setPadding(32,32,32,32);setBackgroundColor(Color.rgb(17,25,32))
         }
-        root.addView(TextView(this).apply { text="CHESS VISION V9";textSize=30f;setTextColor(Color.WHITE);gravity=Gravity.CENTER })
+        root.addView(TextView(this).apply { text="CHESS VISION V10";textSize=30f;setTextColor(Color.WHITE);gravity=Gravity.CENTER })
         root.addView(TextView(this).apply { text="Stockfish 19 · análisis profundo";textSize=16f;setTextColor(0xffb8c9c6.toInt());gravity=Gravity.CENTER })
         root.addView(TextView(this).apply { text="¿Con qué color jugás?";textSize=17f;setTextColor(Color.WHITE);gravity=Gravity.CENTER;setPadding(0,24,0,8) })
         root.addView(Button(this).apply { text="♔  Juego con blancas";setOnClickListener { open("w") } })
