@@ -31,7 +31,7 @@ class ManualActivity : Activity() {
             setPadding(32,32,32,32);setBackgroundColor(Color.rgb(17,25,32))
         }
         root.addView(TextView(this).apply { text="CHESS VISION V9";textSize=30f;setTextColor(Color.WHITE);gravity=Gravity.CENTER })
-        root.addView(TextView(this).apply { text="Stockfish 19 · motor local";textSize=16f;setTextColor(0xffb8c9c6.toInt());gravity=Gravity.CENTER })
+        root.addView(TextView(this).apply { text="Stockfish 19 · análisis profundo";textSize=16f;setTextColor(0xffb8c9c6.toInt());gravity=Gravity.CENTER })
         root.addView(TextView(this).apply { text="¿Con qué color jugás?";textSize=17f;setTextColor(Color.WHITE);gravity=Gravity.CENTER;setPadding(0,24,0,8) })
         root.addView(Button(this).apply { text="♔  Juego con blancas";setOnClickListener { open("w") } })
         root.addView(Button(this).apply { text="♚  Juego con negras";setOnClickListener { open("b") } })
@@ -85,6 +85,10 @@ class ManualBoardService : Service() {
     private var engine:Stockfish19Engine?=null
     private var sizeDp=184
     private val prefs by lazy { getSharedPreferences("manual_board",MODE_PRIVATE) }
+    private companion object {
+        const val MOVE_SEARCH_TIME_MS = 4_500
+        const val REVIEW_SEARCH_TIME_MS = 1_400
+    }
     private val moves=mutableListOf<String>()
     private var initialFen=Board().fen
     private fun dp(v:Int)=(v*resources.displayMetrics.density+0.5f).toInt()
@@ -105,7 +109,7 @@ class ManualBoardService : Service() {
     override fun onStartCommand(i:Intent?,flags:Int,id:Int):Int {
         if(i?.action=="close"){stopSelf();return START_NOT_STICKY}
         val close=PendingIntent.getService(this,1,Intent(this,ManualBoardService::class.java).setAction("close"),PendingIntent.FLAG_IMMUTABLE)
-        val n=Notification.Builder(this,"manual").setSmallIcon(android.R.drawable.ic_menu_view).setContentTitle("Chess Vision V9 · tablero manual").addAction(Notification.Action.Builder(null,"Cerrar",close).build()).setOngoing(true).build()
+        val n=Notification.Builder(this,"manual").setSmallIcon(android.R.drawable.ic_menu_view).setContentTitle("Chess Vision V10 · tablero manual").addAction(Notification.Action.Builder(null,"Cerrar",close).build()).setOngoing(true).build()
         if(Build.VERSION.SDK_INT>=34)startForeground(301,n,android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(301,n)
         if(!Settings.canDrawOverlays(this)){stopSelf();return START_NOT_STICKY}
         val side=i?.getStringExtra("side")
@@ -169,7 +173,7 @@ class ManualBoardService : Service() {
         root?.let{runCatching{wm.removeView(it)}}
         val r=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(5),dp(4),dp(5),dp(5));background=panel(0xff29422b.toInt(),0xff101d14.toInt(),14,gold);elevation=dp(8).toFloat()}
         val header=row()
-        val title=label(if(collapsed)"♞" else "♞  Chess Vision V9",if(collapsed)23f else 13f).apply{typeface=Typeface.create("serif",Typeface.BOLD);setTextColor(gold);maxLines=1;gravity=if(collapsed)Gravity.CENTER else Gravity.CENTER_VERTICAL or Gravity.START;setPadding(dp(3),0,0,0);contentDescription=if(engineSide==Side.WHITE)"Chess Vision V9, blancas abajo" else "Chess Vision V9, negras abajo"}
+        val title=label(if(collapsed)"♞" else "♞  Chess Vision V10",if(collapsed)23f else 13f).apply{typeface=Typeface.create("serif",Typeface.BOLD);setTextColor(gold);maxLines=1;gravity=if(collapsed)Gravity.CENTER else Gravity.CENTER_VERTICAL or Gravity.START;setPadding(dp(3),0,0,0);contentDescription=if(engineSide==Side.WHITE)"Chess Vision V10, blancas abajo" else "Chess Vision V10, negras abajo"}
         add(header,title,0,26)
         var sx=0;var sy=0;var dx=0f;var dy=0f;var dragged=false
         title.setOnTouchListener{_,ev->
@@ -275,7 +279,7 @@ class ManualBoardService : Service() {
                 runCatching{
                     engineLock.lock()
                     try{
-                        localEngine().search(fen,650).bestMove.trim().lowercase()
+                        localEngine().search(fen,MOVE_SEARCH_TIME_MS).bestMove.trim().lowercase()
                     }finally{engineLock.unlock()}
                 }
             }
@@ -293,15 +297,17 @@ class ManualBoardService : Service() {
         fun describe(side:Side):String{
             val values=reviewed.values.filter{it.side==side}.map{it.loss}
             val est=PerformanceEstimate.of(values)
-            return if(est==null) {
-                if(analysisUnavailable && values.isEmpty()) "Análisis no disponible" else "Elo — ("+values.size+"/6)"
-            }else "Elo ~"+est.elo+" · "+est.accuracy+"%"
+            return when {
+                est==null && analysisUnavailable && values.isEmpty() -> "Análisis no disponible"
+                est==null -> "Calidad — ("+values.size+"/"+PerformanceEstimate.MIN_MOVES+")"
+                else -> "Pérdida "+est.averageLossCp+" cp/mov · "+est.errors+" errores"
+            }
         }
         val rival=if(engineSide==Side.WHITE)Side.BLACK else Side.WHITE
         rivalRating?.text=if(colorChosen)"Rival · "+describe(rival) else "Rival"
         playerRating?.text=if(colorChosen)"Tu lado · "+describe(engineSide) else "Tu lado"
-        rivalRating?.contentDescription="Estimación orientativa no calibrada del rival. "+rivalRating?.text
-        playerRating?.contentDescription="Estimación orientativa no calibrada de tu lado. "+playerRating?.text
+        rivalRating?.contentDescription="Resumen de pérdida en centipeones por jugada del rival. "+rivalRating?.text
+        playerRating?.contentDescription="Resumen de pérdida en centipeones por jugada de tu lado. "+playerRating?.text
     }
     private fun enqueueHistory(){
         val b=Board()
@@ -322,7 +328,7 @@ class ManualBoardService : Service() {
         engineLock.lock()
         try{
             if(evalCache.containsKey(fen))return@withContext evalCache[fen]
-            val result=localEngine().search(fen,350)
+            val result=localEngine().search(fen,REVIEW_SEARCH_TIME_MS)
             val cp=(result.centipawns?:result.mateIn?.let{if(it>0)10000 else -10000})?.coerceIn(-10000,10000)
             if(cp!=null)evalCache[fen]=cp
             cp
