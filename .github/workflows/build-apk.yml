@@ -1,8 +1,8 @@
-name: Build Chess Vision V9 · Stockfish 19 APK
+name: Build Chess Vision V10 · Stockfish 19 APK
 
 on:
   push:
-    branches: [vision-manual-v1, vision-v9-stockfish19]
+    branches: [vision-manual-v1, vision-v9-stockfish19, vision-v10-engine-rework]
   pull_request:
     branches: [main, master]
   workflow_dispatch:
@@ -149,7 +149,7 @@ jobs:
           set -euo pipefail
           apk="app/build/outputs/apk/debug/app-debug.apk"
           badging="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk")"
-          grep -F "package: name='org.chessvision.diagnostics.v9' versionCode='1' versionName='9.0.0-stockfish19'" <<< "$badging"
+          grep -F "package: name='org.chessvision.diagnostics.v10' versionCode='1' versionName='10.0.0-stockfish19'" <<< "$badging"
           unzip -l "$apk" | grep -E 'lib/arm64-v8a/libstockfish.so|assets/stockfish19/nn-1a298aa575a0.nnue'
           unzip -l "$apk" | grep -q 'lib/arm64-v8a/libstockfish.so'
           unzip -l "$apk" | grep -q 'assets/stockfish19/nn-1a298aa575a0.nnue'
@@ -161,7 +161,7 @@ jobs:
           set -euo pipefail
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk | tee apk-signature.txt
 
-      - name: Publish installable V9 APK as a private GitHub Release asset
+      - name: Publish installable V10 APK as a GitHub Release asset
         if: success() && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -170,21 +170,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tag="v9.0.0-stockfish19"
-          apk="Chess-Vision-V9-Stockfish19.apk"
+          tag="v10.0.0-stockfish19"
+          apk="Chess-Vision-V10-Stockfish19.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$apk"
           sha256sum "$apk" > "$apk.sha256"
           if [ "$SIGNING_MODE" = "true" ]; then
-            notes="Chess Vision V9 parallel install. Official Stockfish 19 ARM64 + full NNUE. Overlay scaled to 90 percent. Signed with the configured persistent release key."
+            notes="Chess Vision V10 parallel install. Stockfish 19 ARM64 + full NNUE. 4.5 s move search, 2 threads and 64 MB hash. Elo heuristic removed; move quality is reported in centipawn loss."
           else
-            notes="Chess Vision V9 parallel install. Package: org.chessvision.diagnostics.v9. Official Stockfish 19 ARM64 + full NNUE. Overlay scaled to 90 percent. Standalone APK signed with the CI debug certificate; not an update to Chess Vision Emerald."
+            notes="Chess Vision V10 parallel install. Package: org.chessvision.diagnostics.v10. Stockfish 19 ARM64 + full NNUE. 4.5 s move search, 2 threads and 64 MB hash. Move quality is reported in centipawn loss, not an uncalibrated Elo. Standalone APK signed with the CI debug certificate."
           fi
           if gh release view "$tag" --repo "$GH_REPO" >/dev/null 2>&1; then
             gh release upload "$tag" "$apk" "$apk.sha256" apk-signature.txt apk-sha256.txt --repo "$GH_REPO" --clobber
           else
             gh release create "$tag" "$apk" "$apk.sha256" apk-signature.txt apk-sha256.txt \
               --repo "$GH_REPO" \
-              --title "Chess Vision V9 · Stockfish 19" \
+              --title "Chess Vision V10 · Stockfish 19" \
               --notes "$notes"
           fi
           gh release view "$tag" --repo "$GH_REPO" --json name,tagName,url,assets
