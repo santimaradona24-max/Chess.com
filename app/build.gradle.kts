@@ -9,11 +9,11 @@ android {
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "org.chessvision.diagnostics.v9"
+        applicationId = "org.chessvision.diagnostics.v10"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
-        versionName = "9.0.0-stockfish19"
+        versionName = "10.0.0-stockfish19"
         ndk {
             abiFilters += "arm64-v8a"
         }
@@ -54,6 +54,5 @@ dependencies {
     implementation("com.caverock:androidsvg-aar:1.4")
     implementation("io.github.cvb941:kchesslib:1.0.5")
     testImplementation("junit:junit:4.13.2")
-    implementation("androidx.webkit:webkit:1.17.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 }
