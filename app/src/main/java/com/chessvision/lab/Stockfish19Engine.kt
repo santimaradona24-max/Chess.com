@@ -52,7 +52,6 @@ internal class Stockfish19Engine(context: Context) : Closeable {
     @Volatile private var process: Process? = null
     private var writer: BufferedWriter? = null
     private var readerThread: Thread? = null
-    private var executable: File? = null
 
     suspend fun start() = withContext(Dispatchers.IO) { startBlocking() }
 
@@ -94,8 +93,6 @@ internal class Stockfish19Engine(context: Context) : Closeable {
             }
             check(temp.renameTo(network)) { temp.delete(); "No se pudo instalar la red neuronal." }
         }
-
-        executable = command
 
         val child = ProcessBuilder(command.absolutePath)
             .directory(home)
@@ -229,7 +226,6 @@ internal class Stockfish19Engine(context: Context) : Closeable {
         }
         readerThread?.interrupt()
         readerThread = null
-        executable = null
         outputLines.clear()
     }
 
