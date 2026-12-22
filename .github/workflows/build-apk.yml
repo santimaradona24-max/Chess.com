@@ -178,6 +178,12 @@ jobs:
           apk="Chess-Vision-V10-Stockfish19.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$apk"
           sha256sum "$apk" > "$apk.sha256"
+
+          # Make the release tag identify this exact V10 source commit, not the default branch.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -fa "$tag" "$GITHUB_SHA" -m "Chess Vision V10 · Stockfish 19"
+          git push origin "refs/tags/$tag" --force
           if [ "$SIGNING_MODE" = "true" ]; then
             notes="Chess Vision V10 parallel install. Stockfish 19 ARM64 + full NNUE. adaptive 1.2–3.2 s move search, 2 threads and 64 MB hash. Elo heuristic removed; move quality is reported in centipawn loss."
           else
