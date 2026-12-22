@@ -1,51 +1,42 @@
-# Chess Vision V9 — Stockfish 19
+# Chess Vision V10 · Stockfish 19
 
-**Versión Android:** `9.0.0-stockfish19` · **versionCode:** `1`  
-**Base:** Chess Vision 0.8.0 Emerald · **rama:** `vision-v9-stockfish19`
+**Versión:** `10.0.0-stockfish19` · **Paquete:** `org.chessvision.diagnostics.v10` · **ABI:** Android ARM64.
 
-V9 conserva la aplicación y el tablero flotante de Emerald, cambia el motor a Stockfish 19 oficial y reduce el tamaño del minitablero un **10 %**. Usa el paquete independiente `org.chessvision.diagnostics.v9` para instalarse en paralelo con Emerald, sin reemplazarla ni tocar sus datos.
+V10 es una aplicación Android de práctica con tablero flotante y un rival local basado en Stockfish 19 oficial. Se instala en paralelo y no reemplaza Chess Vision Emerald ni la V9.
 
-## Cambios de V9
+## Cambios de V10
 
-- **Motor:** Stockfish 19 oficial, compilación Android ARM64 universal descargada desde el release oficial `sf_19`.
-- **Red neuronal:** `nn-1a298aa575a0.nnue` (red completa de Stockfish 19), con verificación SHA-256 antes de incluirla y también al instalarla en el almacenamiento privado.
-- **UCI local:** el motor se ejecuta en el dispositivo; no se envían posiciones a un servicio externo.
-- **Ajustes para el teléfono:** un hilo de búsqueda, Hash de 32 MB y MultiPV 1. Cada jugada conserva el límite de búsqueda de 650 ms; la evaluación usada para las estimaciones Elo conserva 350 ms.
-- **Tablero flotante:** todos los tamaños se escalan al 90 %. El valor inicial pasa de 184 dp a 166 dp. Los tamaños guardados de la versión anterior se migran una sola vez, sin alterar la posición ni el resto de la partida.
-- **Identidad:** nombre visible Chess Vision V9, con paquete paralelo `org.chessvision.diagnostics.v9` y `versionCode` inicial 1.
+- Stockfish 19 oficial para ARM64 con NNUE completa, verificados por SHA-256 en el proceso de compilación y durante el arranque.
+- Dos hilos de búsqueda y 64 MB de hash.
+- Tiempo adaptativo por jugada: 1,2 s, 1,8 s, 2,4 s o 3,2 s según la cantidad de respuestas legales de la posición. El recuento de jugadas es una aproximación económica de complejidad, no un detector táctico.
+- Evaluación de calidad por pérdida media en centipeones y recuento de imprecisiones, errores y errores graves.
+- Se eliminó la conversión arbitraria a Elo. El proyecto no muestra una puntuación Elo sin calibración con partidas humanas y controles de tiempo definidos.
+- Se eliminaron del flujo activo la captura de pantalla, el reconocedor WebView, la superposición antigua y el panel de diagnóstico que no utilizaba el lanzador V9.
 
-## Motor y arquitectura
+## Cómo interpreta las jugadas
 
-El flujo de compilación obtiene el ejecutable `stockfish-android-arm64-universal.tar.gz` del release oficial Stockfish 19 y comprueba su SHA-256:
+Stockfish evalúa la posición completa. Los jaques que conducen a mate tienen prioridad sobre las ganancias materiales ordinarias; un jaque que pierde material o fuerza una posición peor no se prioriza solo por ser jaque. El motor busca minimizar la pérdida material cuando eso mejora la evaluación global, pero el tiempo de búsqueda sigue siendo limitado.
 
-`ebb24051aa4a222b4daaf049b882ecf1163d370c128fe02316602643f4d5e426`
+La pérdida en centipeones compara la evaluación antes y después de una jugada desde la perspectiva del mismo bando. Es una métrica de calidad de jugada, no una equivalencia directa con Elo. El resumen aparece cuando hay al menos ocho jugadas evaluadas.
 
-La red neuronal oficial se obtiene como `nn-1a298aa575a0.nnue`, con tamaño esperado de 98.511.183 bytes y SHA-256:
+## Compilación
 
-`1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2`
+El workflow `.github/workflows/build-apk.yml`:
 
-El ejecutable se empaqueta como `lib/arm64-v8a/libstockfish.so`. Android lo extrae a `nativeLibraryDir`, desde donde el servicio lo inicia como proceso UCI; así no se ejecuta un binario copiado al directorio privado de datos, algo que Android moderno puede bloquear. El workflow fija y verifica el hash del ejecutable antes de incluirlo. En el primer inicio, V9 copia únicamente la red neuronal al directorio privado, comprueba su tamaño y SHA-256 y la reutiliza en los inicios siguientes. El motor requiere Android ARM64 (`arm64-v8a`).
+1. Descarga el paquete oficial Stockfish 19 ARM64.
+2. Verifica el hash del paquete y de la red NNUE.
+3. Compila la aplicación y ejecuta los tests unitarios.
+4. Comprueba el nombre del paquete, la versión, el binario ARM64 y la red NNUE incluidos en el APK.
+5. Verifica la firma y publica `Chess-Vision-V10-Stockfish19.apk` en el Release `v10.0.0-stockfish19`.
 
-El motor selecciona automáticamente las instrucciones disponibles en el procesador mediante la compilación universal oficial. Se limita a un hilo y 32 MB de Hash para mantener el consumo bajo control. Stockfish busca la mejor jugada dentro del tiempo asignado y prioriza las líneas de mate forzado cuando las encuentra; no existe un botón o parámetro que garantice encontrar mate en cualquier posición dentro de un tiempo fijo.
+La compilación de CI no sustituye la prueba de instalación y rendimiento en el teléfono físico. No se declara un Elo de juego ni una fuerza medida sin una serie de partidas de referencia.
 
-## Compilación del APK
+## Fuentes
 
-El workflow `.github/workflows/build-apk.yml` construye V9 en GitHub Actions:
+- Stockfish 19 oficial: https://github.com/official-stockfish/Stockfish/releases/tag/sf_19
+- Código fuente Stockfish 19: https://github.com/official-stockfish/Stockfish/tree/sf_19
+- Red NNUE oficial: https://tests.stockfishchess.org/api/nn/nn-1a298aa575a0.nnue
+- Biblioteca de reglas de ajedrez: https://github.com/cvb941/kchesslib
+- AndroidSVG: https://github.com/BigBadaboom/androidsvg
 
-1. Descarga y verifica el ejecutable oficial de Stockfish 19 y la red NNUE.
-2. Ejecuta `testDebugUnitTest`, incluidas las pruebas del parser UCI y las reglas del tablero.
-3. Compila `assembleDebug`.
-4. Comprueba que las pruebas JUnit no tengan fallos.\n5. Comprueba el identificador de paquete y la presencia del ejecutable ARM64 y la NNUE dentro del APK.\n6. Verifica la firma, calcula SHA-256 y publica el APK, su hash y el informe de firma en un Release privado.
-
-Para compilar V9, ejecutá **Actions → Build Chess Vision V9 · Stockfish 19 APK** en la rama `vision-v9-stockfish19`. La compilación actual instala V9 como una segunda aplicación, con paquete `org.chessvision.diagnostics.v9`. Cuando no hay una clave estable configurada, el APK se firma con el certificado debug del runner y se publica como instalación independiente; no reemplaza Emerald. Para convertirla posteriormente en actualización firmada, deberán configurarse `CV_SIGNING_KEYSTORE_B64`, `CV_SIGNING_STORE_PASSWORD`, `CV_SIGNING_ALIAS` y `CV_SIGNING_KEY_PASSWORD`.
-
-El APK se publica como asset del Release privado `v9.0.0-stockfish19`, junto con su SHA-256 y el certificado. La CI verifica compilación, pruebas unitarias, identidad del paquete, presencia de las bibliotecas/assets y validez criptográfica de la firma. La instalación y el arranque en un Android ARM64 físico siguen siendo la validación final del dispositivo.
-
-## Fuentes y licencia
-
-- Stockfish 19, release oficial: https://github.com/official-stockfish/Stockfish/releases/tag/sf_19
-- Código fuente correspondiente: https://github.com/official-stockfish/Stockfish/tree/sf_19
-- Red neuronal oficial: https://tests.stockfishchess.org/api/nn/nn-1a298aa575a0.nnue
-- Licencia del motor: GNU GPL v3. Ver `THIRD_PARTY_NOTICES.md`.
-
-El ejecutable distribuido es el binario oficial para Android ARM64; el proyecto no modifica el código de Stockfish. Se conservan la atribución, la licencia y los enlaces al código fuente correspondiente.
+Ver `THIRD_PARTY_NOTICES.md` para los componentes externos y sus avisos.
